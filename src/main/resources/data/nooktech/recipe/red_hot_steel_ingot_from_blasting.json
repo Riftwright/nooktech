@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "nookworks:blast_heating",
+  "category": "misc",
+  "ingredient": [
+    "nooktech:steel_ingot",
+    "nooktech:red_hot_steel_ingot"
+  ],
+  "result": {
+    "id": "nooktech:red_hot_steel_ingot"
+  },
+  "experience": 0.0,
+  "cookingtime": 200
+}

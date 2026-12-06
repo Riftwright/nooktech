@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:hub_stone",
+        "nookworks:item_sorter"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " G ",
+    "HTH",
+    " G "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "H": "nookworks:hub_stone",
+    "T": "nooktech:splitter_tunnel"
+  },
+  "result": {
+    "id": "nooktech:precision_splitter_tunnel",
+    "count": 1
+  }
+}

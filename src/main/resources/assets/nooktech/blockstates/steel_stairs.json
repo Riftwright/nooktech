@@ -1,0 +1,1339 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_left_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_left_railed_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_rail_right_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "false",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "false",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "false",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_stringer_right_railed_foot_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "foot_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_foot_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_rail": "true",
+        "head_post": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_stairs_head_right",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:utility_pole",
+    "nooktech:zipline_anchor",
+    "nooktech:ropeway_station",
+    "nooktech:ropeway_pier",
+    "nooktech:ropeway_tower",
+    "nooktech:long_hopper_intake",
+    "nooktech:long_hopper_outlet"
+  ]
+}

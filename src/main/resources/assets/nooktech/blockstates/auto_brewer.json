@@ -1,0 +1,277 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "has_bottle_0": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "has_bottle_1": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "has_bottle_2": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_arm_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "has_bottle_0": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "has_bottle_1": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "has_bottle_2": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_arm_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "has_bottle_0": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "has_bottle_1": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "has_bottle_2": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_arm_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "has_bottle_0": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "has_bottle_1": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "has_bottle_2": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_bottle_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_arm_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/auto_brewer_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

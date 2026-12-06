@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "heavy_hammer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:tempered_velarium_ingot",
+        "nookworks:machine_chassis",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "nooktech:weighted_core"
+      }
+    },
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nookworks:tempered_velarium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nooktech:weighted_core"
+    ]
+  }
+}

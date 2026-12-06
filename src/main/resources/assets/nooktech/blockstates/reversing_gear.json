@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "axis=x,powered=false": {
+      "model": "nooktech:block/reversing_gear",
+      "y": 90
+    },
+    "axis=x,powered=true": {
+      "model": "nooktech:block/reversing_gear_straight",
+      "y": 90
+    },
+    "axis=y,powered=false": {
+      "model": "nooktech:block/reversing_gear",
+      "x": 90
+    },
+    "axis=y,powered=true": {
+      "model": "nooktech:block/reversing_gear_straight",
+      "x": 90
+    },
+    "axis=z,powered=false": {
+      "model": "nooktech:block/reversing_gear"
+    },
+    "axis=z,powered=true": {
+      "model": "nooktech:block/reversing_gear_straight"
+    }
+  }
+}

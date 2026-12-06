@@ -1,0 +1,1538 @@
+package dev.nooktech.quarry;
+
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import dev.nooktech.machine.CartContainers;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
+
+import dev.nooktech.advancement.TecTriggers;
+import dev.nooktech.machine.TecLayout;
+import dev.nooktech.machine.TecMachineBlockEntity;
+import dev.nooktech.machine.TecStatus;
+import dev.nooktech.machine.TecText;
+import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.rope.RopeKnotEntity;
+import dev.nookworks.NookworksConfig;
+import dev.nookworks.feature.DrawRights;
+import dev.nookworks.feature.Permission;
+import dev.nookworks.machine.MachineTuning;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+
+/**
+ * The Quarry (クァーリー): clears whole chunks chosen on its map - the seven by seven round it, as the Chunk Loader's -
+ * from the highest block in them down to the world's floor, for power alone (DECISIONS: no pickaxe; the user's
+ * 「電気で掘ると割り切ったほうがいい」). It works layer by layer over all its chunks together: each layer first has its
+ * liquids taken out and, where liquid lies just outside the chosen chunks, that liquid outside replaced with cobblestone
+ * (DECISIONS: nothing is left standing in the hole; the cell outside asked of its claims as its owner); then the rest is
+ * dug, {@link #BASE_SPEED} blocks a tick (more with Efficiency), each block's power by its hardness. What
+ * it digs drops as a block broken by a netherite pickaxe carrying the enchantments of the books in its three slots
+ * (Silk Touch, Fortune; Efficiency for speed at more power, Unbreaking for less) - the books are never used up. Bedrock
+ * and whatever else no tool breaks is left.
+ * <p>
+ * What it digs goes into the container below it, or beside it; with none, or all full, it waits ({@link TecStatus#NO_OUTPUT},
+ * {@link TecStatus#OUTPUT_BLOCKED}) - a quarry's worth of stone dropped on the ground would bury it. Six ghost slots mark
+ * what to void instead (cobblestone, deepslate, dirt...). Block entities are broken as a player breaks them: their
+ * contents, spilled, are taken in too; so are the containers and decorations that are entities - a mineshaft's chest
+ * minecart, a chest boat, item frames, paintings, armor stands - in the area at its layer: broken as a player's blows
+ * would, what they held and they themselves taken in, so none falls into the hole with its loot.
+ * <p>
+ * It digs only once its owner has pressed Start on its screen, with power in store (the user, 2026-10-31:
+ * 「意図せず始まってしまうのが怖い」「電気を入れて、チャンクを選んで、「開始」を押したら始める」): chunks chosen wait
+ * ({@link TecStatus#READY}); while it digs its map is held, Stop halting it where it is; done, it waits for Start again.
+ * <p>
+ * It keeps the chunks it is working (and its own) loaded with tickets of its own while it works ({@link Quarries}), and
+ * lets them go when it is done, stopped (redstone, Stop, nothing chosen) or broken - and when it has waited
+ * {@link #LET_GO_AFTER} ticks on power or room, digging nothing: then it takes them again only once it can go on, with
+ * room ({@link #GO_ON_HOLDING}) and a second's digging in power. With its own chunk let go it stands still where no one
+ * is near, so a Quarry far from everyone goes on only when something loads its own chunk again (a player coming by, a
+ * Chunk Loader). A chunk its owner may not break blocks in
+ * (another's claim, spawn protection: Nookworks' DrawRights, asked as its owner) is skipped and shown so on the map; inside
+ * a chunk let in, each block is asked of again as it comes to it, and one its owner may not break - a claim's corner, a
+ * Storage Barrel too full to break - is left standing. Its own chunk is never chosen, and what stands beside it with a block
+ * entity - its chest and its power, in the next chunk when it stands at its chunk's edge - is passed, so it never digs itself, its power or
+ * its chest away.
+ */
+public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nookworks.carry.CarryAware {
+    /** Chunks out from its own each way: its own 7 x 7 map (the Chunk Loader's reaches further with a speed gear). */
+    public static final int RADIUS = 3;
+    public static final int SIDE = RADIUS * 2 + 1;
+    public static final int CELLS = SIDE * SIDE;
+    public static final int CENTRE = CELLS / 2;
+    /** Its enchanted books' slots. */
+    public static final int BOOKS = 3;
+    /** Its discard filter's ghost slots. */
+    public static final int DISCARDS = 6;
+    public static final int CAPACITY = 200_000;
+    public static final int MAX_INSERT = 10_000;
+    /** Blocks it digs a tick with no Efficiency book; each level of Efficiency adds one. */
+    public static final int BASE_SPEED = 2;
+    /**
+     * A block's power: this, and {@link #FE_PER_HARDNESS} for each point of its hardness (stone 100 FE, deepslate 160) -
+     * four times its first figures (DECISIONS, after a big dig: about 1,000 FE/t at Efficiency V, so fast digging wants
+     * real power).
+     */
+    public static final int BASE_FE = 40;
+    public static final int FE_PER_HARDNESS = 40;
+    /** A liquid taken out, or one outside walled off. */
+    public static final int LIQUID_FE = 2;
+    /** Each level of Efficiency adds this much to every block's power; each of Unbreaking takes this much off. */
+    public static final double EFFICIENCY_POWER = 0.2;
+    public static final double UNBREAKING_SAVING = 0.1;
+    /** Places it looks at a tick at most (empty ones cost nothing else): a whole layer of a few chunks of air at once. */
+    public static final int SCAN_CAP = 2048;
+    /** What it holds back for want of a container before it stops digging, in stacks. */
+    public static final int BUFFER_STACKS = 18;
+    /** How often a chunk's blocks left are counted again, in ticks, one chunk at a time. */
+    private static final int RECOUNT_EVERY = 40;
+    /** A hopper's beat: how long a try to hand on that moved nothing waits before the next. */
+    private static final int BEAT = 8;
+    private static final int NOT_STARTED = Integer.MIN_VALUE;
+    /** The fewest ticks between two blocks heard breaking where it digs. */
+    private static final int HEARD_EVERY = 4;
+    /**
+     * Ticks it waits on power or on room for what it digs, digging nothing, before it lets its chunks go: ten seconds (the
+     * 0.2 self-review: a started Quarry with one FE in it, or with its chest full, held its own chunk and 48 more loaded
+     * for as long as it stood, for nothing and past every limit the server sets on Chunk Loaders). A Quarry fed too little
+     * to dig at its full pace still digs a block now and then, and keeps them.
+     */
+    public static final int LET_GO_AFTER = 200;
+    /**
+     * Its chunks let go, the stacks it may still hold back and go on: half its {@link #BUFFER_STACKS}, so a chest emptied
+     * slowly by a hopper does not have it take its chunks and drop them again for every stack let out.
+     */
+    public static final int GO_ON_HOLDING = BUFFER_STACKS / 2;
+    /** Its chunks let go, the ticks of digging it must have the power for to go on: a second's, as the Chunk Loader's start. */
+    public static final int GO_ON_TICKS = 20;
+    /** Where it hands on what it digs: below first, then the sides. */
+    private static final Direction[] OUTPUTS = {Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+    private long chosen;
+    /** Whether its owner pressed Start and it has not finished, nor been stopped, since. */
+    private boolean started;
+    /** Chosen chunks cleared: still chosen (shown so), dug no more. */
+    private long done;
+    /** Chosen chunks its owner may not break blocks in, as last asked: skipped. Not saved. */
+    private long denied;
+    /** The chunks it worked last tick (chosen, not done): a change starts the layer over, taking in new chunks' tops. */
+    private long active;
+    private int layer = NOT_STARTED;
+    /** Loaded mid-job: its chunks taken up where its save left off, not from their tops again. Not saved. */
+    private boolean resumed;
+    /** The layer's pass: 0 its liquids and walls, 1 the rest. */
+    private int phase;
+    /** Which of the active chunks (in {@link #activeCells} order) and which place in it, row by row. */
+    private int at;
+    private int step;
+    /** Blocks it may still dig this tick (a part carried, as Efficiency and the workTime setting may give any speed). */
+    private double budget;
+    private final int[] left = new int[CELLS];
+    private int recountAt;
+    private final List<ItemStack> buffer = new ArrayList<>();
+    private long retryAt;
+    private final SimpleContainer discard = new SimpleContainer(DISCARDS) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            QuarryBlockEntity.this.setChanged();
+        }
+    };
+    private final LongSet granted = new LongOpenHashSet();
+    /** The power it drew a tick over the last second; short of power, what the next block wants. */
+    private int rate;
+    private long spent;
+    private int window;
+    /** Blocks dug over the last second, and so far in this one: its pace, for its screen and Jade. */
+    private int pace;
+    private int dug;
+    /** What it dug last, for the dust and the sound where it digs; when that was last heard. */
+    private @Nullable BlockPos lastDug;
+    private BlockState lastState = Blocks.AIR.defaultBlockState();
+    private long heardAt = Long.MIN_VALUE / 2;
+    /** Blocks left standing in the job so far because its owner may not break them (a claim's corner, spawn). Not saved. */
+    private int protectedLeft;
+    /** Ticks in a row it has waited on power or room with nothing dug. Not saved: a reopened world counts afresh. */
+    private int waited;
+    /** Whether it let its chunks go, kept waiting on power or room: it takes them again only once it can go on. */
+    private boolean letGo;
+    /** Dug to the floor with its owner away: "Rock Bottom" still theirs to be given. Saved. */
+    private boolean rockBottomOwed;
+    /** Its chunks let go, the power it takes them again with: a second's digging of the block it came to. */
+    private int goOnAt;
+    /** What the last block it came to costs (dug, or waited for); 0 for none yet. Not saved. */
+    private int blockCost;
+    /** A small grid for GameTests, in place of the chunks round it; null in play. */
+    private @Nullable Grid testGrid;
+
+    public QuarryBlockEntity(BlockPos pos, BlockState state) {
+        super(TecBlockEntities.QUARRY.get(), pos, state, BOOKS, CAPACITY, MAX_INSERT, 0);
+        java.util.Arrays.fill(this.left, -1);
+    }
+
+    @Override
+    public TecLayout layout() {
+        return TecLayout.QUARRY;
+    }
+
+    /**
+     * Where the cells of its map lie: cell {@code c}'s columns a square of {@code size} from ({@code originX},
+     * {@code originZ}) moved by its column and row; dug from its top down to {@code floor}. In play a chunk each, down to
+     * the world's floor; a test's grid is a few blocks a cell, its top given ({@code top}, else read from the land).
+     */
+    public record Grid(int originX, int originZ, int size, int floor, @Nullable Integer top) {
+        int minX(int cell) {
+            return this.originX + cell % SIDE * this.size;
+        }
+
+        int minZ(int cell) {
+            return this.originZ + cell / SIDE * this.size;
+        }
+
+        int cellAt(int x, int z) {
+            int dx = Math.floorDiv(x - this.originX, this.size);
+            int dz = Math.floorDiv(z - this.originZ, this.size);
+            return dx < 0 || dz < 0 || dx >= SIDE || dz >= SIDE ? -1 : dz * SIDE + dx;
+        }
+
+        BlockPos pos(int cell, int step, int y) {
+            return new BlockPos(this.minX(cell) + step % this.size, y, this.minZ(cell) + step / this.size);
+        }
+
+        int area() {
+            return this.size * this.size;
+        }
+    }
+
+    private Grid grid() {
+        if (this.testGrid != null) {
+            return this.testGrid;
+        }
+        int floor = this.level == null ? -64 : this.level.getMinY();
+        return new Grid(((this.worldPosition.getX() >> 4) - RADIUS) * 16, ((this.worldPosition.getZ() >> 4) - RADIUS) * 16, 16, floor, null);
+    }
+
+    /** For GameTests: works a grid of {@code size}-block cells whose middle cell's corner is at {@code centre}, from {@code top} down to {@code floor}. */
+    public void useTestGrid(BlockPos centre, int size, int floor, int top) {
+        this.testGrid = new Grid(centre.getX() - RADIUS * size, centre.getZ() - RADIUS * size, size, floor, top);
+    }
+
+    /** The chunk of cell {@code cell}, for its ticket and the map. */
+    public ChunkPos chunkOf(int cell) {
+        Grid grid = this.grid();
+        return ChunkPos.containing(new BlockPos(grid.minX(cell), 0, grid.minZ(cell)));
+    }
+
+    // ---------------------------------------------------------------- the books
+
+    /** Whether {@code stack} goes in a book slot: an enchanted book carrying any of the enchantments it works with. */
+    public static boolean takes(ItemStack stack) {
+        if (!stack.is(Items.ENCHANTED_BOOK)) {
+            return false;
+        }
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(stack).entrySet()) {
+            if (relevant(entry.getKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static ItemEnchantments stored(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+    }
+
+    static boolean relevant(Holder<Enchantment> enchantment) {
+        return enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE) || enchantment.is(Enchantments.EFFICIENCY)
+                || enchantment.is(Enchantments.UNBREAKING);
+    }
+
+    /**
+     * Whether {@code stack} may go in book slot {@code slot} beside the books in {@code books}: as an anvil has it, no
+     * enchantment of it may clash with one of theirs (Silk Touch and Fortune).
+     */
+    public static boolean takes(int slot, ItemStack stack, Container books) {
+        if (!takes(stack)) {
+            return false;
+        }
+        for (int i = 0; i < BOOKS; i++) {
+            if (i == slot) {
+                continue;
+            }
+            for (Holder<Enchantment> other : stored(books.getItem(i)).keySet()) {
+                for (Holder<Enchantment> mine : stored(stack).keySet()) {
+                    if (relevant(other) && relevant(mine) && !other.equals(mine) && !Enchantment.areCompatible(other, mine)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot < BOOKS && takes(slot, stack, this);
+    }
+
+    /** The level of {@code enchantment} its books give: the highest among them. */
+    public int level(ResourceKey<Enchantment> enchantment) {
+        int level = 0;
+        for (int i = 0; i < BOOKS; i++) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(this.items.get(i)).entrySet()) {
+                if (entry.getKey().is(enchantment)) {
+                    level = Math.max(level, entry.getIntValue());
+                }
+            }
+        }
+        return level;
+    }
+
+    /** Whether its books carry Silk Touch or Fortune: what it digs drops otherwise than plainly. */
+    public boolean digsEnchanted() {
+        return !this.tool().getEnchantments().isEmpty();
+    }
+
+    /** The pickaxe its drops are worked out with: netherite, carrying its books' Silk Touch and Fortune. */
+    private ItemStack tool() {
+        ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
+        for (int i = 0; i < BOOKS; i++) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(this.items.get(i)).entrySet()) {
+                Holder<Enchantment> enchantment = entry.getKey();
+                if ((enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE))
+                        && tool.getEnchantments().getLevel(enchantment) < entry.getIntValue()) {
+                    tool.enchant(enchantment, entry.getIntValue());
+                }
+            }
+        }
+        return tool;
+    }
+
+    /** Blocks it digs a tick: two, and one for each level of Efficiency; the server's workTime setting on it. */
+    public double speed() {
+        return (BASE_SPEED + this.level(Enchantments.EFFICIENCY)) / MachineTuning.factor(NookworksConfig.MACHINE_TIME);
+    }
+
+    /** What a block of {@code hardness} costs now: by its hardness, Efficiency dearer, Unbreaking cheaper, the energyUse setting on it. */
+    public int cost(float hardness) {
+        return costOf(hardness, this.level(Enchantments.EFFICIENCY), this.level(Enchantments.UNBREAKING));
+    }
+
+    /** What a block of {@code hardness} costs with {@code efficiency} and {@code unbreaking} books in. Public for tests and JEI. */
+    public static int costOf(float hardness, int efficiency, int unbreaking) {
+        double base = (BASE_FE + FE_PER_HARDNESS * hardness) * (1 + EFFICIENCY_POWER * efficiency) * Math.max(0.5, 1 - UNBREAKING_SAVING * unbreaking);
+        return (int) Math.ceil(base * MachineTuning.factor(NookworksConfig.MACHINE_ENERGY));
+    }
+
+    // ---------------------------------------------------------------- the map
+
+    public long chosenCells() {
+        return this.chosen;
+    }
+
+    public long doneCells() {
+        return this.done;
+    }
+
+    public long deniedCells() {
+        return this.denied;
+    }
+
+    /** The layer it is on; {@link Integer#MIN_VALUE} when it is not working. */
+    public int layer() {
+        return this.layer;
+    }
+
+    /** Blocks left to dig in cell {@code cell} at and under its layer, as last counted; -1 unknown. */
+    public int left(int cell) {
+        return cell < 0 || cell >= CELLS ? -1 : this.left[cell];
+    }
+
+    /** The cell it is digging now; -1 for none. */
+    public int workingCell() {
+        List<Integer> cells = this.activeCells();
+        return this.layer == NOT_STARTED || this.at >= cells.size() ? -1 : cells.get(this.at);
+    }
+
+    public SimpleContainer discard() {
+        return this.discard;
+    }
+
+    /** Chooses cell {@code cell} to clear, or not; its own chunk never, nor any while it digs. Whether that changed anything. */
+    public boolean choose(int cell, boolean dig) {
+        if (cell < 0 || cell >= CELLS || cell == CENTRE || this.started) {
+            return false;
+        }
+        long bit = 1L << cell;
+        long now = dig ? this.chosen | bit : this.chosen & ~bit;
+        if (now == this.chosen) {
+            return false;
+        }
+        this.chosen = now;
+        this.done &= ~bit;
+        this.left[cell] = -1;
+        // loaded since it stopped, its map changed: the next Start reads the chunks' tops and starts the layer over, as
+        // without a load - taken up where its save left off, a chunk chosen since was dug only from the old layer down,
+        // its upper part left standing over the pit (U5-1)
+        this.resumed = false;
+        this.setChanged();
+        return true;
+    }
+
+    /**
+     * Every chunk of its map chosen at once - its own aside - its screen's All on (as the Chunk Loader's, the user,
+     * 2026-11-14); not while it digs. Whether that changed anything.
+     */
+    public boolean chooseAll() {
+        boolean changed = false;
+        for (int cell = 0; cell < CELLS; cell++) {
+            changed |= this.choose(cell, true);
+        }
+        return changed;
+    }
+
+    /** Every chosen chunk let go at once, its screen's All off; not while it digs. Whether that changed anything. */
+    public boolean clearAll() {
+        boolean changed = false;
+        for (int cell = 0; cell < CELLS; cell++) {
+            changed |= this.choose(cell, false);
+        }
+        return changed;
+    }
+
+    /** Its map's last look by machines, kept a second (PlayerMachines.Looks). */
+    private final dev.nooktech.chunk.PlayerMachines.Looks looks = new dev.nooktech.chunk.PlayerMachines.Looks();
+
+    /**
+     * Every chunk of its map with no player's machine in it chosen, from its top to the floor it digs to, the rest let
+     * go (its Settings tab; the user, 2026-11-14: a base under a chunk it dug was taken whole into it - 「地下に機械がある
+     * のを忘れて掘ってしまうと大事故」 - PlayerMachines); a chunk not loaded, which cannot be looked into, left unchosen. Not
+     * while it digs.
+     */
+    public dev.nooktech.chunk.PlayerMachines.Picked chooseClear(ServerLevel level) {
+        if (this.started) {
+            return dev.nooktech.chunk.PlayerMachines.Picked.NOTHING;
+        }
+        Grid grid = this.grid();
+        int top = grid.top() != null ? grid.top() : level.getMaxY();
+        boolean chose = false;
+        boolean letGo = false;
+        dev.nooktech.chunk.PlayerMachines.Found[] looked = this.looks.of(level, CELLS, grid, cell -> cell == CENTRE ? null
+                : dev.nooktech.chunk.PlayerMachines.in(level, grid.minX(cell), grid.minZ(cell), grid.minX(cell) + grid.size() - 1,
+                        grid.minZ(cell) + grid.size() - 1, grid.floor(), top));
+        for (int cell = 0; cell < CELLS; cell++) {
+            if (cell == CENTRE) {
+                continue;
+            }
+            boolean clear = looked[cell] == dev.nooktech.chunk.PlayerMachines.Found.NONE;
+            if (clear) {
+                chose |= this.choose(cell, true);
+            } else {
+                letGo |= this.choose(cell, false);
+            }
+        }
+        return dev.nooktech.chunk.PlayerMachines.Picked.of(chose, letGo);
+    }
+
+    /** Whether it has been started and not finished nor stopped since: digging, or waiting on power, output or redstone. */
+    public boolean started() {
+        return this.started;
+    }
+
+    /** Starts it, where it may: chunks left to dig, and power in store (the user: no Start without power). Whether it did. */
+    public boolean start() {
+        if (this.started || (this.chosen & ~this.done) == 0 || this.energyStored() <= 0) {
+            return false;
+        }
+        this.started = true;
+        this.protectedLeft = 0;
+        this.goOn();
+        this.setChanged();
+        return true;
+    }
+
+    /** Stops it where it is, its chunks let go; Start again goes on from there. Whether it was started. */
+    public boolean halt() {
+        if (!this.started) {
+            return false;
+        }
+        this.started = false;
+        this.goOn();
+        this.setChanged();
+        return true;
+    }
+
+    /** Every chunk chosen cleared: it waits for Start again (one only claims keep from it is not finished: it waits on them). */
+    private void finished() {
+        if (this.started) {
+            this.started = false;
+            this.goOn();
+            this.setChanged();
+        }
+    }
+
+    /** Its wait forgotten: it holds its chunks again as it works (pressed Start or Stop, finished, or able to go on). */
+    private void goOn() {
+        this.waited = 0;
+        this.letGo = false;
+        this.goOnAt = 0;
+    }
+
+    /** Whether it let its chunks go, kept waiting on power or room, and has not been able to go on since. */
+    public boolean letGo() {
+        return this.letGo;
+    }
+
+    /** Its chunks let go, the power it takes them again with; 0 while it holds them. */
+    public int goOnAt() {
+        return this.goOnAt;
+    }
+
+    /** Whether {@code player} may choose its chunks: its owner, or anyone while it has none (who then owns it). */
+    public boolean mayChange(Player player) {
+        return this.owner == null ? DrawRights.ownerOf(player) != null : this.owner.equals(player.getUUID());
+    }
+
+    /** Its owner's name as the server knows it; empty for none. */
+    public String ownerName(MinecraftServer server) {
+        if (this.owner == null) {
+            return "";
+        }
+        Player online = server.getPlayerList().getPlayer(this.owner);
+        if (online != null) {
+            return online.getGameProfile().name();
+        }
+        return server.services().nameToIdCache().get(this.owner).map(NameAndId::name).orElse("?");
+    }
+
+    /** The chunks it works, in order: chosen and not done, nearest it first, as the Chunk Loader keeps them. */
+    List<Integer> activeCells() {
+        long cells = this.chosen & ~this.done;
+        List<Integer> list = new ArrayList<>();
+        for (int cell = 0; cell < CELLS; cell++) {
+            if ((cells >>> cell & 1L) != 0) {
+                list.add(cell);
+            }
+        }
+        list.sort(Comparator.comparingInt(QuarryBlockEntity::reach).thenComparingInt(cell -> cell));
+        return list;
+    }
+
+    private static int reach(int cell) {
+        int dx = cell % SIDE - RADIUS;
+        int dz = cell / SIDE - RADIUS;
+        return dx * dx + dz * dz;
+    }
+
+    // ---------------------------------------------------------------- work
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, QuarryBlockEntity quarry) {
+        quarry.tick((ServerLevel) level, pos);
+    }
+
+    /** Awards "Rock Bottom" to its owner if it is owed and they are on. */
+    private void payRockBottom(ServerLevel level) {
+        var player = this.owner == null ? null : level.getServer().getPlayerList().getPlayer(this.owner);
+        if (this.rockBottomOwed && player != null) {
+            TecTriggers.did(player, TecTriggers.ROCK_BOTTOM);
+            this.rockBottomOwed = false;
+            this.setChanged();
+        }
+    }
+
+    private void tick(ServerLevel level, BlockPos pos) {
+        this.payRockBottom(level);
+        this.giveBackRetired(level, pos);
+        this.flush(level, pos);
+        long spent = this.spent;
+        TecStatus status = this.decide(level, pos);
+        this.waitOrLetGo(level, pos, status, this.spent != spent);
+        if (++this.window >= 20) {
+            if (status != TecStatus.NO_POWER) {
+                this.rate = (int) Math.round(this.spent / 20.0);
+            }
+            this.spent = 0;
+            this.pace = this.dug;
+            this.dug = 0;
+            this.window = 0;
+        }
+        this.setStatus(status);
+        this.showLamp(level, pos);
+        if (this.lastDug != null) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, this.lastState), this.lastDug.getX() + 0.5, this.lastDug.getY() + 0.5,
+                    this.lastDug.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
+            // and heard there, the block's own break a little lower and softer, every fourth tick at most: a digging
+            // Quarry was silent where it dug, its rasp heard only at the machine
+            if (level.getGameTime() - this.heardAt >= HEARD_EVERY) {
+                this.heardAt = level.getGameTime();
+                SoundType sound = this.lastState.getSoundType();
+                level.playSound(null, this.lastDug, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 4.0F, sound.getPitch() * 0.8F);
+            }
+            this.lastDug = null;
+        }
+    }
+
+    private TecStatus decide(ServerLevel level, BlockPos pos) {
+        long active = this.chosen & ~this.done;
+        if (this.chosen == 0 || active == 0) {
+            this.finished();
+            this.stop(level, pos);
+            return this.chosen == 0 ? TecStatus.NO_CHUNKS : TecStatus.CLEARED;
+        }
+        if (!this.started) {
+            this.stop(level, pos);
+            return this.energyStored() <= 0 ? TecStatus.NO_POWER : TecStatus.READY;
+        }
+        if (!this.redstoneAllows()) {
+            this.stop(level, pos);
+            return TecStatus.REDSTONE;
+        }
+        if (this.letGo) {
+            // its chunks let go while it waited: taken again only once it can go on, else it says what it still waits for
+            if (!this.mayGoOn()) {
+                this.stop(level, pos);
+                if (this.buffer.size() > GO_ON_HOLDING) {
+                    return this.outputFound(level, pos) ? TecStatus.OUTPUT_BLOCKED : TecStatus.NO_OUTPUT;
+                }
+                return TecStatus.NO_POWER;
+            }
+            this.goOn();
+            this.setChanged();
+        }
+        this.reconcile(level, pos, this.wanted(pos, active & ~this.denied));
+        if (this.buffer.size() >= BUFFER_STACKS) {
+            return this.outputFound(level, pos) ? TecStatus.OUTPUT_BLOCKED : TecStatus.NO_OUTPUT;
+        }
+        if ((active & ~this.denied) == 0) {
+            // every chunk left is one its owner may not dig: asked again now and then, a claim may be given up. Before its
+            // tops are read: a denied chunk nobody keeps loaded is never read, and it said Quarrying for ever, keeping its
+            // own chunk (r21 review, T10-3)
+            if (level.getGameTime() % 100 == 0) {
+                this.askClaims(level);
+                if ((active & ~this.denied) != 0) {
+                    this.active = 0; // their tops read again
+                }
+            }
+            this.stop(level, pos);
+            return TecStatus.CLAIMED;
+        }
+        if (active != this.active && !this.rescope(level, active)) {
+            return TecStatus.QUARRYING; // its new chunks still loading
+        }
+        this.recount(level);
+        double speed = this.speed();
+        this.budget = Math.min(this.budget + speed, Math.max(1.0, speed));
+        TecStatus status = this.work(level);
+        if (this.layer != NOT_STARTED && this.layer < this.grid().floor()) {
+            this.done |= this.active & ~this.denied;
+            // its chunks dug to the world's floor: "Rock Bottom" for its owner - owed till they are on, if they are away
+            // (it was lost: r21 round 3, T2-5)
+            this.rockBottomOwed = true;
+            this.payRockBottom(level);
+            this.layer = NOT_STARTED;
+            this.setChanged();
+            this.stop(level, pos);
+            return TecStatus.CLEARED;
+        }
+        return status;
+    }
+
+    /** Stops: its tickets let go, its own chunk's too. */
+    private void stop(ServerLevel level, BlockPos pos) {
+        this.reconcile(level, pos, new LongOpenHashSet());
+    }
+
+    /**
+     * Counts the ticks it has stood started, waiting on power or on room for what it digs, with nothing dug (a block dug,
+     * a liquid taken out or walled off, counts it afresh); at {@link #LET_GO_AFTER} its chunks are let go, its own among
+     * them, until it can go on ({@link #mayGoOn}). Waiting is no work to keep chunks loaded for: a Quarry with one FE in
+     * it, or its chest full, kept 49 chunks loaded for as long as it stood.
+     */
+    private void waitOrLetGo(ServerLevel level, BlockPos pos, TecStatus status, boolean worked) {
+        boolean waiting = status == TecStatus.NO_POWER || status == TecStatus.NO_OUTPUT || status == TecStatus.OUTPUT_BLOCKED;
+        if (!this.started || this.letGo || worked || !waiting) {
+            this.waited = 0;
+            return;
+        }
+        if (++this.waited < LET_GO_AFTER) {
+            return;
+        }
+        this.waited = 0;
+        this.letGo = true;
+        // a second's digging of the block it came to (stone with its books, before it has come to any), within its store
+        int block = this.blockCost > 0 ? this.blockCost : this.cost(Blocks.STONE.defaultBlockState().getDestroySpeed(level, pos));
+        this.goOnAt = (int) Math.min(CAPACITY, (long) Math.ceil(this.speed() * GO_ON_TICKS) * block);
+        this.stop(level, pos);
+        this.setChanged();
+    }
+
+    /**
+     * Its chunks let go, whether it can go on: what it holds back down to {@link #GO_ON_HOLDING} stacks, and the power for a
+     * second's digging stored - so neither a hopper letting a chest out a stack at a time nor a trickle of power has it
+     * take its 49 chunks and drop them again every few seconds.
+     */
+    private boolean mayGoOn() {
+        return this.buffer.size() <= GO_ON_HOLDING && this.energyStored() >= this.goOnAt;
+    }
+
+    /**
+     * The chosen chunks changed: the new ones' tops read (their chunks loaded first, a tick or two after their tickets),
+     * and the layer started over from the highest - the chunks dug already are air there, passed over at once. Whether it
+     * could.
+     */
+    private boolean rescope(ServerLevel level, long now) {
+        Grid grid = this.grid();
+        if (this.resumed) {
+            this.resumed = false;
+            this.active = now;
+            this.askClaims(level);
+            return true;
+        }
+        // a job begun afresh (the last one finished, or it was just loaded) reads every chunk's top
+        long added = this.layer == NOT_STARTED ? now : now & ~this.active;
+        int top = NOT_STARTED;
+        for (int cell = 0; cell < CELLS; cell++) {
+            if ((added >>> cell & 1L) == 0) {
+                continue;
+            }
+            if (grid.top() != null) {
+                top = Math.max(top, grid.top());
+                continue;
+            }
+            LevelChunk chunk = level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4);
+            if (chunk == null) {
+                return false;
+            }
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    top = Math.max(top, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+                }
+            }
+        }
+        if (top != NOT_STARTED) {
+            this.layer = this.layer == NOT_STARTED ? top : Math.max(this.layer, top);
+        }
+        this.active = now;
+        if (this.layer == NOT_STARTED) {
+            return true; // nothing to dig in them
+        }
+        this.phase = 0;
+        this.at = 0;
+        this.step = 0;
+        this.askClaims(level);
+        this.setChanged();
+        return true;
+    }
+
+    /**
+     * Asks, as its owner, whether each chunk it works may be broken into: at the middle of the layer it is starting on, so
+     * a claim with a floor or a ceiling is honoured too. The answers are Nookworks' DrawRights', kept a while.
+     */
+    private void askClaims(ServerLevel level) {
+        Grid grid = this.grid();
+        long denied = 0;
+        for (int cell : this.activeCells()) {
+            int y = this.layer == NOT_STARTED ? this.worldPosition.getY() : this.layer;
+            BlockPos ask = new BlockPos(grid.minX(cell) + grid.size() / 2, y, grid.minZ(cell) + grid.size() / 2);
+            if (!this.drawRights().couldBreak(level, this.worldPosition, ask, this.owner)) {
+                denied |= 1L << cell;
+            }
+        }
+        this.denied = denied;
+    }
+
+    /** What a layer's pass found to do at a place. */
+    private enum Step {
+        PASSED, DUG, OUT_OF_TIME, OUT_OF_POWER
+    }
+
+    /** A tick's work: places looked at until its blocks for the tick are dug, its power runs short, or it has looked enough. */
+    private TecStatus work(ServerLevel level) {
+        Grid grid = this.grid();
+        List<Integer> cells = this.activeCells();
+        int scans = 0;
+        while (scans < SCAN_CAP) {
+            if (this.layer < grid.floor()) {
+                return TecStatus.QUARRYING;
+            }
+            if (this.at >= cells.size()) {
+                if (this.phase == 0) {
+                    this.phase = 1;
+                } else {
+                    this.phase = 0;
+                    this.layer--;
+                    if (this.layer >= grid.floor()) {
+                        this.askClaims(level);
+                    }
+                }
+                this.at = 0;
+                this.step = 0;
+                continue;
+            }
+            int cell = cells.get(this.at);
+            boolean denied = (this.denied >>> cell & 1L) != 0;
+            if (!denied && grid.size() == 16 && level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4) == null) {
+                // its chunk not in yet (a Quarry loaded mid-job goes on before its tickets have brought them in): waited
+                // for, never read here - a block looked at in a chunk not loaded loads it at once, on the server's thread
+                return TecStatus.QUARRYING;
+            }
+            if (!denied && this.step == 0 && this.phase == 0) {
+                this.takeEntities(level, grid, cell);
+            }
+            if (denied || this.step == 0 && this.emptyLayer(level, grid, cell)) {
+                this.at++;
+                this.step = 0;
+                scans++;
+                continue;
+            }
+            scans++;
+            Step done = this.clear(level, grid, cell, grid.pos(cell, this.step, this.layer), this.phase == 0);
+            if (done == Step.OUT_OF_TIME) {
+                return TecStatus.QUARRYING;
+            }
+            if (done == Step.OUT_OF_POWER) {
+                return TecStatus.NO_POWER;
+            }
+            if (++this.step >= grid.area()) {
+                this.at++;
+                this.step = 0;
+            }
+            if (this.buffer.size() >= BUFFER_STACKS) {
+                return TecStatus.QUARRYING;
+            }
+        }
+        return TecStatus.QUARRYING;
+    }
+
+    /** Whether cell {@code cell}'s layer is all air, by its chunk's section (in play): passed over in one look. */
+    private boolean emptyLayer(ServerLevel level, Grid grid, int cell) {
+        if (grid.size() != 16) {
+            return false;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4);
+        if (chunk == null) {
+            return false;
+        }
+        int index = chunk.getSectionIndex(this.layer);
+        return index < 0 || index >= chunk.getSectionsCount() || chunk.getSection(index).hasOnlyAir();
+    }
+
+    /**
+     * Whether {@code pos} is its own block, or a block entity beside it - its chest, its battery or cable, which may stand in
+     * the next chunk when it stands at its own chunk's edge: those are never dug (r21 review, T10-4: it dug its chest and
+     * cable away).
+     */
+    private boolean ownOrBeside(Level level, BlockPos pos) {
+        return pos.equals(this.worldPosition) || pos.distManhattan(this.worldPosition) == 1 && level.getBlockEntity(pos) != null;
+    }
+
+    /**
+     * One place of a layer: in its first pass ({@code liquids}) the liquid just outside the area beside it walled off and
+     * a liquid in it taken out; in its second, whatever is there dug. Bedrock and what else no tool breaks is passed, and
+     * its own block; so is a block its owner may not break, asked of it alone as its owner breaking it (Nookworks'
+     * Permission): a chunk is let in by what is asked at its middle ({@link #askClaims}, for the map), but a claim's
+     * corner, spawn protection's edge or a Storage Barrel too full to break may stand anywhere in it.
+     */
+    private Step clear(ServerLevel level, Grid grid, int cell, BlockPos pos, boolean liquids) {
+        if (this.ownOrBeside(level, pos)) {
+            return Step.PASSED;
+        }
+        if (liquids) {
+            Step walled = this.wallOff(level, grid, pos);
+            if (walled != Step.PASSED) {
+                return walled;
+            }
+        }
+        BlockState state = level.getBlockState(pos);
+        if (liquids ? state.getFluidState().isEmpty() : state.isAir()) {
+            return Step.PASSED;
+        }
+        BlockState into = Blocks.AIR.defaultBlockState();
+        float hardness = state.getDestroySpeed(level, pos);
+        if (hardness < 0) {
+            return Step.PASSED;
+        }
+        boolean liquid = state.getBlock() instanceof LiquidBlock;
+        int cost = state.isAir() || liquid ? LIQUID_FE : this.cost(hardness);
+        if (!state.isAir() && !liquid) {
+            this.blockCost = cost; // a liquid's two FE say nothing of what the blocks after it want
+        }
+        if (this.budget < 1) {
+            return Step.OUT_OF_TIME;
+        }
+        if (this.energyStored() < cost) {
+            this.rate = cost;
+            return Step.OUT_OF_POWER;
+        }
+        // Asked only once it has the time and the power to dig the block: each question is a break event other mods hear
+        // (a logging mod), and one asked first was asked again the next tick - every tick, while it stood unpowered. A
+        // protected block is counted in the dig pass alone, as a liquid or a waterlogged block comes to both passes.
+        if (this.owner != null && !Permission.mayBreak(level, pos, Permission.actor(level, this.owner))) {
+            if (!liquids) {
+                this.protectedLeft++;
+            }
+            return Step.PASSED;
+        }
+        this.budget--;
+        this.addEnergy(-cost);
+        this.spent += cost;
+        this.dig(level, pos, state, into, !state.isAir() && !liquid);
+        this.dug++;
+        if (!state.isAir() && !liquid) { // a block dug, its owner's (a liquid taken out is none)
+            dev.nooktech.advancement.TecStats.credit(level, this.owner(), dev.nooktech.advancement.TecStats.BLOCKS_QUARRIED, 1);
+            dev.nooktech.advancement.TecWorks.worked(level, this.owner(), dev.nooktech.advancement.TecWorks.Kind.QUARRY);
+        }
+        if (this.left[cell] > 0) {
+            this.left[cell]--;
+        }
+        return Step.DUG;
+    }
+
+    /**
+     * Breaks {@code state} at {@code pos} as a player with its pickaxe would, its drops (and what spills out of it or
+     * breaks beside it as it goes) taken in; {@code into} set in its place.
+     */
+    private void dig(ServerLevel level, BlockPos pos, BlockState state, BlockState into, boolean drops) {
+        if (drops && state.getBlock() instanceof dev.nooktech.ropeway.RopewayStationBlock
+                && state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART) > 0) {
+            // a Ropeway Station's frame dug, its foot - which keeps its slots, power and cable, and drops the station - comes
+            // with it now: left to break itself a tick later, all that fell into the hole (r21 review, X02-2)
+            BlockPos foot = pos.below(state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART));
+            BlockState footState = level.getBlockState(foot);
+            if (footState.is(state.getBlock())) {
+                this.dig(level, foot, footState, level.getFluidState(foot).createLegacyBlock(), true);
+            }
+        }
+        BlockEntity entity = level.getBlockEntity(pos);
+        List<ItemStack> got = new ArrayList<>();
+        if (drops) {
+            got.addAll(Block.getDrops(state, level, pos, entity, Permission.actor(level, this.owner), this.tool()));
+        }
+        // What spills as it goes is taken in, not left lying in the hole: a chest's contents, and what breaks beside it
+        // for want of it - a door's or a Large Battery's lower half (the upper is dug first, and drops nothing), a torch
+        // or a ladder on it (the 2026-10-29 review). Whatever comes loose round it while it is set: new since just before.
+        AABB round = new AABB(pos).inflate(1.5);
+        java.util.Set<ItemEntity> before = new java.util.HashSet<>(level.getEntitiesOfClass(ItemEntity.class, round));
+        level.setBlock(pos, into, Block.UPDATE_ALL);
+        for (ItemEntity spilled : level.getEntitiesOfClass(ItemEntity.class, round, e -> e.isAlive() && !before.contains(e))) {
+            got.add(spilled.getItem().copy());
+            spilled.discard();
+        }
+        // and what a Storage Barrel holds past the stacks it spills at once, still to come out over the next ticks: it fell
+        // down the pit (r21 review, T10-1; Nookworks' StorageSpill#takePending)
+        got.addAll(dev.nookworks.storage.StorageSpill.takePending(level, pos));
+        got.forEach(this::take);
+        if (drops) {
+            this.lastDug = pos.immutable();
+            this.lastState = state;
+        }
+        this.setChanged();
+    }
+
+    /**
+     * Walls off the liquid lying against {@code pos} from outside the chunks it clears, so none runs into the hole: a
+     * liquid there (source or flowing, water, lava or any other) becomes cobblestone, a waterlogged block outside has its
+     * water let out instead (the block kept). Nothing is set inside the area - the hole is left clean (DECISIONS). A cell
+     * its owner may not break (a claim, spawn protection) is left alone. {@link Step#PASSED} when every side is done.
+     */
+    private Step wallOff(ServerLevel level, Grid grid, BlockPos pos) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos next = pos.relative(side);
+            if (this.inArea(grid, next.getX(), next.getZ()) || !level.isLoaded(next)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(next);
+            if (state.getFluidState().isEmpty()) {
+                continue;
+            }
+            BlockState into;
+            if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                into = state.setValue(BlockStateProperties.WATERLOGGED, false);
+            } else if (state.getDestroySpeed(level, next) >= 0 && !state.hasBlockEntity()) {
+                into = Blocks.COBBLESTONE.defaultBlockState();
+            } else {
+                continue;
+            }
+            if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner)) {
+                continue;
+            }
+            if (this.budget < 1) {
+                return Step.OUT_OF_TIME;
+            }
+            if (this.energyStored() < LIQUID_FE) {
+                this.rate = LIQUID_FE;
+                return Step.OUT_OF_POWER;
+            }
+            this.budget--;
+            this.addEnergy(-LIQUID_FE);
+            this.spent += LIQUID_FE;
+            level.setBlock(next, into, Block.UPDATE_ALL);
+            this.setChanged();
+        }
+        return Step.PASSED;
+    }
+
+    /**
+     * Takes the containers and decorations that are entities in cell {@code cell} at its layer (and a little over, where
+     * what fell in comes to rest) as a player breaking them would: a chest or hopper minecart, a chest boat (with nobody
+     * in it) broken, its contents and itself taken in; item frames and paintings hung on a block of the area, armor
+     * stands, the same. What they drop is swept up as a block entity's spill is in {@link #dig}. An item frame no blow
+     * takes down - a fixed one, as a structure's are, or an invulnerable one - is taken in all the same
+     * ({@link #takeFrame}). Other invulnerable ones and a marker stand are left; so is one where its owner may not break
+     * a block (asked at the place it hangs or stands in, as {@link #clear} asks of a block).
+     */
+    private void takeEntities(ServerLevel level, Grid grid, int cell) {
+        AABB box = new AABB(grid.minX(cell), this.layer, grid.minZ(cell), grid.minX(cell) + grid.size(), this.layer + 3, grid.minZ(cell) + grid.size());
+        List<Entity> found = level.getEntities((Entity) null, box, entity -> entity.isAlive() && (entity instanceof ItemFrame
+                || !entity.isInvulnerable() && (entity instanceof VehicleEntity && entity instanceof ContainerEntity && !entity.isVehicle()
+                        || entity instanceof HangingEntity || entity instanceof ArmorStand stand && !stand.isMarker() || entity instanceof RopeKnotEntity)));
+        for (Entity entity : found) {
+            // a Nookworks rope's or chain's knot on a post: struck now, its spans come down at the post with the post's own
+            // drops - left to notice the post gone, it dropped them a moment later, into the pit (r21 review, T10-2)
+            BlockPos at = entity instanceof HangingEntity hanging ? hanging.getPos().relative(hanging.getDirection().getOpposite())
+                    : entity instanceof RopeKnotEntity knot ? knot.getPos() : entity.blockPosition();
+            if (!this.inArea(grid, at.getX(), at.getZ())) {
+                continue; // hung on a wall outside, or standing beside the area
+            }
+            BlockPos in = entity instanceof HangingEntity hanging ? hanging.getPos() : entity instanceof RopeKnotEntity knot ? knot.getPos()
+                    : entity.blockPosition();
+            if (this.owner != null && !Permission.mayBreak(level, in, Permission.actor(level, this.owner))) {
+                continue;
+            }
+            AABB spill = entity.getBoundingBox().inflate(1.5);
+            if (entity instanceof ArmorStand stand) {
+                ItemStack item = new ItemStack(Items.ARMOR_STAND);
+                item.set(DataComponents.CUSTOM_NAME, stand.getCustomName());
+                this.take(item);
+                for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+                    this.take(stand.getItemBySlot(slot).copy());
+                    stand.setItemSlot(slot, ItemStack.EMPTY);
+                }
+                stand.discard();
+            } else {
+                DamageSource blow = level.damageSources().generic();
+                // a framed item comes out with the first blow, the frame with the second; a vehicle goes at once
+                for (int i = 0; i < 2 && entity.isAlive(); i++) {
+                    entity.hurtServer(level, blow, entity instanceof VehicleEntity ? 1000.0F : 1.0F);
+                }
+                if (entity.isAlive() && entity instanceof ItemFrame frame) {
+                    this.takeFrame(level, frame);
+                }
+                if (entity.isAlive()) {
+                    continue;
+                }
+            }
+            for (ItemEntity spilled : level.getEntitiesOfClass(ItemEntity.class, spill, e -> e.isAlive() && e.tickCount == 0)) {
+                this.take(spilled.getItem().copy());
+                spilled.discard();
+            }
+            this.setChanged();
+        }
+    }
+
+    /**
+     * An item frame no blow takes down - fixed (a structure's, a map maker's) or invulnerable - taken in all the same,
+     * with what it shows: left, a fixed one hung in the air for good over the pit once the block behind it was dug (the
+     * user, 2026-11-19, of the frames of a ruin it had dug: 「固定された額縁もきれいに回収できる方が良いと思います」). Taken as a
+     * frame that is neither would drop: itself as its own item (a glowing or a Nookworks frame's too), what it shows by
+     * its drop chance, a map taken off its map first, and nothing where the world's rules keep entities from dropping.
+     */
+    private void takeFrame(ServerLevel level, ItemFrame frame) {
+        ItemStack shown = frame.getItem().copy();
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        frame.saveWithoutId(saved);
+        float chance = saved.buildResult().getFloatOr("ItemDropChance", 1.0F);
+        frame.playSound(frame.getBreakSound(), 1.0F, 1.0F);
+        frame.kill(level); // showing its item still: a framed map is taken off its map as it goes
+        frame.setItem(ItemStack.EMPTY, true);
+        if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+            return;
+        }
+        this.take(frame.getPickResult()); // emptied, the frame's own item
+        if (!shown.isEmpty() && level.getRandom().nextFloat() < chance) {
+            this.take(shown);
+        }
+    }
+
+    /** Whether the column at ({@code x}, {@code z}) is in the chunks it clears: chosen (done or not), not denied. */
+    private boolean inArea(Grid grid, int x, int z) {
+        int cell = grid.cellAt(x, z);
+        return cell >= 0 && ((this.chosen & ~this.denied) >>> cell & 1L) != 0;
+    }
+
+    /** Into its store, unless its discard filter marks it to void. */
+    private void take(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < DISCARDS; i++) {
+            if (ItemStack.isSameItem(this.discard.getItem(i), stack)) {
+                return;
+            }
+        }
+        for (ItemStack held : this.buffer) {
+            if (ItemStack.isSameItemSameComponents(held, stack) && held.getCount() < held.getMaxStackSize()) {
+                int move = Math.min(stack.getCount(), held.getMaxStackSize() - held.getCount());
+                held.grow(move);
+                stack.shrink(move);
+                if (stack.isEmpty()) {
+                    return;
+                }
+            }
+        }
+        this.buffer.add(stack.copy());
+    }
+
+    /** Whether {@code stack} is marked in its discard filter. */
+    public boolean discards(ItemStack stack) {
+        for (int i = 0; i < DISCARDS; i++) {
+            if (ItemStack.isSameItem(this.discard.getItem(i), stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * What it holds back, handed on: below, then at its sides; with nothing moved, again a hopper's beat later. Stopped
+     * by redstone it hands nothing on (Nookworks' next db2bc0ab: a stopped machine holds what it has made).
+     */
+    private void flush(ServerLevel level, BlockPos pos) {
+        if (this.buffer.isEmpty() || level.getGameTime() < this.retryAt || this.holdsOutput()) {
+            return;
+        }
+        boolean moved = false;
+        for (Direction side : OUTPUTS) {
+            if (this.buffer.isEmpty()) {
+                break;
+            }
+            var handler = outputAt(level, pos, side);
+            if (handler == null) {
+                continue;
+            }
+            for (int i = 0; i < this.buffer.size(); i++) {
+                ItemStack held = this.buffer.get(i);
+                ItemStack rest = ItemUtil.insertItemReturnRemaining(handler, held.copy(), false, null);
+                if (rest.getCount() != held.getCount()) {
+                    moved = true;
+                    this.buffer.set(i, rest);
+                }
+            }
+            this.buffer.removeIf(ItemStack::isEmpty);
+        }
+        this.retryAt = moved ? 0 : level.getGameTime() + BEAT;
+        if (moved) {
+            this.setChanged();
+        }
+    }
+
+    private boolean outputFound(ServerLevel level, BlockPos pos) {
+        for (Direction side : OUTPUTS) {
+            if (outputAt(level, pos, side) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** What takes items at {@code side} of it: a block, or with none a chest minecart or boat there, as a hopper fills one. */
+    private static @Nullable ResourceHandler<ItemResource> outputAt(ServerLevel level, BlockPos pos, Direction side) {
+        var handler = level.getCapability(Capabilities.Item.BLOCK, pos.relative(side), side.getOpposite());
+        return handler != null ? handler : CartContainers.at(level, pos.relative(side), side.getOpposite());
+    }
+
+    /** What it holds back for want of room, as copies. */
+    public List<ItemStack> held() {
+        return this.buffer.stream().map(ItemStack::copy).toList();
+    }
+
+    /**
+     * A comparator reads what it holds back for want of room: 0 with nothing held, 1 to 15 as its store fills toward the
+     * {@link #BUFFER_STACKS} stacks at which it stops digging - so a comparator can tell a Quarry is waiting on its chest.
+     * Its books are not read: they never change while it digs.
+     */
+    @Override
+    public int comparatorSignal() {
+        return this.buffer.isEmpty() ? 0 : Math.min(15, 1 + 14 * this.buffer.size() / BUFFER_STACKS);
+    }
+
+    /** Blocks left standing in this job so far because its owner may not break them. */
+    public int protectedLeft() {
+        return this.protectedLeft;
+    }
+
+    /**
+     * Counts again, one chunk at a time, the blocks it has left to dig - at once for a chunk not counted yet, else in
+     * turn every {@link #RECOUNT_EVERY} ticks (sand fallen in, a wall set); between, each block dug takes one off.
+     */
+    private void recount(ServerLevel level) {
+        if (this.layer == NOT_STARTED) {
+            return;
+        }
+        List<Integer> cells = this.activeCells();
+        for (int cell : cells) {
+            if (this.left[cell] < 0) {
+                this.left[cell] = this.count(level, cell);
+                return;
+            }
+        }
+        if (!cells.isEmpty() && level.getGameTime() % RECOUNT_EVERY == 0) {
+            int cell = cells.get(this.recountAt++ % cells.size());
+            this.left[cell] = this.count(level, cell);
+        }
+    }
+
+    /** The blocks to dig in cell {@code cell} at and under its layer: whole sections by their palettes, its own place by place. */
+    private int count(ServerLevel level, int cell) {
+        Grid grid = this.grid();
+        int top = this.layer;
+        if (grid.size() == 16) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4);
+            if (chunk == null) {
+                return -1;
+            }
+            int count = 0;
+            int topIndex = chunk.getSectionIndex(top);
+            for (int index = 0; index < Math.min(topIndex, chunk.getSectionsCount()); index++) {
+                LevelChunkSection section = chunk.getSection(index);
+                if (section.hasOnlyAir()) {
+                    continue;
+                }
+                int[] found = new int[1];
+                section.getStates().count((state, n) -> {
+                    if (diggable(level, state)) {
+                        found[0] += n;
+                    }
+                });
+                count += found[0];
+            }
+            int base = chunk.getSectionYFromSectionIndex(Math.max(0, topIndex)) << 4;
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            for (int y = Math.max(base, grid.floor()); y <= top && topIndex >= 0 && topIndex < chunk.getSectionsCount(); y++) {
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        if (diggable(level, chunk.getBlockState(at.set(grid.minX(cell) + x, y, grid.minZ(cell) + z)))) {
+                            count++;
+                        }
+                    }
+                }
+            }
+            return count;
+        }
+        int count = 0;
+        for (int y = grid.floor(); y <= top; y++) {
+            for (int step = 0; step < grid.area(); step++) {
+                BlockPos pos = grid.pos(cell, step, y);
+                if (!this.ownOrBeside(level, pos) && diggable(level, level.getBlockState(pos))) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static boolean diggable(ServerLevel level, BlockState state) {
+        return !state.isAir() && (state.getDestroySpeed(level, BlockPos.ZERO) >= 0 || !state.getFluidState().isEmpty());
+    }
+
+    // ---------------------------------------------------------------- tickets
+
+    /** The chunks it keeps while it works: its own (so it goes on ticking with nobody near) and those it digs. */
+    private LongSet wanted(BlockPos pos, long cells) {
+        LongSet wanted = new LongOpenHashSet();
+        wanted.add(ChunkPos.pack(pos));
+        Grid grid = this.grid();
+        for (int cell = 0; cell < CELLS; cell++) {
+            if ((cells >>> cell & 1L) != 0) {
+                int x0 = grid.minX(cell);
+                int z0 = grid.minZ(cell);
+                int x1 = x0 + grid.size() - 1;
+                int z1 = z0 + grid.size() - 1;
+                wanted.add(ChunkPos.pack(x0 >> 4, z0 >> 4));
+                wanted.add(ChunkPos.pack(x1 >> 4, z0 >> 4));
+                wanted.add(ChunkPos.pack(x0 >> 4, z1 >> 4));
+                wanted.add(ChunkPos.pack(x1 >> 4, z1 >> 4));
+            }
+        }
+        return wanted;
+    }
+
+    private void reconcile(ServerLevel level, BlockPos pos, LongSet wanted) {
+        if (this.granted.equals(wanted)) {
+            return;
+        }
+        for (long chunk : this.granted) {
+            if (!wanted.contains(chunk)) {
+                Quarries.TICKETS.forceChunk(level, pos, ChunkPos.getX(chunk), ChunkPos.getZ(chunk), false, false);
+            }
+        }
+        for (long chunk : wanted) {
+            if (!this.granted.contains(chunk)) {
+                Quarries.TICKETS.forceChunk(level, pos, ChunkPos.getX(chunk), ChunkPos.getZ(chunk), true, false);
+            }
+        }
+        this.granted.clear();
+        this.granted.addAll(wanted);
+    }
+
+    /** The tickets the world's save held for it as it opened (Quarries): kept or let go of on its next tick. */
+    void adopt(LongSet chunks) {
+        this.granted.addAll(chunks);
+    }
+
+    /** Whether it holds a ticket on {@code chunk} now. */
+    public boolean keeps(ChunkPos chunk) {
+        return this.granted.contains(chunk.pack());
+    }
+
+    // ---------------------------------------------------------------- screen, Jade, saving
+
+    @Override
+    public void openScreen(Player player) {
+        QuarryMenu.open(player, this);
+    }
+
+    @Override
+    public int guiEnergyRate() {
+        return this.rate;
+    }
+
+    /** Its pace: the blocks it dug over the last second. */
+    @Override
+    public int guiExtra() {
+        return this.pace;
+    }
+
+    /** Blocks it dug over the last second. */
+    public int pace() {
+        return this.pace;
+    }
+
+    /**
+     * What it waits for with its chunks let go, said under its status (Jade, and its screen's status on hover): the power
+     * it takes them again with, or room for what it digs. Null while it holds them, or waits on something else (redstone).
+     * Safe on either side: the screen gives what its menu was sent.
+     */
+    public static @Nullable Component letGoLine(boolean letGo, TecStatus status, int goOnAt) {
+        if (!letGo) {
+            return null;
+        }
+        return switch (status) {
+            case NO_POWER -> Component.translatable("gui.nooktech.quarry.let_go.power", TecText.number(goOnAt));
+            case NO_OUTPUT, OUTPUT_BLOCKED -> Component.translatable("gui.nooktech.quarry.let_go.room");
+            default -> null;
+        };
+    }
+
+    /**
+     * Its status, and under it what it waits for with its chunks let go; the layer it is on and the blocks left; the blocks
+     * it has had to leave standing; the books in it.
+     */
+    @Override
+    public void readout(Consumer<Component> lines) {
+        super.readout(lines);
+        Component waitsFor = letGoLine(this.letGo, this.machineStatus(), this.goOnAt);
+        if (waitsFor != null) {
+            lines.accept(waitsFor.copy().withColor(TecText.QUIET));
+        }
+        if (this.layer != NOT_STARTED) {
+            int left = 0;
+            for (int cell : this.activeCells()) {
+                left += Math.max(0, this.left[cell]);
+            }
+            lines.accept(Component.translatable("gui.nooktech.quarry.jade", this.layer, TecText.number(left)).withColor(TecText.QUIET));
+            if (this.machineStatus() == TecStatus.QUARRYING) {
+                lines.accept(Component.translatable("gui.nooktech.quarry.pace", TecText.number(this.pace)).withColor(TecText.QUIET));
+            }
+        }
+        if (this.protectedLeft > 0) {
+            lines.accept(Component.translatable("gui.nooktech.quarry.protected_left", TecText.number(this.protectedLeft)).withColor(TecText.QUIET));
+        }
+        for (int i = 0; i < BOOKS; i++) {
+            ItemStack book = this.items.get(i);
+            if (!book.isEmpty()) {
+                stored(book).entrySet().stream().filter(entry -> relevant(entry.getKey())).forEach(entry -> lines.accept(
+                        Enchantment.getFullname(entry.getKey(), entry.getIntValue()).copy().withColor(TecText.QUIET)));
+            }
+        }
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return new int[0];
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.level instanceof ServerLevel) {
+            Quarries.loaded(this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        Quarries.unloaded(this);
+    }
+
+    /** How many chunks it keeps loaded now (its own among them while it works). */
+    public int keptCount() {
+        return this.granted.size();
+    }
+
+    /**
+     * Carried off (Nookworks' carried blocks: the Hand Truck, a rope): it lets go of its chunks, as when broken; what it
+     * held back, its books, its void list and its power go with it, in its data.
+     */
+    @Override
+    public void beforeCarried(ServerLevel level) {
+        this.reconcile(level, this.worldPosition, new LongOpenHashSet());
+    }
+
+    /**
+     * Set down again, anywhere: its job is over - its map is drawn round its own chunk, so the chunks it was digging are
+     * not the ones round it now, and a layer half dug there means nothing here. It waits, as one just set down, for chunks
+     * to be chosen and Start pressed (the user's rule: it never starts by itself).
+     */
+    @Override
+    public void afterPut(ServerLevel level, net.minecraft.world.level.block.Rotation rotation) {
+        this.chosen = 0;
+        this.done = 0;
+        this.denied = 0;
+        this.active = 0;
+        this.started = false;
+        this.letGo = false;
+        this.goOnAt = 0;
+        this.waited = 0;
+        this.layer = NOT_STARTED;
+        this.resumed = false;
+        this.phase = 0;
+        this.at = 0;
+        this.step = 0;
+        java.util.Arrays.fill(this.left, -1);
+        this.setChanged();
+    }
+
+    /** Broken, it lets go of its chunks and drops what it held back. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (this.level instanceof ServerLevel server) {
+            this.reconcile(server, pos, new LongOpenHashSet());
+            for (ItemStack stack : this.buffer) {
+                Containers.dropItemStack(server, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+            }
+            this.buffer.clear();
+        }
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putLong("chunks", this.chosen);
+        output.putLong("cleared", this.done);
+        output.putBoolean("started", this.started);
+        if (this.rockBottomOwed) {
+            output.putBoolean("rock_bottom_owed", true);
+        }
+        if (this.letGo) {
+            output.putBoolean("let_go", true);
+            output.putInt("go_on_at", this.goOnAt);
+        }
+        output.putInt("layer", this.layer);
+        output.putInt("phase", this.phase);
+        output.putInt("cell_at", this.at);
+        output.putInt("step", this.step);
+        List<ItemStack> filter = new ArrayList<>();
+        for (int i = 0; i < DISCARDS; i++) {
+            filter.add(this.discard.getItem(i));
+        }
+        output.store("discard", ItemStack.OPTIONAL_CODEC.listOf(), filter);
+        if (!this.buffer.isEmpty()) {
+            output.store("held", ItemStack.CODEC.listOf(), List.copyOf(this.buffer));
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        long cells = (1L << CELLS) - 1 & ~(1L << CENTRE);
+        this.chosen = input.getLongOr("chunks", 0) & cells;
+        this.done = input.getLongOr("cleared", 0) & this.chosen;
+        this.rockBottomOwed = input.getBooleanOr("rock_bottom_owed", false);
+        // saved before it had a Start: one with chunks left to dig was digging, or would as soon as it could, and goes on
+        this.started = input.getBooleanOr("started", (this.chosen & ~this.done) != 0);
+        // let go of its chunks waiting, it stays so: a reopened world does not load them for it until it can go on
+        this.letGo = this.started && input.getBooleanOr("let_go", false);
+        this.goOnAt = this.letGo ? Math.max(0, input.getIntOr("go_on_at", 0)) : 0;
+        this.waited = 0;
+        this.layer = input.getIntOr("layer", NOT_STARTED);
+        this.resumed = this.layer != NOT_STARTED;
+        this.phase = input.getIntOr("phase", 0) == 1 ? 1 : 0;
+        this.at = Math.max(0, input.getIntOr("cell_at", 0));
+        this.step = Math.max(0, input.getIntOr("step", 0));
+        List<ItemStack> filter = input.read("discard", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+        for (int i = 0; i < DISCARDS; i++) {
+            this.discard.setItem(i, i < filter.size() ? filter.get(i).copyWithCount(1) : ItemStack.EMPTY);
+        }
+        this.buffer.clear();
+        input.read("held", ItemStack.CODEC.listOf()).ifPresent(held -> held.forEach(stack -> this.buffer.add(stack.copy())));
+        java.util.Arrays.fill(this.left, -1);
+    }
+}

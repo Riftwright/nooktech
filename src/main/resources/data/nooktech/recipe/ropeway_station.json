@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "ropeway"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BWB",
+    "SXS",
+    "SRS"
+  ],
+  "key": {
+    "B": "nooktech:precision_bearing",
+    "W": "nookworks:drive_wheel",
+    "S": "#c:ingots/steel",
+    "X": "nooktech:reinforced_machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:ropeway_station",
+    "count": 1
+  }
+}

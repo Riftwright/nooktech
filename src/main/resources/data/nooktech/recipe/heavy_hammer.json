@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "heavy_hammer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:reinforced_rod",
+        "nookworks:machine_chassis",
+        "nookworks:salt",
+        "nookworks:tempered_velarium_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "V",
+    "C",
+    "R"
+  ],
+  "key": {
+    "V": "nooktech:tempered_velarium_block",
+    "C": "nooktech:weighted_core",
+    "R": "nookworks:reinforced_rod"
+  },
+  "result": {
+    "id": "nooktech:heavy_hammer",
+    "count": 1
+  }
+}

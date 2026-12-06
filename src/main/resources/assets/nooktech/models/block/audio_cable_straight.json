@@ -1,0 +1,60 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "run": "nooktech:block/audio_cable",
+    "particle": "nooktech:block/audio_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        7,
+        6
+      ],
+      "to": [
+        9,
+        9,
+        10
+      ],
+      "name": "run",
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            7,
+            4,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            7,
+            4,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            7,
+            0,
+            9,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_arm_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_arm_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_arm_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_arm_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/centrifuge_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

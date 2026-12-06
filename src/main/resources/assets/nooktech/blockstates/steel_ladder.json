@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "top": "catwalk"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_catwalk"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "top": "hook"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_hook"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "top": "catwalk"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_catwalk",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "top": "hook"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_hook",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "top": "catwalk"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_catwalk",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "top": "hook"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_hook",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "top": "catwalk"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_catwalk",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "top": "hook"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_ladder_top_hook",
+        "y": 270
+      }
+    }
+  ]
+}

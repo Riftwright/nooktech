@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "screen": "nooktech:block/monitor_screen",
+    "frame": "nooktech:block/monitor_screen_frame",
+    "back": "nooktech:block/monitor_screen_back",
+    "particle": "nooktech:block/monitor_screen"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "frame_up",
+      "faces": {
+        "north": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "down": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#back",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:quarry"
+    },
+    "title": {
+      "translate": "advancements.nooktech.quarry.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.quarry.description"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

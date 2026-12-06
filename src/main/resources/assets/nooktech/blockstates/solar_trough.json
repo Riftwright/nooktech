@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "running=false": {
+      "model": "nooktech:block/solar_trough"
+    },
+    "running=true": {
+      "model": "nooktech:block/solar_trough"
+    }
+  }
+}

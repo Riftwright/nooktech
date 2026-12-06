@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "NGN",
+    "RLR",
+    "NNN"
+  ],
+  "key": {
+    "N": "#c:nuggets/steel",
+    "G": "minecraft:glass_pane",
+    "L": "minecraft:glowstone_dust",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:signal_display",
+    "count": 1
+  }
+}

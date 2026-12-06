@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt_moving",
+    "rail": "nooktech:block/conveyor_rail",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        6,
+        1
+      ],
+      "to": [
+        14,
+        10,
+        15
+      ],
+      "name": "belt",
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            4,
+            14,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

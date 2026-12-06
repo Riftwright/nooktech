@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "short_range_magnet_chest"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "magnets"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:magnet_chest"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nookworks:magnet_chest",
+    "minecraft:comparator"
+  ],
+  "result": {
+    "id": "nooktech:short_range_magnet_chest",
+    "count": 1
+  }
+}

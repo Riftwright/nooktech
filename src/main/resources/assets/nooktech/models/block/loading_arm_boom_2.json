@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rail": "nooktech:block/conveyor_rail",
+    "arm": "nooktech:block/loading_arm",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/conveyor_gearbox"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        7.0,
+        8.0
+      ],
+      "to": [
+        9.0,
+        9.0,
+        17.0
+      ],
+      "name": "tube 2",
+      "faces": {
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            4,
+            0,
+            6,
+            9
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            4,
+            0,
+            6,
+            9
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#arm",
+          "uv": [
+            4,
+            0,
+            6,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#arm",
+          "uv": [
+            4,
+            0,
+            6,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#arm",
+          "uv": [
+            5,
+            0,
+            6,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        6.75,
+        16.0
+      ],
+      "to": [
+        9.25,
+        9.25,
+        17.0
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1,
+            2.5,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1,
+            2.5,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1,
+            1.0,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1,
+            1.0,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            2.5,
+            1.0
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5.0,
+            2.5,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

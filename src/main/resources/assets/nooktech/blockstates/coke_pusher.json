@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "nooktech:block/coke_pusher"
+    },
+    "facing=west": {
+      "model": "nooktech:block/coke_pusher",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "nooktech:block/coke_pusher",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "nooktech:block/coke_pusher",
+      "y": 270
+    }
+  }
+}

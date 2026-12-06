@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "centrifuge"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "recycling"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:compressor",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "BRB",
+    "XHS"
+  ],
+  "key": {
+    "S": "#c:storage_blocks/steel",
+    "C": "minecraft:cauldron",
+    "B": "nooktech:precision_bearing",
+    "R": "nooktech:forged_rotor",
+    "X": "nooktech:reinforced_machine_chassis",
+    "H": "nooktech:armature"
+  },
+  "result": {
+    "id": "nooktech:centrifuge",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "liquid_experience"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "stirring_tank"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

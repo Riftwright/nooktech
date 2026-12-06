@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "wiring"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ICI",
+    " L ",
+    " L "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "#c:ingots/copper",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "nooktech:utility_pole",
+    "count": 2
+  }
+}

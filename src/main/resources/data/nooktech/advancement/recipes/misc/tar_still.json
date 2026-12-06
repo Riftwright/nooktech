@@ -1,0 +1,75 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "machine_chassis"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "distiller"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:copper_pipe",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "nooktech:tar_still"
+      }
+    },
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nookworks:machine_chassis"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nooktech:coal_tar_bucket"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nookworks:distillation_column"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_0",
+      "has_1",
+      "has_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nooktech:tar_still"
+    ]
+  }
+}

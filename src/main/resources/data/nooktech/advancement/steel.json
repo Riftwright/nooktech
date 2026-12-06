@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "criteria": {
+    "steel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "nooktech:steel_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.nooktech.steel.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.steel.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "steel"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:blast_furnace"
+}

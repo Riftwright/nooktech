@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nooktech:shaft",
+      "required": false
+    },
+    {
+      "id": "nooktech:clutch",
+      "required": false
+    },
+    {
+      "id": "nooktech:reversing_gear",
+      "required": false
+    },
+    {
+      "id": "nooktech:bevel_gearbox",
+      "required": false
+    },
+    {
+      "id": "nooktech:hobson_joint",
+      "required": false
+    }
+  ]
+}

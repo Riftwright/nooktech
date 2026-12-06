@@ -1,0 +1,62 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:calcite": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:limestone_powder",
+      "count": 4
+    },
+    "minecraft:dripstone_block": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:limestone_powder",
+      "count": 4
+    },
+    "minecraft:pointed_dripstone": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:limestone_powder"
+    },
+    "nooktech:slag": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:slag_powder",
+      "count": 2
+    },
+    "nooktech:coke": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:coke_breeze"
+    },
+    "minecraft:coal": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ],
+      "result": "nooktech:coal_dust"
+    }
+  }
+}

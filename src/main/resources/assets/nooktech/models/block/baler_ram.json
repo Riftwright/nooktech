@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "nookworks:block/baler_front",
+    "back": "nookworks:block/baler_back",
+    "bottom": "nookworks:block/machine_bottom",
+    "parts": "nookworks:block/baler_parts",
+    "particle": "nookworks:block/baler_side"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        7,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#back"
+        },
+        "south": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#bottom"
+        }
+      },
+      "name": "ram"
+    }
+  ]
+}

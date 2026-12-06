@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " II",
+    " P ",
+    "BHB"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:piston",
+    "B": "#c:ingots/brass",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "nooktech:loading_arm",
+    "count": 1
+  }
+}

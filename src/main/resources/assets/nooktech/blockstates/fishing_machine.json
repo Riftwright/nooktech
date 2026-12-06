@@ -1,0 +1,246 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "rod": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_rod"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "rod": "true",
+        "line": "0"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "rod": "true",
+        "line": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "rod": "true",
+        "line": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "rod": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_rod",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "rod": "true",
+        "line": "0"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "rod": "true",
+        "line": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "rod": "true",
+        "line": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "rod": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_rod",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "rod": "true",
+        "line": "0"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "rod": "true",
+        "line": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "rod": "true",
+        "line": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "rod": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_rod",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "rod": "true",
+        "line": "0"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "rod": "true",
+        "line": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "rod": "true",
+        "line": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/fishing_machine_line_2",
+        "y": 270
+      }
+    }
+  ]
+}

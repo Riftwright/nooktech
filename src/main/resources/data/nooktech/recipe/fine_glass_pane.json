@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "fine_glass"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:retort"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": "nooktech:fine_glass"
+  },
+  "result": {
+    "id": "nooktech:fine_glass_pane",
+    "count": 16
+  }
+}

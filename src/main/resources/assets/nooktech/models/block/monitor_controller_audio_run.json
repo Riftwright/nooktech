@@ -1,0 +1,99 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "run": "nooktech:block/audio_cable",
+    "plug": "nooktech:block/audio_cable_plug",
+    "particle": "nooktech:block/audio_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        7,
+        0
+      ],
+      "to": [
+        9,
+        9,
+        4
+      ],
+      "name": "run",
+      "faces": {
+        "east": {
+          "texture": "#run"
+        },
+        "west": {
+          "texture": "#run"
+        },
+        "up": {
+          "texture": "#run"
+        },
+        "down": {
+          "texture": "#run"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        4
+      ],
+      "to": [
+        10,
+        10,
+        5
+      ],
+      "name": "jack",
+      "faces": {
+        "north": {
+          "texture": "#plug",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#plug",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#plug",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#plug",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#plug",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

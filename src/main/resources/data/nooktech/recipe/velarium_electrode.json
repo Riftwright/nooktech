@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot",
+        "nookworks:velarium_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  B",
+    " R ",
+    "R  "
+  ],
+  "key": {
+    "B": "#c:ingots/brass",
+    "R": "#c:ingots/velarium"
+  },
+  "result": {
+    "id": "nooktech:velarium_electrode",
+    "count": 1
+  }
+}

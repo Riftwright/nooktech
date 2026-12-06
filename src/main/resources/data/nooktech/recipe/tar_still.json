@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "machine_chassis"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "distiller"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:copper_pipe",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CKC",
+    "PXP",
+    "CRC"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "K": "minecraft:cauldron",
+    "P": "nookworks:copper_pipe",
+    "X": "nookworks:machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:tar_still",
+    "count": 1
+  }
+}

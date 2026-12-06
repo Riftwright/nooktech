@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:steel_block"
+    },
+    "title": {
+      "translate": "advancements.nooktech.steel_town.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.steel_town.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "rewards": {
+    "experience": 100
+  },
+  "parent": "nooktech:steel"
+}

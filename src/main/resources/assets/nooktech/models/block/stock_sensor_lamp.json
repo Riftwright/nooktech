@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "glow": "nooktech:block/stock_sensor_glow",
+    "particle": "nooktech:block/stock_sensor_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        6.05
+      ],
+      "to": [
+        13,
+        13,
+        6.05
+      ],
+      "name": "glow",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "south": {
+          "texture": "#glow",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "nooktech:block/catwalk"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "west": "false",
+        "post_nw": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_left"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "post_ne": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_right"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "false",
+        "post_ne": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "south": "false",
+        "post_se": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "east": "false",
+        "post_se": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "false",
+        "post_sw": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "false",
+        "post_sw": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "north": "false",
+        "post_nw": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_rail_end_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "post_ne": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_post"
+      }
+    },
+    {
+      "when": {
+        "post_se": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_post",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "post_sw": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_post",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "post_nw": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/catwalk_post",
+        "y": 270
+      }
+    }
+  ]
+}

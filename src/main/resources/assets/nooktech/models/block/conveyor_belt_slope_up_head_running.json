@@ -1,0 +1,192 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt_moving",
+    "drum": "nooktech:block/conveyor_drum_moving",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        22.5,
+        -2.5
+      ],
+      "to": [
+        14,
+        26,
+        1.0
+      ],
+      "name": "drum",
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            0,
+            14,
+            3.5
+          ]
+        },
+        "north": {
+          "texture": "#drum",
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            14,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        21.5,
+        -2.5
+      ],
+      "to": [
+        2,
+        28.5,
+        1.5
+      ],
+      "name": "pillow block",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            10,
+            0,
+            14,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        21.5,
+        -2.5
+      ],
+      "to": [
+        16.5,
+        28.5,
+        1.5
+      ],
+      "name": "pillow block",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            10,
+            0,
+            14,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            16,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            16,
+            7
+          ]
+        }
+      }
+    }
+  ]
+}

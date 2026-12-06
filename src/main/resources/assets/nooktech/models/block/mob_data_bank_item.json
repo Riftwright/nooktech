@@ -1,0 +1,6 @@
+{
+  "parent": "nooktech:block/mob_data_bank",
+  "textures": {
+    "south": "nooktech:block/mob_data_bank_front_lit"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "nooktech:iron_dust",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

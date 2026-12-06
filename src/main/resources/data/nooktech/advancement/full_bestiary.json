@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "mob_data_bank"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "mob_bottle"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.nooktech.full_bestiary.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.full_bestiary.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "rewards": {
+    "experience": 500
+  },
+  "parent": "nooktech:mob_data_bank"
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "screen": "nooktech:block/large_quarry_front_lit",
+    "particle": "nooktech:block/large_quarry_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        15.05
+      ],
+      "to": [
+        13,
+        6,
+        15.05
+      ],
+      "name": "screen",
+      "light_emission": 12,
+      "shade_direction_override": "up",
+      "faces": {
+        "south": {
+          "texture": "#screen",
+          "uv": [
+            3,
+            10,
+            13,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

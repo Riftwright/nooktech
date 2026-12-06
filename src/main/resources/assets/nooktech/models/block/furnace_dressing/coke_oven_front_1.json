@@ -1,0 +1,151 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      1,
+      2.5625
+    ]
+  },
+  "elements": [
+    {
+      "name": "buckstay",
+      "from": [
+        -4,
+        0,
+        7
+      ],
+      "to": [
+        0,
+        16,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            5,
+            0,
+            7,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            5,
+            0,
+            7,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "buckstay",
+      "from": [
+        16,
+        0,
+        7
+      ],
+      "to": [
+        20,
+        16,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            5,
+            0,
+            7,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            0,
+            0,
+            4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            5,
+            0,
+            7,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel",
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        2,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "nooktech:block/reinforced_machine_chassis"
+    }
+  }
+}

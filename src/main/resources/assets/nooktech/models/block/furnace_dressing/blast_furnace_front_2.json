@@ -1,0 +1,151 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      1.5625,
+      2.5
+    ]
+  },
+  "elements": [
+    {
+      "name": "hoop",
+      "from": [
+        -13,
+        7,
+        8
+      ],
+      "to": [
+        0,
+        9,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            3,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        0,
+        7,
+        8
+      ],
+      "to": [
+        16,
+        9,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        16,
+        7,
+        8
+      ],
+      "to": [
+        29,
+        9,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            13,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

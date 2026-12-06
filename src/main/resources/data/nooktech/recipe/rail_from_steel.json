@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "SXS",
+    "S S"
+  ],
+  "key": {
+    "S": "nooktech:steel_ingot",
+    "X": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:rail",
+    "count": 32
+  }
+}

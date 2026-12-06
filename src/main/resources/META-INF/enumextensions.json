@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "NOOKTECH_HOLDING_ZIPLINE",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "dev/nooktech/client/ZiplineRiding",
+        "field": "HOLDING"
+      }
+    }
+  ]
+}

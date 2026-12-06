@@ -1,0 +1,20 @@
+{
+  "values": {
+    "nooktech:iron_electrode": {
+      "speed": 2,
+      "energy": 2.4
+    },
+    "nooktech:graphite_electrode": {
+      "speed": 4,
+      "energy": 5.6
+    },
+    "nooktech:diamond_electrode": {
+      "speed": 8,
+      "energy": 12.8
+    },
+    "nooktech:velarium_electrode": {
+      "speed": 16,
+      "energy": 32
+    }
+  }
+}

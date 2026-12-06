@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "nooktech:part",
+          "part": "wiring"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "batteries"
+        }
+      ]
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

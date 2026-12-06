@@ -1,0 +1,129 @@
+{
+  "textures": {
+    "line": "nooktech:block/fishing_line",
+    "bobber": "nooktech:block/fishing_bobber",
+    "particle": "nooktech:block/fishing_line"
+  },
+  "elements": [
+    {
+      "from": [
+        7.9,
+        15.2,
+        -6.5
+      ],
+      "to": [
+        8.1,
+        26.6,
+        -6.3
+      ],
+      "name": "line",
+      "faces": {
+        "north": {
+          "texture": "#line",
+          "uv": [
+            0,
+            0,
+            0.2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#line",
+          "uv": [
+            0,
+            0,
+            0.2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#line",
+          "uv": [
+            0,
+            0,
+            0.2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#line",
+          "uv": [
+            0,
+            0,
+            0.2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        13.2,
+        -7.4
+      ],
+      "to": [
+        9,
+        15.2,
+        -5.4
+      ],
+      "name": "bobber",
+      "faces": {
+        "north": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            6,
+            2,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            6,
+            2,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            6,
+            2,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            6,
+            2,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#bobber",
+          "uv": [
+            0,
+            14,
+            2,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

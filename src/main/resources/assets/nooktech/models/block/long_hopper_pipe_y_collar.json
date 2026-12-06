@@ -1,0 +1,83 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "nooktech:block/long_hopper_pipe",
+    "collar": "nooktech:block/long_hopper_collar",
+    "fitting": "nooktech:block/long_hopper_fitting",
+    "bore": "nooktech:block/long_hopper_bore",
+    "particle": "nooktech:block/long_hopper_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        4.1,
+        4.05,
+        2.5
+      ],
+      "to": [
+        11.9,
+        11.95,
+        4.5
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ]
+        },
+        "down": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

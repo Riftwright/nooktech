@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "wiring"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nooktech:part",
+            "part": "wire_drawer"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nookworks:available",
+            "items": [
+              "nookworks:drive_wheel",
+              "nookworks:machine_chassis"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "nooktech:wire_coil",
+    "count": 4
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "particle": "nooktech:block/conveyor_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        2,
+        14,
+        9
+      ],
+      "name": "post",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        14,
+        9
+      ],
+      "name": "post",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            2
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        6.5
+      ],
+      "to": [
+        16,
+        16,
+        9.5
+      ],
+      "name": "crossbar",
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "rotation": 90,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            5,
+            16
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            3,
+            2
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            3,
+            2
+          ],
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.9853,
+        7.5,
+        7.25
+      ],
+      "to": [
+        16.9853,
+        8.5,
+        8
+      ],
+      "name": "brace",
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        -0.9853,
+        7.5,
+        8
+      ],
+      "to": [
+        16.9853,
+        8.5,
+        8.75
+      ],
+      "name": "brace",
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            3,
+            16
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

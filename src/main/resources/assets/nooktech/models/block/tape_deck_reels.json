@@ -1,0 +1,249 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "reel": "nooktech:block/tape_deck_reel",
+    "particle": "nooktech:block/tape_deck_reel"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        11,
+        3
+      ],
+      "to": [
+        7,
+        13,
+        7
+      ],
+      "name": "reel",
+      "faces": {
+        "north": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            1,
+            6,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        11,
+        2
+      ],
+      "to": [
+        6,
+        13,
+        8
+      ],
+      "name": "reel",
+      "faces": {
+        "north": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            0,
+            5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        11,
+        3
+      ],
+      "to": [
+        15,
+        13,
+        7
+      ],
+      "name": "reel",
+      "faces": {
+        "north": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            1,
+            6,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        11,
+        2
+      ],
+      "to": [
+        14,
+        13,
+        8
+      ],
+      "name": "reel",
+      "faces": {
+        "north": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            6,
+            5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#reel",
+          "uv": [
+            0,
+            6,
+            6,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#reel",
+          "uv": [
+            1,
+            0,
+            5,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

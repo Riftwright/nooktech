@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "enchanter"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "liquid_experience"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:experience_pipe",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BTB",
+    "PXP",
+    "BRB"
+  ],
+  "key": {
+    "B": "minecraft:bookshelf",
+    "T": "minecraft:enchanting_table",
+    "P": "nookworks:experience_pipe",
+    "X": "nooktech:reinforced_machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:enchanter",
+    "count": 1
+  }
+}

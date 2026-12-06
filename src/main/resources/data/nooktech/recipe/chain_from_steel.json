@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N",
+    "S",
+    "N"
+  ],
+  "key": {
+    "N": "nooktech:steel_nugget",
+    "S": "nooktech:steel_ingot"
+  },
+  "result": {
+    "id": "minecraft:iron_chain",
+    "count": 2
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt_moving",
+    "drum": "nooktech:block/conveyor_drum_moving",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        6,
+        15
+      ],
+      "to": [
+        14,
+        10,
+        16
+      ],
+      "name": "belt",
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        14
+      ],
+      "to": [
+        2,
+        12,
+        16
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            14,
+            10,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        14
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            14,
+            10,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.55,
+        6.5,
+        14.085786437626904
+      ],
+      "to": [
+        -0.25,
+        11.5,
+        17.085786437626904
+      ],
+      "name": "splice plate",
+      "rotation": {
+        "origin": [
+          0,
+          9.0,
+          15.585786437626904
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16.25,
+        6.5,
+        14.085786437626904
+      ],
+      "to": [
+        16.55,
+        11.5,
+        17.085786437626904
+      ],
+      "name": "splice plate",
+      "rotation": {
+        "origin": [
+          16,
+          9.0,
+          15.585786437626904
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            3.0
+          ]
+        }
+      }
+    }
+  ]
+}

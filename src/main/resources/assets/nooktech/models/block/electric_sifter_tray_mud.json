@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "nooktech:block/electric_sifter_side",
+    "tray": "nooktech:block/electric_sifter_tray_mud",
+    "down": "nookworks:block/machine_bottom",
+    "particle": "nooktech:block/electric_sifter_side"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        14,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "name": "tray",
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#tray"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    }
+  ]
+}

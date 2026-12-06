@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    },
+    "pig_iron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "nooktech:pig_iron"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:blast_furnace"
+    },
+    "title": {
+      "translate": "advancements.nooktech.blast_furnace.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.blast_furnace.description"
+    }
+  },
+  "requirements": [
+    [
+      "done",
+      "pig_iron"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

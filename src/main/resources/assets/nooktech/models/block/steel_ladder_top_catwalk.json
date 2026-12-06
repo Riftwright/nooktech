@@ -1,0 +1,138 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/catwalk_rail",
+    "frame": "nooktech:block/catwalk_frame",
+    "particle": "nooktech:block/catwalk_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        16,
+        13.5
+      ],
+      "to": [
+        3.0,
+        18,
+        15.0
+      ],
+      "name": "stile top",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            2,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            2,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            3,
+            2,
+            4.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            3,
+            2,
+            4.5
+          ],
+          "rotation": 270
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        13.5
+      ],
+      "to": [
+        14.5,
+        18,
+        15.0
+      ],
+      "name": "stile top",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            2,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            2,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            3,
+            2,
+            4.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            3,
+            2,
+            4.5
+          ],
+          "rotation": 270
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    }
+  ]
+}

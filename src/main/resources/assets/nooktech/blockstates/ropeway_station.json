@@ -1,0 +1,102 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_lamp"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_frame"
+      }
+    },
+    {
+      "when": {
+        "part": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/ropeway_station_frame_top"
+      }
+    }
+  ]
+}

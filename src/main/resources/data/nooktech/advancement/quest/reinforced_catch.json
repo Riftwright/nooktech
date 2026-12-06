@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "nooktech:part",
+          "part": "fine_glass"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        }
+      ]
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "mob_bottle"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

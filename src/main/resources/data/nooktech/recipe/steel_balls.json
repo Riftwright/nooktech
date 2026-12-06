@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nooktech:steel_wire"
+  ],
+  "result": {
+    "id": "nooktech:steel_balls",
+    "count": 4
+  }
+}

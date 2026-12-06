@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "wiring"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:wire_coil"
+    },
+    "title": {
+      "translate": "advancements.nooktech.utility_pole.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.utility_pole.description"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

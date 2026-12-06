@@ -1,0 +1,542 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "north": "nooktech:block/wire_drawer_side",
+    "east": "nooktech:block/wire_drawer_side",
+    "west": "nooktech:block/wire_drawer_side",
+    "down": "nookworks:block/machine_bottom",
+    "particle": "nooktech:block/wire_drawer_side",
+    "south": "nooktech:block/wire_drawer_front",
+    "side": "nooktech:block/wire_drawer_side",
+    "up": "nooktech:block/wire_drawer_top",
+    "die": "nooktech:block/wire_drawer_die"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        2,
+        14,
+        2
+      ],
+      "name": "arm frame post",
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#north",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#north",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#north",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        2
+      ],
+      "name": "arm frame post",
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#north",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#north",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#north",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#north",
+          "uv": [
+            14,
+            5,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        14
+      ],
+      "to": [
+        2,
+        14,
+        16
+      ],
+      "name": "arm frame post",
+      "faces": {
+        "north": {
+          "texture": "#south",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#south",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#south",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#south",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        11,
+        14
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "name": "arm frame post",
+      "faces": {
+        "north": {
+          "texture": "#south",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#south",
+          "uv": [
+            0,
+            7,
+            2,
+            10
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#south",
+          "uv": [
+            14,
+            7,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#south",
+          "uv": [
+            14,
+            5,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "name": "arm frame beam",
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#north",
+          "uv": [
+            14,
+            5,
+            16,
+            7
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "arm frame beam",
+      "faces": {
+        "north": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            2,
+            7
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#south",
+          "uv": [
+            14,
+            5,
+            16,
+            7
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            16,
+            7
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        2
+      ],
+      "to": [
+        1,
+        16,
+        14
+      ],
+      "name": "arm frame beam",
+      "faces": {
+        "north": {
+          "texture": "#west",
+          "uv": [
+            15,
+            5,
+            16,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#west",
+          "uv": [
+            2,
+            5,
+            14,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#west",
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "uv": [
+            2,
+            5,
+            14,
+            7
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#west",
+          "uv": [
+            2,
+            5,
+            14,
+            6
+          ],
+          "rotation": 90,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        14,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "name": "arm frame beam",
+      "faces": {
+        "north": {
+          "texture": "#east",
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#east",
+          "uv": [
+            2,
+            5,
+            14,
+            7
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#east",
+          "uv": [
+            15,
+            5,
+            16,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#east",
+          "uv": [
+            2,
+            5,
+            14,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#east",
+          "uv": [
+            2,
+            5,
+            14,
+            6
+          ],
+          "rotation": 90,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    }
+  ]
+}

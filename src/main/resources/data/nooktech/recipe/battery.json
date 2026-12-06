@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "batteries"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:zinc_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IKI",
+    "ZXZ",
+    "IGI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "K": "nookworks:caustic_soda",
+    "Z": "#c:ingots/zinc",
+    "X": "nooktech:reinforced_machine_chassis",
+    "G": "nooktech:graphite"
+  },
+  "result": {
+    "id": "nooktech:battery",
+    "count": 1
+  }
+}

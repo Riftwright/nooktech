@@ -1,0 +1,52 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+iconFile="nooktech.png"
+enumExtensions="META-INF/enumextensions.json"
+authors="${mod_authors}"
+credits="Made with AI under the author's direction: the code and textures by Claude (Anthropic)."
+description='''
+The industrial add-on to Nookworks: a steelworks (Coke Oven, Industrial Blast Furnace, Sinter Machine, Converter, Electric Arc Furnace, Desulfurizer, Tar Still) and steel to build with; the Long Hopper, Conveyor Belts with Loading Arms, Shafts with gearboxes, clutches, Reversing Gears and Hobson's Joints, and a zipline to ride; Nookworks' machines, Motors and generators made faster (speed gears, a power setting, electrodes) and its Copper Tanks stacked into one; an Electric Sifter, Wire Drawer, Pumpkin Carver, Auto Crafter, Auto Brewer, Enchanter, Enchantment Extractor, Fishing Machine, Animal Feeder and Short-Range Magnet Chest; a Quarry and a Chunk Loader chosen on a map, a Block Breaker and a Block Placer; Utility Poles strung with wire, billion-FE batteries and a Power Meter; a storage network on one terminal, and Monitor screens.
+'''
+
+[[mixins]]
+config="nooktech.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},26.4)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# its machines are hooked as Nookworks ${nookworks_version_floor} has them, and it loads after Nookworks
+[[dependencies.${mod_id}]]
+    modId="nookworks"
+    type="required"
+    versionRange="[${nookworks_version_floor},)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[${jei_version_floor},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jade"
+    type="optional"
+    versionRange="[${jade_version_floor},)"
+    ordering="NONE"
+    side="BOTH"

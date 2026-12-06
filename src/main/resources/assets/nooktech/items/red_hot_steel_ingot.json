@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "nooktech:still_hot",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "nooktech:item/red_hot_steel_ingot"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "nooktech:item/steel_ingot"
+    }
+  }
+}

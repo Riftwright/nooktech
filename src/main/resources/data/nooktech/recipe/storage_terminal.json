@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "storage"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "KXK",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "K": "#c:chests/wooden",
+    "X": "nooktech:reinforced_machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:storage_terminal",
+    "count": 1
+  }
+}

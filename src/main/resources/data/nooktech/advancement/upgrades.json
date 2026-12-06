@@ -1,0 +1,64 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    }
+  ],
+  "criteria": {
+    "gear": {
+      "trigger": "nooktech:fitted",
+      "conditions": {
+        "item": {
+          "items": [
+            "nookworks:gold_sorter_gear",
+            "nookworks:diamond_sorter_gear",
+            "nookworks:netherite_sorter_gear",
+            "nookworks:velarium_sorter_gear"
+          ]
+        }
+      }
+    },
+    "electrode": {
+      "trigger": "nooktech:fitted",
+      "conditions": {
+        "item": {
+          "items": [
+            "nooktech:iron_electrode",
+            "nooktech:graphite_electrode",
+            "nooktech:diamond_electrode",
+            "nooktech:velarium_electrode"
+          ]
+        }
+      }
+    },
+    "power": {
+      "trigger": "nooktech:power_set",
+      "conditions": {
+        "step": {
+          "min": 1
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nookworks:diamond_sorter_gear"
+    },
+    "title": {
+      "translate": "advancements.nooktech.upgrades.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.upgrades.description"
+    }
+  },
+  "requirements": [
+    [
+      "gear",
+      "electrode",
+      "power"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

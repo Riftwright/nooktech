@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "auto_crafter"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IKI",
+    "IXI",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "K": "minecraft:crafter",
+    "X": "nooktech:reinforced_machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:auto_crafter",
+    "count": 1
+  }
+}

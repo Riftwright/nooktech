@@ -1,0 +1,6 @@
+{
+  "parent": "nooktech:block/packed_storage_barrel",
+  "textures": {
+    "tag": "nooktech:block/packed_storage_barrel_tag_netherite"
+  }
+}

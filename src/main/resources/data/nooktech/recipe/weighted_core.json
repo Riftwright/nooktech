@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "heavy_hammer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:tempered_velarium_ingot",
+        "nookworks:machine_chassis",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HBH",
+    "BIB",
+    "HBH"
+  ],
+  "key": {
+    "H": "nooktech:hardened_steel",
+    "B": "nooktech:steel_block",
+    "I": "nookworks:tempered_velarium_ingot"
+  },
+  "result": {
+    "id": "nooktech:weighted_core",
+    "count": 1
+  }
+}

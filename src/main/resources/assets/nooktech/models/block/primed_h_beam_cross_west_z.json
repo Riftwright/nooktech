@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "nooktech:block/primed_h_beam_inner",
+    "web": "nooktech:block/primed_h_beam_web",
+    "bolt": "nooktech:block/primed_h_beam_end",
+    "particle": "nooktech:block/primed_h_beam"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        3.5,
+        4
+      ],
+      "to": [
+        3,
+        5.5,
+        6
+      ],
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bolt"
+        },
+        "south": {
+          "texture": "#bolt"
+        },
+        "east": {
+          "texture": "#bolt"
+        },
+        "west": {
+          "texture": "#bolt"
+        },
+        "up": {
+          "texture": "#bolt"
+        },
+        "down": {
+          "texture": "#bolt"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10.5,
+        4
+      ],
+      "to": [
+        3,
+        12.5,
+        6
+      ],
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bolt"
+        },
+        "south": {
+          "texture": "#bolt"
+        },
+        "east": {
+          "texture": "#bolt"
+        },
+        "west": {
+          "texture": "#bolt"
+        },
+        "up": {
+          "texture": "#bolt"
+        },
+        "down": {
+          "texture": "#bolt"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3.5,
+        10
+      ],
+      "to": [
+        3,
+        5.5,
+        12
+      ],
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bolt"
+        },
+        "south": {
+          "texture": "#bolt"
+        },
+        "east": {
+          "texture": "#bolt"
+        },
+        "west": {
+          "texture": "#bolt"
+        },
+        "up": {
+          "texture": "#bolt"
+        },
+        "down": {
+          "texture": "#bolt"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10.5,
+        10
+      ],
+      "to": [
+        3,
+        12.5,
+        12
+      ],
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bolt"
+        },
+        "south": {
+          "texture": "#bolt"
+        },
+        "east": {
+          "texture": "#bolt"
+        },
+        "west": {
+          "texture": "#bolt"
+        },
+        "up": {
+          "texture": "#bolt"
+        },
+        "down": {
+          "texture": "#bolt"
+        }
+      }
+    }
+  ]
+}

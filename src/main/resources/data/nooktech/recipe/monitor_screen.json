@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "monitor"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "WGW",
+    "NRN"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "G": "minecraft:glass_pane",
+    "N": "minecraft:iron_nugget",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:monitor_screen",
+    "count": 4
+  }
+}

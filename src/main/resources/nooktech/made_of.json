@@ -1,0 +1,363 @@
+{
+  "nooktech:arc_furnace": [
+    "nookworks:brass_ingot",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:armature": [
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:auto_brewer": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:auto_crafter": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:bale": [
+    "nookworks:baler",
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:battery": [
+    "nookworks:caustic_soda",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:zinc_ingot"
+  ],
+  "nooktech:bearing_races": [
+    "nookworks:machine_chassis",
+    "nookworks:salt"
+  ],
+  "nooktech:benzene_bottle": [
+    "nookworks:condenser",
+    "nookworks:copper_pipe",
+    "nookworks:distillation_column",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:benzene_bucket": [
+    "nookworks:condenser",
+    "nookworks:copper_pipe",
+    "nookworks:distillation_column",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:bevel_gearbox": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:block_breaker": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:block_placer": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:briquette": [
+    "nookworks:compressor",
+    "nookworks:crusher"
+  ],
+  "nooktech:catwalk": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:centrifuge": [
+    "nookworks:compressor",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:chunk_loader": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:clutch": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:coal_dust": [
+    "nookworks:crusher"
+  ],
+  "nooktech:coke_breeze": [
+    "nookworks:crusher"
+  ],
+  "nooktech:converter": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:copper_wire": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:creosote_oil_bottle": [
+    "nookworks:condenser",
+    "nookworks:copper_pipe",
+    "nookworks:distillation_column",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:creosote_oil_bucket": [
+    "nookworks:condenser",
+    "nookworks:copper_pipe",
+    "nookworks:distillation_column",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:desulfurizer": [
+    "nookworks:copper_pipe"
+  ],
+  "nooktech:diamond_electrode": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:dye_works": [
+    "nookworks:copper_pipe",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:electric_sifter": [
+    "nookworks:machine_chassis",
+    "nookworks:sifter"
+  ],
+  "nooktech:enchanter": [
+    "nookworks:experience_pipe",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:enchantment_extractor": [
+    "nookworks:experience_pipe",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:fine_glass": [
+    "nookworks:caustic_soda",
+    "nookworks:retort"
+  ],
+  "nooktech:fine_glass_pane": [
+    "nookworks:caustic_soda",
+    "nookworks:retort"
+  ],
+  "nooktech:fishing_machine": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:forged_rotor": [
+    "nookworks:compressor",
+    "nookworks:machine_chassis",
+    "nookworks:salt"
+  ],
+  "nooktech:gondola": [
+    "nookworks:machine_chassis",
+    "nookworks:salt"
+  ],
+  "nooktech:graphite": [
+    "nookworks:retort"
+  ],
+  "nooktech:graphite_electrode": [
+    "nookworks:brass_ingot",
+    "nookworks:retort"
+  ],
+  "nooktech:h_beam": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:hand_truck": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:hardened_steel": [
+    "nookworks:machine_chassis",
+    "nookworks:salt"
+  ],
+  "nooktech:heavy_hammer": [
+    "nookworks:machine_chassis",
+    "nookworks:reinforced_rod",
+    "nookworks:salt",
+    "nookworks:tempered_velarium_ingot"
+  ],
+  "nooktech:hobson_joint": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:iron_dust": [
+    "nookworks:crusher"
+  ],
+  "nooktech:iron_electrode": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:iron_pellets": [
+    "nookworks:compressor",
+    "nookworks:crusher"
+  ],
+  "nooktech:iron_wire": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:large_battery": [
+    "nookworks:caustic_soda",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:zinc_ingot"
+  ],
+  "nooktech:large_experience_tank": [
+    "nookworks:experience_tank",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:large_quarry": [
+    "nookworks:machine_chassis",
+    "nookworks:salt",
+    "nookworks:tempered_velarium_ingot"
+  ],
+  "nooktech:lime_kiln": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:limestone_lump": [
+    "nookworks:compressor"
+  ],
+  "nooktech:loading_arm": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:magnetic_tape": [
+    "nookworks:crusher"
+  ],
+  "nooktech:mob_data_bank": [
+    "nookworks:crusher",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:packed_storage_barrel": [
+    "nookworks:iron_storage_barrel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:packing_wrap": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:pitch": [
+    "nookworks:condenser",
+    "nookworks:copper_pipe",
+    "nookworks:distillation_column",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:power_meter": [
+    "nookworks:brass_ingot",
+    "nookworks:energy_cable"
+  ],
+  "nooktech:powered_loom": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:powered_smithing_table": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:precision_bearing": [
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:precision_splitter_tunnel": [
+    "nookworks:hub_stone",
+    "nookworks:item_sorter"
+  ],
+  "nooktech:primed_h_beam": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:pumpkin_carver": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:quarry": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:quicklime": [
+    "nookworks:compressor",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:red_hot_steel_ingot": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:reinforced_machine_chassis": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:reversing_gear": [
+    "nookworks:brass_ingot"
+  ],
+  "nooktech:ropeway_pier": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:ropeway_station": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:ropeway_tower": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:short_range_magnet_chest": [
+    "nookworks:magnet_chest"
+  ],
+  "nooktech:sinter": [
+    "nookworks:crusher",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:sinter_machine": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:slag_powder": [
+    "nookworks:crusher"
+  ],
+  "nooktech:solar_trough": [
+    "nookworks:machine_chassis",
+    "nookworks:motor"
+  ],
+  "nooktech:sorting_tunnel": [
+    "nookworks:item_sorter"
+  ],
+  "nooktech:splitter_tunnel": [
+    "nookworks:item_sorter"
+  ],
+  "nooktech:steel_balls": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_block": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_ingot": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_ladder": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_nugget": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_stairs": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:steel_wire": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:storage_terminal": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:tape_deck": [
+    "nookworks:crusher",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:tar_still": [
+    "nookworks:copper_pipe",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:tempered_velarium_block": [
+    "nookworks:tempered_velarium_ingot"
+  ],
+  "nooktech:velarium_dust": [
+    "nookworks:compressor",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
+  "nooktech:velarium_electrode": [
+    "nookworks:brass_ingot",
+    "nookworks:velarium_ingot"
+  ],
+  "nooktech:weighted_core": [
+    "nookworks:machine_chassis",
+    "nookworks:salt",
+    "nookworks:tempered_velarium_ingot"
+  ],
+  "nooktech:wire_drawer": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:woodcutter": [
+    "nookworks:machine_chassis"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "axis=x,powered=false": {
+      "model": "nooktech:block/clutch",
+      "y": 90
+    },
+    "axis=x,powered=true": {
+      "model": "nooktech:block/clutch_apart",
+      "y": 90
+    },
+    "axis=y,powered=false": {
+      "model": "nooktech:block/clutch",
+      "x": 90
+    },
+    "axis=y,powered=true": {
+      "model": "nooktech:block/clutch_apart",
+      "x": 90
+    },
+    "axis=z,powered=false": {
+      "model": "nooktech:block/clutch"
+    },
+    "axis=z,powered=true": {
+      "model": "nooktech:block/clutch_apart"
+    }
+  }
+}

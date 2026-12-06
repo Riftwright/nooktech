@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "ropeway"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SLS",
+    "BHB",
+    "SLS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "L": "nooktech:steel_ladder",
+    "B": "minecraft:iron_bars",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "nooktech:ropeway_pier",
+    "count": 2
+  }
+}

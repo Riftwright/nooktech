@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "packing"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "storage"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KSK",
+    "KKK",
+    "KSK"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "K": "minecraft:paper"
+  },
+  "result": {
+    "id": "nooktech:packing_wrap",
+    "count": 1
+  }
+}

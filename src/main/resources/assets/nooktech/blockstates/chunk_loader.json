@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_glow"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_glow",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_glow",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_core_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_glow",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/chunk_loader_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

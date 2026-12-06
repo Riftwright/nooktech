@@ -1,0 +1,175 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "feed": "back|south"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "feed": "back|west"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "feed": "back|north"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "feed": "back|east"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "feed": "back|down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "feed": "back|up"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_back",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "feed": "north",
+        "facing": "east|west|up|down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side"
+      }
+    },
+    {
+      "when": {
+        "feed": "east",
+        "facing": "north|south|up|down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "feed": "south",
+        "facing": "east|west|up|down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "feed": "west",
+        "facing": "north|south|up|down"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "feed": "up",
+        "facing": "north|east|south|west"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "feed": "down",
+        "facing": "north|east|south|west"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_outlet_side",
+        "x": 90
+      }
+    }
+  ]
+}

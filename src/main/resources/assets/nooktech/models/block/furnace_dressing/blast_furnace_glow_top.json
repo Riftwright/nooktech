@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      3.25,
+      1
+    ]
+  },
+  "elements": [
+    {
+      "name": "charge burning",
+      "from": [
+        2,
+        8,
+        2
+      ],
+      "to": [
+        14,
+        8.05,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#charge_lit",
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

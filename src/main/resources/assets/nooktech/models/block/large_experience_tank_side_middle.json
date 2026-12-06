@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "nooktech:block/large_experience_tank_side_middle",
+    "north": "nooktech:block/large_experience_tank_side_middle",
+    "south": "nooktech:block/large_experience_tank_side_middle",
+    "east": "nooktech:block/large_experience_tank_side_middle",
+    "west": "nooktech:block/large_experience_tank_side_middle",
+    "up": "nooktech:block/large_experience_tank_end",
+    "down": "nooktech:block/large_experience_tank_end"
+  }
+}

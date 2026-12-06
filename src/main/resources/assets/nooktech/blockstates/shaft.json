@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "nooktech:block/shaft",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "nooktech:block/shaft",
+      "x": 90
+    },
+    "axis=z": {
+      "model": "nooktech:block/shaft"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nooktech:item/benzene_bottle_fill",
+    "layer1": "minecraft:item/glass_bottle"
+  }
+}

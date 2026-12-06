@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "liquid_experience"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:experience_tank",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "STS",
+    "SGS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "G": "#c:glass_blocks",
+    "T": "nookworks:experience_tank"
+  },
+  "result": {
+    "id": "nooktech:large_experience_tank",
+    "count": 1
+  }
+}

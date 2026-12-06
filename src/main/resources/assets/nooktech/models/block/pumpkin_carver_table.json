@@ -1,0 +1,135 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "table": "nooktech:block/pumpkin_carver_table",
+    "particle": "nooktech:block/pumpkin_carver_table"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        10.5,
+        4.5
+      ],
+      "to": [
+        11,
+        11,
+        11.5
+      ],
+      "name": "turntable",
+      "faces": {
+        "north": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            6,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            7.0,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            6,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            7.0,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#table"
+        },
+        "down": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            1,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        10.5,
+        5
+      ],
+      "to": [
+        11.5,
+        11,
+        11
+      ],
+      "name": "turntable",
+      "faces": {
+        "north": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            7.0,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            6,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            7.0,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            6,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#table"
+        },
+        "down": {
+          "texture": "#table",
+          "uv": [
+            0,
+            14,
+            1,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

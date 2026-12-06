@@ -1,0 +1,135 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "nooktech:block/storage_cable_plug",
+    "side": "nooktech:block/stock_sensor_side",
+    "front": "nooktech:block/stock_sensor_front",
+    "particle": "nooktech:block/stock_sensor_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        5
+      ],
+      "to": [
+        13,
+        13,
+        6
+      ],
+      "name": "plate",
+      "faces": {
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            14,
+            13,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        6
+      ],
+      "to": [
+        13,
+        13,
+        11
+      ],
+      "name": "box",
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            10,
+            1,
+            15,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            15,
+            1,
+            10,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            10,
+            1,
+            15,
+            11
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            10,
+            1,
+            15,
+            11
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

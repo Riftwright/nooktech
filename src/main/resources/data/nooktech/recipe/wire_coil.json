@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "wiring"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "nooktech:copper_wire",
+    "nooktech:copper_wire",
+    "nooktech:copper_wire",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "nooktech:wire_coil",
+    "count": 1
+  }
+}

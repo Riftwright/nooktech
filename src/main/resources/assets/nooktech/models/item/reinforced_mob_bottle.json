@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nookworks:item/mob_bottle",
+    "layer1": "nooktech:item/reinforced_mob_bottle_bands"
+  }
+}

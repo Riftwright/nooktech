@@ -1,0 +1,120 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_side"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_side_lower"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_side_upper"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_side_middle"
+      }
+    },
+    {
+      "when": {
+        "level": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_1"
+      }
+    },
+    {
+      "when": {
+        "level": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_2"
+      }
+    },
+    {
+      "when": {
+        "level": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_3"
+      }
+    },
+    {
+      "when": {
+        "level": "4"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_4"
+      }
+    },
+    {
+      "when": {
+        "level": "5"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_5"
+      }
+    },
+    {
+      "when": {
+        "level": "6"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_6"
+      }
+    },
+    {
+      "when": {
+        "level": "7"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_7"
+      }
+    },
+    {
+      "when": {
+        "level": "8"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_8"
+      }
+    },
+    {
+      "when": {
+        "level": "9"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_9"
+      }
+    },
+    {
+      "when": {
+        "level": "10"
+      },
+      "apply": {
+        "model": "nooktech:block/large_experience_tank_gauge_10"
+      }
+    }
+  ]
+}

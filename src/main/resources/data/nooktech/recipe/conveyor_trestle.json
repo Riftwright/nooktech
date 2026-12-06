@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S S",
+    "SBS",
+    "S S"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "nooktech:conveyor_trestle",
+    "count": 8
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "enchantment_extractor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "liquid_experience"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:experience_pipe",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "PXP",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:grindstone",
+    "P": "nookworks:experience_pipe",
+    "X": "nooktech:reinforced_machine_chassis",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:enchantment_extractor",
+    "count": 1
+  }
+}

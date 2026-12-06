@@ -1,0 +1,63 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "nookworks:available",
+        "items": [
+          "nookworks:fine_paper"
+        ]
+      }
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nooktech:part",
+            "part": "coal_tar"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nookworks:available",
+            "items": [
+              "nookworks:condenser",
+              "nookworks:copper_pipe",
+              "nookworks:distillation_column",
+              "nookworks:machine_chassis"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FDF",
+    "DPD",
+    "FDF"
+  ],
+  "key": {
+    "F": "minecraft:paper",
+    "D": "nooktech:iron_dust",
+    "P": "minecraft:slime_ball"
+  },
+  "result": {
+    "id": "nooktech:magnetic_tape",
+    "count": 4
+  }
+}

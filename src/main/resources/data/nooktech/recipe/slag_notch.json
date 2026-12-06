@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "B": "minecraft:nether_bricks"
+  },
+  "result": {
+    "id": "nooktech:slag_notch",
+    "count": 1
+  }
+}

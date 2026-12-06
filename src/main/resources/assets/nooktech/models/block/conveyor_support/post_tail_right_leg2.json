@@ -1,0 +1,72 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rod": "nookworks:block/black_iron",
+    "particle": "nooktech:block/conveyor_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        14,
+        -2,
+        14
+      ],
+      "to": [
+        16,
+        6,
+        16
+      ],
+      "name": "post",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            0,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

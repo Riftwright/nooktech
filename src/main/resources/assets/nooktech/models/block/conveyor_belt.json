@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt",
+    "drum": "nooktech:block/conveyor_drum",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        4
+      ],
+      "to": [
+        2,
+        12,
+        12
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            4,
+            10,
+            12,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4,
+            10,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        12
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4,
+            10,
+            12,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            4,
+            10,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        6,
+        1
+      ],
+      "to": [
+        14,
+        10,
+        15
+      ],
+      "name": "belt",
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            1,
+            14,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            4,
+            14,
+            0
+          ]
+        },
+        "south": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            0,
+            14,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

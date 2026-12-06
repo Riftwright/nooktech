@@ -1,0 +1,133 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "crystal": "nooktech:block/chunk_loader_crystal_lit",
+    "particle": "nooktech:block/chunk_loader_crystal_lit",
+    "plate": "nooktech:block/chunk_loader_plate"
+  },
+  "elements": [
+    {
+      "from": [
+        6.6,
+        12,
+        6.6
+      ],
+      "to": [
+        9.4,
+        15,
+        9.4
+      ],
+      "name": "crystal",
+      "rotation": {
+        "origin": [
+          8,
+          13.5,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            4,
+            0,
+            7,
+            3
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up"
+    },
+    {
+      "from": [
+        6,
+        11.05,
+        3
+      ],
+      "to": [
+        10,
+        11.05,
+        5
+      ],
+      "name": "kept chunk",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            4,
+            1,
+            8,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        11.05,
+        6
+      ],
+      "to": [
+        13,
+        11.05,
+        10
+      ],
+      "name": "kept chunk",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            9,
+            4,
+            11,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

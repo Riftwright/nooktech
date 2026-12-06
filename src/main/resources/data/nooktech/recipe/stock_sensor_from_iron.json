@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "storage"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nooktech:part",
+            "part": "steelworks"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nookworks:available",
+            "items": [
+              "nookworks:machine_chassis"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "NQN",
+    "NEN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "Q": "minecraft:comparator",
+    "E": "nooktech:storage_cable"
+  },
+  "result": {
+    "id": "nooktech:stock_sensor",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "nooktech:soul_soil_finds",
+  "condition": {
+    "type": "minecraft:any_of",
+    "terms": [
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "nookworks:sifting/minecraft/soul_soil"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "nookworks:sifting_fine/minecraft/soul_soil"
+      }
+    ]
+  },
+  "chance": 0.00045
+}

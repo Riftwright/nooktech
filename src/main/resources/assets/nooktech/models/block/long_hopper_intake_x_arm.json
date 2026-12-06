@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "nooktech:block/long_hopper_pipe",
+    "collar": "nooktech:block/long_hopper_collar",
+    "bore": "nooktech:block/long_hopper_bore",
+    "rim": "nooktech:block/long_hopper_intake_rim",
+    "top": "nooktech:block/long_hopper_intake_top",
+    "inside": "nooktech:block/long_hopper_intake_inside",
+    "body": "nooktech:block/long_hopper_intake_body",
+    "floor": "nooktech:block/long_hopper_intake_floor",
+    "particle": "nookworks:block/black_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        5
+      ],
+      "name": "barrel",
+      "faces": {
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            0,
+            11,
+            5
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            0,
+            11,
+            5
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            0,
+            11,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            0,
+            11,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4.05,
+        2.5
+      ],
+      "to": [
+        12,
+        11.4,
+        4.5
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            4.6,
+            12,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            4.6,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#collar",
+          "uv": [
+            4.6,
+            6,
+            12,
+            8.0
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#collar",
+          "uv": [
+            4.6,
+            6,
+            12,
+            8.0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ]
+        },
+        "down": {
+          "texture": "#collar",
+          "uv": [
+            4,
+            6,
+            12,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

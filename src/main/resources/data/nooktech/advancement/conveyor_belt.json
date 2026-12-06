@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:conveyor_belt"
+    },
+    "title": {
+      "translate": "advancements.nooktech.conveyor_belt.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.conveyor_belt.description"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

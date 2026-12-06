@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "monitor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KKK",
+    "WWW",
+    "KKK"
+  ],
+  "key": {
+    "K": "minecraft:dried_kelp",
+    "W": "nooktech:copper_wire"
+  },
+  "result": {
+    "id": "nooktech:audio_cable",
+    "count": 16
+  }
+}

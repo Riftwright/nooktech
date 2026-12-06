@@ -1,0 +1,113 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "nooktech:block/large_experience_tank_liquid",
+    "liquid": "nooktech:block/large_experience_tank_liquid"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        3,
+        -0.02
+      ],
+      "to": [
+        11,
+        4,
+        -0.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#liquid",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "cullface": "north"
+        }
+      },
+      "light_emission": 10,
+      "name": "liquid"
+    },
+    {
+      "from": [
+        5,
+        3,
+        16.02
+      ],
+      "to": [
+        11,
+        4,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#liquid",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "cullface": "south"
+        }
+      },
+      "light_emission": 10,
+      "name": "liquid"
+    },
+    {
+      "from": [
+        -0.02,
+        3,
+        5
+      ],
+      "to": [
+        -0.02,
+        4,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#liquid",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "cullface": "west"
+        }
+      },
+      "light_emission": 10,
+      "name": "liquid"
+    },
+    {
+      "from": [
+        16.02,
+        3,
+        5
+      ],
+      "to": [
+        16.02,
+        4,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#liquid",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "cullface": "east"
+        }
+      },
+      "light_emission": 10,
+      "name": "liquid"
+    }
+  ]
+}

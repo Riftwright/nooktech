@@ -1,0 +1,60 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "auger": "nooktech:block/quarry_auger",
+    "particle": "nooktech:block/quarry_auger"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        11,
+        6
+      ],
+      "to": [
+        10,
+        14,
+        10
+      ],
+      "name": "auger",
+      "faces": {
+        "north": {
+          "texture": "#auger",
+          "uv": [
+            0,
+            0,
+            4,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#auger",
+          "uv": [
+            4,
+            0,
+            8,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#auger",
+          "uv": [
+            8,
+            0,
+            12,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#auger",
+          "uv": [
+            12,
+            0,
+            16,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

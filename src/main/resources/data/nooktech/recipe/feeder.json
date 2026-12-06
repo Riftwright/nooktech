@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "feeder"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "H": "minecraft:hopper",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "nooktech:feeder",
+    "count": 1
+  }
+}

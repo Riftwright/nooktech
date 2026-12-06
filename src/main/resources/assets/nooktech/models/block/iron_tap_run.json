@@ -1,0 +1,63 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hole": "nooktech:block/iron_tap_hole_lit",
+    "molten": "minecraft:block/lava_still",
+    "particle": "minecraft:block/lava_still"
+  },
+  "elements": [
+    {
+      "name": "hole lit",
+      "from": [
+        6,
+        5,
+        17.01
+      ],
+      "to": [
+        10,
+        8,
+        17.01
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hole",
+          "uv": [
+            6,
+            8,
+            10,
+            11
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "name": "iron running",
+      "from": [
+        6,
+        5,
+        16.5
+      ],
+      "to": [
+        10,
+        5.6,
+        24
+      ],
+      "faces": {
+        "up": {
+          "texture": "#molten",
+          "uv": [
+            6,
+            0,
+            10,
+            7.5
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

@@ -1,0 +1,2143 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_stand"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_stand",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_stand",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "none",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "up",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "up",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_high_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "up",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "up",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_up_low_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "down",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "down",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_low_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "down",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_tail_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "down",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_slope_down_high_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "left",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_left_head_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "slope": "flat",
+        "corner": "right",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_corner_right_head_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stand": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_stand",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 270
+      }
+    }
+  ]
+}

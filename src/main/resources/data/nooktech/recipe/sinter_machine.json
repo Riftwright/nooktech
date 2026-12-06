@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "machine_chassis"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "CXC",
+    "CFC"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "R": "minecraft:iron_bars",
+    "X": "nookworks:machine_chassis",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "nooktech:sinter_machine",
+    "count": 1
+  }
+}

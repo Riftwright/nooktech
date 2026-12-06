@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "nooktech:block/tempered_velarium_block"
+  }
+}

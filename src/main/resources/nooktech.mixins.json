@@ -1,0 +1,40 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nooktech.mixin",
+  "plugin": "dev.nooktech.TecMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BoundTickingBlockEntityMixin",
+    "MachineTuningMixin",
+    "MachineBlockEntityMixin",
+    "MachineMenuMixin",
+    "ElectrolyticCellMixin",
+    "PrintingPressMenuMixin",
+    "BlockEntityMixin",
+    "JadeServerMixin",
+    "GeneratorMixin",
+    "DieselGeneratorMixin",
+    "CompressingMixin",
+    "CompressorMixin",
+    "StirringTankMixin",
+    "CopperPipeMixin",
+    "CopperTankMixin",
+    "MotorBlockEntityMixin",
+    "DriveWheelBlockEntityMixin",
+    "DriveMixin",
+    "MachineBlockEntityAccess",
+    "JobProgressAccess",
+    "BalerBlockMixin",
+    "PlanterTillMixin",
+    "PlanterPaceMixin",
+    "EntityPickMixin"
+  ],
+  "client": [
+    "client.MachineScreenMixin",
+    "client.PrintingPressScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

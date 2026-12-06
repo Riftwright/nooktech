@@ -1,0 +1,260 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bottle": "nooktech:block/auto_brewer_bottles",
+    "particle": "nooktech:block/auto_brewer_bottles"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        11,
+        3
+      ],
+      "to": [
+        6,
+        13,
+        6
+      ],
+      "name": "brew",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        3
+      ],
+      "to": [
+        6,
+        14,
+        6
+      ],
+      "name": "shoulder",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            5,
+            3,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        14,
+        4
+      ],
+      "to": [
+        5,
+        15,
+        5
+      ],
+      "name": "neck",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        15,
+        4
+      ],
+      "to": [
+        5,
+        16,
+        5
+      ],
+      "name": "cork",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4,
+        15.05
+      ],
+      "to": [
+        9,
+        6,
+        15.05
+      ],
+      "name": "front bottle brew",
+      "faces": {
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

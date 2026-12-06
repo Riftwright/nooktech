@@ -1,0 +1,259 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cyl": "nooktech:block/coke_pusher_cylinder",
+    "iron": "nookworks:block/black_iron",
+    "brass": "nookworks:block/brass_fitting",
+    "rod": "nooktech:block/hobson_rod",
+    "run": "nooktech:block/furnace_run",
+    "upright": "nooktech:block/furnace_upright",
+    "door": "nooktech:block/furnace_pusher_door",
+    "particle": "nookworks:block/black_iron"
+  },
+  "elements": [
+    {
+      "name": "ram head",
+      "from": [
+        1,
+        1,
+        15
+      ],
+      "to": [
+        15,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#door",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#door",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#door",
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#door",
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#door",
+          "uv": [
+            1,
+            0,
+            15,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#door",
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "ram beam",
+      "from": [
+        6,
+        6,
+        -13.5
+      ],
+      "to": [
+        10,
+        10,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            13.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            13.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            13.5,
+            16
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            15,
+            13.5,
+            16
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "ram beam",
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            12,
+            15,
+            16
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            15,
+            15,
+            16
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "crosshead",
+      "from": [
+        5,
+        5,
+        -14.5
+      ],
+      "to": [
+        11,
+        11,
+        -12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            7.5,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            7.5,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            5,
+            5,
+            11,
+            7.5
+          ]
+        }
+      }
+    }
+  ]
+}

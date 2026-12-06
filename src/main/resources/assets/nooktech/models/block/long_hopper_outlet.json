@@ -1,0 +1,212 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "nooktech:block/long_hopper_pipe",
+    "collar": "nooktech:block/long_hopper_collar",
+    "steel": "nooktech:block/long_hopper_spout",
+    "lip": "nooktech:block/long_hopper_outlet",
+    "mouth": "nooktech:block/long_hopper_outlet_flap",
+    "particle": "nooktech:block/long_hopper_fitting"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        7
+      ],
+      "to": [
+        12,
+        12,
+        10
+      ],
+      "name": "neck",
+      "faces": {
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            7,
+            15,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        2
+      ],
+      "to": [
+        13,
+        13,
+        7
+      ],
+      "name": "flare",
+      "faces": {
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            6,
+            6,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            10,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        0
+      ],
+      "to": [
+        14,
+        14,
+        2
+      ],
+      "name": "lip",
+      "faces": {
+        "south": {
+          "texture": "#lip",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            2,
+            12,
+            0
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            2,
+            12,
+            0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            2,
+            12,
+            0
+          ],
+          "rotation": 180
+        },
+        "down": {
+          "texture": "#lip",
+          "uv": [
+            0,
+            2,
+            12,
+            0
+          ]
+        },
+        "north": {
+          "texture": "#mouth",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

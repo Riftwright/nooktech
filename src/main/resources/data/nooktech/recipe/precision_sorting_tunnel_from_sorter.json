@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:precision_sorter"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " I ",
+    "ISI",
+    " B "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "nookworks:precision_sorter",
+    "B": "nooktech:conveyor_belt"
+  },
+  "result": {
+    "id": "nooktech:precision_sorting_tunnel",
+    "count": 1
+  }
+}

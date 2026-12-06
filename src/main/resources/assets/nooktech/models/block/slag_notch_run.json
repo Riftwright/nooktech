@@ -1,0 +1,63 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hole": "nooktech:block/slag_notch_hole_lit",
+    "molten": "minecraft:block/magma",
+    "particle": "minecraft:block/magma"
+  },
+  "elements": [
+    {
+      "name": "notch lit",
+      "from": [
+        7,
+        9,
+        17.01
+      ],
+      "to": [
+        9,
+        12,
+        17.01
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hole",
+          "uv": [
+            7,
+            5,
+            9,
+            8
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "name": "slag running",
+      "from": [
+        7,
+        7,
+        16.5
+      ],
+      "to": [
+        9,
+        7.5,
+        23
+      ],
+      "faces": {
+        "up": {
+          "texture": "#molten",
+          "uv": [
+            7,
+            0,
+            9,
+            6.5
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

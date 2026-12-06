@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "conveyor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:item_sorter"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CQC",
+    " T "
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "Q": "minecraft:comparator",
+    "T": "nooktech:sorting_tunnel"
+  },
+  "result": {
+    "id": "nooktech:splitter_tunnel",
+    "count": 1
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "wound": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_bare"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "wound": "copper",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "wound": "copper",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper_turning"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "wound": "iron",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "wound": "iron",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron_turning"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_arm_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "wound": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_bare",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "wound": "copper",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "wound": "copper",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper_turning",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "wound": "iron",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "wound": "iron",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron_turning",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_arm_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "wound": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_bare",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "wound": "copper",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "wound": "copper",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper_turning",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "wound": "iron",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "wound": "iron",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron_turning",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_arm_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "wound": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_bare",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "wound": "copper",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "wound": "copper",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_copper_turning",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "wound": "iron",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "wound": "iron",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_capstans_iron_turning",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_arm_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/wire_drawer_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

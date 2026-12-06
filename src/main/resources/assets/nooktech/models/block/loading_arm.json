@@ -1,0 +1,492 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rail": "nooktech:block/conveyor_rail",
+    "arm": "nooktech:block/loading_arm",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/conveyor_gearbox"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        8.5
+      ],
+      "to": [
+        12,
+        5,
+        16
+      ],
+      "name": "turret",
+      "faces": {
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            8,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            8,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            7.5,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            7.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            8,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            0,
+            8,
+            7.5
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        9.5
+      ],
+      "to": [
+        11,
+        6,
+        15
+      ],
+      "name": "turntable",
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1.5,
+            6,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1.5,
+            6,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1.5,
+            5.5,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            1.5,
+            5.5,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            5,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        6,
+        10.75
+      ],
+      "to": [
+        6.5,
+        12.5,
+        13.75
+      ],
+      "name": "yoke",
+      "faces": {
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            15,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            15,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        6,
+        10.75
+      ],
+      "to": [
+        10.5,
+        12.5,
+        13.75
+      ],
+      "name": "yoke",
+      "faces": {
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            15,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            15,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            12,
+            0,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        1
+      ],
+      "to": [
+        12,
+        4,
+        1.75
+      ],
+      "name": "funnel",
+      "faces": {
+        "north": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            8.75,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            8.75,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        5.75
+      ],
+      "to": [
+        12,
+        4,
+        6.5
+      ],
+      "name": "funnel",
+      "faces": {
+        "north": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            16,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            8.75,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            8.75,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        1.75
+      ],
+      "to": [
+        4.75,
+        4,
+        5.75
+      ],
+      "name": "funnel",
+      "faces": {
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            0.75
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        0,
+        1.75
+      ],
+      "to": [
+        12,
+        4,
+        5.75
+      ],
+      "name": "funnel",
+      "faces": {
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#arm",
+          "uv": [
+            8,
+            0,
+            12,
+            0.75
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        4.75,
+        0.5,
+        1.75
+      ],
+      "to": [
+        11.25,
+        1,
+        5.75
+      ],
+      "name": "mouth",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

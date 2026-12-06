@@ -1,0 +1,256 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "nooktech:block/woodcutter_side",
+    "dark": "nookworks:block/machine_bottom",
+    "fittings": "nooktech:block/woodcutter_fittings",
+    "particle": "nooktech:block/woodcutter_side"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        11,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        2
+      ],
+      "name": "hood back",
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            1,
+            5,
+            15,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        15
+      ],
+      "name": "hood side",
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "uv": [
+            1,
+            5,
+            15,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        11,
+        2
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "name": "hood side",
+      "faces": {
+        "east": {
+          "texture": "#side",
+          "uv": [
+            1,
+            5,
+            15,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        14,
+        14
+      ],
+      "to": [
+        14,
+        16,
+        15
+      ],
+      "name": "hood header",
+      "faces": {
+        "south": {
+          "texture": "#side",
+          "uv": [
+            2,
+            5,
+            14,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        15,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        5
+      ],
+      "name": "hood top",
+      "faces": {
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        15,
+        11
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "name": "hood top",
+      "faces": {
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#dark"
+        },
+        "north": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        15,
+        5
+      ],
+      "to": [
+        5,
+        16,
+        11
+      ],
+      "name": "hood top",
+      "faces": {
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            2,
+            0,
+            8,
+            3
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        5
+      ],
+      "to": [
+        14,
+        16,
+        11
+      ],
+      "name": "hood top",
+      "faces": {
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            2,
+            0,
+            8,
+            3
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        }
+      }
+    }
+  ]
+}

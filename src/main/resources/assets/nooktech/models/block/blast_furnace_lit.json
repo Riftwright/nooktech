@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "south": "nooktech:block/blast_furnace_front_lit",
+    "north": "minecraft:block/nether_bricks",
+    "east": "minecraft:block/nether_bricks",
+    "west": "minecraft:block/nether_bricks",
+    "up": "minecraft:block/nether_bricks",
+    "down": "minecraft:block/nether_bricks",
+    "particle": "minecraft:block/nether_bricks"
+  }
+}

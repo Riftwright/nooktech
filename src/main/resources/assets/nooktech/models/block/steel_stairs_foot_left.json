@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "deck": "nooktech:block/catwalk_deck",
+    "frame": "nooktech:block/catwalk_frame",
+    "rail": "nooktech:block/catwalk_rail",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/catwalk_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0,
+        14.5
+      ],
+      "to": [
+        1.5,
+        15.5,
+        16.0
+      ],
+      "name": "post",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            15.5,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            15.5,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            15.5,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            15.5,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            10,
+            1.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.25,
+        15.5,
+        14.25
+      ],
+      "to": [
+        1.75,
+        16,
+        16.25
+      ],
+      "name": "post cap",
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5,
+            2.0,
+            7.0
+          ]
+        }
+      }
+    }
+  ]
+}

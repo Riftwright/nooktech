@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "nooktech:part",
+          "part": "zipline"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "ropeway"
+        }
+      ]
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "SSS",
+    "WWW"
+  ],
+  "key": {
+    "W": "nooktech:iron_wire",
+    "S": "#c:strings"
+  },
+  "result": {
+    "id": "nooktech:zipline_cable",
+    "count": 2
+  }
+}

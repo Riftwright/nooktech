@@ -1,0 +1,72 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rod": "nookworks:block/black_iron",
+    "particle": "nooktech:block/conveyor_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        0.25,
+        -4,
+        7
+      ],
+      "to": [
+        1.75,
+        6,
+        9
+      ],
+      "name": "leg",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

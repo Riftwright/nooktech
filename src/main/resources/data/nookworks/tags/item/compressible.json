@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cobblestone",
+    "nookworks:nether_grit",
+    "nookworks:end_gravel",
+    "nooktech:limestone_powder",
+    "nooktech:iron_dust",
+    "nooktech:coal_dust",
+    "nooktech:graphite",
+    "nooktech:hardened_steel",
+    "nooktech:steel_nugget",
+    "nooktech:steel_ingot",
+    "nookworks:tempered_velarium_ingot"
+  ]
+}

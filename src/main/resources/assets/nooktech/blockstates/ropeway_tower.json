@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "top=false": {
+      "model": "nooktech:block/ropeway_tower"
+    },
+    "top=true": {
+      "model": "nooktech:block/ropeway_tower_top"
+    }
+  }
+}

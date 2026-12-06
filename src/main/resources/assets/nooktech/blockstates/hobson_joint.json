@@ -1,0 +1,205 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "input": "north|east|south|west|up",
+        "output": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_base"
+      }
+    },
+    {
+      "when": {
+        "input": "north",
+        "output": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing"
+      }
+    },
+    {
+      "when": {
+        "input": "north",
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low"
+      }
+    },
+    {
+      "when": {
+        "input": "east",
+        "output": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "input": "east",
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "input": "south",
+        "output": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "input": "south",
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "input": "west",
+        "output": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "input": "west",
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "input": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_collar",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_collar",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "output": "north",
+        "input": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing"
+      }
+    },
+    {
+      "when": {
+        "output": "north",
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low"
+      }
+    },
+    {
+      "when": {
+        "output": "east",
+        "input": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "output": "east",
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "output": "south",
+        "input": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "output": "south",
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "output": "west",
+        "input": "north|east|south|west|up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "output": "west",
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_bearing_low",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "output": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_collar",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/hobson_joint_collar",
+        "x": 90
+      }
+    }
+  ]
+}

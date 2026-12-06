@@ -1,0 +1,461 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "nooktech:block/gondola_bucket",
+    "inside": "nooktech:block/gondola_bucket_inside",
+    "floor": "nooktech:block/gondola_bucket_floor",
+    "dark": "nookworks:block/black_iron",
+    "steel": "nookworks:block/galvanized_steel",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/gondola_bucket"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        11,
+        3
+      ],
+      "name": "wall",
+      "faces": {
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#inside",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        14,
+        11,
+        14
+      ],
+      "name": "wall",
+      "faces": {
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "north": {
+          "texture": "#inside",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        3,
+        11,
+        13
+      ],
+      "name": "wall",
+      "faces": {
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#inside",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        11,
+        13
+      ],
+      "name": "wall",
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#inside",
+          "uv": [
+            2,
+            0,
+            14,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            15,
+            14,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            0,
+            1,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        1,
+        13
+      ],
+      "name": "floor",
+      "faces": {
+        "up": {
+          "texture": "#floor",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        10,
+        1.5
+      ],
+      "to": [
+        14.5,
+        11,
+        2
+      ],
+      "name": "rim",
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        10,
+        14
+      ],
+      "to": [
+        14.5,
+        11,
+        14.5
+      ],
+      "name": "rim",
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            13,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

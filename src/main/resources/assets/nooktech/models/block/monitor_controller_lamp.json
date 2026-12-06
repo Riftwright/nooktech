@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lamp": "nookworks:block/machine_lamp",
+    "particle": "nooktech:block/monitor_controller_side"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        17,
+        11.95
+      ],
+      "to": [
+        4,
+        18,
+        11.95
+      ],
+      "name": "lamp",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "texture": "#lamp",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

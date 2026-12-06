@@ -1,0 +1,93 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "deck": "nooktech:block/catwalk_deck",
+    "frame": "nooktech:block/catwalk_frame",
+    "rail": "nooktech:block/catwalk_rail",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/catwalk_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0.25,
+        7.7322,
+        -3.3137
+      ],
+      "to": [
+        1,
+        11.2678,
+        19.3137
+      ],
+      "name": "stringer",
+      "rotation": {
+        "origin": [
+          0.625,
+          9.5,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            0,
+            16.0,
+            3.54
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            1,
+            16.0,
+            4.54
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            0.75,
+            1
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            14,
+            0.75,
+            15
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            1,
+            0.75,
+            4.54
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            1,
+            0.75,
+            4.54
+          ]
+        }
+      }
+    }
+  ]
+}

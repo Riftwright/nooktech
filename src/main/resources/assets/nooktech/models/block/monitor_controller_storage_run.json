@@ -1,0 +1,99 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "run": "nooktech:block/storage_cable",
+    "plug": "nooktech:block/storage_cable_plug",
+    "particle": "nooktech:block/storage_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        3.5
+      ],
+      "name": "run",
+      "faces": {
+        "east": {
+          "texture": "#run"
+        },
+        "west": {
+          "texture": "#run"
+        },
+        "up": {
+          "texture": "#run"
+        },
+        "down": {
+          "texture": "#run"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5.5,
+        3.5
+      ],
+      "to": [
+        10.5,
+        10.5,
+        5
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#plug",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "east": {
+          "texture": "#plug",
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            1.5
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#plug",
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            1.5
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#plug",
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#plug",
+          "uv": [
+            5.5,
+            0,
+            10.5,
+            1.5
+          ]
+        }
+      }
+    }
+  ]
+}

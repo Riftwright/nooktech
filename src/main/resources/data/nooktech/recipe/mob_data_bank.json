@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "mob_data_bank"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "monitor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TST",
+    "BXB",
+    "THT"
+  ],
+  "key": {
+    "T": "nooktech:magnetic_tape",
+    "S": "nooktech:monitor_screen",
+    "B": "nooktech:precision_bearing",
+    "X": "nooktech:reinforced_machine_chassis",
+    "H": "nooktech:armature"
+  },
+  "result": {
+    "id": "nooktech:mob_data_bank",
+    "count": 1
+  }
+}

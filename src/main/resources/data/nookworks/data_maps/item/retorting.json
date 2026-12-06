@@ -1,0 +1,87 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:coal_block": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:or",
+          "values": [
+            {
+              "type": "nooktech:part",
+              "part": "batteries"
+            },
+            {
+              "type": "nooktech:part",
+              "part": "steelworks"
+            },
+            {
+              "type": "nooktech:part",
+              "part": "machine_upgrades"
+            }
+          ]
+        }
+      ],
+      "byproduct": "nooktech:graphite",
+      "count": 2,
+      "experience": 0.2
+    },
+    "nooktech:pitch": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "byproduct": "nooktech:graphite",
+      "count": 1,
+      "experience": 0.2
+    },
+    "nooktech:creosote_oil_bucket": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "byproduct": "minecraft:black_dye",
+      "count": 8,
+      "remainder": "minecraft:bucket",
+      "experience": 0.2
+    },
+    "nooktech:creosote_oil_bottle": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "byproduct": "minecraft:black_dye",
+      "count": 2,
+      "remainder": "minecraft:glass_bottle",
+      "experience": 0.05
+    },
+    "minecraft:quartz": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "fine_glass"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "nookworks:feature",
+          "feature": "electrolytic_cell"
+        }
+      ],
+      "byproduct": "nooktech:fine_glass",
+      "count": 2,
+      "reagents": [
+        "nookworks:caustic_soda",
+        "nooktech:limestone_powder"
+      ],
+      "experience": 0.3
+    }
+  }
+}

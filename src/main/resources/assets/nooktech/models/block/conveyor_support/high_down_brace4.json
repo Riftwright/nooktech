@@ -1,0 +1,63 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rod": "nookworks:block/black_iron",
+    "particle": "nooktech:block/conveyor_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        1.75,
+        -3,
+        14.25
+      ],
+      "to": [
+        14.25,
+        -2,
+        15.25
+      ],
+      "name": "brace",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            2,
+            10,
+            14,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            2,
+            10,
+            14,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

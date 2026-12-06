@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "beam": "nooktech:block/primed_h_beam",
+    "inner": "nooktech:block/primed_h_beam_inner",
+    "web": "nooktech:block/primed_h_beam_web",
+    "end": "nooktech:block/primed_h_beam_end",
+    "particle": "nooktech:block/primed_h_beam"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        14
+      ],
+      "name": "flange",
+      "faces": {
+        "west": {
+          "texture": "#beam",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#inner",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#beam",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#beam",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "cullface": "up",
+          "uv": [
+            2,
+            0,
+            14,
+            2
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#end",
+          "cullface": "down",
+          "uv": [
+            2,
+            0,
+            14,
+            2
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "name": "flange",
+      "faces": {
+        "east": {
+          "texture": "#beam",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#inner",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#beam",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#beam",
+          "uv": [
+            3,
+            0,
+            5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "cullface": "up",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#end",
+          "cullface": "down",
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        16,
+        9
+      ],
+      "name": "web",
+      "faces": {
+        "north": {
+          "texture": "#web",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#web",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "cullface": "up",
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#end",
+          "cullface": "down",
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}

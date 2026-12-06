@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lamp": "nookworks:block/machine_lamp",
+    "particle": "nooktech:block/block_breaker_front"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        0.9499999999999993,
+        2
+      ],
+      "to": [
+        13,
+        0.9499999999999993,
+        3
+      ],
+      "name": "lamp",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "down": {
+          "texture": "#lamp",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

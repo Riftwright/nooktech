@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nooktech:part",
+            "part": "wire_drawer"
+          }
+        },
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "nookworks:available",
+            "items": [
+              "nookworks:drive_wheel",
+              "nookworks:machine_chassis"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "CHC",
+    "CBC"
+  ],
+  "key": {
+    "C": "#c:ingots/copper",
+    "B": "nooktech:precision_bearing",
+    "H": "nooktech:hardened_steel"
+  },
+  "result": {
+    "id": "nooktech:armature",
+    "count": 1
+  }
+}

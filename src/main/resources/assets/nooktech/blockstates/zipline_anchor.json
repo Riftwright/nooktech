@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "nooktech:block/zipline_anchor_foot"
+    },
+    "part=1": {
+      "model": "nooktech:block/zipline_anchor_post"
+    },
+    "part=2": {
+      "model": "nooktech:block/zipline_anchor_top"
+    }
+  }
+}

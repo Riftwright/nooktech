@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox"
+      }
+    },
+    {
+      "when": {
+        "input": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar"
+      }
+    },
+    {
+      "when": {
+        "input": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "input": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "input": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "input": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "input": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "output": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar"
+      }
+    },
+    {
+      "when": {
+        "output": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "output": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "output": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "output": "up"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "output": "down"
+      },
+      "apply": {
+        "model": "nooktech:block/bevel_gearbox_collar",
+        "x": 90
+      }
+    }
+  ]
+}

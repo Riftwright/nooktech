@@ -1,0 +1,1827 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "charge": "0",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "0",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "0",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "0",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "0",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "0",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "0",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "0",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "5",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "5",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_lower_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "6",
+        "half": "lower"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_lower_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_upper_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "6",
+        "half": "upper"
+      },
+      "apply": {
+        "model": "nooktech:block/large_battery_glow_upper_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "north",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "east",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "south",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "facing": "west",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "bottom_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "bottom_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "bottom_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "back_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "back_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "back_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "left_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "left_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "left_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "north",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "east",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "south",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "right_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "right_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "facing": "west",
+        "right_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "top_face": "input"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_input",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "top_face": "output"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_output",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "top_face": "off"
+      },
+      "apply": {
+        "model": "nooktech:block/battery_terminal_off",
+        "x": 270
+      }
+    }
+  ]
+}

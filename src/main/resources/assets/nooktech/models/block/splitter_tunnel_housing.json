@@ -1,0 +1,404 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "frame": "nooktech:block/splitter_tunnel_frame",
+    "roof": "nooktech:block/splitter_tunnel_roof",
+    "particle": "nooktech:block/splitter_tunnel_roof"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        4
+      ],
+      "to": [
+        2,
+        21,
+        5.5
+      ],
+      "name": "pillar",
+      "faces": {
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            14,
+            2,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        10.5
+      ],
+      "to": [
+        2,
+        21,
+        12
+      ],
+      "name": "pillar",
+      "faces": {
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            14,
+            2,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        5.5
+      ],
+      "to": [
+        2,
+        10,
+        10.5
+      ],
+      "name": "sill",
+      "faces": {
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            1,
+            6,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            6,
+            9.0,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            8,
+            1,
+            10,
+            6.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        4
+      ],
+      "to": [
+        16,
+        21,
+        5.5
+      ],
+      "name": "pillar",
+      "faces": {
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            14,
+            2,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        10.5
+      ],
+      "to": [
+        16,
+        21,
+        12
+      ],
+      "name": "pillar",
+      "faces": {
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            2,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            0,
+            1.5,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            14,
+            2,
+            15.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        5.5
+      ],
+      "to": [
+        16,
+        10,
+        10.5
+      ],
+      "name": "sill",
+      "faces": {
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            1,
+            6,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            6,
+            9.0,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            8,
+            1,
+            10,
+            6.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        21,
+        4
+      ],
+      "to": [
+        16,
+        22,
+        12
+      ],
+      "name": "roof",
+      "faces": {
+        "up": {
+          "texture": "#roof",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            2,
+            12,
+            14
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#roof",
+          "uv": [
+            0,
+            3,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#roof",
+          "uv": [
+            0,
+            3,
+            16,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#roof",
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#roof",
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

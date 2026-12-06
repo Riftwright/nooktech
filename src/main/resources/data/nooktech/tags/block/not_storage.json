@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "nookworks:trash_can",
+      "required": false
+    },
+    {
+      "id": "trashcans:item_trash_can",
+      "required": false
+    },
+    {
+      "id": "trashcans:ultimate_trash_can",
+      "required": false
+    },
+    {
+      "id": "trashcans:liquid_trash_can",
+      "required": false
+    },
+    {
+      "id": "trashcans:energy_trash_can",
+      "required": false
+    },
+    {
+      "id": "extrautils2:trashcan",
+      "required": false
+    },
+    {
+      "id": "extrautils2:trashcanfluid",
+      "required": false
+    },
+    {
+      "id": "extrautils2:trashcanenergy",
+      "required": false
+    }
+  ]
+}

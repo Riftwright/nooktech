@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "nooktech:block/bale_side",
+    "end": "nooktech:block/bale_top",
+    "particle": "nooktech:block/bale_side"
+  }
+}

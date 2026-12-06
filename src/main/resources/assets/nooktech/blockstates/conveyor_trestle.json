@@ -1,0 +1,40 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_trestle"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "foot": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_trestle_foot"
+      }
+    },
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_trestle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "foot": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_trestle_foot",
+        "y": 90
+      }
+    }
+  ]
+}

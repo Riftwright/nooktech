@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "nooktech:block/long_hopper_pipe",
+    "collar": "nooktech:block/long_hopper_collar",
+    "bore": "nooktech:block/long_hopper_bore",
+    "rim": "nooktech:block/long_hopper_intake_rim",
+    "top": "nooktech:block/long_hopper_intake_top",
+    "inside": "nooktech:block/long_hopper_intake_inside",
+    "body": "nooktech:block/long_hopper_intake_body",
+    "floor": "nooktech:block/long_hopper_intake_floor",
+    "particle": "nookworks:block/black_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        9,
+        11
+      ],
+      "name": "barrel",
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            7,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            7,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            7,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            7,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

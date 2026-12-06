@@ -1,0 +1,331 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rod": "nookworks:block/black_iron",
+    "particle": "nooktech:block/conveyor_rail"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        -0.25
+      ],
+      "to": [
+        0.5,
+        20,
+        2.75
+      ],
+      "name": "wall plate",
+      "faces": {
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            3,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            3,
+            6
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            0.5,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            0.5,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            0.5,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            0.5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        19,
+        0.5
+      ],
+      "to": [
+        6.5,
+        20,
+        2.0
+      ],
+      "name": "arm",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        14,
+        0.75
+      ],
+      "to": [
+        6.864,
+        15,
+        1.75
+      ],
+      "name": "strut",
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.3639610306789285,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.3639610306789285,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.3639610306789285,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            6.3639610306789285,
+            1
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          0.5,
+          14.5,
+          1.25
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        0.5,
+        15,
+        0.75
+      ],
+      "to": [
+        0.75,
+        16,
+        1.75
+      ],
+      "name": "bolt",
+      "faces": {
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        17,
+        0.75
+      ],
+      "to": [
+        0.75,
+        18,
+        1.75
+      ],
+      "name": "bolt",
+      "faces": {
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ]
+        }
+      }
+    }
+  ]
+}

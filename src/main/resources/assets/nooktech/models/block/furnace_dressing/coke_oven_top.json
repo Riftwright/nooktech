@@ -1,0 +1,703 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      0.6875,
+      3.1875,
+      1
+    ]
+  },
+  "elements": [
+    {
+      "name": "tie rod",
+      "from": [
+        2.5,
+        -2.5,
+        -16
+      ],
+      "to": [
+        3.5,
+        -1.5,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tie rod",
+      "from": [
+        2.5,
+        -2.5,
+        0
+      ],
+      "to": [
+        3.5,
+        -1.5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tie rod",
+      "from": [
+        2.5,
+        -2.5,
+        16
+      ],
+      "to": [
+        3.5,
+        -1.5,
+        32
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tie rod",
+      "from": [
+        22.5,
+        -2.5,
+        -16
+      ],
+      "to": [
+        23.5,
+        -1.5,
+        0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tie rod",
+      "from": [
+        22.5,
+        -2.5,
+        0
+      ],
+      "to": [
+        23.5,
+        -1.5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tie rod",
+      "from": [
+        22.5,
+        -2.5,
+        16
+      ],
+      "to": [
+        23.5,
+        -1.5,
+        32
+      ],
+      "faces": {
+        "east": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            9,
+            16,
+            10
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "charging lid",
+      "from": [
+        8,
+        -3,
+        3
+      ],
+      "to": [
+        18,
+        -2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            6,
+            10,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "standpipe foot",
+      "from": [
+        -6,
+        -3,
+        -11
+      ],
+      "to": [
+        0,
+        -2,
+        -5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            6,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "standpipe",
+      "from": [
+        -5,
+        -2,
+        -10
+      ],
+      "to": [
+        -1,
+        13,
+        -6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            0,
+            16,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            0,
+            16,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            0,
+            16,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            0,
+            16,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "standpipe",
+      "from": [
+        -5,
+        13,
+        -10
+      ],
+      "to": [
+        -1,
+        15,
+        -6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "standpipe band",
+      "from": [
+        -5.5,
+        10,
+        -10.5
+      ],
+      "to": [
+        -0.5,
+        11,
+        -5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            5,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "standpipe head",
+      "from": [
+        -6,
+        15,
+        -11
+      ],
+      "to": [
+        0,
+        19,
+        -5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cast",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#cast",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#cast",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#cast",
+          "uv": [
+            0,
+            0,
+            6,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cast",
+          "uv": [
+            0,
+            0,
+            6,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

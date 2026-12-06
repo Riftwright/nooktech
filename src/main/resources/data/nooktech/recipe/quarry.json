@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "MXM",
+    "HRH"
+  ],
+  "key": {
+    "B": "nooktech:precision_bearing",
+    "P": "minecraft:diamond_pickaxe",
+    "M": "nooktech:armature",
+    "X": "nooktech:reinforced_machine_chassis",
+    "H": "nooktech:hardened_steel",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nooktech:quarry",
+    "count": 1
+  }
+}

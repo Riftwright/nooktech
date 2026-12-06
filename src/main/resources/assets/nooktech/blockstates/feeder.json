@@ -1,0 +1,156 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/feeder_feed_3",
+        "y": 270
+      }
+    }
+  ]
+}

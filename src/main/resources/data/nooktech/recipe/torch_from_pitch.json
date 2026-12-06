@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "S"
+  ],
+  "key": {
+    "P": "nooktech:pitch",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:torch",
+    "count": 6
+  }
+}

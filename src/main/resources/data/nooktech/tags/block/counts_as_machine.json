@@ -1,0 +1,27 @@
+{
+  "values": [
+    "minecraft:crafting_table",
+    "#minecraft:anvil",
+    "minecraft:stonecutter",
+    "minecraft:loom",
+    "minecraft:grindstone",
+    "minecraft:smithing_table",
+    "minecraft:cartography_table",
+    "minecraft:enchanting_table",
+    "minecraft:ender_chest",
+    "nooktech:packed_storage_barrel",
+    "nooktech:mob_data_bank",
+    {
+      "id": "nookworks:iron_workbench",
+      "required": false
+    },
+    {
+      "id": "nookworks:brass_workbench",
+      "required": false
+    },
+    {
+      "id": "nookworks:destination_panel",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,612 @@
+{
+  "textures": {
+    "particle": "nooktech:block/solar_trough_engine",
+    "steel": "nooktech:block/steel_block",
+    "engine": "nooktech:block/solar_trough_engine",
+    "dark": "nooktech:block/solar_trough_tube",
+    "mirror": "nooktech:block/solar_trough_mirror",
+    "back": "nooktech:block/solar_trough_back",
+    "tube": "nooktech:block/solar_trough_tube"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        0.7,
+        0
+      ],
+      "to": [
+        13.0,
+        1.3,
+        16
+      ],
+      "name": "mirror",
+      "faces": {
+        "up": {
+          "texture": "#mirror",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.696,
+        2.231,
+        0
+      ],
+      "to": [
+        20.696,
+        2.831,
+        16
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          16.696,
+          2.531,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "texture": "#mirror",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      },
+      "name": "mirror"
+    },
+    {
+      "from": [
+        19.366,
+        6.236,
+        0
+      ],
+      "to": [
+        26.366,
+        6.836,
+        16
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          22.866,
+          6.536,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "texture": "#mirror",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            7,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            7,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      },
+      "name": "mirror"
+    },
+    {
+      "from": [
+        -4.696,
+        2.231,
+        0
+      ],
+      "to": [
+        3.304,
+        2.831,
+        16
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          -0.696,
+          2.531,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "texture": "#mirror",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      },
+      "name": "mirror"
+    },
+    {
+      "from": [
+        -10.366,
+        6.236,
+        0
+      ],
+      "to": [
+        -3.366,
+        6.836,
+        16
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          -6.866,
+          6.536,
+          8
+        ]
+      },
+      "faces": {
+        "up": {
+          "texture": "#mirror",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            7,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            7,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#back",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      },
+      "name": "mirror"
+    },
+    {
+      "from": [
+        7,
+        9.3838070457033,
+        0
+      ],
+      "to": [
+        9,
+        11.3838070457033,
+        16
+      ],
+      "name": "receiver",
+      "faces": {
+        "up": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "north": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            7,
+            2,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#tube",
+          "uv": [
+            0,
+            7,
+            2,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.7,
+        1.3,
+        1
+      ],
+      "to": [
+        8.3,
+        9.3838070457033,
+        1.6
+      ],
+      "name": "strut",
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.7,
+        1.3,
+        14.4
+      ],
+      "to": [
+        8.3,
+        9.3838070457033,
+        15.0
+      ],
+      "name": "strut",
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            0,
+            8,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        -1.0,
+        0
+      ],
+      "to": [
+        9,
+        0.7,
+        16
+      ],
+      "name": "torque_tube",
+      "faces": {
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            6,
+            16,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "nooktech:block/ropeway_pier"
+    },
+    "facing=west": {
+      "model": "nooktech:block/ropeway_pier",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "nooktech:block/ropeway_pier",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "nooktech:block/ropeway_pier",
+      "y": 270
+    }
+  }
+}

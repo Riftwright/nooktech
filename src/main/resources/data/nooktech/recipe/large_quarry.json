@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "large_quarry"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "chunk_loader"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "heavy_hammer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:tempered_velarium_ingot",
+        "nookworks:machine_chassis",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VNV",
+    "WQW",
+    "VLV"
+  ],
+  "key": {
+    "V": "nookworks:tempered_velarium_ingot",
+    "N": "minecraft:netherite_pickaxe",
+    "W": "nooktech:weighted_core",
+    "Q": "nooktech:quarry",
+    "L": "nooktech:chunk_loader"
+  },
+  "result": {
+    "id": "nooktech:large_quarry",
+    "count": 1
+  }
+}

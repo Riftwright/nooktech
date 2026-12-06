@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "long_hopper"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ICI",
+    "IHI",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "#c:ingots/copper",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "nooktech:long_hopper",
+    "count": 8
+  }
+}

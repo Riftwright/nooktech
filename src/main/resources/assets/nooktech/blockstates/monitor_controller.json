@@ -1,0 +1,827 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_lamp"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_drop"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "north"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_spine"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_drop",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "east"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_spine",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_drop",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "south"
+          },
+          {
+            "OR": [
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_spine",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "east": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_drop",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "facing": "west"
+          },
+          {
+            "OR": [
+              {
+                "north": "true|energy|audio"
+              },
+              {
+                "south": "true|energy|audio"
+              },
+              {
+                "west": "true|energy|audio"
+              },
+              {
+                "up": "true|energy|audio"
+              },
+              {
+                "down": "true|energy|audio"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_port_spine",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "north": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run"
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "east": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "south": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "west": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "up": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_storage_run",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "energy"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_energy_run",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "down": "audio"
+          },
+          {
+            "OR": [
+              {
+                "facing": "north"
+              },
+              {
+                "facing": "east"
+              },
+              {
+                "facing": "south"
+              },
+              {
+                "facing": "west"
+              }
+            ]
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/monitor_controller_audio_run",
+        "x": 90
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "glow": "nooktech:block/large_battery_glow_lower_5",
+    "particle": "nooktech:block/large_battery_glow_lower_5"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        15.05
+      ],
+      "to": [
+        15,
+        16,
+        15.05
+      ],
+      "name": "glow",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "south": {
+          "texture": "#glow",
+          "uv": [
+            1,
+            0,
+            15,
+            15
+          ]
+        }
+      }
+    }
+  ]
+}

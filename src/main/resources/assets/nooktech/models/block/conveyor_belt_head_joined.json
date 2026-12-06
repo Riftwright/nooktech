@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt",
+    "drum": "nooktech:block/conveyor_drum",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        6,
+        0
+      ],
+      "to": [
+        14,
+        10,
+        1
+      ],
+      "name": "belt",
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            14,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        2,
+        12,
+        4
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            4,
+            16
+          ],
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            12,
+            10,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        4
+      ],
+      "name": "rail",
+      "faces": {
+        "up": {
+          "texture": "#rail"
+        },
+        "down": {
+          "texture": "#rail"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            12,
+            10,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            4,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

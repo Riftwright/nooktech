@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bale": "nookworks:block/scrap_bale_side",
+    "particle": "nookworks:block/baler_side",
+    "bale_top": "nookworks:block/scrap_bale_top"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        7,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bale"
+        },
+        "south": {
+          "texture": "#bale"
+        },
+        "west": {
+          "texture": "#bale"
+        },
+        "east": {
+          "texture": "#bale"
+        },
+        "up": {
+          "texture": "#bale_top",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      },
+      "name": "bale"
+    }
+  ]
+}

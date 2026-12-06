@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_lamp",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "liquor": "red|orange|yellow|lime|green|cyan|light_blue|blue|purple|magenta|pink|brown"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_liquor"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "liquor": "red|orange|yellow|lime|green|cyan|light_blue|blue|purple|magenta|pink|brown"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_liquor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "liquor": "red|orange|yellow|lime|green|cyan|light_blue|blue|purple|magenta|pink|brown"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_liquor",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "liquor": "red|orange|yellow|lime|green|cyan|light_blue|blue|purple|magenta|pink|brown"
+      },
+      "apply": {
+        "model": "nooktech:block/dye_works_liquor",
+        "y": 270
+      }
+    }
+  ]
+}

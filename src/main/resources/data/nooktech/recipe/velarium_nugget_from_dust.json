@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "centrifuge"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "DDD",
+    "DDD"
+  ],
+  "key": {
+    "D": "nooktech:velarium_dust"
+  },
+  "result": {
+    "id": "nookworks:velarium_nugget",
+    "count": 1
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "head": "nooktech:block/block_breaker_head",
+    "particle": "nooktech:block/block_breaker_head"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        15.5
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ],
+      "name": "cutter boss",
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            10,
+            6,
+            16,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            10,
+            6,
+            16,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10,
+            6,
+            16,
+            6.5
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            10,
+            6,
+            16,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        15.25
+      ],
+      "to": [
+        9,
+        12,
+        16
+      ],
+      "name": "tooth",
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            10.75,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            11,
+            10,
+            11.75,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        4,
+        15.25
+      ],
+      "to": [
+        9,
+        5,
+        16
+      ],
+      "name": "tooth",
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            10.75,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            11,
+            10,
+            11.75,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        15.25
+      ],
+      "to": [
+        12,
+        9,
+        16
+      ],
+      "name": "tooth",
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            11
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            10.75,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            11,
+            10,
+            11.75,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        15.25
+      ],
+      "to": [
+        5,
+        9,
+        16
+      ],
+      "name": "tooth",
+      "faces": {
+        "south": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            11
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            10.75,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            11,
+            10,
+            11.75,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            10,
+            10,
+            12,
+            10.75
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

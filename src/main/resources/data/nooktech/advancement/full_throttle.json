@@ -1,0 +1,63 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "generators"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:velarium_sorter_gear"
+      ],
+      "any": true
+    }
+  ],
+  "criteria": {
+    "gear": {
+      "trigger": "nooktech:fitted",
+      "conditions": {
+        "item": {
+          "items": "nookworks:velarium_sorter_gear"
+        },
+        "machine": [
+          "nookworks:generator",
+          "nookworks:diesel_generator"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nookworks:diesel_generator"
+    },
+    "title": {
+      "translate": "advancements.nooktech.full_throttle.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.full_throttle.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "gear"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "rewards": {
+    "experience": 100
+  },
+  "parent": "nooktech:upgrades"
+}

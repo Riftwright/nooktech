@@ -1,0 +1,160 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_arm_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_arm_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_arm_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_arm_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/pumpkin_carver_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "mob_data_bank"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    },
+    {
+      "type": "nooktech:part",
+      "part": "workstations"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    }
+  ],
+  "criteria": {
+    "templates": {
+      "trigger": "minecraft:impossible"
+    },
+    "patterns": {
+      "trigger": "minecraft:impossible"
+    },
+    "discs": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:chiseled_bookshelf"
+    },
+    "title": {
+      "translate": "advancements.nooktech.full_archive.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.full_archive.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "templates"
+    ],
+    [
+      "patterns"
+    ],
+    [
+      "discs"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "rewards": {
+    "experience": 250
+  },
+  "parent": "nooktech:mob_data_bank"
+}

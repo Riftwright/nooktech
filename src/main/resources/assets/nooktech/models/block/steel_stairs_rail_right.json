@@ -1,0 +1,306 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "deck": "nooktech:block/catwalk_deck",
+    "frame": "nooktech:block/catwalk_frame",
+    "rail": "nooktech:block/catwalk_rail",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/catwalk_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        14.75,
+        21.495,
+        -3.3137
+      ],
+      "to": [
+        15.75,
+        22.745,
+        19.3137
+      ],
+      "name": "top rail",
+      "rotation": {
+        "origin": [
+          15.25,
+          22.12,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0.0,
+            1,
+            16.0,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0.0,
+            1,
+            16.0,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            10,
+            1.0,
+            11
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            1.0,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            1.0,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.75,
+        15.5,
+        -3.3137
+      ],
+      "to": [
+        15.75,
+        16.5,
+        19.3137
+      ],
+      "name": "knee rail",
+      "rotation": {
+        "origin": [
+          15.25,
+          16.0,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0.0,
+            2,
+            16.0,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0.0,
+            2,
+            16.0,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            1.0,
+            1
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            10,
+            1.0,
+            11
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            2,
+            1.0,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            2,
+            1.0,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.5,
+        10.75,
+        7.25
+      ],
+      "to": [
+        16.0,
+        23.5039,
+        8.75
+      ],
+      "name": "post",
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            12.7539,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            12.7539,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            12.7539,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            1,
+            12.7539,
+            2.5
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            10,
+            1.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.25,
+        23.5039,
+        7.0
+      ],
+      "to": [
+        16.25,
+        24.0039,
+        9.0
+      ],
+      "name": "post cap",
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            2,
+            2.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5,
+            2.0,
+            7.0
+          ]
+        }
+      }
+    }
+  ]
+}

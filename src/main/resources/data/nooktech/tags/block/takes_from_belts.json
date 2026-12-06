@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:hopper",
+    "nooktech:long_hopper_intake",
+    {
+      "id": "nookworks:item_sorter",
+      "required": false
+    },
+    {
+      "id": "nookworks:precision_sorter",
+      "required": false
+    }
+  ]
+}

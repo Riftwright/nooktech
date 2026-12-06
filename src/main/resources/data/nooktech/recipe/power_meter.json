@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "power_meter"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:energy_cable",
+        "nookworks:brass_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IQI",
+    "EBE"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Q": "minecraft:comparator",
+    "E": "nookworks:energy_cable",
+    "B": "#c:ingots/brass"
+  },
+  "result": {
+    "id": "nooktech:power_meter",
+    "count": 1
+  }
+}

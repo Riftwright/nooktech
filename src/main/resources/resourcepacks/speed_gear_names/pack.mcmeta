@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": {
+      "translate": "pack.nooktech.speed_gear_names.description"
+    },
+    "min_format": 97,
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}

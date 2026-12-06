@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      2.5,
+      1,
+      1
+    ]
+  },
+  "elements": [
+    {
+      "name": "door",
+      "from": [
+        8,
+        1,
+        1
+      ],
+      "to": [
+        9,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pusher",
+          "uv": [
+            1,
+            1,
+            2,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#pusher",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#pusher",
+          "uv": [
+            1,
+            1,
+            2,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#pusher",
+          "uv": [
+            1,
+            1,
+            2,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#pusher",
+          "uv": [
+            1,
+            14,
+            15,
+            15
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

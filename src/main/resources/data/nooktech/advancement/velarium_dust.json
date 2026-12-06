@@ -1,0 +1,54 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "centrifuge"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:compressor",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "criteria": {
+    "dust": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "nooktech:velarium_dust"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "nooktech:velarium_dust"
+    },
+    "title": {
+      "translate": "advancements.nooktech.velarium_dust.title"
+    },
+    "description": {
+      "translate": "advancements.nooktech.velarium_dust.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "dust"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "parent": "nooktech:root"
+}

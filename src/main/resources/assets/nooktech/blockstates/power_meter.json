@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "nooktech:block/power_meter"
+    },
+    "facing=west": {
+      "model": "nooktech:block/power_meter",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "nooktech:block/power_meter",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "nooktech:block/power_meter",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "nooktech:block/power_meter_vertical"
+    },
+    "facing=down": {
+      "model": "nooktech:block/power_meter_vertical_down"
+    }
+  }
+}

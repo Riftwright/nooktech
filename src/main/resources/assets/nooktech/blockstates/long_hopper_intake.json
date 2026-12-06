@@ -1,0 +1,131 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "gear": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_none"
+      }
+    },
+    {
+      "when": {
+        "gear": "gold"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_gold"
+      }
+    },
+    {
+      "when": {
+        "gear": "diamond"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_diamond"
+      }
+    },
+    {
+      "when": {
+        "gear": "netherite"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_netherite"
+      }
+    },
+    {
+      "when": {
+        "gear": "velarium"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_velarium"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "true"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_neck"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "false",
+            "north": "true"
+          },
+          {
+            "down": "false",
+            "east": "true"
+          },
+          {
+            "down": "false",
+            "south": "true"
+          },
+          {
+            "down": "false",
+            "west": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_elbow"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_arm"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_x_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_x_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/long_hopper_intake_neck_collar",
+        "x": 90
+      }
+    }
+  ]
+}

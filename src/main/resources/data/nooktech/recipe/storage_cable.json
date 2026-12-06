@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "storage"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "CCC",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "#c:ingots/copper"
+  },
+  "result": {
+    "id": "nooktech:storage_cable",
+    "count": 16
+  }
+}

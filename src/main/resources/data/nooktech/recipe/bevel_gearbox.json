@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "shafts"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "IBI",
+    " S "
+  ],
+  "key": {
+    "S": "nooktech:shaft",
+    "I": "minecraft:iron_ingot",
+    "B": "#c:ingots/brass"
+  },
+  "result": {
+    "id": "nooktech:bevel_gearbox",
+    "count": 1
+  }
+}

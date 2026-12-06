@@ -1,0 +1,544 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      0.75,
+      2.5625
+    ]
+  },
+  "elements": [
+    {
+      "name": "hoop",
+      "from": [
+        -13,
+        4,
+        7
+      ],
+      "to": [
+        0,
+        6,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            3,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        0,
+        4,
+        7
+      ],
+      "to": [
+        16,
+        6,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        16,
+        4,
+        7
+      ],
+      "to": [
+        29,
+        6,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            13,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "bustle main",
+      "from": [
+        -16,
+        8,
+        7
+      ],
+      "to": [
+        0,
+        12,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "bustle main",
+      "from": [
+        0,
+        8,
+        7
+      ],
+      "to": [
+        16,
+        12,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "bustle main",
+      "from": [
+        16,
+        8,
+        7
+      ],
+      "to": [
+        32,
+        12,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            4,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "bustle flange",
+      "from": [
+        19,
+        7.5,
+        7
+      ],
+      "to": [
+        21,
+        12.5,
+        10.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            4,
+            0,
+            7.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#run",
+          "uv": [
+            1.5,
+            0,
+            6.5,
+            2
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            4,
+            0,
+            7.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            2.25,
+            0,
+            5.75,
+            2
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            2.25,
+            0,
+            5.75,
+            2
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "tuyere collar",
+      "from": [
+        -12,
+        7.5,
+        7
+      ],
+      "to": [
+        -8,
+        12.5,
+        10.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            3.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            3.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            3.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "tuyere downleg",
+      "from": [
+        -11,
+        4,
+        8
+      ],
+      "to": [
+        -9,
+        8,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "tuyere collar",
+      "from": [
+        24,
+        7.5,
+        7
+      ],
+      "to": [
+        28,
+        12.5,
+        10.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            3.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            3.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            3.5
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            4,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "tuyere downleg",
+      "from": [
+        25,
+        4,
+        8
+      ],
+      "to": [
+        27,
+        8,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            12,
+            10,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

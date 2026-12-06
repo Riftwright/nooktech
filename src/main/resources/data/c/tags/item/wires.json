@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#c:wires/copper",
+    "#c:wires/iron",
+    "#c:wires/steel"
+  ]
+}

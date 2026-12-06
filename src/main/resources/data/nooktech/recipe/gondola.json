@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "ropeway"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "H": "nooktech:hardened_steel",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "nooktech:gondola",
+    "count": 1
+  }
+}

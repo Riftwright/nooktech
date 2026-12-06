@@ -1,0 +1,35 @@
+{
+  "replace": false,
+  "values": {
+    "nooktech:coal_tar_bottle": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "color": "#1c1814",
+      "vase": "spoils"
+    },
+    "nooktech:creosote_oil_bottle": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "color": "#3a3414",
+      "vase": "spoils"
+    },
+    "nooktech:benzene_bottle": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "coal_tar"
+        }
+      ],
+      "color": "#c6c19c",
+      "vase": "spoils"
+    }
+  }
+}

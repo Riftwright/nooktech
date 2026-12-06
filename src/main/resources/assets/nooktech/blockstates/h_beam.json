@@ -1,0 +1,664 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_turned"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_turned",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_turned",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_down_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_up_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_west_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_west_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_east_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_east_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_north_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_south_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_down_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "false",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_up_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_down_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_up_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_north_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_north_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_south_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_south_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_west_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_east_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_down_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "y",
+        "turned": "true",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_up_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_west_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_east_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_north_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_north_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_south_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_south_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_down_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_up_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_west_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "false",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_east_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_west_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_east_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_down_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_down_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_up_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_up_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_north_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_south_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_west_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "turned": "true",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_east_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_north_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_south_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_west_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_west_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_east_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_east_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_down_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_up_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_north_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "false",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_south_y"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "end_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_north_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "end_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_end_plate_south_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "side_lo": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_down_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "side_lo": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_down_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "side_hi": "along"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_up_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "side_hi": "across"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_fin_up_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "cross_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_west_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "cross_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_cross_east_z"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "splice_lo": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_north_x"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "turned": "true",
+        "splice_hi": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/h_beam_splice_south_x"
+      }
+    }
+  ]
+}

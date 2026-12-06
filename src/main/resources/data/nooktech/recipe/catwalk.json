@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "N N",
+    "SSS"
+  ],
+  "key": {
+    "N": "#c:nuggets/steel",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "nooktech:catwalk",
+    "count": 6
+  }
+}

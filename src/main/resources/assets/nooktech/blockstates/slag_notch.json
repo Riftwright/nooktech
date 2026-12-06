@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tapping": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch_run"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tapping": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch_run",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tapping": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch_run",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tapping": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/slag_notch_run",
+        "y": 270
+      }
+    }
+  ]
+}

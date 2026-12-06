@@ -1,0 +1,539 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "false",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/precision_sorting_tunnel_housing"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "false",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/precision_sorting_tunnel_housing",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "false",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/precision_sorting_tunnel_housing",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "false",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/sorting_tunnel_belt_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "head": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "head": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_head_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "tail": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true",
+        "tail": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_tail_joined_running",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/precision_sorting_tunnel_housing",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right_drive": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/conveyor_belt_gearbox_right",
+        "y": 270
+      }
+    }
+  ]
+}

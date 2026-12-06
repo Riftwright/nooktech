@@ -1,0 +1,264 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "cable|plug",
+        "east": "none",
+        "south": "cable|plug",
+        "west": "none",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_straight"
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "east": "cable|plug",
+        "south": "none",
+        "west": "cable|plug",
+        "up": "none",
+        "down": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "none",
+        "east": "none",
+        "south": "none",
+        "west": "none",
+        "up": "cable|plug",
+        "down": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_straight",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "cable|plug",
+            "east": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "west": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "south": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "west": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "west": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "west": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "cable|plug",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "cable|plug",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "cable|plug",
+            "up": "none",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "cable|plug",
+            "down": "none"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "cable|plug"
+          },
+          {
+            "north": "none",
+            "east": "none",
+            "south": "none",
+            "west": "none",
+            "up": "none",
+            "down": "none"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_core"
+      }
+    },
+    {
+      "when": {
+        "north": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug"
+      }
+    },
+    {
+      "when": {
+        "east": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/audio_cable_plug",
+        "x": 90
+      }
+    }
+  ]
+}

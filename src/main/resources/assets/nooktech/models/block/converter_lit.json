@@ -1,0 +1,1031 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "south": "nooktech:block/converter_front_lit",
+    "north": "nooktech:block/converter_side",
+    "east": "nooktech:block/converter_side",
+    "west": "nooktech:block/converter_side",
+    "up": "nooktech:block/converter_top",
+    "down": "nookworks:block/machine_bottom",
+    "vessel": "nooktech:block/converter_vessel",
+    "particle": "nooktech:block/converter_side"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        10,
+        15
+      ],
+      "name": "panels",
+      "faces": {
+        "north": {
+          "texture": "#north"
+        },
+        "east": {
+          "texture": "#east"
+        },
+        "south": {
+          "texture": "#south"
+        },
+        "west": {
+          "texture": "#west"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        10,
+        2
+      ],
+      "name": "post",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#north",
+          "uv": [
+            14,
+            6,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#west",
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        2,
+        10,
+        16
+      ],
+      "name": "post",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#south",
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#west",
+          "uv": [
+            14,
+            6,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        2
+      ],
+      "name": "post",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#north",
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#east",
+          "uv": [
+            14,
+            6,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "name": "post",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#south",
+          "uv": [
+            14,
+            6,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#east",
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        2,
+        2
+      ],
+      "name": "rim",
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#north",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        14
+      ],
+      "to": [
+        14,
+        2,
+        16
+      ],
+      "name": "rim",
+      "faces": {
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#south",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        2,
+        14
+      ],
+      "name": "rim",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#west",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "name": "rim",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#east",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        11,
+        4
+      ],
+      "to": [
+        12,
+        14,
+        12
+      ],
+      "name": "body",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            0,
+            8,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            0,
+            16,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            3,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        12,
+        3.5
+      ],
+      "to": [
+        12.5,
+        13,
+        12.5
+      ],
+      "name": "trunnion ring",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            3,
+            9,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            3,
+            9,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            3,
+            9,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            3,
+            9,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            4,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            6,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        14,
+        5
+      ],
+      "to": [
+        11,
+        15,
+        11
+      ],
+      "name": "shoulder",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            4,
+            6,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            4,
+            6,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            4,
+            6,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            4,
+            6,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            0,
+            16,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        7
+      ],
+      "name": "nose",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            5,
+            4,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            8,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            3,
+            5,
+            4,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        9
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "name": "nose",
+      "faces": {
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            5,
+            4,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            8,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            3,
+            5,
+            4,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            0,
+            5,
+            1,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        7
+      ],
+      "to": [
+        7,
+        16,
+        9
+      ],
+      "name": "nose",
+      "faces": {
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            1,
+            5,
+            3,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            8,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        15,
+        7
+      ],
+      "to": [
+        10,
+        16,
+        9
+      ],
+      "name": "nose",
+      "faces": {
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            1,
+            5,
+            3,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            8,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            7,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        10,
+        6.5
+      ],
+      "to": [
+        2.5,
+        13.5,
+        9.5
+      ],
+      "name": "pillow block",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            11.5,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            11.5,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            13,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            13,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            9,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        12,
+        7.5
+      ],
+      "to": [
+        3.5,
+        13,
+        8.5
+      ],
+      "name": "trunnion pin",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            4,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            6,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        10,
+        6.5
+      ],
+      "to": [
+        15,
+        13.5,
+        9.5
+      ],
+      "name": "pillow block",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            11.5,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            11.5,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            13,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#vessel",
+          "uv": [
+            10,
+            0,
+            13,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            9,
+            16,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        12,
+        7.5
+      ],
+      "to": [
+        13.5,
+        13,
+        8.5
+      ],
+      "name": "trunnion pin",
+      "faces": {
+        "north": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            4,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#vessel",
+          "uv": [
+            15,
+            6,
+            16,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        15,
+        7
+      ],
+      "to": [
+        9,
+        15.5,
+        9
+      ],
+      "name": "mouth",
+      "faces": {
+        "up": {
+          "texture": "#vessel",
+          "uv": [
+            7,
+            5,
+            9,
+            7
+          ]
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

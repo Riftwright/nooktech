@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      0.3125,
+      -0.75
+    ]
+  },
+  "elements": [
+    {
+      "name": "tuyere sight",
+      "from": [
+        19.5,
+        7.5,
+        8.45
+      ],
+      "to": [
+        20.5,
+        8.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            13,
+            1,
+            14,
+            2
+          ]
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "tuyere sight",
+      "from": [
+        -4.5,
+        7.5,
+        8.45
+      ],
+      "to": [
+        -3.5,
+        8.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            13,
+            1,
+            14,
+            2
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

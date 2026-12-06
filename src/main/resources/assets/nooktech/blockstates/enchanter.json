@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_arm_frame"
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_lamp"
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_arm_frame",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_lamp",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_arm_frame",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_lamp",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "armed": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_arm_frame",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "running": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/enchanter_lamp",
+        "y": 270
+      }
+    }
+  ]
+}

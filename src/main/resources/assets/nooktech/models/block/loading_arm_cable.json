@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "rail": "nooktech:block/conveyor_rail",
+    "arm": "nooktech:block/loading_arm",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/conveyor_gearbox"
+  },
+  "elements": [
+    {
+      "from": [
+        7.75,
+        -8,
+        7.75
+      ],
+      "to": [
+        8.25,
+        8,
+        8.25
+      ],
+      "name": "wire",
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#arm",
+          "uv": [
+            4.5,
+            0,
+            5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#arm",
+          "uv": [
+            4.5,
+            0,
+            5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#arm",
+          "uv": [
+            4.5,
+            0,
+            5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#arm",
+          "uv": [
+            4.5,
+            0,
+            5,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

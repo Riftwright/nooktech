@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:brine_cauldron",
+    "nooktech:liquid_cauldron",
+    "nooktech:coal_tar_cauldron",
+    "nooktech:creosote_oil_cauldron",
+    "nooktech:benzene_cauldron"
+  ]
+}

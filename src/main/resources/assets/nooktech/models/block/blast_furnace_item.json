@@ -1,0 +1,258 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "south": "nooktech:block/blast_furnace_front_lit",
+    "glow": "nooktech:block/blast_furnace_front_glow",
+    "bricks": "minecraft:block/nether_bricks",
+    "particle": "minecraft:block/nether_bricks",
+    "brass": "nookworks:block/brass_fitting",
+    "charge": "nooktech:block/furnace_charge_item",
+    "parts": "nooktech:block/furnace_parts",
+    "fire": "nooktech:block/furnace_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "door",
+      "faces": {
+        "north": {
+          "texture": "#bricks"
+        },
+        "east": {
+          "texture": "#bricks"
+        },
+        "south": {
+          "texture": "#south"
+        },
+        "west": {
+          "texture": "#bricks"
+        },
+        "down": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "fire",
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        3
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        13
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        3
+      ],
+      "to": [
+        3,
+        16,
+        13
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        13
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        16,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        4
+      ],
+      "name": "throat ring",
+      "faces": {
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        16,
+        12
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "name": "throat ring",
+      "faces": {
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5,
+            10,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        16,
+        4
+      ],
+      "to": [
+        4,
+        16,
+        12
+      ],
+      "name": "throat ring",
+      "faces": {
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        16,
+        4
+      ],
+      "to": [
+        13,
+        16,
+        12
+      ],
+      "name": "throat ring",
+      "faces": {
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5,
+            8,
+            6
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "name": "charge",
+      "faces": {
+        "up": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

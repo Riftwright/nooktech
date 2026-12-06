@@ -1,0 +1,6 @@
+{
+  "parent": "nooktech:block/storage_terminal",
+  "textures": {
+    "south": "nooktech:block/storage_terminal_front_item"
+  }
+}

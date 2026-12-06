@@ -1,0 +1,145 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "top": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_shaft"
+      }
+    },
+    {
+      "when": {
+        "top": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_shaft_top"
+      }
+    },
+    {
+      "when": {
+        "base": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_shoe"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_arm"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_feed"
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "north": "cable"
+      },
+      "apply": {
+        "model": "nookworks:block/energy_cable_side"
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_feed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "east": "cable"
+      },
+      "apply": {
+        "model": "nookworks:block/energy_cable_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_feed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "south": "cable"
+      },
+      "apply": {
+        "model": "nookworks:block/energy_cable_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "nooktech:block/utility_pole_feed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "base": "true",
+        "west": "cable"
+      },
+      "apply": {
+        "model": "nookworks:block/energy_cable_side",
+        "y": 270
+      }
+    }
+  ]
+}

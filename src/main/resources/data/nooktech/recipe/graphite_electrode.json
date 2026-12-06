@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "machine_upgrades"
+        }
+      ]
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot",
+        "nookworks:retort"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  B",
+    " R ",
+    "R  "
+  ],
+  "key": {
+    "B": "#c:ingots/brass",
+    "R": "nooktech:graphite"
+  },
+  "result": {
+    "id": "nooktech:graphite_electrode",
+    "count": 1
+  }
+}

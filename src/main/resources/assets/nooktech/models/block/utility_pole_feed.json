@@ -1,0 +1,268 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cable": "nookworks:block/energy_cable",
+    "particle": "nookworks:block/energy_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        2.5,
+        0
+      ],
+      "to": [
+        9.5,
+        5.5,
+        1
+      ],
+      "name": "flange",
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9.5,
+            12.5,
+            12.5
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9.5,
+            12.5,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9.5,
+            10,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9.5,
+            10,
+            12.5
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9,
+            12.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9,
+            12.5,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        3,
+        1
+      ],
+      "to": [
+        9,
+        5,
+        5
+      ],
+      "name": "cable",
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            2,
+            6,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            2,
+            6,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            2,
+            4,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            2,
+            4,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        2.75,
+        3.75
+      ],
+      "to": [
+        9.25,
+        5.25,
+        4.5
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            3.5,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            3.5,
+            11.5
+          ]
+        },
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            1.75,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            1.75,
+            11.5
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            3.5,
+            9.75
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            3.5,
+            9.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        2.5,
+        5
+      ],
+      "to": [
+        9.5,
+        5.5,
+        6
+      ],
+      "name": "flange",
+      "faces": {
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9.5,
+            12.5,
+            12.5
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9.5,
+            12.5,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9.5,
+            10,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9.5,
+            10,
+            12.5
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9,
+            12.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            9.5,
+            9,
+            12.5,
+            10
+          ]
+        }
+      }
+    }
+  ]
+}

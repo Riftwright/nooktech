@@ -1,0 +1,335 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bottle": "nooktech:block/auto_brewer_bottles",
+    "particle": "nooktech:block/auto_brewer_bottles"
+  },
+  "elements": [
+    {
+      "from": [
+        10,
+        11,
+        7
+      ],
+      "to": [
+        13,
+        13,
+        10
+      ],
+      "name": "brew",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            3,
+            3,
+            5
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        13,
+        7
+      ],
+      "to": [
+        13,
+        14,
+        10
+      ],
+      "name": "shoulder",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            2,
+            3,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            5,
+            3,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        14,
+        8
+      ],
+      "to": [
+        12,
+        15,
+        9
+      ],
+      "name": "neck",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        15,
+        8
+      ],
+      "to": [
+        12,
+        16,
+        9
+      ],
+      "name": "cork",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#bottle",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        4,
+        15.05
+      ],
+      "to": [
+        12,
+        6,
+        15.05
+      ],
+      "name": "front bottle brew",
+      "faces": {
+        "south": {
+          "texture": "#bottle",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        15.05,
+        3,
+        10
+      ],
+      "to": [
+        15.05,
+        6,
+        12
+      ],
+      "name": "sight tube brew",
+      "faces": {
+        "east": {
+          "texture": "#bottle",
+          "uv": [
+            4,
+            10,
+            6,
+            13
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0.95,
+        3,
+        4
+      ],
+      "to": [
+        0.95,
+        6,
+        6
+      ],
+      "name": "sight tube brew",
+      "faces": {
+        "west": {
+          "texture": "#bottle",
+          "uv": [
+            4,
+            10,
+            6,
+            13
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        3,
+        0.95
+      ],
+      "to": [
+        12,
+        6,
+        0.95
+      ],
+      "name": "sight tube brew",
+      "faces": {
+        "north": {
+          "texture": "#bottle",
+          "uv": [
+            4,
+            10,
+            6,
+            13
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

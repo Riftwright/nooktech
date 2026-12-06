@@ -1,0 +1,156 @@
+{
+  "nooktech:bale": [
+    [
+      "ropeway"
+    ],
+    [
+      "steelworks"
+    ],
+    [
+      "wire_drawer"
+    ]
+  ],
+  "nooktech:benzene_bottle": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:benzene_bucket": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:centrifuge": [
+    [
+      "machine_upgrades"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:coal_tar_bottle": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:coal_tar_bucket": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:creosote_oil_bottle": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:creosote_oil_bucket": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:fine_glass": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:fine_glass_pane": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:forged_rotor": [
+    [
+      "machine_upgrades"
+    ]
+  ],
+  "nooktech:gondola": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:heavy_hammer": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:large_quarry": [
+    [
+      "chunk_loader"
+    ],
+    [
+      "heavy_hammer"
+    ],
+    [
+      "quarry"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:mob_data_bank": [
+    [
+      "monitor"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:packed_storage_barrel": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:packing_wrap": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:pitch": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:ropeway_pier": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:ropeway_station": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:ropeway_tower": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:solar_trough": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:steel_wire": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:tape_deck": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:velarium_dust": [
+    [
+      "machine_upgrades"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:weighted_core": [
+    [
+      "steelworks"
+    ]
+  ]
+}

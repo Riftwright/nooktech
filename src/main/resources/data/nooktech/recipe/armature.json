@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WBW",
+    "WHW",
+    "WBW"
+  ],
+  "key": {
+    "W": "nooktech:copper_wire",
+    "B": "nooktech:precision_bearing",
+    "H": "nooktech:hardened_steel"
+  },
+  "result": {
+    "id": "nooktech:armature",
+    "count": 1
+  }
+}

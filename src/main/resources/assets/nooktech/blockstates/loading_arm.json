@@ -1,0 +1,71 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "stand": "compressor"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm_stand_compressor"
+      }
+    },
+    {
+      "when": {
+        "stand": "diesel_generator"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm_stand_diesel_generator"
+      }
+    },
+    {
+      "when": {
+        "stand": "printing_press"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm_stand_printing_press"
+      }
+    },
+    {
+      "when": {
+        "stand": "stirring_tank"
+      },
+      "apply": {
+        "model": "nooktech:block/loading_arm_stand_stirring_tank"
+      }
+    }
+  ]
+}

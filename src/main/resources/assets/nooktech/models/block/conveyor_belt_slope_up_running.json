@@ -1,0 +1,210 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt_moving",
+    "drum": "nooktech:block/conveyor_drum_moving",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.25,
+        6,
+        -6.627416997969522
+      ],
+      "to": [
+        2.25,
+        12,
+        16
+      ],
+      "name": "rail",
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          16
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            2.5,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6.5,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6.5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13.75,
+        6,
+        -6.627416997969522
+      ],
+      "to": [
+        16.25,
+        12,
+        16
+      ],
+      "name": "rail",
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          16
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            13.5,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            13.5,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6.5,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            4,
+            0,
+            6.5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        6,
+        -6.627416997969522
+      ],
+      "to": [
+        14,
+        10,
+        16
+      ],
+      "name": "belt",
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          16
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "up": {
+          "texture": "#belt",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

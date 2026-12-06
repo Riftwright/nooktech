@@ -1,0 +1,872 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "north": "nooktech:block/powered_smithing_table_side",
+    "east": "nooktech:block/powered_smithing_table_side",
+    "west": "nooktech:block/powered_smithing_table_side",
+    "down": "nookworks:block/machine_bottom",
+    "particle": "nooktech:block/powered_smithing_table_side",
+    "south": "nooktech:block/powered_smithing_table_front_lit",
+    "side": "nooktech:block/powered_smithing_table_side",
+    "up": "nooktech:block/powered_smithing_table_top",
+    "fittings": "nooktech:block/powered_smithing_table_fittings"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        11,
+        15
+      ],
+      "name": "panels",
+      "faces": {
+        "north": {
+          "texture": "#north"
+        },
+        "east": {
+          "texture": "#east"
+        },
+        "south": {
+          "texture": "#south"
+        },
+        "west": {
+          "texture": "#west"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        11,
+        2
+      ],
+      "name": "post",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#north",
+          "uv": [
+            14,
+            5,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#west",
+          "uv": [
+            0,
+            5,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        2,
+        11,
+        16
+      ],
+      "name": "post",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#south",
+          "uv": [
+            0,
+            5,
+            2,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#west",
+          "uv": [
+            14,
+            5,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        2
+      ],
+      "name": "post",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#north",
+          "uv": [
+            0,
+            5,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#east",
+          "uv": [
+            14,
+            5,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        11,
+        16
+      ],
+      "name": "post",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "west": {
+          "texture": "#south",
+          "uv": [
+            14,
+            5,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#east",
+          "uv": [
+            0,
+            5,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        2,
+        2
+      ],
+      "name": "rim",
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#north",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        14
+      ],
+      "to": [
+        14,
+        2,
+        16
+      ],
+      "name": "rim",
+      "faces": {
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#south",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        2,
+        14
+      ],
+      "name": "rim",
+      "faces": {
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#west",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "name": "rim",
+      "faces": {
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#east",
+          "uv": [
+            2,
+            14,
+            14,
+            15
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#down"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        11,
+        7
+      ],
+      "to": [
+        11,
+        12,
+        11
+      ],
+      "name": "anvil foot",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            1,
+            14,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            1,
+            14,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            2,
+            12,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            2,
+            12,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            3,
+            14,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        8
+      ],
+      "to": [
+        9,
+        13,
+        10
+      ],
+      "name": "anvil waist",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            12,
+            0,
+            14,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            12,
+            0,
+            14,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            12,
+            0,
+            14,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            12,
+            0,
+            14,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        13,
+        7
+      ],
+      "to": [
+        12,
+        14,
+        11
+      ],
+      "name": "anvil face",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            0,
+            8,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            0,
+            12,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            1,
+            8,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            12,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        8
+      ],
+      "to": [
+        4,
+        14,
+        10
+      ],
+      "name": "anvil horn",
+      "faces": {
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            14,
+            0,
+            16,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            14,
+            0,
+            15,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            14,
+            0,
+            15,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            15,
+            1,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            15,
+            1,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        1.5
+      ],
+      "to": [
+        9,
+        16,
+        3.5
+      ],
+      "name": "hammer post",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            6,
+            2,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        13,
+        1
+      ],
+      "to": [
+        9.5,
+        14,
+        4
+      ],
+      "name": "hammer housing",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            6,
+            7,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            6,
+            7,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            6,
+            7,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            6,
+            7,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            7,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            4,
+            7,
+            7,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        15,
+        3.5
+      ],
+      "to": [
+        8.5,
+        16,
+        7.5
+      ],
+      "name": "hammer arm",
+      "faces": {
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            12,
+            4,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            0,
+            12,
+            4,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            14,
+            3,
+            15,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            14,
+            3,
+            15,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        15,
+        7.5
+      ],
+      "to": [
+        9.5,
+        16,
+        10.5
+      ],
+      "name": "hammer head",
+      "faces": {
+        "north": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            8,
+            11,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            8,
+            11,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            8,
+            11,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            8,
+            11,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#fittings",
+          "uv": [
+            8,
+            9,
+            11,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#fittings",
+          "uv": [
+            11,
+            9,
+            14,
+            12
+          ]
+        }
+      }
+    }
+  ]
+}

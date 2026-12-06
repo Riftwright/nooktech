@@ -1,0 +1,16 @@
+{
+  "values": {
+    "#c:ingots/copper": {
+      "result": "nooktech:copper_wire",
+      "count": 4
+    },
+    "#c:ingots/iron": {
+      "result": "nooktech:iron_wire",
+      "count": 4
+    },
+    "#c:ingots/steel": {
+      "result": "nooktech:steel_wire",
+      "count": 4
+    }
+  }
+}

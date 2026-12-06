@@ -1,0 +1,174 @@
+package dev.nooktech.gametest;
+
+import static dev.nooktech.gametest.TecGameTests.check;
+import static dev.nooktech.gametest.TecGameTests.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.mojang.datafixers.util.Either;
+
+import dev.nooktech.TooltipLines;
+import net.minecraft.ChatFormatting;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+
+/**
+ * A tooltip broken to the room right of the pointer (the user, 2026-11-26: 「クリエタブの説明が右に出たり左に出たりして
+ * 目障り」): each line then fits there, so the game keeps it right of the pointer; Japanese between words, English at its
+ * spaces, every character kept in its style; what fits, a picture, or too little room, left as it was. Measured as the
+ * game's font measures most characters, a kana or ideograph 9 px, anything else 6.
+ */
+final class TooltipLinesTests {
+    private TooltipLinesTests() {}
+
+    static void register() {
+        test("tooltip_lines_fit_the_room_right_of_the_pointer", 20, TooltipLinesTests::fit);
+        test("tooltip_lines_keep_their_words_and_styles", 20, TooltipLinesTests::words);
+        test("tooltip_lines_break_a_long_word_and_measure_bold", 20, TooltipLinesTests::longAndBold);
+    }
+
+    /** As the game's font: a kana or ideograph 9 px, anything else 6, a pixel more each in bold. */
+    private static final TooltipLines.Measure MEASURE = (text, style) -> text.codePoints()
+            .map(c -> (Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN || Character.UnicodeScript.of(c) == Character.UnicodeScript.HIRAGANA
+                    || Character.UnicodeScript.of(c) == Character.UnicodeScript.KATAKANA ? 9 : 6) + (style.isBold() ? 1 : 0))
+            .sum();
+
+    private static int plain(String text) {
+        return MEASURE.width(text, Style.EMPTY);
+    }
+
+    private static List<Either<FormattedText, TooltipComponent>> tooltip(Component... lines) {
+        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
+        for (Component line : lines) {
+            elements.add(Either.left(line));
+        }
+        return elements;
+    }
+
+    private static String text(Either<FormattedText, TooltipComponent> element) {
+        return element.left().map(FormattedText::getString).orElse("");
+    }
+
+    /**
+     * A name and the Data Bank's warning on a screen 427 px wide, the pointer over the creative inventory's last column:
+     * broken to the 134 px there, every line fits; at the first column, with room for it all, nothing changes; a picture is
+     * left alone; with the pointer at the screen's edge it is left to the game.
+     */
+    static void fit(GameTestHelper helper) {
+        int room = TooltipLines.room(427, 277);
+        check(helper, room == 134, "room right of the pointer: 427 - 277 - 16 = 134, " + room);
+        List<Either<FormattedText, TooltipComponent>> elements = tooltip(
+                Component.literal("錆止めされた風化したスクラップベール"),
+                Component.literal("電気のない時間が10時間になると、ボスも含めてデータがすべて消えます").withStyle(ChatFormatting.RED));
+        check(helper, TooltipLines.fit(elements, room, MEASURE), "too wide for the room: broken");
+        for (Either<FormattedText, TooltipComponent> element : elements) {
+            check(helper, plain(text(element)) <= room, "every line fits the room: " + text(element));
+        }
+        check(helper, elements.size() >= 4, "both lines broken: " + elements.size());
+        check(helper, !TooltipLines.fit(elements, room, MEASURE), "a second pass breaks nothing more");
+
+        List<Either<FormattedText, TooltipComponent>> roomy = tooltip(Component.literal("データバンク"), Component.literal("Shiftで説明を表示"));
+        check(helper, !TooltipLines.fit(roomy, TooltipLines.room(427, 133), MEASURE) && roomy.size() == 2, "room for it all: left as it was");
+
+        TooltipComponent picture = new TooltipComponent() {};
+        List<Either<FormattedText, TooltipComponent>> pictured = tooltip(Component.literal("Short-Range Magnet Chest, a long name indeed"));
+        pictured.add(Either.right(picture));
+        TooltipLines.fit(pictured, 100, MEASURE);
+        check(helper, pictured.getLast().right().orElse(null) == picture, "a picture is kept, last as it was");
+
+        List<Either<FormattedText, TooltipComponent>> edge = tooltip(Component.literal("電気のない時間が10時間になると、ボスも含めてデータがすべて消えます"));
+        check(helper, !TooltipLines.fit(edge, TooltipLines.LEAST - 1, MEASURE) && edge.size() == 1, "too little room: left to the game");
+        helper.succeed();
+    }
+
+    /**
+     * A word longer than the room - a Russian name, an F3+H id - broken where the line runs out, the pieces read together
+     * the word, each fitting (r24 review, CX-08 / GM-10); a bold line measured bold: one that fits plain but not bold is
+     * broken, and keeps its bold.
+     */
+    static void longAndBold(GameTestHelper helper) {
+        String russian = "Коксовыталкиватель";
+        List<Either<FormattedText, TooltipComponent>> name = tooltip(Component.literal(russian));
+        check(helper, TooltipLines.fit(name, 70, MEASURE), "the long word broken");
+        StringBuilder joined = new StringBuilder();
+        for (Either<FormattedText, TooltipComponent> element : name) {
+            check(helper, plain(text(element)) <= 70, "each piece fits 70 px: " + text(element));
+            joined.append(text(element));
+        }
+        check(helper, joined.toString().equals(russian) && name.size() == 2, "read together, the word: " + joined + " in " + name.size());
+
+        String id = "nooktech:precision_splitter_tunnel";
+        List<FormattedText> idLines = TooltipLines.lines(Component.literal("Before " + id).withStyle(ChatFormatting.DARK_GRAY), 100, MEASURE);
+        StringBuilder read = new StringBuilder();
+        for (FormattedText line : idLines) {
+            check(helper, TooltipLines.width(line, MEASURE) <= 100, "fits 100 px: " + line.getString());
+            read.append(read.isEmpty() ? "" : "|").append(line.getString());
+        }
+        check(helper, read.toString().startsWith("Before|nooktech:prec"), "the short word on its own line, the id broken after: " + read);
+
+        Component bold = Component.literal("Twelve letters").withStyle(ChatFormatting.BOLD);
+        check(helper, plain("Twelve letters") <= 84 && TooltipLines.width(bold, MEASURE) > 84, "fits plain, not bold");
+        List<Either<FormattedText, TooltipComponent>> bolded = tooltip(bold);
+        check(helper, TooltipLines.fit(bolded, 84, MEASURE) && bolded.size() == 2, "broken as bold: " + bolded.size());
+        for (Either<FormattedText, TooltipComponent> element : bolded) {
+            FormattedText line = element.left().orElseThrow();
+            check(helper, TooltipLines.width(line, MEASURE) <= 84, "fits 84 px bold: " + line.getString());
+            line.visit((style, piece) -> {
+                check(helper, piece.isEmpty() || style.isBold(), "kept bold: " + piece);
+                return Optional.empty();
+            }, Style.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Japanese is broken between words - never before 、 or a small kana, never in "10時間" - and English at its spaces;
+     * read together the lines are the line as it was, its spaces where it was broken aside, each character in its colour.
+     */
+    static void words(GameTestHelper helper) {
+        String japanese = "電気のない時間が10時間になると、ボスも含めてデータがすべて消えます";
+        List<FormattedText> lines = TooltipLines.lines(Component.literal(japanese), 80, MEASURE);
+        StringBuilder joined = new StringBuilder();
+        for (FormattedText line : lines) {
+            String piece = line.getString();
+            check(helper, plain(piece) <= 80, "fits 80 px: " + piece);
+            check(helper, !piece.isEmpty() && "、。ーっゃゅょッャュョ".indexOf(piece.charAt(0)) < 0, "no line starts with a closing mark or small kana: " + piece);
+            joined.append(piece);
+        }
+        check(helper, joined.toString().equals(japanese), "the Japanese read together is the line: " + joined);
+        check(helper, joined.indexOf("10時間") >= 0 && lines.stream().noneMatch(l -> l.getString().endsWith("10")), "10時間 kept together");
+
+        String english = "Loses all its data, bosses too, after ten hours without power";
+        List<FormattedText> english80 = TooltipLines.lines(Component.literal(english), 80, MEASURE);
+        List<String> words = new ArrayList<>();
+        for (FormattedText line : english80) {
+            String piece = line.getString();
+            check(helper, plain(piece) <= 80, "fits 80 px: " + piece);
+            check(helper, !piece.startsWith(" ") && !piece.endsWith(" "), "broken at a space, dropped: [" + piece + "]");
+            words.add(piece);
+        }
+        check(helper, String.join(" ", words).equals(english), "the English read together is the line: " + String.join(" ", words));
+
+        Component mixed = Component.literal("機械に入れると：").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("速さ ×2・電力 ×2.4").withStyle(ChatFormatting.GOLD));
+        List<FormattedText> parts = TooltipLines.lines(mixed, 90, MEASURE);
+        check(helper, parts.size() >= 2, "broken: " + parts.size());
+        for (FormattedText line : parts) {
+            line.visit((style, piece) -> {
+                for (char c : piece.toCharArray()) {
+                    boolean head = "機械に入れると：".indexOf(c) >= 0;
+                    ChatFormatting want = head ? ChatFormatting.GRAY : ChatFormatting.GOLD;
+                    check(helper, c == ' ' || net.minecraft.network.chat.TextColor.fromLegacyFormat(want).equals(style.getColor()),
+                            "'" + c + "' lost its colour: " + style.getColor());
+                }
+                return Optional.empty();
+            }, Style.EMPTY);
+        }
+        helper.succeed();
+    }
+}

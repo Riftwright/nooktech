@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "batteries"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:zinc_ingot"
+      ]
+    }
+  ],
+  "type": "nooktech:keep_charge",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "R",
+    "B"
+  ],
+  "key": {
+    "B": "nooktech:battery",
+    "R": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "nooktech:large_battery",
+    "count": 1
+  }
+}

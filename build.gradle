@@ -1,0 +1,224 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Nookworks, which this is an add-on to. 0.8.0 needs Nookworks 1.9 (released with it the same day, the user,
+// 2026-11-27: 「0.8にする準備して」; a machine stopped by redstone holds what it has made, nothing onto a rail with no
+// cart, a Motor's hold through the add-on's Shafts, room in the Stirring Tank's row, the Magnet Chest's new textures),
+// built against its published 1.9.0 jar (its e1178e2a), run with libs/nookworks-dev-1.9.0.jar - the same commit's dev jar.
+// 0.7.0 needed Nookworks 1.8 (released with it the same day, the user,
+// 2026-11-24: its Motor points its shaft at what the tag #nookworks:motor_drives names, which the add-on fills), built
+// against its published 1.8.0 jar (its d3f7f296), run with libs/nookworks-dev-1.8.0.jar - the same commit's dev jar.
+// 0.6.0 needed Nookworks 1.7 (readied with it the same day, the user,
+// 2026-11-15): its Planter a machine whose field an add-on widens (NEEDS section 33), MachineBlock#soundInStep (35), the
+// Extra Slots tab and a part shift-clicked into it (32), MachineLayout#extraSlots, Belts.inABeltsWay, its Baler tests
+// beside the add-on's block entity (31), Belts#keepsOut (36) - docs/compat.md names them. Compiled against its published
+// 1.7.0 jar (its e15ab80f), run with libs/nookworks-dev-1.7.0.jar - the same commit's dev jar, made by Nookworks' session.
+// 0.5.0 needed Nookworks 1.6 (released with it the same day, the user,
+// 2026-11-13): its machines met by other mods' pipes from any face, the Vacuum Distiller's methanol given from its
+// Condenser (NEEDS section 29), the Machine Bell's mounts read from the add-on's data. Compiled against its published
+// 1.6.0 jar (its ecc76989), run with libs/nookworks-dev-1.6.0.jar - the same commit's dev jar, made by Nookworks'
+// session (its GameTests and its agent input bridge, so the agent client here is driven as Nookworks' own is).
+// 0.4.0 needed Nookworks 1.5 (released with it the same day, the user, 2026-11-11), which makes methanol a liquid (NEEDS section 19) and wood vinegar too, with its bottle table, dispenser
+// behaviour and cauldrons (section 20), gives machine screens their Settings, Liquid and Add-on tabs (section 22), has
+// a carried-block API (sections 21 and 23, the Hand Truck's loads), the Precision Sorter's tag picker shared, a JEI drag
+// reaching its sample (sections 26 and 27), and its machine sounds, stop cue and Machine Bell for any of its machines'
+// kind (section 28). Compiled against its published 1.5.0 jar (its release, built from its 6471dffc in a review copy - d5506758 rebuilt for a pt_br typo),
+// run with libs/nookworks-dev-1.5.0.jar - the same commit's dev jar (tools/nookworks_dev_jar.py: its GameTests and its
+// agent input bridge, so the agent client here is driven as Nookworks' own is). 0.3.0 was built against the published
+// 1.4.0 jar, run with libs/nookworks-dev-1.4.0.jar; the published 1.3.0 jar is kept in libs/ for 0.2.0.
+// Between releases it may be built against Nookworks' next (a dev jar of its build, tools/nookworks_dev_jar.py), as it
+// was from 2026-11-14 (its next 28181d72, its main daf3e0bf to f08e8fdb); back to a published jar before a release.
+// Since 2026-11-25 built against its next db2bc0ab (a machine stopped by redstone holds what it has made:
+// MachineBlockEntity#holdsOutput, which the add-on's machines follow), and since 2026-11-26 its bd3269f8 (room for the
+// add-on's two tanks in the Stirring Tank's row: MachineLayout#addTanks, MachineScreen#addGauges), then its a6710177
+// (the Sealed Retort's three input slots alike), then its 750dc4ff (its r23 self-review: the Retort takes a key first,
+// MachineIO.itemsAt and entitiesLoaded), then its f1227370 (nothing onto a rail: MachineIO.railAt; a Motor stopped by
+// redstone holds what it turns: MotorBlockEntity#holdsHandOut), then its 9138dcad (that hold seen before the motor's first tick), then its 1b18f07a (MachineIO.railBelow, ontoRail:
+// a fall followed down to a rail), then its 0f182413 (its items' tooltips kept right of the pointer, as the add-on's),
+// then its b4b27590 (its r24: a Motor's hold read as it stands, Crankable#passesTo and MotorBlockEntity#addMotorFinder
+// for the add-on's Shafts), compiled and run with that dev jar; Nookworks 1.9.0 is that code released.
+// 0.9.0 needs Nookworks 1.10 (released with it, the user: 「1.10作っていいよ」; the advancements made again across the
+// series, and for the pack's quest book MachineJobs#done - the Electric Sifter's jobs told as Nookworks' own machines'
+// are - Photos#dimensionOf for the If slideshow, CopperTankBlockEntity#pipedIn for stacked tanks filled by pipe; built on
+// its next d605479e and 89b112cb meanwhile), built against its published 1.10.0 jar (its 10bda8dd), run with
+// libs/nookworks-dev-1.10.0.jar - the same commit's dev jar; 0.9.1 the same.
+// Since 2026-12-01 built against its main (unreleased 1.10.1: cut flowers in set-down bottles, stacked Copper Tanks one tank, and each
+// nookworks:placed_bottle entry's "vase", which the add-on's GameTests ask of Nookworks' Vases), compiled and run with
+// that dev jar (tools/nookworks_dev_jar.py); back to a published jar before a release. Its 0028ee6b first, d94a19ff since
+// 2026-12-02 (the user: 「NWも新しいの入れて」 - the Gas Lamp, bottles of experience giving light).
+// 0.10.0 needs Nookworks 1.11 (that main released, with it: stacked Copper Tanks one tank in Nookworks, the bottles'
+// "vase"), built against its published 1.11.0 jar (its 0d5ba12e), run with libs/nookworks-dev-1.11.0.jar - the same
+// commit's dev jar.
+// 1.0.0 needs Nookworks 1.11.1 (its DuctBlock.JOINS, #nookworks:duct_joins, which the add-on fills for its Lime Kiln and
+// the Stirring Tank in place of the mixin it had), built against its published 1.11.1 jar (its d3957639), run with
+// libs/nookworks-dev-1.11.1.jar - the same commit's dev jar.
+def nookworksJar = files('libs/nookworks-1.11.1.jar')
+def nookworksDevJar = files('libs/nookworks-dev-1.11.1.jar')
+
+// JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
+repositories {
+    maven {
+        name = "JEI"
+        url = "https://maven.blamejared.com/"
+        content { includeGroup "mezz.jei"; includeGroup "net.mezzdev.config" }
+    }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        // The prototype for the user to play (tools/play.cmd), in its own folder: Iris and Sodium in run/mods
+        client {
+            client()
+            gameDirectory = project.file('run')
+            // Iris trips the render-pass validation a development game runs (never a player's): off while it is there
+            if (project.file('run/mods').listFiles()?.any { it.name.startsWith('iris') }) {
+                systemProperty 'neoforge.disableBlaze3DValidation', 'true'
+            }
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // For the agent's checks: its own folder, the test world opened at once, the window hidden, driven by
+        // tools/mcwin.ps1 through Nookworks' input bridge
+        agentClient {
+            client()
+            gameDirectory = project.file('run-agent')
+            // -PagentServer joins the local test server (runAgentServer, port 25591) instead of opening the test world;
+            // -PagentServerPort=N another one's
+            if (project.hasProperty('agentServer')) {
+                // the server listens on IPv4 only
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:' + (project.findProperty('agentServerPort') ?: '25591')
+            } else {
+                programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Tec Test'
+            }
+            // -PagentName=NAME plays as NAME rather than Dev: a second player (the test server is in offline mode)
+            if (project.hasProperty('agentName')) {
+                programArguments.addAll '--username', project.property('agentName').toString()
+            }
+            systemProperty 'nookworks.agentInput', 'true'
+            if (!project.hasProperty('agentVisible')) {
+                systemProperty 'nookworks.agentHidden', 'true'
+                environment 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0'
+            }
+            if (project.file('run-agent/mods').listFiles()?.any { it.name.startsWith('iris') }) {
+                systemProperty 'neoforge.disableBlaze3DValidation', 'true'
+            }
+            jvmArguments.add '-Xmx4G'
+            // as the test server: a hook of ours that finds no place stops it at load - here the client's own (the
+            // machine screens'), which no test server loads; the user's game (client) is left as a player's
+            systemProperty 'mixin.debug.countInjections', 'true'
+            if (project.hasProperty('agentWindow')) {
+                def size = project.property('agentWindow').toString().split('x')
+                programArguments.addAll '--width', size[0], '--height', size[1]
+            }
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // A dedicated server for the agent's multiplayer checks, in its own folder: 127.0.0.1 only, offline mode, Dev an op
+        // (run-server/server.properties, ops.json); it needs the EULA accepted in run-server/eula.txt
+        agentServer {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            jvmArguments.add '-Xmx2G'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = project.file('run-gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // a hook of ours that finds no place stops the test run at load (in players' games it is left out)
+            systemProperty 'mixin.debug.countInjections', 'true'
+            if (project.hasProperty('onlyTests')) {
+                systemProperty 'nooktech.onlyTests', project.property('onlyTests').toString()
+            }
+            // Nookworks' dev jar brings its own ~930 tests. -PwithNookworksTests runs them too, beside ours: Nookworks
+            // with the add-on installed, so a change of ours that breaks something of Nookworks' shows. Four of them
+            // check what the add-on changes on purpose (the gears' names, the slot its machines' and press's screens gain).
+            if (!project.hasProperty('withNookworksTests')) {
+                systemProperty 'nookworks.onlyTests', 'none_of_nookworks_'
+            }
+            // -PcaptureCompat keeps this version's save-compatibility fixture (gametest/SaveCompat) instead of checking the
+            // ones kept: every block of ours, filled, and the scene beside them, into data/nooktech/structure/compat/<version>
+            if (project.hasProperty('captureCompat')) {
+                systemProperty 'nooktech.captureCompat', project.file('src/main/resources/data/nooktech/structure/compat').absolutePath
+                systemProperty 'nooktech.captureCompatName', project.mod_version.toString().replace('.', '_')
+            }
+        }
+        configureEach {
+            // Sodium and Iris name their logo the old way: a development game would stop on a warning screen
+            systemProperty 'neoforge.warnings.logofile.hide', 'true'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly nookworksJar
+    localRuntime nookworksDevJar
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    localRuntime "maven.modrinth:jade:${jade_version}"
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            nookworks_version_floor: nookworks_version_floor,
+            jei_version_floor      : jei_version_floor,
+            jade_version_floor     : jade_version_floor,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// The GameTests, their arena and the save fixtures are only used when the game runs in GameTest mode: left out of the published jar,
+// as Nookworks leaves out its own
+tasks.named('jar') {
+    exclude 'dev/nooktech/gametest/**'
+    exclude 'data/nooktech/structure/arena.nbt'
+    exclude 'data/nooktech/structure/compat/**' // the save-compatibility fixtures, for the GameTests only
+    includeEmptyDirs = false // or the arena's folder ships empty, and the test package's folder with it
+    from("LICENSE") { rename { "LICENSE_nooktech" } }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,977 @@
+package dev.nooktech.gametest;
+
+import static dev.nooktech.gametest.TecGameTests.afterTest;
+import static dev.nooktech.gametest.TecGameTests.check;
+import static dev.nooktech.gametest.TecGameTests.countIn;
+
+import java.util.List;
+import java.util.UUID;
+
+import dev.nooktech.machine.TecMachineBlock;
+import dev.nooktech.machine.TecStatus;
+import dev.nooktech.TecParts;
+import dev.nooktech.quarry.HeldKind;
+import dev.nooktech.quarry.LargeQuarryBlockEntity;
+import dev.nooktech.quarry.LargeQuarryMenu;
+import dev.nooktech.quarry.Quarries;
+import dev.nooktech.quarry.QuarryBlockEntity;
+import dev.nooktech.registry.TecBlocks;
+import dev.nooktech.registry.TecComponents;
+import dev.nooktech.registry.TecItems;
+import dev.nookworks.machine.RedstoneMode;
+import dev.nookworks.registry.ModBlocks;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.TicketStorage;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+
+/**
+ * The Large Quarry, on the Quarry's small test grid in the arena (two blocks a cell, three layers deep):
+ * two chosen cells cleared in one tick, one after the other, into the chest under it - what a chest in them held and
+ * the chest itself taken in, bedrock left; what it digs kept with nowhere to put it, and its store full, it waits, and
+ * goes on with room; a rectangle of its map chosen and let go, never its own chunk; saved halfway through a chunk, it
+ * goes on where it stopped; however many chunks are chosen it keeps only its own, the one it digs and the next two; its
+ * discard filter; liquid just outside walled off and liquid inside taken out; a keeper, what it holds in its item; the
+ * server's chunks command; the world border; a chunk chosen unlooked-into let go with a machine in it; the server's time
+ * shared. Each test ticks it by hand, as the Quarry's do.
+ */
+final class LargeQuarryTests {
+    private static final BlockPos AT = new BlockPos(2, 2, 2);
+    private static final BlockPos CENTRE = new BlockPos(2, 0, 2);
+    private static final int EAST = LargeQuarryBlockEntity.CENTRE + 1;
+    private static final int WEST = LargeQuarryBlockEntity.CENTRE - 1;
+
+    static void register() {
+        TecGameTests.test("large_quarry_clears_two_cells_in_one_tick_into_the_chest_below", 40, LargeQuarryTests::clears);
+        TecGameTests.test("large_quarry_keeps_what_it_digs_and_waits_with_its_store_full", 60, LargeQuarryTests::keeps);
+        TecGameTests.test("large_quarry_waits_with_64_kinds_of_things_with_data_held", 40, LargeQuarryTests::dataKinds);
+        TecGameTests.test("large_quarry_hands_on_sixteen_kinds_a_time", 20, LargeQuarryTests::flushKinds);
+        TecGameTests.test("large_quarry_comes_round_to_the_one_kind_with_room", 20, LargeQuarryTests::flushRound);
+        TecGameTests.test("large_quarry_tries_a_full_output_less_often_and_hands_on_once_there_is_room", 300, LargeQuarryTests::flushBackOff);
+        TecGameTests.test("large_quarry_leaves_a_station_whole_when_a_claim_holds_part_of_it", 40, LargeQuarryTests::stationClaimed);
+        TecGameTests.test("large_quarry_chooses_a_rectangle_never_its_own_chunk", 20, LargeQuarryTests::rectangle);
+        TecGameTests.test("large_quarry_saved_halfway_through_a_chunk_goes_on_there", 40, LargeQuarryTests::reopened);
+        TecGameTests.test("large_quarry_keeps_only_the_chunks_it_digs_next_loaded", 20, LargeQuarryTests::tickets);
+        TecGameTests.test("large_quarry_has_a_chunk_ahead_loaded_off_the_thread_before_it_keeps_it", 20, LargeQuarryTests::ahead);
+        TecGameTests.test("large_quarry_voids_what_its_filter_marks", 40, LargeQuarryTests::discard);
+        TecGameTests.test("large_quarry_walls_off_liquid_outside_and_takes_liquid_inside", 40, LargeQuarryTests::liquids);
+        TecGameTests.test("large_quarry_sets_no_wall_in_another_ones_area_loaded_or_not", 40, LargeQuarryTests::othersArea);
+        TecGameTests.test("large_quarry_takes_out_water_run_into_a_cleared_chunk_and_leaves_no_cobblestone", 40, LargeQuarryTests::ranIn);
+        TecGameTests.test("large_quarry_stops_a_cave_mouth_one_cell_outside_and_leaves_the_open_air", 40, LargeQuarryTests::mouths);
+        TecGameTests.test("large_quarry_takes_sand_caught_falling_in_its_chunk", 40, LargeQuarryTests::falling);
+        TecGameTests.test("large_quarry_works_out_plain_drops_once_and_rolls_the_rest", 40, LargeQuarryTests::plainDrops);
+        TecGameTests.test("large_quarry_fills_the_chests_a_long_hopper_line_reaches_straight", 40, LargeQuarryTests::line);
+        TecGameTests.test("large_quarry_takes_no_books_and_sets_its_drops_on_its_settings_tab", 40, LargeQuarryTests::drops);
+        TecGameTests.test("large_quarry_is_a_part_of_its_own_under_the_quarry", 20, LargeQuarryTests::part);
+        TecGameTests.test("large_quarry_keeps_what_it_holds_in_its_item_and_stands_any_explosion", 40, LargeQuarryTests::keeper);
+        TecGameTests.test("large_quarry_is_listed_and_released_by_the_chunks_command", 20, LargeQuarryTests::command);
+        TecGameTests.test("large_quarry_skips_a_chunk_past_the_world_border", 40, LargeQuarryTests::border);
+        TecGameTests.test("large_quarry_leaves_a_cell_begun_when_the_world_border_is_drawn_in_over_it", 40, LargeQuarryTests::borderDrawnIn);
+        TecGameTests.test("large_quarry_lets_go_a_chunk_looked_into_late_with_a_machine_in_it", 40, LargeQuarryTests::unseen);
+        TecGameTests.test("large_quarry_shares_the_servers_time_between_all_of_them", 20, LargeQuarryTests::budget);
+    }
+
+    private static LargeQuarryBlockEntity quarry(GameTestHelper helper, boolean chest) {
+        if (chest) {
+            helper.setBlock(AT.below(), Blocks.CHEST);
+        }
+        helper.setBlock(AT, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        LargeQuarryBlockEntity quarry = helper.getBlockEntity(AT, LargeQuarryBlockEntity.class);
+        quarry.setOwner(UUID.randomUUID());
+        quarry.energy().set((int) quarry.energy().getCapacityAsLong());
+        BlockPos corner = helper.absolutePos(CENTRE);
+        quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(AT), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        return quarry;
+    }
+
+    /** Fills cell {@code minX}.. (two by two, from z 2) three layers deep with {@code state}. */
+    private static void fill(GameTestHelper helper, int minX, BlockState state) {
+        for (int x = minX; x < minX + 2; x++) {
+            for (int z = 2; z < 4; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), state);
+                }
+            }
+        }
+    }
+
+    private static boolean emptied(GameTestHelper helper, int minX, BlockPos... except) {
+        for (int x = minX; x < minX + 2; x++) {
+            for (int z = 2; z < 4; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (!List.of(except).contains(pos) && !helper.getBlockState(pos).isAir()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static int standing(GameTestHelper helper, int minX) {
+        int left = 0;
+        for (int x = minX; x < minX + 2; x++) {
+            for (int z = 2; z < 4; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    if (!helper.getBlockState(new BlockPos(x, y, z)).isAir()) {
+                        left++;
+                    }
+                }
+            }
+        }
+        return left;
+    }
+
+    private static void tick(GameTestHelper helper, LargeQuarryBlockEntity quarry, int ticks) {
+        ServerLevel level = helper.getLevel();
+        for (int i = 0; i < ticks; i++) {
+            LargeQuarryBlockEntity.serverTick(level, quarry.getBlockPos(), quarry.getBlockState(), quarry);
+        }
+    }
+
+    private static ChestBlockEntity chest(GameTestHelper helper) {
+        return helper.getBlockEntity(AT.below(), ChestBlockEntity.class);
+    }
+
+    /**
+     * Both cells cleared in its first tick - the Quarry takes twelve ticks a cell - one after the other, a chest in one
+     * broken with what it held taken in, bedrock left; the next tick all of it is in the chest under it, and it is done.
+     */
+    static void clears(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos bedrock = new BlockPos(4, 1, 2);
+        helper.setBlock(bedrock, Blocks.BEDROCK);
+        BlockPos box = new BlockPos(1, 2, 3);
+        helper.setBlock(box, Blocks.CHEST);
+        helper.getBlockEntity(box, ChestBlockEntity.class).setItem(4, new ItemStack(Items.DIAMOND, 5));
+        check(helper, !quarry.choose(LargeQuarryBlockEntity.CENTRE, true), "its own cell is never chosen");
+        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true), "the cells either side are chosen");
+        check(helper, quarry.start(), "it starts");
+        tick(helper, quarry, 1);
+        check(helper, emptied(helper, 4, bedrock) && emptied(helper, 0) && helper.getBlockState(bedrock).is(Blocks.BEDROCK),
+                "both cells cleared in one tick, bedrock left: " + standing(helper, 4) + " and " + standing(helper, 0) + " standing");
+        check(helper, quarry.cleared(EAST) && quarry.cleared(WEST), "both cells marked cleared");
+        tick(helper, quarry, 1);
+        ChestBlockEntity chest = chest(helper);
+        check(helper, countIn(chest, Items.COBBLESTONE) == 22 && countIn(chest, Items.DIAMOND) == 5 && countIn(chest, Items.CHEST) == 1,
+                "the next tick all of it is in the chest: " + countIn(chest, Items.COBBLESTONE) + " cobblestone, " + countIn(chest, Items.DIAMOND)
+                        + " diamonds, " + countIn(chest, Items.CHEST) + " chest");
+        check(helper, quarry.heldCount() == 0 && quarry.machineStatus() == TecStatus.CLEARED && !quarry.started(),
+                "it holds nothing back and is done: " + quarry.heldCount() + ", " + quarry.machineStatus());
+        check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO),
+                        helper.absolutePos(new BlockPos(6, 9, 6)))).isEmpty(),
+                "nothing dropped on the ground");
+        helper.succeed();
+    }
+
+    /**
+     * With nowhere to put it, it keeps all it digs; its store filled, as a world saved so brings it back, it waits and digs
+     * nothing; a chest set under it takes what it can, and it goes on.
+     */
+    static void keeps(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started on the east cell");
+        tick(helper, quarry, 2);
+        check(helper, emptied(helper, 4) && quarry.heldCount() == 12 && quarry.machineStatus() == TecStatus.CLEARED,
+                "with nowhere to put it, it keeps all twelve: " + quarry.heldCount() + ", " + quarry.machineStatus());
+        // its store full, as a saved world brings it back
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        CompoundTag saved = quarry.saveWithoutMetadata(registries);
+        CompoundTag full = new CompoundTag();
+        full.put("resource", ItemResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), ItemResource.of(Items.COBBLESTONE))
+                .getOrThrow());
+        full.putLong("count", LargeQuarryBlockEntity.BUFFER_ITEMS);
+        ListTag held = new ListTag();
+        held.add(full);
+        saved.put("held", held);
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.heldCount() == LargeQuarryBlockEntity.BUFFER_ITEMS && quarry.choose(WEST, true) && quarry.start(),
+                "its store full, the west cell chosen, started: " + quarry.heldCount());
+        tick(helper, quarry, 3);
+        check(helper, standing(helper, 0) == 12 && quarry.machineStatus() == TecStatus.NO_OUTPUT,
+                "full, with nowhere to put it, it digs nothing and says so: " + standing(helper, 0) + ", " + quarry.machineStatus());
+        helper.setBlock(AT.below(), Blocks.CHEST);
+        // its last try with nowhere to put things waits a hopper's beat: the rest as the game's ticks go
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    check(helper, countIn(chest(helper), Items.COBBLESTONE) == 27 * 64, "a chest under it takes all it can: "
+                            + countIn(chest(helper), Items.COBBLESTONE));
+                    check(helper, emptied(helper, 0), "and it goes on: " + standing(helper, 0) + " standing, " + quarry.machineStatus());
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Things with data of their own held back (each a kind apart: a filled shulker box, a named stone) stop it at
+     * MAX_DATA_KINDS kinds, as its store full does, however few they are (the review of 2026-12-05: a base of filled
+     * shulker boxes dug with nowhere to put them made a save too big to load); one kind fewer, it digs on.
+     */
+    /** Twenty kinds, each a stack's worth of room or less: the order it holds them in. */
+    private static final List<net.minecraft.world.item.Item> TWENTY = List.of(Items.COBBLESTONE, Items.DIRT, Items.GRAVEL, Items.SAND,
+            Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF, Items.COBBLED_DEEPSLATE, Items.CALCITE, Items.CLAY_BALL, Items.FLINT,
+            Items.COAL, Items.RAW_IRON, Items.RAW_COPPER, Items.RAW_GOLD, Items.REDSTONE, Items.LAPIS_LAZULI, Items.DIAMOND, Items.EMERALD);
+
+    /** {@code quarry} made to hold one of each of {@code kinds}, in that order, and nothing else. */
+    private static void hold(GameTestHelper helper, LargeQuarryBlockEntity quarry, List<net.minecraft.world.item.Item> kinds) {
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag saved = quarry.saveWithoutMetadata(registries);
+        ListTag held = new ListTag();
+        for (net.minecraft.world.item.Item item : kinds) {
+            CompoundTag kind = new CompoundTag();
+            kind.put("resource", ItemResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), ItemResource.of(item)).getOrThrow());
+            kind.putLong("count", 1);
+            held.add(kind);
+        }
+        saved.put("held", held);
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+    }
+
+    /** How many kinds of {@link #TWENTY} the chest under it holds. */
+    private static int kindsIn(GameTestHelper helper) {
+        int found = 0;
+        for (net.minecraft.world.item.Item item : TWENTY) {
+            if (countIn(chest(helper), item) > 0) {
+                found++;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * What it holds handed on sixteen kinds a time, the rest at the next (the review of 2026-12-05: a full chest tried
+     * with sixty kinds took most of a millisecond each beat, and twenty quarries tried theirs in one tick): twenty kinds
+     * held over an empty chest, the first handing on puts sixteen in, the next the other four.
+     */
+    static void flushKinds(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        hold(helper, quarry, TWENTY);
+        check(helper, quarry.heldCount() == 20, "holding twenty kinds: " + quarry.heldCount());
+        tick(helper, quarry, 1);
+        check(helper, kindsIn(helper) == 16 && quarry.heldCount() == 4, "sixteen kinds handed on at once: " + kindsIn(helper) + ", " + quarry.heldCount() + " held");
+        tick(helper, quarry, 1);
+        check(helper, kindsIn(helper) == 20 && quarry.heldCount() == 0, "the other four next: " + kindsIn(helper) + ", " + quarry.heldCount() + " held");
+        helper.succeed();
+    }
+
+    /**
+     * The kinds it tries come round: a chest with room for one emerald alone (its twentieth kind), the first handing on
+     * tries the first sixteen and puts nothing in; a tick on, the next comes to the emerald.
+     */
+    static void flushRound(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        ChestBlockEntity chest = chest(helper);
+        for (int slot = 0; slot < chest.getContainerSize() - 1; slot++) {
+            chest.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        chest.setItem(chest.getContainerSize() - 1, new ItemStack(Items.EMERALD, 63));
+        hold(helper, quarry, TWENTY);
+        tick(helper, quarry, 1);
+        check(helper, quarry.heldCount() == 20, "the first sixteen kinds find no room: " + quarry.heldCount());
+        helper.runAfterDelay(3, () -> {
+            check(helper, quarry.heldCount() == 19 && countIn(chest, Items.EMERALD) == 64 && quarry.held().getLong(ItemResource.of(Items.EMERALD)) == 0,
+                    "the emerald put in a tick on: " + quarry.heldCount() + " held, " + countIn(chest, Items.EMERALD) + " emeralds");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Every kind tried and none taken, it tries less often - a beat later, then twice as long each time, up to a little
+     * over three seconds - and once the chest has room it hands on within that.
+     */
+    static void flushBackOff(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        ChestBlockEntity chest = chest(helper);
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            chest.setItem(slot, new ItemStack(Items.STONE, 64));
+        }
+        hold(helper, quarry, TWENTY.subList(0, 3));
+        helper.runAfterDelay(150, () -> {
+            check(helper, quarry.heldCount() == 3, "no room for a while: all three held: " + quarry.heldCount());
+            chest.clearContent();
+        });
+        helper.runAfterDelay(150 + 64 + 8 + 2, () -> {
+            check(helper, quarry.heldCount() == 0 && countIn(chest, Items.COBBLESTONE) == 1 && countIn(chest, Items.GRAVEL) == 1,
+                    "room made, all three handed on within the longest wait: " + quarry.heldCount());
+            helper.succeed();
+        });
+    }
+
+    static void dataKinds(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        CompoundTag base = quarry.saveWithoutMetadata(registries);
+        java.util.function.IntFunction<CompoundTag> holding = kinds -> {
+            CompoundTag saved = base.copy();
+            ListTag held = new ListTag();
+            for (int i = 0; i < kinds; i++) {
+                CompoundTag kind = new CompoundTag();
+                ItemResource named = ItemResource.of(Items.COBBLESTONE, net.minecraft.core.component.DataComponentPatch.builder()
+                        .set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("stone " + i)).build());
+                kind.put("resource", ItemResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), named).getOrThrow());
+                kind.putLong("count", 1);
+                held.add(kind);
+            }
+            saved.put("held", held);
+            return saved;
+        };
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, holding.apply(LargeQuarryBlockEntity.MAX_DATA_KINDS)));
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.heldCount() == LargeQuarryBlockEntity.MAX_DATA_KINDS && quarry.choose(WEST, true) && quarry.start(),
+                "holding 64 named stones, the west cell chosen, started: " + quarry.heldCount());
+        tick(helper, quarry, 3);
+        check(helper, standing(helper, 0) == 12 && quarry.machineStatus() == TecStatus.NO_OUTPUT,
+                "64 kinds with data held, it digs nothing and says so: " + standing(helper, 0) + ", " + quarry.machineStatus());
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, holding.apply(LargeQuarryBlockEntity.MAX_DATA_KINDS - 1)));
+        check(helper, quarry.choose(WEST, true) && quarry.start(), "one kind fewer, started again");
+        tick(helper, quarry, 3);
+        check(helper, emptied(helper, 0) && quarry.heldCount() == LargeQuarryBlockEntity.MAX_DATA_KINDS - 1 + 12,
+                "it digs on, its cobblestone held as one plain kind: " + standing(helper, 0) + " standing, " + quarry.heldCount());
+        helper.succeed();
+    }
+
+    /**
+     * A Ropeway Station in the cell it digs with only its top in a claim divided by height (the review of 2026-12-05: its
+     * middle broken, the whole station came down): it digs the rest of the cell and leaves the whole station standing.
+     */
+    static void stationClaimed(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos foot = new BlockPos(0, 1, 2);
+        RopewayTests.station(helper, foot);
+        BlockPos top = helper.absolutePos(foot.above(2));
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.block.BreakBlockEvent> claim = event -> {
+            if (event.getPos().equals(top)) {
+                event.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.block.BreakBlockEvent.class, claim);
+        try {
+            check(helper, quarry.choose(WEST, true) && quarry.start(), "started on the west cell");
+            tick(helper, quarry, 3);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+        }
+        check(helper, emptied(helper, 0, foot, foot.above(), foot.above(2)), "the rest of the cell dug: " + standing(helper, 0) + " standing");
+        for (int part = 0; part < dev.nooktech.ropeway.RopewayStationBlock.HEIGHT; part++) {
+            BlockState state = helper.getBlockState(foot.above(part));
+            check(helper, state.is(TecBlocks.ROPEWAY_STATION.get()) && state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART) == part,
+                    "the station left whole: " + part + " " + state);
+        }
+        helper.succeed();
+    }
+
+    /** A rectangle of its map chosen with one press, its own chunk left out; one chunk let go; all on and all off. */
+    static void rectangle(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        quarry.setOwner(player.getUUID());
+        LargeQuarryMenu menu = LargeQuarryMenu.server(0, player.getInventory(), quarry, "", true);
+        int side = LargeQuarryBlockEntity.SIDE;
+        int c = LargeQuarryBlockEntity.CENTRE;
+        check(helper, menu.clickMenuButton(player, LargeQuarryMenu.rect(c + 2 + 2 * side, c - 2 - 2 * side, true)), "a five by five rectangle chosen");
+        check(helper, quarry.chosenCount() == 24 && !quarry.chosen(c) && quarry.chosen(c - 2 - 2 * side) && quarry.chosen(c + 2 + 2 * side),
+                "its 24 chunks, never its own: " + quarry.chosenCount());
+        check(helper, menu.clickMenuButton(player, LargeQuarryMenu.rect(c + 1, c + 1, false)) && quarry.chosenCount() == 23 && !quarry.chosen(c + 1),
+                "a click lets one go: " + quarry.chosenCount());
+        check(helper, !menu.clickMenuButton(player, LargeQuarryMenu.rect(c, c, true)), "its own chunk alone is never chosen");
+        check(helper, menu.clickMenuButton(player, LargeQuarryMenu.ALL_ON) && quarry.chosenCount() == LargeQuarryBlockEntity.CELLS - 1,
+                "all on: " + quarry.chosenCount());
+        check(helper, menu.clickMenuButton(player, LargeQuarryMenu.ALL_OFF) && quarry.chosenCount() == 0, "all off: " + quarry.chosenCount());
+        ServerPlayer other = TecGameTests.serverPlayer(helper);
+        check(helper, !menu.clickMenuButton(other, LargeQuarryMenu.rect(c + 1, c + 1, true)) && quarry.chosenCount() == 0, "only its owner may");
+        RedstoneMode mode = quarry.redstoneMode();
+        check(helper, !menu.clickMenuButton(other, LargeQuarryMenu.BUTTON_REDSTONE) && quarry.redstoneMode() == mode,
+                "nor set its redstone mode, which could hold its whole dig: " + quarry.redstoneMode());
+        check(helper, menu.clickMenuButton(player, LargeQuarryMenu.BUTTON_REDSTONE) && quarry.redstoneMode() != mode, "its owner sets it");
+        helper.succeed();
+    }
+
+    /** Short of power halfway through the west cell, saved and loaded into a new block entity, it goes on and clears both. */
+    static void reopened(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true), "both chosen");
+        int stone = quarry.cost(1.5F);
+        quarry.energy().set(5 * stone);
+        check(helper, quarry.start(), "started");
+        tick(helper, quarry, 1);
+        int dug = 24 - standing(helper, 0) - standing(helper, 4);
+        check(helper, dug == 5 && quarry.machineStatus() == TecStatus.NO_POWER, "five stones' power digs five: " + dug + ", " + quarry.machineStatus());
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        LargeQuarryBlockEntity reopened = new LargeQuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        reopened.setLevel(level);
+        reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+        BlockPos corner = helper.absolutePos(CENTRE);
+        reopened.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
+        check(helper, reopened.started() && reopened.workingCell() == quarry.workingCell() && reopened.layer() == quarry.layer(),
+                "reopened where it stood: cell " + reopened.workingCell() + ", layer " + reopened.layer());
+        reopened.energy().set((int) reopened.energy().getCapacityAsLong());
+        tick(helper, reopened, 2);
+        check(helper, emptied(helper, 0) && emptied(helper, 4) && reopened.cleared(EAST) && reopened.cleared(WEST),
+                "and it clears both: " + standing(helper, 0) + " and " + standing(helper, 4) + " standing");
+        helper.succeed();
+    }
+
+    /** However many chunks are chosen, it would keep only its own, the one it digs and the next two loaded. */
+    static void tickets(GameTestHelper helper) {
+        helper.setBlock(AT, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        LargeQuarryBlockEntity quarry = helper.getBlockEntity(AT, LargeQuarryBlockEntity.class);
+        quarry.setOwner(UUID.randomUUID());
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(AT), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        check(helper, quarry.chooseAll(), "every chunk of its map chosen");
+        LongSet wanted = quarry.ticketsWanted();
+        ChunkPos own = ChunkPos.containing(quarry.getBlockPos());
+        check(helper, wanted.size() == 1 + LargeQuarryBlockEntity.LOOKAHEAD && wanted.contains(own.pack()),
+                "of " + quarry.chosenCount() + " chosen it would keep its own and the next " + LargeQuarryBlockEntity.LOOKAHEAD + ": " + wanted.size());
+        helper.succeed();
+    }
+
+    /**
+     * A chunk it will dig soon, not loaded yet, is not forced there and then - NeoForge's forcing loads (or makes) it on the
+     * server thread at once, up to ten milliseconds a chunk with twenty Large Quarries at work (measured 2026-12-05) - but
+     * asked to load off the thread with a ticket of its own, and kept once it is in. (Brought in here by the test: a test
+     * server runs its ticks too fast to wait for a new chunk to be made.)
+     */
+    static void ahead(GameTestHelper helper) {
+        helper.setBlock(AT, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        LargeQuarryBlockEntity quarry = helper.getBlockEntity(AT, LargeQuarryBlockEntity.class);
+        quarry.setOwner(UUID.randomUUID());
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(AT), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        ServerLevel level = helper.getLevel();
+        ChunkPos far = ChunkPos.containing(helper.absolutePos(AT).offset(-40_000, 0, 40_000));
+        check(helper, level.getChunkSource().getChunkNow(far.x(), far.z()) == null, "the chunk far off not loaded");
+        LongSet wanted = new LongOpenHashSet();
+        wanted.add(far.pack());
+        quarry.keepOnly(wanted);
+        check(helper, !quarry.keeps(far) && level.getChunkSource().getChunkNow(far.x(), far.z()) == null,
+                "asked for, it is neither kept nor loaded there and then");
+        check(helper, level.getDataStorage().computeIfAbsent(TicketStorage.TYPE).getTickets(far.pack()).stream()
+                .anyMatch(ticket -> ticket.getType() == Quarries.AHEAD.get()), "but asked to load");
+        quarry.keepOnly(wanted);
+        check(helper, !quarry.keeps(far), "and not kept while it is not in");
+        level.getChunk(far.x(), far.z());
+        quarry.keepOnly(wanted);
+        check(helper, quarry.keeps(far) && quarry.keptCount() == 1, "in, it is kept: " + quarry.keptCount());
+        quarry.keepOnly(new LongOpenHashSet());
+        check(helper, quarry.keptCount() == 0, "and let go: " + quarry.keptCount());
+        helper.succeed();
+    }
+
+    static void discard(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        helper.setBlock(new BlockPos(5, 3, 3), Blocks.COAL_ORE);
+        quarry.discard().setItem(0, new ItemStack(Items.COBBLESTONE));
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, emptied(helper, 4) && countIn(chest(helper), Items.COBBLESTONE) == 0 && countIn(chest(helper), Items.COAL) == 1,
+                "the cobblestone voided, the coal kept: " + countIn(chest(helper), Items.COBBLESTONE) + ", " + countIn(chest(helper), Items.COAL));
+        helper.succeed();
+    }
+
+    /** Water just outside the east cell walled off with cobblestone; water inside taken out, the hole left clean. */
+    static void liquids(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos inside = new BlockPos(5, 3, 3);
+        BlockPos outside = new BlockPos(6, 3, 3);
+        helper.setBlock(inside, Blocks.WATER);
+        helper.setBlock(outside, Blocks.WATER);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 1);
+        check(helper, emptied(helper, 4) && helper.getBlockState(outside).is(Blocks.COBBLESTONE),
+                "the hole clean, the water outside walled off: " + standing(helper, 4) + " standing, outside " + helper.getBlockState(outside));
+        helper.succeed();
+    }
+
+    /**
+     * Liquid just outside its area, in another Large Quarry's - one far off and not loaded, known only by the dimension's
+     * index of areas (the review of 2026-12-05: a finished one far off had let its chunks go, and one dug beside it walled
+     * its pit with pillars): no wall set there. One kept in the index where none stands any more is forgotten, and walls
+     * are set again. Its own area is in the index once it has ticked, and out of it once it is broken.
+     */
+    static void othersArea(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        ServerLevel level = helper.getLevel();
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos outside = new BlockPos(6, 3, 3);
+        helper.setBlock(new BlockPos(5, 3, 3), Blocks.WATER);
+        helper.setBlock(outside, Blocks.WATER);
+        BlockPos far = helper.absolutePos(AT).offset(40_000, 0, 40_000);
+        BlockPos gone = helper.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos there = helper.absolutePos(outside);
+        java.util.BitSet one = new java.util.BitSet();
+        one.set(0);
+        dev.nooktech.quarry.LargeQuarryAreas areas = dev.nooktech.quarry.LargeQuarryAreas.of(level);
+        afterTest(helper, () -> {
+            areas.remove(far);
+            areas.remove(gone);
+        });
+        check(helper, !level.isLoaded(far), "the other quarry's place not loaded");
+        areas.put(far, there.getX(), there.getZ(), 2, one); // its first cell the two by two the water outside stands in
+        check(helper, quarry.anotherDigsForTest(there), "its area known, loaded or not");
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 1);
+        check(helper, areas.has(quarry.getBlockPos()), "its own area indexed as it ticked");
+        check(helper, emptied(helper, 4) && helper.getBlockState(outside).is(Blocks.WATER),
+                "the hole clean, the water in the other's area not walled: " + standing(helper, 4) + " standing, outside " + helper.getBlockState(outside));
+        areas.remove(far);
+        areas.put(gone, there.getX(), there.getZ(), 2, one); // kept at a loaded place where no Large Quarry stands
+        check(helper, !quarry.anotherDigsForTest(there) && !areas.has(gone), "one gone from where it stood forgotten");
+        helper.destroyBlock(AT);
+        check(helper, !areas.has(helper.absolutePos(AT)), "broken, its own area out of the index");
+        helper.succeed();
+    }
+
+    /** Whether the cell at ({@code minX}, {@code minZ}), two by two and three layers deep, is all air; else what stands in it. */
+    private static String leftIn(GameTestHelper helper, int minX, int minZ) {
+        StringBuilder left = new StringBuilder();
+        for (int x = minX; x < minX + 2; x++) {
+            for (int z = minZ; z < minZ + 2; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    BlockState state = helper.getBlockState(new BlockPos(x, y, z));
+                    if (!state.isAir()) {
+                        left.append(' ').append(x).append(',').append(y).append(',').append(z).append('=').append(state.getBlock().getDescriptionId());
+                    }
+                }
+            }
+        }
+        return left.toString();
+    }
+
+    /**
+     * Water run into a cleared chunk from the one beside it not yet dug - as a spring the world left waiting starts when
+     * the quarry's tickets load that chunk - is taken out, never walled off: the east cell cleared, a fall of water set in
+     * it against the cell north of it, that cell chosen and dug; both left clean, no cobblestone, the rounds over them done.
+     * Until 2026-12-03 digging the next cell walled such a fall off as liquid outside its own chunk, and the cobblestone
+     * stood in the hole, in a chunk already cleared (a 33 x 33 dig: pillars up to 109 blocks high on the chunks' edges).
+     */
+    static void ranIn(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        int north = EAST - LargeQuarryBlockEntity.SIDE;
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        for (int x = 4; x < 6; x++) {
+            for (int z = 0; z < 2; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started on the east cell");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty() && quarry.cleared(EAST) && quarry.machineStatus() == TecStatus.CLEARED,
+                "the east cell cleared:" + leftIn(helper, 4, 2) + " " + quarry.machineStatus());
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(new BlockPos(5, y, 2), Blocks.WATER);
+        }
+        check(helper, quarry.choose(north, true) && quarry.start(), "the cell north of it chosen and started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty() && leftIn(helper, 4, 0).isEmpty(),
+                "both cells clean, the water taken out, no cobblestone: east" + leftIn(helper, 4, 2) + ", north" + leftIn(helper, 4, 0));
+        check(helper, quarry.cleared(north) && !quarry.started() && quarry.machineStatus() == TecStatus.CLEARED && !quarry.sweepDue()
+                        && quarry.sweep() == 0,
+                "done, its rounds over the cleared cells made: " + quarry.machineStatus() + ", round " + quarry.sweep() + ", due " + quarry.sweepDue());
+        helper.succeed();
+    }
+
+    /**
+     * A cave's mouth in the rock just outside the east cell is stopped with cobblestone, one cell out, so liquid that starts
+     * to move later cannot run in by it; the open air beside it, over the rim, is left; the hole is clean.
+     */
+    static void mouths(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos roof = new BlockPos(6, 3, 3);
+        BlockPos mouth = new BlockPos(6, 2, 3);
+        BlockPos floor = new BlockPos(6, 1, 3);
+        BlockPos open = new BlockPos(6, 2, 2);
+        helper.setBlock(roof, Blocks.STONE);
+        helper.setBlock(floor, Blocks.STONE);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty(), "the hole clean:" + leftIn(helper, 4, 2));
+        check(helper, helper.getBlockState(mouth).is(Blocks.COBBLESTONE) && helper.getBlockState(roof).is(Blocks.STONE)
+                        && helper.getBlockState(floor).is(Blocks.STONE),
+                "the cave's mouth stopped, its rock as it was: " + helper.getBlockState(mouth));
+        check(helper, helper.getBlockState(open).isAir(), "the open air over the rim left: " + helper.getBlockState(open));
+        helper.succeed();
+    }
+
+    /**
+     * Sand set falling in the east cell - as a block beside a buried chest broken there would set it - is taken as the
+     * sand it is when the cell is done, not left to land in the cleared hole.
+     */
+    static void falling(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos sand = new BlockPos(4, 3, 2);
+        helper.setBlock(sand, Blocks.SAND);
+        net.minecraft.world.entity.item.FallingBlockEntity falling = net.minecraft.world.entity.item.FallingBlockEntity.fall(helper.getLevel(),
+                helper.absolutePos(sand), Blocks.SAND.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, !falling.isAlive(), "the falling sand taken");
+        check(helper, leftIn(helper, 4, 2).isEmpty() && countIn(chest(helper), Items.SAND) == 1,
+                "the hole clean, the sand in the chest:" + leftIn(helper, 4, 2) + " " + countIn(chest(helper), Items.SAND));
+        helper.succeed();
+    }
+
+    /**
+     * Blocks whose loot gives one answer for a tool - stone, deepslate, dirt, sand, granite, grass - are plain, their drops
+     * worked out once a kind; gravel (its flint), ores (Fortune), leaves (their chances) are rolled every time - gravel dug
+     * with its drops set to Fortune III, rolled as a pickaxe would roll it, gives flint every time.
+     */
+    static void plainDrops(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (Block plain : List.of(Blocks.STONE, Blocks.DEEPSLATE, Blocks.DIRT, Blocks.SAND, Blocks.GRANITE, Blocks.GRASS_BLOCK)) {
+            check(helper, dev.nooktech.quarry.PlainDrops.plain(level, plain.defaultBlockState()), plain + " is plain: "
+                    + dev.nooktech.quarry.PlainDrops.explain(level, plain.defaultBlockState()));
+        }
+        for (Block rolled : List.of(Blocks.GRAVEL, Blocks.IRON_ORE, Blocks.DIAMOND_ORE, Blocks.OAK_LEAVES)) {
+            check(helper, !dev.nooktech.quarry.PlainDrops.plain(level, rolled.defaultBlockState()), rolled + " is rolled every time: "
+                    + dev.nooktech.quarry.PlainDrops.explain(level, rolled.defaultBlockState()));
+        }
+        // a count limited between bounds rolled each time is rolled every time (the 2026-12-04 review); fixed bounds are plain
+        String table = "{\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:stone\","
+                + "\"functions\":[{\"function\":\"minecraft:limit_count\",\"limit\":%s}]}]}]}";
+        check(helper, dev.nooktech.quarry.PlainDrops.plainTable(com.google.gson.JsonParser.parseString(table.formatted("{\"min\":1,\"max\":2}")).getAsJsonObject())
+                && !dev.nooktech.quarry.PlainDrops.plainTable(com.google.gson.JsonParser.parseString(table.formatted(
+                        "{\"max\":{\"type\":\"minecraft:uniform\",\"min\":1,\"max\":4}}")).getAsJsonObject()),
+                "a limit of fixed bounds plain, of rolled bounds rolled");
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.GRAVEL.defaultBlockState());
+        fill(helper, 0, Blocks.GRAVEL.defaultBlockState());
+        quarry.setDrops(LargeQuarryBlockEntity.Drops.FORTUNE);
+        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true) && quarry.start(), "started on both cells of gravel, Fortune III");
+        tick(helper, quarry, 3);
+        int flint = countIn(chest(helper), Items.FLINT);
+        int gravel = countIn(chest(helper), Items.GRAVEL);
+        check(helper, flint == 24 && gravel == 0, "gravel rolled with Fortune III: " + flint + " flint and " + gravel + " gravel of 24");
+        helper.succeed();
+    }
+
+    /**
+     * A Long Hopper intake under it, its line's two outlets filling two chests: what it digs goes straight into the chests,
+     * the first filled before the second, in the tick after - not a stack a beat through the intake (no gear: one item each
+     * eight ticks, twelve would take 96) - the intake's buffer left empty.
+     */
+    static void line(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos intake = AT.below();
+        helper.setBlock(intake, TecBlocks.LONG_HOPPER_INTAKE.get());
+        helper.setBlock(new BlockPos(2, 1, 3), TecBlocks.LONG_HOPPER_PIPE.get());
+        BlockPos south = new BlockPos(2, 1, 4);
+        BlockPos west = new BlockPos(1, 1, 3);
+        helper.setBlock(south, TecBlocks.LONG_HOPPER_OUTLET.get().defaultBlockState()
+                .setValue(dev.nooktech.hopper.LongHopperOutletBlock.FACING, Direction.SOUTH)
+                .setValue(dev.nooktech.hopper.LongHopperOutletBlock.FEED, dev.nooktech.hopper.LongHopperOutletBlock.Feed.BACK));
+        helper.setBlock(west, TecBlocks.LONG_HOPPER_OUTLET.get().defaultBlockState()
+                .setValue(dev.nooktech.hopper.LongHopperOutletBlock.FACING, Direction.WEST)
+                .setValue(dev.nooktech.hopper.LongHopperOutletBlock.FEED, dev.nooktech.hopper.LongHopperOutletBlock.Feed.BACK));
+        BlockPos southChest = new BlockPos(2, 1, 5);
+        BlockPos westChest = new BlockPos(0, 1, 3);
+        helper.setBlock(southChest, Blocks.CHEST);
+        helper.setBlock(westChest, Blocks.CHEST);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        int a = countIn(helper.getBlockEntity(southChest, ChestBlockEntity.class), Items.COBBLESTONE);
+        int b = countIn(helper.getBlockEntity(westChest, ChestBlockEntity.class), Items.COBBLESTONE);
+        var hopper = helper.getBlockEntity(intake, dev.nooktech.hopper.LongHopperIntakeBlockEntity.class);
+        check(helper, a + b == 12 && (a == 12 || b == 12), "all twelve straight into the first chest of the line: " + a + " and " + b);
+        check(helper, hopper.isEmpty() && quarry.heldCount() == 0, "nothing left in the intake or the quarry: " + quarry.heldCount());
+        helper.succeed();
+    }
+
+    /**
+     * No book goes in it (no slot takes one), its price is the Quarry's with Unbreaking III (stone 70 FE), and its owner sets
+     * its drops round on its settings tab - plain, Silk Touch, Fortune III - kept through a save: stone dug with Silk Touch
+     * comes out stone.
+     */
+    static void drops(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        check(helper, quarry.getContainerSize() == 0 && !quarry.canPlaceItem(0, book), "no book slots: " + quarry.getContainerSize());
+        check(helper, quarry.cost(1.5F) == QuarryBlockEntity.costOf(1.5F, 0, 3), "stone at the Quarry's price with Unbreaking III: " + quarry.cost(1.5F));
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        quarry.setOwner(player.getUUID());
+        LargeQuarryMenu menu = LargeQuarryMenu.server(0, player.getInventory(), quarry, "", true);
+        check(helper, quarry.drops() == LargeQuarryBlockEntity.Drops.PLAIN && menu.clickMenuButton(player, LargeQuarryMenu.NEXT_DROPS)
+                && quarry.drops() == LargeQuarryBlockEntity.Drops.SILK_TOUCH, "plain at first, Silk Touch after one press: " + quarry.drops());
+        ServerPlayer other = TecGameTests.serverPlayer(helper);
+        check(helper, !menu.clickMenuButton(other, LargeQuarryMenu.NEXT_DROPS) && quarry.drops() == LargeQuarryBlockEntity.Drops.SILK_TOUCH,
+                "only its owner sets them");
+        var registries = helper.getLevel().registryAccess();
+        LargeQuarryBlockEntity reopened = new LargeQuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+        check(helper, reopened.drops() == LargeQuarryBlockEntity.Drops.SILK_TOUCH, "kept through a save: " + reopened.drops());
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, countIn(chest(helper), Items.STONE) == 12 && countIn(chest(helper), Items.COBBLESTONE) == 0,
+                "Silk Touch: stone comes out stone: " + countIn(chest(helper), Items.STONE));
+        helper.succeed();
+    }
+
+    /**
+     * The Large Quarry is a part of its own, switched in nooktech-startup.toml as largeQuarry, so a server keeps the Quarry
+     * without it; made of a Quarry (and a Chunk Loader, Weighted Cores of the Heavy Hammer's part, steel), it goes with
+     * those parts too, the Quarry not with it.
+     */
+    static void part(GameTestHelper helper) {
+        check(helper, TecParts.items(TecParts.LARGE_QUARRY).equals(List.of(TecItems.LARGE_QUARRY.get()))
+                        && !TecParts.items(TecParts.QUARRY).contains(TecItems.LARGE_QUARRY.get()),
+                "its own part, the Quarry's without it: " + TecParts.items(TecParts.LARGE_QUARRY) + " / " + TecParts.items(TecParts.QUARRY));
+        check(helper, "largeQuarry".equals(dev.nooktech.TecStartupConfig.settingKeys().get(TecParts.LARGE_QUARRY)),
+                "its switch is largeQuarry: " + dev.nooktech.TecStartupConfig.settingKeys().get(TecParts.LARGE_QUARRY));
+        check(helper, TecParts.partsUnder(TecItems.LARGE_QUARRY.get()).contains(List.of(TecParts.QUARRY))
+                        && TecParts.partsUnder(TecItems.QUARRY.get()).stream().noneMatch(way -> way.contains(TecParts.LARGE_QUARRY)),
+                "under the Quarry's part, not over it: " + TecParts.partsUnder(TecItems.LARGE_QUARRY.get()));
+        helper.succeed();
+    }
+
+    private static ItemStack droppedQuarry(GameTestHelper helper) {
+        return helper.getEntities(EntityTypes.ITEM, AT, 3.0).stream().map(ItemEntity::getItem)
+                .filter(stack -> stack.is(TecItems.LARGE_QUARRY.get())).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    private static long heldIn(ItemStack stack) {
+        List<HeldKind> kinds = stack.get(TecComponents.LARGE_QUARRY_HELD.get());
+        return kinds == null ? 0 : kinds.stream().mapToLong(HeldKind::count).sum();
+    }
+
+    /**
+     * A keeper (the 2026-12-04 self-review: broken, it threw its whole store on the ground, up to some two thousand
+     * stacks): broken by a bare hand, its item keeps what it held and nothing lies on the ground; set down again it holds
+     * it once more; broken in creative, it still comes out in its item; no explosion breaks it.
+     */
+    static void keeper(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started on the east cell");
+        tick(helper, quarry, 2);
+        check(helper, quarry.heldCount() == 12, "with nowhere to put it, it holds the twelve: " + quarry.heldCount());
+        check(helper, TecBlocks.LARGE_QUARRY.get().getExplosionResistance() >= ModBlocks.KEEPER_BLAST_RESISTANCE, "no explosion breaks it");
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, player.hasCorrectToolForDrops(helper.getBlockState(AT)), "a bare hand gets it");
+        player.gameMode.destroyBlock(helper.absolutePos(AT));
+        ItemStack dropped = droppedQuarry(helper);
+        List<HeldKind> kept = dropped.get(TecComponents.LARGE_QUARRY_HELD.get());
+        check(helper, kept != null && kept.size() == 1 && kept.getFirst().resource().is(Items.COBBLESTONE) && kept.getFirst().count() == 12,
+                "its item keeps the twelve: " + kept);
+        check(helper, helper.getEntities(EntityTypes.ITEM, AT, 3.0).stream().noneMatch(item -> item.getItem().is(Items.COBBLESTONE)),
+                "and none of it lies on the ground");
+        helper.getEntities(EntityTypes.ITEM, AT, 3.0).forEach(ItemEntity::discard);
+        helper.setBlock(AT, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        LargeQuarryBlockEntity again = helper.getBlockEntity(AT, LargeQuarryBlockEntity.class);
+        again.applyComponentsFromItemStack(dropped);
+        check(helper, again.heldCount() == 12 && again.held().getLong(ItemResource.of(Items.COBBLESTONE)) == 12,
+                "set down, it holds them again: " + again.heldCount());
+        ServerPlayer creative = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+        creative.gameMode.destroyBlock(helper.absolutePos(AT));
+        check(helper, helper.getBlockState(AT).isAir() && heldIn(droppedQuarry(helper)) == 12,
+                "broken in creative, what it held still comes out in its item: " + heldIn(droppedQuarry(helper)));
+        // taken up in creative by the Wrench's Recover mode: one quarry, not two (the review of 2026-12-05: its own drop for
+        // a creative player and the Wrench's both came)
+        ItemStack kept2 = droppedQuarry(helper);
+        helper.getEntities(EntityTypes.ITEM, AT, 3.0).forEach(ItemEntity::discard);
+        helper.setBlock(AT, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        helper.getBlockEntity(AT, LargeQuarryBlockEntity.class).applyComponentsFromItemStack(kept2);
+        ServerPlayer taker = TecGameTests.serverPlayer(helper);
+        taker.setGameMode(GameType.CREATIVE);
+        ItemStack wrench = new ItemStack(dev.nookworks.registry.ModItems.WRENCH.get());
+        dev.nookworks.item.WrenchItem.setMode(wrench, dev.nookworks.item.WrenchMode.RECOVER);
+        taker.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        BlockPos at = helper.absolutePos(AT);
+        taker.gameMode.useItemOn(taker, helper.getLevel(), wrench, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false));
+        long lying = helper.getEntities(EntityTypes.ITEM, AT, 3.0).stream().filter(item -> item.getItem().is(TecItems.LARGE_QUARRY.get())).count();
+        int taken = taker.getInventory().countItem(TecItems.LARGE_QUARRY.get());
+        check(helper, helper.getBlockState(AT).isAir() && taken + lying == 1, "taken up by the Wrench in creative: one quarry, " + taken + " + " + lying);
+        helper.succeed();
+    }
+
+    /**
+     * The server's {@code /nooktech chunks}: a Large Quarry keeping its chunks is listed by its own name where it stands
+     * (it read "Quarry"); released, it stops and keeps none (it was not let go: the 2026-12-04 review).
+     */
+    static void command(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        quarry.energy().set(0); // started with power in store, as Start asks, then run dry
+        tick(helper, quarry, 1);
+        check(helper, quarry.keptCount() > 0, "short of power, it keeps its chunks a while: " + quarry.keptCount());
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(AT);
+        String where = at.getX() + " " + at.getY() + " " + at.getZ();
+        // known as loaded from the level's next tick (a block entity set down is loaded then), as a Chunk Loader's test waits
+        helper.runAfterDelay(2, () -> {
+            check(helper, quarry.keptCount() > 0, "still keeping them: " + quarry.keptCount());
+            check(helper, dev.nooktech.chunk.ChunkCommands.lines(level.getServer()).stream().anyMatch(line -> line.getContents()
+                            instanceof net.minecraft.network.chat.contents.TranslatableContents key
+                            && key.getKey().equals("commands.nooktech.chunks.large_quarry") && java.util.Arrays.asList(key.getArgs()).contains(where)),
+                    "listed by its own name where it stands");
+            check(helper, dev.nooktech.chunk.ChunkCommands.release(level, at) && quarry.keptCount() == 0 && !quarry.started(),
+                    "released, it stops and keeps none: " + quarry.keptCount() + ", started " + quarry.started());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A chunk past the world border is not dug, nor walled (until the 2026-12-04 review it dug there, and walled it outside
+     * with cobblestone): the border set for one moment between the west cell and the east, the west is cleared and the
+     * east left as it stood. (Set and put back within the one tick, so no other test meets it.)
+     */
+    static void border(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true) && quarry.start(), "both chosen, started");
+        WorldBorder border = helper.getLevel().getWorldBorder();
+        double centreX = border.getCenterX();
+        double centreZ = border.getCenterZ();
+        double size = border.getSize();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        boolean eastOut;
+        boolean westIn;
+        try {
+            // x from the arena's -1 to its 4, the east cell's west side: the east cell out, the west cell and the quarry in
+            border.setCenter(origin.getX() + 1.5, origin.getZ() + 3.0);
+            border.setSize(5.0);
+            eastOut = !border.isWithinBounds(helper.absolutePos(new BlockPos(4, 1, 2)));
+            westIn = border.isWithinBounds(helper.absolutePos(new BlockPos(0, 1, 2))) && border.isWithinBounds(helper.absolutePos(new BlockPos(1, 1, 3)));
+            tick(helper, quarry, 3);
+        } finally {
+            border.setSize(size);
+            border.setCenter(centreX, centreZ);
+        }
+        check(helper, eastOut && westIn, "the border between the cells");
+        check(helper, emptied(helper, 0) && quarry.cleared(WEST), "the west cell, inside, cleared: " + standing(helper, 0) + " standing");
+        check(helper, standing(helper, 4) == 12 && !quarry.cleared(EAST), "the east cell, past the border, left as it stood: " + standing(helper, 4)
+                + " standing");
+        helper.succeed();
+    }
+
+    /**
+     * The world border drawn in over a cell begun (the review of 2026-12-05: it was dug on to its floor): the rest of it left
+     * as it stands, and it is not cleared. (Set and put back within the one tick, as in border().)
+     */
+    static void borderDrawnIn(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true), "the east cell chosen");
+        int stone = quarry.cost(1.5F);
+        quarry.energy().set(5 * stone);
+        check(helper, quarry.start(), "started");
+        tick(helper, quarry, 1);
+        int begun = standing(helper, 4);
+        check(helper, begun == 7 && quarry.workingCell() >= 0, "begun, five dug: " + begun + " standing");
+        quarry.energy().set((int) quarry.energy().getCapacityAsLong());
+        WorldBorder border = helper.getLevel().getWorldBorder();
+        double centreX = border.getCenterX();
+        double centreZ = border.getCenterZ();
+        double size = border.getSize();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        boolean eastOut;
+        try {
+            border.setCenter(origin.getX() + 1.5, origin.getZ() + 3.0);
+            border.setSize(5.0);
+            eastOut = !border.isWithinBounds(helper.absolutePos(new BlockPos(4, 1, 2)));
+            tick(helper, quarry, 3);
+        } finally {
+            border.setSize(size);
+            border.setCenter(centreX, centreZ);
+        }
+        check(helper, eastOut, "the border drawn in over the east cell");
+        check(helper, standing(helper, 4) == begun && !quarry.cleared(EAST), "the rest of it left as it stood: " + standing(helper, 4) + " standing");
+        helper.succeed();
+    }
+
+    /**
+     * A chunk "chunks without machines" chose while it was not loaded is looked into as it comes up (the 2026-12-04
+     * self-review: it was dug whatever stood in it): a chest found in the east cell, it is let go and left as it stood,
+     * and the west cell is dug; the mark is kept through a save.
+     */
+    static void unseen(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos box = new BlockPos(5, 2, 3);
+        helper.setBlock(box, Blocks.CHEST);
+        check(helper, quarry.chooseUnseen(EAST) && quarry.choose(WEST, true) && quarry.unseen(EAST) && !quarry.unseen(WEST),
+                "the east cell chosen unlooked-into, the west cell by hand");
+        var registries = helper.getLevel().registryAccess();
+        LargeQuarryBlockEntity reopened = new LargeQuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+        check(helper, reopened.unseen(EAST) && !reopened.unseen(WEST), "kept through a save");
+        check(helper, quarry.start(), "started");
+        tick(helper, quarry, 3);
+        check(helper, !quarry.chosen(EAST) && !quarry.unseen(EAST) && !quarry.cleared(EAST) && helper.getBlockState(box).is(Blocks.CHEST)
+                        && standing(helper, 4) == 12,
+                "the east cell, a chest in it, let go and left as it stood: " + standing(helper, 4) + " standing, chosen " + quarry.chosen(EAST));
+        check(helper, emptied(helper, 0) && quarry.cleared(WEST), "the west cell dug: " + standing(helper, 0) + " standing");
+        helper.succeed();
+    }
+
+    /**
+     * The server's time shared (the 2026-12-04 review: each took half a millisecond at least, a hundred a tick of over
+     * 50 ms): a quiet server's 15 ms split between the three that dug last tick, as each takes its turn; nothing once it is
+     * taken; their own time not counted as the rest of the server's; a busy server's least share, 2 ms, split between a
+     * hundred, every one digging a little and all of them together no more than it.
+     */
+    static void budget(GameTestHelper helper) {
+        long ms = 1_000_000L;
+        check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 0, 3, 0) == 5 * ms, "the first of three: " + LargeQuarryBlockEntity.budget(5 * ms, 0, 0, 3, 0));
+        check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 5 * ms, 3, 1) == 5 * ms, "the second, the first's taken");
+        check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 15 * ms, 3, 2) == 0, "nothing once the share is taken");
+        check(helper, LargeQuarryBlockEntity.budget(25 * ms, 15 * ms, 0, 1, 0) == 10 * ms,
+                "a 25 ms tick of which 15 theirs: 10 ms: " + LargeQuarryBlockEntity.budget(25 * ms, 15 * ms, 0, 1, 0));
+        long spent = 0;
+        long least = Long.MAX_VALUE;
+        for (int i = 0; i < 100; i++) {
+            long each = LargeQuarryBlockEntity.budget(60 * ms, 0, spent, 100, i);
+            least = Math.min(least, each);
+            spent += each;
+        }
+        check(helper, spent <= LargeQuarryBlockEntity.MIN_NANOS && least > 0,
+                "a hundred on a busy server: " + spent + " ns in all, the least " + least);
+        helper.succeed();
+    }
+
+    private LargeQuarryTests() {}
+}

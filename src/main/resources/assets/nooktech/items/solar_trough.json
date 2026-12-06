@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nooktech:block/solar_trough_item",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -4007937
+      }
+    ]
+  }
+}

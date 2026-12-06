@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:coal_tar_bucket",
+    "nooktech:creosote_oil_bucket",
+    "nooktech:benzene_bucket"
+  ]
+}

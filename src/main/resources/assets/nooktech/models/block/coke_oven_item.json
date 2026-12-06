@@ -1,0 +1,262 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "south": "nooktech:block/coke_oven_front_lit",
+    "glow": "nooktech:block/coke_oven_front_glow",
+    "bricks": "minecraft:block/nether_bricks",
+    "particle": "minecraft:block/nether_bricks",
+    "brass": "nookworks:block/brass_fitting",
+    "charge": "nooktech:block/furnace_charge_item",
+    "parts": "nooktech:block/furnace_parts",
+    "fire": "nooktech:block/furnace_glow"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "door",
+      "faces": {
+        "north": {
+          "texture": "#bricks"
+        },
+        "east": {
+          "texture": "#bricks"
+        },
+        "south": {
+          "texture": "#south"
+        },
+        "west": {
+          "texture": "#bricks"
+        },
+        "down": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "fire",
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        14
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        16,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "name": "bricks",
+      "faces": {
+        "up": {
+          "texture": "#bricks"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        16,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        3
+      ],
+      "name": "lid seam",
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            4,
+            12,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        16,
+        13
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "name": "lid seam",
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            4,
+            12,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        16,
+        3
+      ],
+      "to": [
+        3,
+        16,
+        13
+      ],
+      "name": "lid seam",
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            4,
+            10,
+            5
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        13
+      ],
+      "name": "lid seam",
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            4,
+            10,
+            5
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        16,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "name": "charging lid",
+      "faces": {
+        "up": {
+          "texture": "#parts",
+          "uv": [
+            0,
+            6,
+            10,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

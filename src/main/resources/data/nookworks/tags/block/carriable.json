@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:feeder",
+    "nooktech:large_battery",
+    "nooktech:chunk_loader",
+    "nooktech:mob_data_bank",
+    "nooktech:packed_storage_barrel",
+    "nookworks:baler"
+  ]
+}

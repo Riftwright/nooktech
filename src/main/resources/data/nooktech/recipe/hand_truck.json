@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "SBS",
+    "ISI"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "B": "minecraft:iron_bars",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "nooktech:hand_truck",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:iron_electrode",
+    "nooktech:graphite_electrode",
+    "nooktech:diamond_electrode"
+  ]
+}

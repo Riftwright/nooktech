@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "nooktech:part",
+          "part": "ropeway"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "packing"
+        }
+      ]
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "recycling"
+    }
+  ],
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

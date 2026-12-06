@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nooktech:item/dye_works",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13061821
+      }
+    ]
+  }
+}

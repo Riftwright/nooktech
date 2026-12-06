@@ -1,0 +1,7 @@
+{
+  "parent": "nooktech:block/power_meter",
+  "textures": {
+    "window": "nooktech:block/power_meter_side_item",
+    "particle": "nooktech:block/power_meter_side"
+  }
+}

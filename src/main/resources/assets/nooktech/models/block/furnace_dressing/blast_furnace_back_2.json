@@ -1,0 +1,253 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      2,
+      -0.625
+    ]
+  },
+  "elements": [
+    {
+      "name": "hoop",
+      "from": [
+        -13,
+        0,
+        9
+      ],
+      "to": [
+        0,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            13,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            3,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        0,
+        0,
+        9
+      ],
+      "to": [
+        16,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#run",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoop",
+      "from": [
+        16,
+        0,
+        9
+      ],
+      "to": [
+        29,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#run",
+          "uv": [
+            3,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#run",
+          "uv": [
+            0,
+            2,
+            13,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "downcomer",
+      "from": [
+        6,
+        0,
+        7
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            0,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            0,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#upright",
+          "uv": [
+            8,
+            0,
+            11,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "downcomer flange",
+      "from": [
+        5.5,
+        7,
+        6.5
+      ],
+      "to": [
+        10.5,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#run",
+          "uv": [
+            1.5,
+            0,
+            6.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#run",
+          "uv": [
+            2.25,
+            0,
+            5.75,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#run",
+          "uv": [
+            2.25,
+            0,
+            5.75,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#upright",
+          "uv": [
+            4,
+            0,
+            9,
+            3.5
+          ]
+        },
+        "down": {
+          "texture": "#upright",
+          "uv": [
+            4,
+            0,
+            9,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

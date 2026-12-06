@@ -1,0 +1,158 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "nooktech:block/pumpkin_carver_steel",
+    "blade": "nooktech:block/hobson_rod",
+    "gearbox": "nooktech:block/conveyor_gearbox",
+    "particle": "nooktech:block/pumpkin_carver_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        7.75,
+        13.75,
+        0.5
+      ],
+      "to": [
+        8.25,
+        14.25,
+        3.0
+      ],
+      "name": "ram",
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        12.75,
+        3.0
+      ],
+      "to": [
+        9.25,
+        14.75,
+        3.9
+      ],
+      "name": "head",
+      "faces": {
+        "east": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        6.6,
+        12.6,
+        3.0
+      ],
+      "to": [
+        9.4,
+        14.9,
+        3.3
+      ],
+      "name": "head band",
+      "faces": {
+        "east": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            3,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            3,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            3,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            3,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#gearbox",
+          "uv": [
+            0,
+            9,
+            3,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        12.0,
+        3.9
+      ],
+      "to": [
+        8.4,
+        14.2,
+        4.3
+      ],
+      "name": "blade",
+      "faces": {
+        "east": {
+          "texture": "#blade"
+        },
+        "south": {
+          "texture": "#blade"
+        },
+        "west": {
+          "texture": "#blade"
+        },
+        "up": {
+          "texture": "#blade"
+        },
+        "down": {
+          "texture": "#blade"
+        }
+      }
+    }
+  ]
+}

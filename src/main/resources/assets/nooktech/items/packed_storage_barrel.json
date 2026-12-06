@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "nooktech:packed_tier",
+    "cases": [
+      {
+        "when": "iron",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nooktech:item/packed_storage_barrel_iron"
+        }
+      },
+      {
+        "when": "gold",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nooktech:item/packed_storage_barrel_gold"
+        }
+      },
+      {
+        "when": "diamond",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nooktech:item/packed_storage_barrel_diamond"
+        }
+      },
+      {
+        "when": "netherite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nooktech:item/packed_storage_barrel_netherite"
+        }
+      },
+      {
+        "when": "velarium",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nooktech:item/packed_storage_barrel_velarium"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "nooktech:item/packed_storage_barrel"
+    }
+  }
+}

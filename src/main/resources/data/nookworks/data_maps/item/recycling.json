@@ -1,0 +1,176 @@
+{
+  "replace": false,
+  "values": {
+    "nooktech:armature": {
+      "metal": 6.74
+    },
+    "nooktech:audio_cable": {
+      "metal": 0.05
+    },
+    "nooktech:auto_brewer": {
+      "metal": 19
+    },
+    "nooktech:auto_crafter": {
+      "metal": 24
+    },
+    "nooktech:battery": {
+      "metal": 17
+    },
+    "nooktech:blast_furnace": {
+      "metal": 9
+    },
+    "nooktech:block_placer": {
+      "metal": 19
+    },
+    "nooktech:catwalk": {
+      "metal": 0.54
+    },
+    "nooktech:chunk_loader": {
+      "metal": 17
+    },
+    "nooktech:coke_pusher": {
+      "metal": 5
+    },
+    "nooktech:converter": {
+      "metal": 25.44
+    },
+    "nooktech:conveyor_belt": {
+      "metal": 0.5
+    },
+    "nooktech:conveyor_trestle": {
+      "metal": 0.8
+    },
+    "nooktech:desulfurizer": {
+      "metal": 13.5
+    },
+    "nooktech:electric_sifter": {
+      "metal": 31.38
+    },
+    "nooktech:fishing_machine": {
+      "metal": 17.72
+    },
+    "nooktech:gondola": {
+      "metal": 6
+    },
+    "nooktech:h_beam": {
+      "metal": 1.17
+    },
+    "nooktech:hand_truck": {
+      "metal": 7.38
+    },
+    "nooktech:iron_tap": {
+      "metal": 2
+    },
+    "nooktech:large_battery": {
+      "metal": 34
+    },
+    "nooktech:lime_kiln": {
+      "metal": 20
+    },
+    "nooktech:long_hopper": {
+      "metal": 1.62
+    },
+    "nooktech:mob_data_bank": {
+      "metal": 24.04
+    },
+    "nooktech:monitor_controller": {
+      "metal": 7
+    },
+    "nooktech:monitor_screen": {
+      "metal": 0.06
+    },
+    "nooktech:packing_wrap": {
+      "metal": 2
+    },
+    "nooktech:powered_loom": {
+      "metal": 19
+    },
+    "nooktech:powered_smithing_table": {
+      "metal": 21
+    },
+    "nooktech:precision_bearing": {
+      "metal": 2.12
+    },
+    "nooktech:precision_sorting_tunnel": {
+      "metal": 17.5
+    },
+    "nooktech:precision_splitter_tunnel": {
+      "metal": 19.5
+    },
+    "nooktech:primed_h_beam": {
+      "metal": 1.17
+    },
+    "nooktech:pumpkin_carver": {
+      "metal": 21
+    },
+    "nooktech:reinforced_machine_chassis": {
+      "metal": 13
+    },
+    "nooktech:ropeway_pier": {
+      "metal": 5.13
+    },
+    "nooktech:ropeway_station": {
+      "metal": 21.96
+    },
+    "nooktech:ropeway_tower": {
+      "metal": 1.19
+    },
+    "nooktech:shaft": {
+      "metal": 0.5
+    },
+    "nooktech:short_range_magnet_chest": {
+      "metal": 12
+    },
+    "nooktech:signal_display": {
+      "metal": 0.56
+    },
+    "nooktech:sinter_machine": {
+      "metal": 24.38
+    },
+    "nooktech:slag_notch": {
+      "metal": 2
+    },
+    "nooktech:solar_trough": {
+      "metal": 25
+    },
+    "nooktech:sorting_tunnel": {
+      "metal": 15.5
+    },
+    "nooktech:splitter_tunnel": {
+      "metal": 17.5
+    },
+    "nooktech:steel_ladder": {
+      "metal": 0.26
+    },
+    "nooktech:steel_stairs": {
+      "metal": 0.81
+    },
+    "nooktech:stock_sensor": {
+      "metal": 0.67
+    },
+    "nooktech:storage_cable": {
+      "metal": 0.23
+    },
+    "nooktech:storage_terminal": {
+      "metal": 17
+    },
+    "nooktech:tape_deck": {
+      "metal": 17
+    },
+    "nooktech:wire_coil": {
+      "metal": 0.75
+    },
+    "nooktech:woodcutter": {
+      "metal": 20
+    },
+    "nooktech:zipline_anchor": {
+      "metal": 4.11
+    },
+    "nooktech:zipline_cable": {
+      "metal": 0.75
+    },
+    "nooktech:zipline_handle": {
+      "metal": 3
+    }
+  }
+}

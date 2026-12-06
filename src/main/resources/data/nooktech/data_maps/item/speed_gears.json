@@ -1,0 +1,32 @@
+{
+  "values": {
+    "nookworks:gold_sorter_gear": {
+      "speed": 2,
+      "energy": 2.4,
+      "interval": 4,
+      "batch": 1,
+      "pipe_ticks": 4
+    },
+    "nookworks:diamond_sorter_gear": {
+      "speed": 4,
+      "energy": 5.6,
+      "interval": 2,
+      "batch": 1,
+      "pipe_ticks": 2
+    },
+    "nookworks:netherite_sorter_gear": {
+      "speed": 8,
+      "energy": 12.8,
+      "interval": 1,
+      "batch": 4,
+      "pipe_ticks": 1
+    },
+    "nookworks:velarium_sorter_gear": {
+      "speed": 16,
+      "energy": 32,
+      "interval": 1,
+      "batch": 64,
+      "pipe_ticks": 0
+    }
+  }
+}

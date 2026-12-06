@@ -1,0 +1,92 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plate": "nooktech:block/gondola_bucket",
+    "inside": "nooktech:block/gondola_bucket_inside",
+    "floor": "nooktech:block/gondola_bucket_floor",
+    "dark": "nookworks:block/black_iron",
+    "steel": "nookworks:block/galvanized_steel",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/gondola_bucket"
+  },
+  "elements": [
+    {
+      "from": [
+        -5.75,
+        6,
+        7.25
+      ],
+      "to": [
+        -4.25,
+        32,
+        8.75
+      ],
+      "name": "leg",
+      "faces": {
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#dark",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          19.0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    }
+  ]
+}

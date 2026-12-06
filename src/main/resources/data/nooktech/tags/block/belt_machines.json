@@ -1,0 +1,128 @@
+{
+  "values": [
+    {
+      "id": "nookworks:crusher",
+      "required": false
+    },
+    {
+      "id": "nookworks:compressor",
+      "required": false
+    },
+    {
+      "id": "nookworks:recycler",
+      "required": false
+    },
+    {
+      "id": "nookworks:electric_furnace",
+      "required": false
+    },
+    {
+      "id": "nookworks:generator",
+      "required": false
+    },
+    {
+      "id": "nookworks:diesel_generator",
+      "required": false
+    },
+    {
+      "id": "nookworks:printing_press",
+      "required": false
+    },
+    {
+      "id": "nookworks:stone_maker",
+      "required": false
+    },
+    {
+      "id": "nookworks:stirring_tank",
+      "required": false
+    },
+    {
+      "id": "nookworks:retort",
+      "required": false
+    },
+    {
+      "id": "nookworks:distiller",
+      "required": false
+    },
+    {
+      "id": "nookworks:electrolytic_cell",
+      "required": false
+    },
+    {
+      "id": "nookworks:sifter",
+      "required": false
+    },
+    {
+      "id": "nookworks:planter",
+      "required": false
+    },
+    {
+      "id": "nooktech:electric_sifter",
+      "required": false
+    },
+    {
+      "id": "nooktech:wire_drawer",
+      "required": false
+    },
+    {
+      "id": "nooktech:pumpkin_carver",
+      "required": false
+    },
+    {
+      "id": "nooktech:woodcutter",
+      "required": false
+    },
+    {
+      "id": "nooktech:powered_smithing_table",
+      "required": false
+    },
+    {
+      "id": "nooktech:powered_loom",
+      "required": false
+    },
+    {
+      "id": "nooktech:auto_crafter",
+      "required": false
+    },
+    {
+      "id": "nooktech:auto_brewer",
+      "required": false
+    },
+    {
+      "id": "nooktech:enchanter",
+      "required": false
+    },
+    {
+      "id": "nooktech:enchantment_extractor",
+      "required": false
+    },
+    {
+      "id": "nooktech:fishing_machine",
+      "required": false
+    },
+    {
+      "id": "nooktech:sinter_machine",
+      "required": false
+    },
+    {
+      "id": "nooktech:lime_kiln",
+      "required": false
+    },
+    {
+      "id": "nooktech:converter",
+      "required": false
+    },
+    {
+      "id": "nooktech:arc_furnace",
+      "required": false
+    },
+    {
+      "id": "nooktech:centrifuge",
+      "required": false
+    },
+    {
+      "id": "nooktech:dye_works",
+      "required": false
+    }
+  ]
+}

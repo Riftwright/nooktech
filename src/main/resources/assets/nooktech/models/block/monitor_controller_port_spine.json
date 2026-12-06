@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "nooktech:block/monitor_controller_front",
+    "side": "nooktech:block/monitor_controller_side",
+    "particle": "nooktech:block/monitor_controller_side"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        12
+      ],
+      "name": "socket",
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4,
+            5,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            5,
+            5,
+            12,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            5,
+            5,
+            11,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            5,
+            4,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

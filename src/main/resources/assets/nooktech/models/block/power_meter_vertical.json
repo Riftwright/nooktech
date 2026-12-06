@@ -1,0 +1,464 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "window": "nooktech:block/power_meter_side",
+    "end": "nooktech:block/power_meter_end",
+    "in": "nooktech:block/battery_terminal_input",
+    "out": "nooktech:block/battery_terminal_output",
+    "particle": "nooktech:block/power_meter_side"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "name": "body",
+      "faces": {
+        "north": {
+          "texture": "#window",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#window",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#window",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#window",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#end",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "down": {
+          "texture": "#end",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1,
+        5
+      ],
+      "to": [
+        11,
+        2,
+        11
+      ],
+      "name": "flange",
+      "faces": {
+        "down": {
+          "texture": "#in",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#in",
+          "uv": [
+            13,
+            5,
+            14,
+            11
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#in",
+          "uv": [
+            12,
+            5,
+            13,
+            11
+          ],
+          "rotation": 270
+        },
+        "north": {
+          "texture": "#in",
+          "uv": [
+            5,
+            12,
+            11,
+            13
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#in",
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0.5,
+        6
+      ],
+      "to": [
+        10,
+        1,
+        10
+      ],
+      "name": "collar",
+      "faces": {
+        "down": {
+          "texture": "#in",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#in",
+          "uv": [
+            9,
+            6,
+            9.5,
+            10
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#in",
+          "uv": [
+            6,
+            6,
+            6.5,
+            10
+          ],
+          "rotation": 270
+        },
+        "north": {
+          "texture": "#in",
+          "uv": [
+            6,
+            6,
+            10,
+            6.5
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#in",
+          "uv": [
+            6,
+            9.5,
+            10,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        0.5,
+        9
+      ],
+      "name": "post",
+      "faces": {
+        "down": {
+          "texture": "#in",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "rotation": 180,
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#in",
+          "uv": [
+            8,
+            7,
+            8.5,
+            9
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#in",
+          "uv": [
+            7,
+            7,
+            7.5,
+            9
+          ],
+          "rotation": 270
+        },
+        "north": {
+          "texture": "#in",
+          "uv": [
+            7,
+            7,
+            9,
+            7.5
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#in",
+          "uv": [
+            7,
+            8.5,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        14,
+        5
+      ],
+      "to": [
+        11,
+        15,
+        11
+      ],
+      "name": "flange",
+      "faces": {
+        "up": {
+          "texture": "#out",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#out",
+          "uv": [
+            13,
+            5,
+            14,
+            11
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#out",
+          "uv": [
+            12,
+            5,
+            13,
+            11
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#out",
+          "uv": [
+            5,
+            12,
+            11,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#out",
+          "uv": [
+            5,
+            13,
+            11,
+            14
+          ],
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        10,
+        15.5,
+        10
+      ],
+      "name": "collar",
+      "faces": {
+        "up": {
+          "texture": "#out",
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#out",
+          "uv": [
+            9,
+            6,
+            9.5,
+            10
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#out",
+          "uv": [
+            6,
+            6,
+            6.5,
+            10
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#out",
+          "uv": [
+            6,
+            6,
+            10,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#out",
+          "uv": [
+            6,
+            9.5,
+            10,
+            10
+          ],
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        15.5,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "name": "post",
+      "faces": {
+        "up": {
+          "texture": "#out",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "cullface": "up"
+        },
+        "west": {
+          "texture": "#out",
+          "uv": [
+            8,
+            7,
+            8.5,
+            9
+          ],
+          "rotation": 270
+        },
+        "east": {
+          "texture": "#out",
+          "uv": [
+            7,
+            7,
+            7.5,
+            9
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#out",
+          "uv": [
+            7,
+            7,
+            9,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#out",
+          "uv": [
+            7,
+            8.5,
+            9,
+            9
+          ],
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

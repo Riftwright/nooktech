@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "nooktech:block/long_hopper_pipe",
+    "collar": "nooktech:block/long_hopper_collar",
+    "fitting": "nooktech:block/long_hopper_fitting",
+    "bore": "nooktech:block/long_hopper_bore",
+    "particle": "nooktech:block/long_hopper_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "to": [
+        11.5,
+        11.5,
+        11.5
+      ],
+      "name": "fitting",
+      "faces": {
+        "north": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#fitting",
+          "uv": [
+            4,
+            4,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

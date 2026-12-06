@@ -1,0 +1,51 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "book": "nooktech:block/enchanter_book",
+    "particle": "nooktech:block/enchanter_side"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        14.8,
+        5
+      ],
+      "to": [
+        12,
+        14.85,
+        11
+      ],
+      "name": "leaf",
+      "rotation": {
+        "origin": [
+          8,
+          13.8,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#book",
+          "uv": [
+            4,
+            0,
+            8,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#book",
+          "uv": [
+            4,
+            6,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

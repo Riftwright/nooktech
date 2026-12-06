@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "rod": "nooktech:block/fishing_rod_pole",
+    "particle": "nooktech:block/fishing_rod_pole"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        15,
+        3
+      ],
+      "to": [
+        8.5,
+        31,
+        4
+      ],
+      "name": "rod",
+      "faces": {
+        "north": {
+          "texture": "#rod",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#rod",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#rod",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#rod",
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#rod",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          17,
+          3.5
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    }
+  ]
+}

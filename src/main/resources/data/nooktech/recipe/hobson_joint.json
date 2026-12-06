@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "shafts"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S  ",
+    "B  ",
+    "IBS"
+  ],
+  "key": {
+    "S": "nooktech:shaft",
+    "B": "#c:ingots/brass",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "nooktech:hobson_joint",
+    "count": 1
+  }
+}

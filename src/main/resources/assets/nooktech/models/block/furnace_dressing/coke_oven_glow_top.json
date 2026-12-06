@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "upright": "nooktech:block/furnace_upright",
+    "run": "nooktech:block/furnace_run",
+    "parts": "nooktech:block/furnace_parts",
+    "glow": "nooktech:block/furnace_glow",
+    "brass": "nookworks:block/brass_fitting",
+    "cast": "nookworks:block/black_iron",
+    "charge": "nooktech:block/furnace_charge",
+    "charge_lit": "nooktech:block/furnace_charge_lit",
+    "pusher": "nooktech:block/furnace_pusher_door",
+    "opening": "nooktech:block/coke_oven_opening",
+    "particle": "nooktech:block/furnace_upright"
+  },
+  "transform": {
+    "translation": [
+      1,
+      2.5,
+      1
+    ]
+  },
+  "elements": [
+    {
+      "name": "lid seam",
+      "from": [
+        2.5,
+        8,
+        2.5
+      ],
+      "to": [
+        13.5,
+        8.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            5,
+            5,
+            16,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#glow",
+          "uv": [
+            5,
+            5,
+            16,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#glow",
+          "uv": [
+            5,
+            5,
+            16,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#glow",
+          "uv": [
+            5,
+            5,
+            16,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#glow",
+          "uv": [
+            5,
+            5,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

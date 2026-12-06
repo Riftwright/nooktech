@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "solar_trough"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:motor",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "SCS",
+    "SMS"
+  ],
+  "key": {
+    "G": "#c:glass_panes",
+    "S": "#c:ingots/steel",
+    "C": "#c:ingots/copper",
+    "M": "nookworks:motor"
+  },
+  "result": {
+    "id": "nooktech:solar_trough",
+    "count": 1
+  }
+}

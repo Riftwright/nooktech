@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "feed": "nooktech:block/feeder_feed",
+    "particle": "nooktech:block/feeder_feed"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        2,
+        5
+      ],
+      "to": [
+        15,
+        6.5,
+        15
+      ],
+      "name": "feed",
+      "faces": {
+        "up": {
+          "texture": "#feed",
+          "uv": [
+            1,
+            1,
+            15,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "cable|plug",
+        "east": "none|cut",
+        "south": "cable|plug",
+        "west": "none|cut",
+        "up": "none|cut",
+        "down": "none|cut"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_straight"
+      }
+    },
+    {
+      "when": {
+        "north": "none|cut",
+        "east": "cable|plug",
+        "south": "none|cut",
+        "west": "cable|plug",
+        "up": "none|cut",
+        "down": "none|cut"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "north": "none|cut",
+        "east": "none|cut",
+        "south": "none|cut",
+        "west": "none|cut",
+        "up": "cable|plug",
+        "down": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_straight",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "cable|plug",
+            "east": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "west": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "south": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "east": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "west": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "south": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "west": "cable|plug",
+            "up": "cable|plug"
+          },
+          {
+            "west": "cable|plug",
+            "down": "cable|plug"
+          },
+          {
+            "north": "cable|plug",
+            "east": "none|cut",
+            "south": "none|cut",
+            "west": "none|cut",
+            "up": "none|cut",
+            "down": "none|cut"
+          },
+          {
+            "north": "none|cut",
+            "east": "cable|plug",
+            "south": "none|cut",
+            "west": "none|cut",
+            "up": "none|cut",
+            "down": "none|cut"
+          },
+          {
+            "north": "none|cut",
+            "east": "none|cut",
+            "south": "cable|plug",
+            "west": "none|cut",
+            "up": "none|cut",
+            "down": "none|cut"
+          },
+          {
+            "north": "none|cut",
+            "east": "none|cut",
+            "south": "none|cut",
+            "west": "cable|plug",
+            "up": "none|cut",
+            "down": "none|cut"
+          },
+          {
+            "north": "none|cut",
+            "east": "none|cut",
+            "south": "none|cut",
+            "west": "none|cut",
+            "up": "cable|plug",
+            "down": "none|cut"
+          },
+          {
+            "north": "none|cut",
+            "east": "none|cut",
+            "south": "none|cut",
+            "west": "none|cut",
+            "up": "none|cut",
+            "down": "cable|plug"
+          },
+          {
+            "north": "none|cut",
+            "east": "none|cut",
+            "south": "none|cut",
+            "west": "none|cut",
+            "up": "none|cut",
+            "down": "none|cut"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_core"
+      }
+    },
+    {
+      "when": {
+        "north": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug"
+      }
+    },
+    {
+      "when": {
+        "east": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "cable|plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "plug"
+      },
+      "apply": {
+        "model": "nooktech:block/storage_cable_plug",
+        "x": 90
+      }
+    }
+  ]
+}

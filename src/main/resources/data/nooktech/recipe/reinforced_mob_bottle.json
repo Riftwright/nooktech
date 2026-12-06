@@ -1,0 +1,49 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "fine_glass"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "mob_bottle"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GBG",
+    " G "
+  ],
+  "key": {
+    "G": "nooktech:fine_glass",
+    "B": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "nookworks:mob_bottle",
+      "components": {
+        "!nookworks:captured_entity": {},
+        "!nookworks:captured_data": {},
+        "!nooktech:reinforced": {}
+      }
+    }
+  },
+  "result": {
+    "id": "nookworks:mob_bottle",
+    "components": {
+      "nooktech:reinforced": {},
+      "minecraft:item_model": "nooktech:reinforced_mob_bottle",
+      "minecraft:item_name": {
+        "translate": "item.nooktech.reinforced_mob_bottle"
+      }
+    }
+  }
+}

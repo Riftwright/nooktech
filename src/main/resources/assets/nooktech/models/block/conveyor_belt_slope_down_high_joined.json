@@ -1,0 +1,270 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "belt": "nooktech:block/conveyor_belt",
+    "drum": "nooktech:block/conveyor_drum",
+    "rail": "nooktech:block/conveyor_rail",
+    "side": "nooktech:block/conveyor_side",
+    "particle": "nooktech:block/conveyor_belt"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.5,
+        22.5,
+        14.914213562373096
+      ],
+      "to": [
+        -0.25,
+        27.5,
+        17.914213562373096
+      ],
+      "name": "splice plate",
+      "rotation": {
+        "origin": [
+          0,
+          25.0,
+          16.414213562373096
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            14,
+            0,
+            14.25,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.05,
+        25.5824,
+        15.6488
+      ],
+      "to": [
+        1.95,
+        27.9302,
+        17.1796
+      ],
+      "name": "mitre",
+      "rotation": {
+        "origin": [
+          0,
+          25.0,
+          16.414213562373096
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0.05,
+            0,
+            1.95,
+            1.5308
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            5,
+            10,
+            6.5308,
+            12.3478
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            5,
+            10,
+            6.5308,
+            12.3478
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16.25,
+        22.5,
+        14.914213562373096
+      ],
+      "to": [
+        16.5,
+        27.5,
+        17.914213562373096
+      ],
+      "name": "splice plate",
+      "rotation": {
+        "origin": [
+          16,
+          25.0,
+          16.414213562373096
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            14.25,
+            0,
+            14,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.05,
+        25.5824,
+        15.6488
+      ],
+      "to": [
+        15.95,
+        27.9302,
+        17.1796
+      ],
+      "name": "mitre",
+      "rotation": {
+        "origin": [
+          16,
+          25.0,
+          16.414213562373096
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            1.95,
+            0,
+            0.05,
+            1.5308
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            5,
+            10,
+            6.5308,
+            12.3478
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            5,
+            10,
+            6.5308,
+            12.3478
+          ]
+        }
+      }
+    }
+  ]
+}

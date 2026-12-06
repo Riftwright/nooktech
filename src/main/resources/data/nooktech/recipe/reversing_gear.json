@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "shafts"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "SGS"
+  ],
+  "key": {
+    "L": "minecraft:lever",
+    "S": "nooktech:shaft",
+    "G": "nooktech:bevel_gearbox"
+  },
+  "result": {
+    "id": "nooktech:reversing_gear",
+    "count": 1
+  }
+}

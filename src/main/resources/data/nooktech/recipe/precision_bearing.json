@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "BGB",
+    " R "
+  ],
+  "key": {
+    "R": "nooktech:bearing_races",
+    "B": "nooktech:steel_balls",
+    "G": "nooktech:graphite"
+  },
+  "result": {
+    "id": "nooktech:precision_bearing",
+    "count": 1
+  }
+}
