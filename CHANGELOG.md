@@ -3,6 +3,16 @@
 What changed in each release of Nook Technology for Minecraft 26.3. The betas before 1.0.0 (0.1.0 to 0.10.0) are
 listed with their files on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.0.1
+
+A fix release. Needs Nookworks 1.11.1 or later on NeoForge 26.3.0.76 or later. JEI and Jade are optional.
+1.0.1 connects with 1.0.0, so a server and its players need not update at the same time.
+
+### Fixed
+
+- The game stopped while loading beside another mod with a liquid that has a bucket but no cauldron of its own. It loads now, and that liquid's bucket fills a Liquid Cauldron.
+- A Nookworks Energy Cable at the Power Meter's out side was drawn short of the meter, unjoined, though the power went through. It is drawn joined now.
+
 ## 1.0.0
 
 The first full release. Needs Nookworks 1.11.1 or later on NeoForge 26.3.0.76 or later. JEI and Jade are optional.

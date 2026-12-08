@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 import dev.nooktech.NookTech;
+import dev.nooktech.mixin.CauldronDispatcherAccess;
 import dev.nooktech.registry.TecBlocks;
 import dev.nookworks.feature.DrawRights;
 import net.minecraft.core.BlockPos;
@@ -56,7 +57,9 @@ import net.neoforged.neoforge.fluids.CauldronFluidContent;
  * methanol's, wood vinegar's, biodiesel's, liquid experience's, mercury's), nor the add-on's own coal tar, creosote oil
  * and benzene (each has its cauldron too since 2026-11-10, {@link TecCauldrons}: a Liquid Cauldron of one from an
  * earlier build becomes that cauldron, {@link LiquidCauldronBlockEntity#becomeOwn}), nor the add-on's brine (a cauldron
- * of water salted, no liquid of its own). Worked out once every mod has registered its cauldrons ({@link #interactions}).
+ * of water salted, no liquid of its own). Worked out once every mod has registered its cauldrons ({@link #interactions}),
+ * from the items alone: no stack of one can be made then (1.0.0 made one, and stopped the game at load whenever another
+ * mod had such a liquid - the drink add-on's session found it, 2026-12-08; gametest/ProbeLiquids has two for the tests).
  * <p>
  * A Dispenser holding one of those buckets and facing an empty cauldron fills it, the empty bucket kept, as Nookworks'
  * dispensers fill an empty cauldron with methanol; an empty bucket in one facing a full liquid cauldron draws it back
@@ -68,6 +71,9 @@ public final class LiquidCauldrons {
 
     /** The buckets whose liquids go in one, found as the cauldrons' interactions are registered. */
     private static final Set<Item> BUCKETS = new LinkedHashSet<>();
+
+    /** Their use on any cauldron, one object: a Dispenser asks whether it is still the one an empty cauldron answers with. */
+    private static final CauldronInteraction POUR = LiquidCauldrons::pour;
 
     private LiquidCauldrons() {}
 
@@ -106,7 +112,7 @@ public final class LiquidCauldrons {
             }
         }
         for (Item bucket : BUCKETS) {
-            event.registerToAll(bucket, LiquidCauldrons::pour);
+            event.registerToAll(bucket, POUR);
         }
         CauldronInteractions.addDefaultInteractions(LIQUID);
         LIQUID.put(Items.BUCKET, LiquidCauldrons::takeBack);
@@ -114,7 +120,10 @@ public final class LiquidCauldrons {
 
     /**
      * Whether {@code bucket} holds another mod's liquid that has no cauldron of its own: its fluid's own bucket, neither
-     * vanilla's nor Nookworks', no cauldron NeoForge knows of for it, and nothing a mod set it to do on a plain cauldron.
+     * vanilla's nor Nookworks', no cauldron NeoForge knows of for it, and nothing a mod set it to do on a plain cauldron -
+     * by the item, as the dispatchers keep it: no stack can be made yet. A use a mod set on a tag of items is not seen
+     * here (tags are not bound yet), but a cauldron asks its tags first, so that use still comes before ours; a Dispenser
+     * asks too ({@link Dispense}).
      */
     static boolean cauldronless(BucketItem bucket) {
         Fluid fluid = source(bucket.content);
@@ -126,10 +135,9 @@ public final class LiquidCauldrons {
                 || CauldronFluidContent.getForFluid(fluid) != null) {
             return false;
         }
-        ItemStack stack = new ItemStack(bucket);
         for (CauldronInteraction.Dispatcher cauldron : List.of(CauldronInteractions.EMPTY, CauldronInteractions.WATER,
                 CauldronInteractions.LAVA, CauldronInteractions.POWDER_SNOW)) {
-            if (cauldron.get(stack) != CauldronInteraction.DEFAULT) {
+            if (((CauldronDispatcherAccess) (Object) cauldron).nooktech$items().containsKey(bucket)) {
                 return false;
             }
         }
@@ -198,7 +206,8 @@ public final class LiquidCauldrons {
     /**
      * A Dispenser with a bucket of a liquid a liquid cauldron takes, facing an empty cauldron: fills it, the empty bucket
      * kept, with the dispenser's click and puff - unless a claim's edge lies between (Nookworks' DrawRights, as its own
-     * dispensers ask). Facing anything else, what the bucket did before.
+     * dispensers ask), or an empty cauldron answers the bucket with another mod's use (one set on a tag). Facing anything
+     * else, what the bucket did before.
      */
     static final class Dispense implements DispenseItemBehavior {
         private final DispenseItemBehavior before;
@@ -223,7 +232,7 @@ public final class LiquidCauldrons {
             ServerLevel level = source.level();
             BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             if (stack.getItem() instanceof BucketItem bucket && takes(bucket.content) && level.isLoaded(front)
-                    && level.getBlockState(front).is(Blocks.CAULDRON)
+                    && level.getBlockState(front).is(Blocks.CAULDRON) && CauldronInteractions.EMPTY.get(stack) == POUR
                     && DrawRights.mayMove(level, source.pos(), source.blockEntity(), front, null)) {
                 return this.poured.dispense(source, stack);
             }

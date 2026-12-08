@@ -127,7 +127,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 final class SaveCompat {
     /** The fixtures kept, oldest first: each one release's. 1.0's is the first, kept as 1.0 is released (2026-12-06). */
-    static final List<String> FIXTURES = List.of("1_0_0");
+    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1");
     /** Where a fixture is set down: far from the tests' own plots and from Nookworks' fixtures (48000, 140, 48000). */
     private static final BlockPos AT = new BlockPos(52000, 150, -52000);
     private static final int PER_ROW = 16;
@@ -806,14 +806,37 @@ final class SaveCompat {
                 }
             }
         }
-        EnergyHandler energy = firstOf(level, pos, Capabilities.Energy.BLOCK);
-        if (energy != null) {
-            try (Transaction tx = Transaction.openRoot()) {
-                energy.insert(5_000, tx);
-                tx.commit();
+        fillEnergy(level, pos);
+        entity.setChanged();
+    }
+
+    /**
+     * 5,000 FE put in at the block's own handler (no side) or else the first side's that takes any: a side may show a
+     * handler that takes nothing (the Power Meter's out side, since 1.0.1 - the first side's alone left 1.0.1's meter
+     * empty in its fixture, where 1.0.0's held 5,000).
+     */
+    private static void fillEnergy(ServerLevel level, BlockPos pos) {
+        if (fillEnergy(level.getCapability(Capabilities.Energy.BLOCK, pos, null))) {
+            return;
+        }
+        for (Direction side : Direction.values()) {
+            if (fillEnergy(level.getCapability(Capabilities.Energy.BLOCK, pos, side))) {
+                return;
             }
         }
-        entity.setChanged();
+    }
+
+    private static boolean fillEnergy(@Nullable EnergyHandler energy) {
+        if (energy == null) {
+            return false;
+        }
+        try (Transaction tx = Transaction.openRoot()) {
+            if (energy.insert(5_000, tx) > 0) {
+                tx.commit();
+                return true;
+            }
+        }
+        return false;
     }
 
     /** What is offered: vanilla's common things and some of Nookworks' and ours, so most machines take one. */

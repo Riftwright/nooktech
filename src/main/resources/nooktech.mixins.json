@@ -28,7 +28,8 @@
     "BalerBlockMixin",
     "PlanterTillMixin",
     "PlanterPaceMixin",
-    "EntityPickMixin"
+    "EntityPickMixin",
+    "CauldronDispatcherAccess"
   ],
   "client": [
     "client.MachineScreenMixin",

@@ -144,6 +144,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // a hook of ours that finds no place stops the test run at load (in players' games it is left out)
             systemProperty 'mixin.debug.countInjections', 'true'
+            // two liquids of "another mod" with buckets and no cauldrons (gametest/ProbeLiquids), for the Liquid Cauldron's tests
+            systemProperty 'nooktech.probeLiquids', 'true'
             if (project.hasProperty('onlyTests')) {
                 systemProperty 'nooktech.onlyTests', project.property('onlyTests').toString()
             }

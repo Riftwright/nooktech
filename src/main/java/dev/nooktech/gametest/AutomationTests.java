@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -287,7 +288,9 @@ final class AutomationTests {
 
     /**
      * 200 FE a tick put into its in side (west) passes out of its out side (east) along a cable into a breaker: none made
-     * or lost on the way, its readings 200, a comparator's 3 on the 1,000 FE/t scale; its other sides take nothing.
+     * or lost on the way, its readings 200, a comparator's 3 on the 1,000 FE/t scale; its other sides take nothing. Its out
+     * side shows a handler that takes and gives nothing, so the cable there is drawn joined to it (it was drawn short of
+     * it, unjoined: the user's find, 2026-12-07); a cable laid against its in side joins too, one against a side does not.
      */
     static void meter(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 2, 2);
@@ -298,9 +301,22 @@ final class AutomationTests {
         BlockPos at = helper.absolutePos(pos);
         EnergyHandler in = helper.getLevel().getCapability(Capabilities.Energy.BLOCK, at, Direction.WEST);
         check(helper, in != null, "it takes power at its in side");
-        for (Direction side : new Direction[] {Direction.EAST, Direction.UP, Direction.NORTH}) {
+        for (Direction side : new Direction[] {Direction.UP, Direction.NORTH}) {
             check(helper, helper.getLevel().getCapability(Capabilities.Energy.BLOCK, at, side) == null, "nothing in at its " + side + " side");
         }
+        EnergyHandler outSide = helper.getLevel().getCapability(Capabilities.Energy.BLOCK, at, Direction.EAST);
+        check(helper, outSide != null, "a handler at its out side, to be joined to");
+        try (Transaction tx = Transaction.openRoot()) {
+            check(helper, outSide.insert(500, tx) == 0 && outSide.extract(500, tx) == 0, "which takes nothing and gives nothing");
+        }
+        check(helper, helper.getBlockState(pos.east()).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.WEST)),
+                "the cable at its out side drawn joined to it");
+        place(helper, pos.west(), ModBlocks.ENERGY_CABLE.get().defaultBlockState());
+        place(helper, pos.north(), ModBlocks.ENERGY_CABLE.get().defaultBlockState());
+        check(helper, helper.getBlockState(pos.west()).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.EAST)),
+                "a cable at its in side joined");
+        check(helper, !helper.getBlockState(pos.north()).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(Direction.SOUTH)),
+                "a cable at a side of it not joined");
         int[] put = {0};
         for (int tick = 1; tick <= 50; tick++) {
             helper.runAfterDelay(tick, () -> {

@@ -72,6 +72,9 @@ final class LiquidTests {
         test("liquid_cauldron_keeps_another_mods_liquid_through_a_save", 40, LiquidTests::saved);
         test("liquid_cauldron_a_pipe_draws_another_mods_liquid_a_bucket_at_a_time", LiquidTests::piped);
         test("liquids_no_machine_draws_a_liquid_by_a_click", LiquidTests::noDrawingByClick);
+        if (ProbeLiquids.on()) {
+            test("liquid_cauldron_takes_another_mods_bucket_found_at_load", 200, LiquidTests::anotherModsBucket);
+        }
     }
 
     private static List<Item> buckets() {
@@ -392,6 +395,50 @@ final class LiquidTests {
         check(helper, helper.getBlockState(other).is(TecBlocks.BENZENE_CAULDRON.get())
                 && helper.getLevel().getBlockEntity(helper.absolutePos(other)) == null, "over another mod's liquid, benzene's own: " + helper.getBlockState(other));
         helper.succeed();
+    }
+
+    /**
+     * Another mod's liquid with a bucket and no cauldron (ProbeLiquids.PLAIN), found among every item as the game loads -
+     * which stopped 1.0.0 at load (a stack of the bucket made before items had their components): its bucket over an
+     * empty cauldron makes a Liquid Cauldron of it, the empty bucket handed back; an empty bucket takes it back; a
+     * Dispenser holding the bucket fills an empty cauldron with it, keeping the empty bucket. A liquid whose bucket its
+     * mod gave a use on an empty cauldron (ProbeLiquids.HANDLED) is left to that use.
+     */
+    static void anotherModsBucket(GameTestHelper helper) {
+        Item plain = ProbeLiquids.PLAIN_BUCKET.get();
+        check(helper, LiquidCauldrons.buckets().contains(plain) && LiquidCauldrons.takes(ProbeLiquids.PLAIN.get()),
+                "the plain bucket fills a Liquid Cauldron: " + LiquidCauldrons.buckets());
+        check(helper, !LiquidCauldrons.buckets().contains(ProbeLiquids.HANDLED_BUCKET.get()), "the handled bucket is left to its mod's use");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos poured = new BlockPos(1, 1, 1);
+        helper.setBlock(poured, Blocks.CAULDRON);
+        use(helper, player, poured, new ItemStack(plain));
+        check(helper, helper.getBlockState(poured).is(TecBlocks.LIQUID_CAULDRON.get())
+                && helper.getBlockEntity(poured, LiquidCauldronBlockEntity.class).fluid() == ProbeLiquids.PLAIN.get()
+                && player.getMainHandItem().is(Items.BUCKET), "poured, a Liquid Cauldron of it and the empty bucket: " + helper.getBlockState(poured)
+                + ", " + player.getMainHandItem());
+        use(helper, player, poured, new ItemStack(Items.BUCKET));
+        check(helper, helper.getBlockState(poured).is(Blocks.CAULDRON) && player.getMainHandItem().is(plain),
+                "taken back: " + helper.getBlockState(poured) + ", " + player.getMainHandItem());
+        BlockPos handled = new BlockPos(3, 1, 1);
+        helper.setBlock(handled, Blocks.CAULDRON);
+        use(helper, player, handled, new ItemStack(ProbeLiquids.HANDLED_BUCKET.get()));
+        check(helper, helper.getBlockState(handled).is(Blocks.WATER_CAULDRON), "the handled bucket's own use: " + helper.getBlockState(handled));
+        BlockPos at = new BlockPos(1, 1, 3);
+        BlockPos cauldron = at.east();
+        helper.setBlock(at, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+        helper.setBlock(cauldron, Blocks.CAULDRON);
+        DispenserBlockEntity dispenser = helper.getBlockEntity(at, DispenserBlockEntity.class);
+        dispenser.setItem(0, new ItemStack(plain));
+        helper.startSequence()
+                .thenExecute(() -> power(helper, at.above(), true))
+                .thenWaitUntil(() -> {
+                    check(helper, helper.getBlockState(cauldron).is(TecBlocks.LIQUID_CAULDRON.get())
+                            && helper.getBlockEntity(cauldron, LiquidCauldronBlockEntity.class).fluid() == ProbeLiquids.PLAIN.get(),
+                            "a Dispenser fills an empty cauldron with it: " + helper.getBlockState(cauldron));
+                    check(helper, dispenser.getItem(0).is(Items.BUCKET), "the empty bucket kept: " + dispenser.getItem(0));
+                })
+                .thenSucceed();
     }
 
     /**

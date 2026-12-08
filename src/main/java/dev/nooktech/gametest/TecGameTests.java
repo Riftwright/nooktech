@@ -151,6 +151,7 @@ public final class TecGameTests {
             return;
         }
         FUNCTIONS.register(modEventBus);
+        ProbeLiquids.register(modEventBus);
         modEventBus.addListener(TecGameTests::onRegisterTests);
     }
 

@@ -100,9 +100,12 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         return this.outSide().getOpposite();
     }
 
-    /** Its store as seen from {@code side}: taken into at its in side only; from any other side, nothing. */
+    /**
+     * Its store as seen from {@code side}: taken into at its in side only; at its out side a handler that takes and gives
+     * nothing, there only to be joined to; from any other side, nothing.
+     */
     public @Nullable EnergyHandler energy(@Nullable Direction side) {
-        return side == this.inSide() ? this.in : null;
+        return side == null ? null : side == this.inSide() ? this.in : side == this.outSide() ? this.out : null;
     }
 
     /** What batteries' pushes it passed straight on since its last tick ({@link #passThrough}), counted into its reading then. */
@@ -144,6 +147,36 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         public int insert(int amount, TransactionContext transaction) {
             PowerMeterBlockEntity meter = PowerMeterBlockEntity.this;
             return BatteryBlockEntity.relaying() != null ? meter.passThrough(amount, transaction) : meter.energy().insert(amount, transaction);
+        }
+
+        @Override
+        public int extract(int amount, TransactionContext transaction) {
+            return 0;
+        }
+    };
+
+    /**
+     * Its out side, as what stands there sees it: it gives out there by its own tick (and by passing a battery's push on),
+     * so nothing is put in there and nothing drawn - but a handler is there all the same, as at a generator's or a battery's
+     * output, so that a Nookworks Energy Cable laid against it is drawn joined (the cable joins a side with an energy
+     * handler: with none there, a cable carrying its power away was drawn short of it, unjoined - the user's find in the
+     * guide video's power line, 2026-12-07: 「ちゃんとつながってないケーブル」) and a Utility Pole's foot beside it draws its feed.
+     * It never takes power from its own tick: its targets skip its own place.
+     */
+    private final EnergyHandler out = new EnergyHandler() {
+        @Override
+        public long getAmountAsLong() {
+            return PowerMeterBlockEntity.this.energy().getAmountAsLong();
+        }
+
+        @Override
+        public long getCapacityAsLong() {
+            return PowerMeterBlockEntity.this.energy().getCapacityAsLong();
+        }
+
+        @Override
+        public int insert(int amount, TransactionContext transaction) {
+            return 0;
         }
 
         @Override
