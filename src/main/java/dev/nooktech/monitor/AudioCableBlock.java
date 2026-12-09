@@ -158,7 +158,7 @@ public class AudioCableBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = this.defaultBlockState().setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+        BlockState state = this.defaultBlockState().setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
         for (Direction dir : Direction.values()) {
             state = state.setValue(SIDES.get(dir), sideFor(context.getLevel(), context.getClickedPos(), dir));
         }

@@ -65,6 +65,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 final class LiquidTests {
     static void register() {
         test("liquids_the_add_on_bottles_are_in_nookworks_bottle_table", LiquidTests::bottleTable);
+        test("liquids_coal_tar_and_creosote_pour_thick_from_a_kitchen_tap", LiquidTests::thick);
         test("liquids_a_dispenser_pours_benzene_into_a_copper_tank_and_draws_it_back", 200, LiquidTests::dispenserTank);
         test("liquid_cauldrons_of_the_add_on_filled_and_emptied_with_each_bucket", LiquidTests::byHand);
         test("liquid_cauldrons_of_the_add_on_a_pipe_fills_each", 200, LiquidTests::pipeFills);
@@ -122,6 +123,20 @@ final class LiquidTests {
      * left on it); and each bottle and bucket has Nookworks' dispenser behaviour (its list given by the table and by
      * LiquidDispensing.bucket).
      */
+    /**
+     * Coal tar and creosote oil are in Nookworks' #nookworks:thick, poured from its Kitchen Tap at the lower pitch of its
+     * thick liquids (lava, mercury), as 26.3's viscosity over 1500 had them; benzene is not (the 26.4 review, 2026-12-09:
+     * 26.4 has no viscosity, Nookworks reads the tag).
+     */
+    static void thick(GameTestHelper helper) {
+        net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> thick = net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.FLUID, net.minecraft.resources.Identifier.fromNamespaceAndPath("nookworks", "thick"));
+        check(helper, TecFluids.COAL_TAR.get().defaultFluidState().is(thick) && TecFluids.CREOSOTE_OIL.get().defaultFluidState().is(thick),
+                "coal tar and creosote oil pour thick");
+        check(helper, !TecFluids.BENZENE.get().defaultFluidState().is(thick), "benzene pours as water does");
+        helper.succeed();
+    }
+
     static void bottleTable(GameTestHelper helper) {
         for (int i = 0; i < 3; i++) {
             Item bottle = bottles().get(i);

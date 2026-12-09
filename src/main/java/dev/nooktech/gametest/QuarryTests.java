@@ -499,10 +499,16 @@ final class QuarryTests {
         check(helper, quarry.canPlaceItem(1, book(helper, Enchantments.EFFICIENCY, 5)), "Efficiency beside it");
         check(helper, !quarry.canPlaceItem(1, book(helper, Enchantments.SHARPNESS, 5)), "a book of nothing it works with stays out");
         fill(helper, 4, Blocks.STONE.defaultBlockState());
+        // water just outside the east cell, walled off with stone rather than cobblestone while it digs with Silk Touch
+        BlockPos water = new BlockPos(6, 2, 2);
+        helper.setBlock(water.below(), Blocks.STONE);
+        helper.setBlock(water, Blocks.WATER);
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(water), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
         quarry.choose(EAST, true);
         run(helper, quarry, 30);
         check(helper, countIn(chest(helper), Items.STONE) == 12 && countIn(chest(helper), Items.COBBLESTONE) == 0,
                 "with Silk Touch, stone as stone: " + countIn(chest(helper), Items.STONE));
+        check(helper, helper.getBlockState(water).is(Blocks.STONE), "the water outside walled off with stone: " + helper.getBlockState(water));
         quarry.setItem(0, ItemStack.EMPTY);
         check(helper, quarry.canPlaceItem(0, fortune), "with the Silk Touch book out, Fortune goes in");
         quarry.setItem(0, fortune);

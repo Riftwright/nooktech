@@ -364,6 +364,28 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         return tool;
     }
 
+    /**
+     * The block it turns the liquid just outside its chunks into: the stone it digs ({@link #dugStone}) - stone rather than
+     * cobblestone when its books carry Silk Touch - as the Large Quarry's (the user, 2026-12-09: 「シルクタッチ使ってる場合は、
+     * 埋めるブロックも石にしてもいいかもね」).
+     */
+    public BlockState sealState() {
+        boolean silkTouch = false;
+        for (Holder<Enchantment> enchantment : this.tool().getEnchantments().keySet()) {
+            silkTouch |= enchantment.is(Enchantments.SILK_TOUCH);
+        }
+        return dugStone(this.level, silkTouch);
+    }
+
+    /**
+     * The stone a quarry digs in {@code level}'s dimension, which it seals its rim with ({@link QuarrySeals}): a data pack's
+     * choice, else the dimension's own stone - cobblestone (stone with Silk Touch) in the Overworld, netherrack in the
+     * Nether, end stone in the End, another mod's as it made its world - else cobblestone.
+     */
+    public static BlockState dugStone(@Nullable Level level, boolean silkTouch) {
+        return QuarrySeals.dugStone(level, silkTouch);
+    }
+
     /** Blocks it digs a tick: two, and one for each level of Efficiency; the server's workTime setting on it. */
     public double speed() {
         return (BASE_SPEED + this.level(Enchantments.EFFICIENCY)) / MachineTuning.factor(NookworksConfig.MACHINE_TIME);
@@ -987,11 +1009,13 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
 
     /**
      * Walls off the liquid lying against {@code pos} from outside the chunks it clears, so none runs into the hole: a
-     * liquid there (source or flowing, water, lava or any other) becomes cobblestone, a waterlogged block outside has its
+     * liquid there (source or flowing, water, lava or any other) becomes cobblestone - stone with a Silk Touch book,
+     * netherrack in the Nether, end stone in the End ({@link #sealState}) - a waterlogged block outside has its
      * water let out instead (the block kept). Nothing is set inside the area - the hole is left clean (DECISIONS). A cell
      * its owner may not break (a claim, spawn protection) is left alone. {@link Step#PASSED} when every side is done.
      */
     private Step wallOff(ServerLevel level, Grid grid, BlockPos pos) {
+        BlockState seal = null;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos next = pos.relative(side);
             if (this.inArea(grid, next.getX(), next.getZ()) || !level.isLoaded(next)) {
@@ -1005,7 +1029,10 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 into = state.setValue(BlockStateProperties.WATERLOGGED, false);
             } else if (state.getDestroySpeed(level, next) >= 0 && !state.hasBlockEntity()) {
-                into = Blocks.COBBLESTONE.defaultBlockState();
+                if (seal == null) {
+                    seal = this.sealState();
+                }
+                into = seal;
             } else {
                 continue;
             }

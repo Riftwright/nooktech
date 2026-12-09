@@ -132,7 +132,7 @@ public class CatwalkBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        boolean wet = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        boolean wet = context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER);
         return fitted(this.defaultBlockState().setValue(WATERLOGGED, wet), context.getLevel(), context.getClickedPos());
     }
 

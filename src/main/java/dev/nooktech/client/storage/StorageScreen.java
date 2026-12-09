@@ -193,6 +193,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (this.sideOpen()) {
             // the panel, its side panel and the tabs at its edge centred together (the JEI areas and widgets follow leftPos)
             this.leftPos = Math.max(2, (this.width - (SIDE_X + SIDE_W - 4 + TAB_W)) / 2);
+            // 26.4 lays the slots out in super.init() at the centred leftPos and draws them there: moved with it (the 26.4
+            // review, 2026-12-09: with a side tab open the items stood 62 px right of their wells, clicked there too)
+            this.updateScreenPositions();
         }
         this.menu.showCrafting(tab == Tab.CRAFTING);
         EditBox box = new EditBox(this.font, this.leftPos + SEARCH_X + 14, this.topPos + TOP_Y + 2, SEARCH_W - 17, 9,

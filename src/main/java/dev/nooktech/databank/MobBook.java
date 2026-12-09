@@ -94,15 +94,24 @@ public final class MobBook {
             return null;
         }
         if (tagged.test(Tags.EntityTypes.BOSSES)) {
-            return living(type) || SpawnEggItem.byId(type).isPresent() ? Kind.BOSS : null;
+            return living(type) || egg(type).isPresent() ? Kind.BOSS : null;
         }
         if (tagged.test(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED)) {
-            return living(type) || SpawnEggItem.byId(type).isPresent() ? Kind.DANGER : null;
+            return living(type) || egg(type).isPresent() ? Kind.DANGER : null;
         }
-        if (!type.canSummon() || SpawnEggItem.byId(type).isEmpty()) {
+        if (!type.canSummon() || egg(type).isEmpty()) {
             return null;
         }
         return tagged.test(KILL_ONLY) ? Kind.RARE : Kind.SPAWNABLE;
+    }
+
+    /**
+     * {@code type}'s spawn egg, if it has one: the item that names it in its entity data and is an egg - 26.4's boats and
+     * minecarts name their entity the same way (the 26.4 review, 2026-12-09: 22 boats and 6 minecarts had pages no egg
+     * could fill, and the book could never be whole).
+     */
+    public static java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.Item>> egg(EntityType<?> type) {
+        return SpawnEggItem.byId(type).filter(item -> item.value() instanceof SpawnEggItem);
     }
 
     /** A mob of a category that lives: monsters, animals, water creatures (a miscellaneous entity is a thing, not a mob). */

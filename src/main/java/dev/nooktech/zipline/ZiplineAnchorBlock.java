@@ -79,7 +79,7 @@ public class ZiplineAnchorBlock extends BaseEntityBlock implements SimpleWaterlo
 
     /** Whether {@code pos} holds still water: a part set down there stands in it. */
     private static boolean inWater(LevelReader level, BlockPos pos) {
-        return level.getFluidState(pos).getType() == Fluids.WATER;
+        return level.getFluidState(pos).isSourceOfType(Fluids.WATER);
     }
 
     @Override

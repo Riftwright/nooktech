@@ -63,6 +63,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 final class BrewerTests {
     static void register() {
         test("a_brewers_dragons_breath_leaves_its_glass_bottle_below", 120, BrewerTests::dragonsBreath);
+        test("a_brewer_brews_26_4s_freezing_from_an_ice_ball", 120, BrewerTests::freezing);
         test("a_brewers_leftover_glass_bottle_makes_way_for_the_next_batch", 200, BrewerTests::leftoverMakesWay);
         test("a_brewer_hands_its_finished_potions_down", 160, BrewerTests::handsDown);
         test("a_brewer_takes_what_brewing_takes_and_starts_over_on_another_ingredient", BrewerTests::takesAndSwaps);
@@ -207,6 +208,40 @@ final class BrewerTests {
                 check(helper, breath.extract(AutoBrewerBlockEntity.INGREDIENT, ItemResource.of(Items.DRAGON_BREATH), 1, transaction) == 0,
                         "but not the breath itself");
             }
+        });
+    }
+
+    /**
+     * 26.4's Potion of Freezing, an awkward potion and an ice ball as the brewing stand makes it, made by the brewer too
+     * (the 26.4 review, 2026-12-09: it brews from the game's brewing recipes, so the new one comes with them). Looked up by
+     * id, so on 26.3, which has neither, it passes at once.
+     */
+    static void freezing(GameTestHelper helper) {
+        var iceBall = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace("ice_ball"));
+        var freezing = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.POTION)
+                .get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.POTION, Identifier.withDefaultNamespace("freezing")));
+        if (iceBall.isEmpty() || freezing.isEmpty()) {
+            helper.succeed();
+            return;
+        }
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos.below(), Blocks.CHEST);
+        AutoBrewerBlockEntity brewer = brewer(helper, pos);
+        for (int b = 0; b < AutoBrewerBlockEntity.BOTTLES; b++) {
+            brewer.setItem(b, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
+        }
+        brewer.setItem(AutoBrewerBlockEntity.INGREDIENT, new ItemStack(iceBall.get()));
+        closeFrom(brewer, 1);
+        helper.succeedWhen(() -> {
+            ChestBlockEntity chest = helper.getBlockEntity(pos.below(), ChestBlockEntity.class);
+            int frozen = 0;
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                PotionContents contents = chest.getItem(slot).get(DataComponents.POTION_CONTENTS);
+                if (chest.getItem(slot).is(Items.POTION) && contents != null && contents.is(freezing.get())) {
+                    frozen += chest.getItem(slot).getCount();
+                }
+            }
+            check(helper, frozen == AutoBrewerBlockEntity.BOTTLES, "three Potions of Freezing in the chest below: " + frozen);
         });
     }
 

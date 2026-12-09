@@ -30,7 +30,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -40,12 +44,13 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -160,18 +165,21 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         DataBankNetwork.Book book = DataBankView.of(context.menu().containerId);
         boolean present = data != null && data.get(DataBankExtension.PRESENT) != 0 && book != null && book.present();
         boolean unpowered = present && data.get(DataBankExtension.POWERED) == 0;
+        // the slot closed as soon as the numbers say the bank has no power, not only once its book has come too
+        boolean dark = data != null && data.get(DataBankExtension.PRESENT) != 0 && data.get(DataBankExtension.POWERED) == 0;
         MachineStyle.bay(g, x + 5, y + BAY_Y, context.width() - 10, BAY_BOTTOM - BAY_Y);
         // the bay is drawn over the panel after Nookworks framed the page's slot: framed again over it - not while it has
         // no power, when the slot is covered and its page shows that alone
-        if (!unpowered) {
+        if (!dark) {
             MachineStyle.slot(g, x + DataBankExtension.SLOT_X - 1, y + DataBankExtension.SLOT_Y - 1);
         }
         if (this.modeButton != null) {
             this.modeButton.setVisible(present && !unpowered);
         }
         if (this.slotCover != null) {
-            this.slotCover.setVisible(unpowered);
+            this.slotCover.setVisible(dark);
         }
+        hideEggSlot(dark);
         if (unpowered) {
             this.unpowered(g, context, book, mouseX, mouseY);
             return;
@@ -414,7 +422,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
 
     /** The spawn egg of {@code page}'s mob, or a skull for one with none (a boss of another mod may have none). */
     private static ItemStack egg(MobBook.Page page) {
-        return SpawnEggItem.byId(page.type()).map(item -> new ItemStack(item.value())).orElseGet(() -> new ItemStack(Items.SKELETON_SKULL));
+        return dev.nooktech.databank.MobBook.egg(page.type()).map(item -> new ItemStack(item.value())).orElseGet(() -> new ItemStack(Items.SKELETON_SKULL));
     }
 
     /** The picture of {@code stack}'s item model (its particle: an egg's own texture), for its silhouette; empty with none. */
@@ -492,6 +500,21 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
             }
         }
         return lines;
+    }
+
+    /**
+     * For {@link DataBankExtension#clientDark}: on the client's own thread, whether its open Spawner Controller screen has
+     * a bank without its power (the bank's numbers, as the page reads them). Elsewhere false - the integrated server's
+     * thread asks the bank itself.
+     */
+    public static boolean dark() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.isSameThread() || minecraft.player == null
+                || !(minecraft.player.containerMenu instanceof dev.nookworks.spawner.SpawnerControllerMenu menu)) {
+            return false;
+        }
+        ContainerData data = menu.extensionData(DataBankExtension.ID);
+        return data != null && data.get(DataBankExtension.PRESENT) != 0 && data.get(DataBankExtension.POWERED) == 0;
     }
 
     // ---------------------------------------------------------------- its widgets
@@ -778,6 +801,31 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         @Override
         protected void updateWidgetNarration(NarrationElementOutput output) {
             this.defaultButtonNarrationText(output);
+        }
+    }
+
+    /**
+     * The egg slot's own widget hidden while the bank has no power, shown again with it. 26.4's container screen clicks
+     * the slot under the pointer even after a widget took the click (AbstractContainerScreen#mouseClicked asks its hovered
+     * slot widget last), so the cover alone let an egg dropped there go into the hidden slot and out again as the server
+     * refused it - a flicker (the 26.4 review, 2026-12-09; the user: 「直して」). A hidden widget is neither drawn, lit,
+     * hovered, clicked nor dragged over. The slot is found as the page's one: the open page's slots alone are active on
+     * Nookworks' controller screen, and the player's inventory is not one of them.
+     */
+    private static void hideEggSlot(boolean hidden) {
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+            return;
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof SlotGroup group) {
+                for (SlotWidget widget : group.children()) {
+                    Slot slot = widget.slot();
+                    if (slot.isActive() && !(slot.container instanceof Inventory) && slot.x == DataBankExtension.SLOT_X
+                            && slot.y == DataBankExtension.SLOT_Y) {
+                        widget.setVisible(!hidden);
+                    }
+                }
+            }
         }
     }
 

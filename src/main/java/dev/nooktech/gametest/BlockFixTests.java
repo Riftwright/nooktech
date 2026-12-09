@@ -66,6 +66,7 @@ final class BlockFixTests {
         test("blockfix_a_pole_burnt_away_lets_its_wires_go_and_gives_nothing", 40, BlockFixTests::poleBurntAway);
         test("blockfix_trestles_beams_and_catwalks_stand_wet_in_water_and_drain", 100, BlockFixTests::wet);
         test("blockfix_the_wrench_keeps_a_wet_beam_catwalk_and_trestle_wet", BlockFixTests::wetUnderTheWrench);
+        test("blockfix_a_block_set_down_in_flowing_water_stands_dry", BlockFixTests::flowingWater);
         test("blockfix_trestles_beams_and_catwalks_of_an_old_world_load_dry", BlockFixTests::oldWorldDry);
         test("blockfix_the_brick_furnaces_and_their_outlets_play_the_bass_drum", BlockFixTests::instruments);
         test("blockfix_the_wrench_s_recover_mode_takes_up_a_catwalk_and_sets_nothing", BlockFixTests::recoverCatwalk);
@@ -333,6 +334,39 @@ final class BlockFixTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * Set down in flowing water, nothing that stands wet in a pool takes the water in - a trestle, either H-beam, a catwalk,
+     * either cable, a utility pole and a zipline anchor (the pole's and the anchor's upper blocks in it too): a block that
+     * stands wet is a source, so one taken in from a stream and broken left a source behind, water without end (the 26.4
+     * review, 2026-12-09: 26.4's flowing water is the water fluid itself, no longer flowing_water, and each asked only
+     * whether it was water). Each stands dry, as a slab does.
+     */
+    static void flowingWater(GameTestHelper helper) {
+        List<Block> blocks = List.of(TecBlocks.CONVEYOR_TRESTLE.get(), TecBlocks.H_BEAM.get(), TecBlocks.PRIMED_H_BEAM.get(), TecBlocks.CATWALK.get(),
+                TecBlocks.AUDIO_CABLE.get(), TecBlocks.STORAGE_CABLE.get(), TecBlocks.UTILITY_POLE.get(), TecBlocks.ZIPLINE_ANCHOR.get());
+        BlockState flowing = Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 1);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos at = new BlockPos(i % 3 * 2 + 1, 1, i / 3 * 2 + 1);
+            for (int up = 0; up < 3; up++) {
+                helper.getLevel().setBlock(helper.absolutePos(at.above(up)), up < 2 ? flowing : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            check(helper, !helper.getLevel().getFluidState(helper.absolutePos(at)).isSource()
+                    && helper.getLevel().getFluidState(helper.absolutePos(at)).is(net.minecraft.tags.FluidTags.WATER), "flowing water to set it in");
+            setDown(helper, player, at, blocks.get(i));
+            for (int up = 0; up < 2; up++) {
+                BlockState there = helper.getBlockState(at.above(up));
+                if (there.is(blocks.get(i))) {
+                    check(helper, !there.getValue(BlockStateProperties.WATERLOGGED)
+                            && !helper.getLevel().getFluidState(helper.absolutePos(at.above(up))).isSource(), "set down in flowing water it stands dry: " + there);
+                } else {
+                    check(helper, up > 0, "set down: " + blocks.get(i) + " " + there);
+                }
+            }
+        }
+        helper.succeed();
     }
 
     /** {@code player} sets {@code block} down at {@code at}, clicking the top of the floor under it. */

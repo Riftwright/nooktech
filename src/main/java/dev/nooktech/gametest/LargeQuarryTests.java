@@ -81,6 +81,13 @@ final class LargeQuarryTests {
         TecGameTests.test("large_quarry_sets_no_wall_in_another_ones_area_loaded_or_not", 40, LargeQuarryTests::othersArea);
         TecGameTests.test("large_quarry_takes_out_water_run_into_a_cleared_chunk_and_leaves_no_cobblestone", 40, LargeQuarryTests::ranIn);
         TecGameTests.test("large_quarry_stops_a_cave_mouth_one_cell_outside_and_leaves_the_open_air", 40, LargeQuarryTests::mouths);
+        TecGameTests.test("large_quarry_leaves_the_air_under_a_branch_or_a_mushroom_cap_and_stops_a_mouth_under_a_tree", 40,
+                LargeQuarryTests::underTrees);
+        TecGameTests.test("large_quarry_seals_with_stone_under_silk_touch_and_fine_glass_set_in_creative", 40, LargeQuarryTests::seal);
+        TecGameTests.test("large_quarry_leaves_the_air_under_a_build_over_its_rim_and_stops_a_mouth_under_the_grass", 40,
+                LargeQuarryTests::underBuilds);
+        TecGameTests.test("quarries_seal_with_a_data_packs_choice_or_their_dimensions_own_stone", 20, LargeQuarryTests::dimensionStone);
+        TecGameTests.test("large_quarry_counts_natural_ice_as_ground_and_not_ice_bricks", 20, LargeQuarryTests::iceGround);
         TecGameTests.test("large_quarry_takes_sand_caught_falling_in_its_chunk", 40, LargeQuarryTests::falling);
         TecGameTests.test("large_quarry_works_out_plain_drops_once_and_rolls_the_rest", 40, LargeQuarryTests::plainDrops);
         TecGameTests.test("large_quarry_fills_the_chests_a_long_hopper_line_reaches_straight", 40, LargeQuarryTests::line);
@@ -627,6 +634,180 @@ final class LargeQuarryTests {
                         && helper.getBlockState(floor).is(Blocks.STONE),
                 "the cave's mouth stopped, its rock as it was: " + helper.getBlockState(mouth));
         check(helper, helper.getBlockState(open).isAir(), "the open air over the rim left: " + helper.getBlockState(open));
+        helper.succeed();
+    }
+
+    /**
+     * The air under a tree's branch and under a huge mushroom's cap just outside the east cell is left as it is - a tree's
+     * parts and the air under them are not the ground (2026-12-09: an oak's branches and a mushroom's cap left cobblestone
+     * pillars on a dug area's rim) - while a cave's mouth in the rock a tree stands on is still stopped.
+     */
+    static void underTrees(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos branch = new BlockPos(6, 3, 3);
+        BlockPos underBranch = new BlockPos(6, 2, 3);
+        BlockPos cap = new BlockPos(6, 3, 2);
+        BlockPos underCap = new BlockPos(6, 2, 2);
+        BlockPos trunk = new BlockPos(4, 3, 1);
+        BlockPos rock = new BlockPos(4, 2, 1);
+        BlockPos mouth = new BlockPos(4, 1, 1);
+        helper.setBlock(branch, Blocks.OAK_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        helper.setBlock(cap, Blocks.BROWN_MUSHROOM_BLOCK);
+        helper.setBlock(underBranch.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(underCap.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(trunk, Blocks.OAK_LOG);
+        helper.setBlock(rock, Blocks.STONE);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty(), "the hole clean:" + leftIn(helper, 4, 2));
+        check(helper, helper.getBlockState(underBranch).isAir() && helper.getBlockState(underCap).isAir(),
+                "the air under the branch and the cap left: " + helper.getBlockState(underBranch) + ", " + helper.getBlockState(underCap));
+        check(helper, helper.getBlockState(branch).is(Blocks.OAK_LOG) && helper.getBlockState(cap).is(Blocks.BROWN_MUSHROOM_BLOCK),
+                "the branch and the cap as they were");
+        check(helper, helper.getBlockState(mouth).is(Blocks.COBBLESTONE) && helper.getBlockState(rock).is(Blocks.STONE)
+                        && helper.getBlockState(trunk).is(Blocks.OAK_LOG),
+                "the mouth under the tree's rock stopped: " + helper.getBlockState(mouth));
+        helper.succeed();
+    }
+
+    /**
+     * What the quarries seal with in a dimension (QuarrySeals; the user, 2026-12-09: 「自動で読む案で、データパック指定も入れて」):
+     * a data pack's choice, Silk Touch's own or the same; one that is no plain block (sand falls) passed over for the
+     * dimension's own stone, which a pickaxe breaks as it would (stone into cobblestone, deepslate into cobbled deepslate,
+     * netherrack as it is) and which is ground over a cave's mouth in its dimension though no tag names it.
+     */
+    static void dimensionStone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        BlockState[] chosen = dev.nooktech.quarry.QuarrySeals.resolveForTest(level,
+                new dev.nooktech.quarry.QuarrySeals.Choice(blocks.wrapAsHolder(Blocks.MOSSY_COBBLESTONE), java.util.Optional.empty()));
+        check(helper, chosen[0].is(Blocks.MOSSY_COBBLESTONE) && chosen[1].is(Blocks.MOSSY_COBBLESTONE),
+                "a data pack's block, with Silk Touch too: " + chosen[0] + ", " + chosen[1]);
+        BlockState[] both = dev.nooktech.quarry.QuarrySeals.resolveForTest(level, new dev.nooktech.quarry.QuarrySeals.Choice(
+                blocks.wrapAsHolder(Blocks.COBBLED_DEEPSLATE), java.util.Optional.of(blocks.wrapAsHolder(Blocks.DEEPSLATE))));
+        check(helper, both[0].is(Blocks.COBBLED_DEEPSLATE) && both[1].is(Blocks.DEEPSLATE), "and its Silk Touch block: " + both[0] + ", " + both[1]);
+        BlockState[] sand = dev.nooktech.quarry.QuarrySeals.resolveForTest(level,
+                new dev.nooktech.quarry.QuarrySeals.Choice(blocks.wrapAsHolder(Blocks.SAND), java.util.Optional.empty()));
+        BlockState[] own = dev.nooktech.quarry.QuarrySeals.resolveForTest(level, null);
+        check(helper, sand[0] == own[0] && sand[1] == own[1], "falling sand passed over for its own stone: " + sand[0] + " / " + own[0]);
+        check(helper, dev.nooktech.quarry.QuarrySeals.dugForm(level, Blocks.DEEPSLATE.defaultBlockState()).is(Blocks.COBBLED_DEEPSLATE),
+                "a dimension's stone as a pickaxe breaks it: deepslate into cobbled deepslate");
+        // the game's own worlds' stone (the test server's Nether and End are flat ones), as a quarry breaks it
+        var settings = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS);
+        BlockState overworld = dev.nooktech.quarry.QuarrySeals.baseStone(settings.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD).value());
+        BlockState nether = dev.nooktech.quarry.QuarrySeals.baseStone(settings.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.NETHER).value());
+        BlockState end = dev.nooktech.quarry.QuarrySeals.baseStone(settings.getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.END).value());
+        check(helper, overworld != null && nether != null && end != null, "each of the game's worlds has a stone of its own");
+        check(helper, overworld.is(Blocks.STONE) && dev.nooktech.quarry.QuarrySeals.dugForm(level, overworld).is(Blocks.COBBLESTONE),
+                "the Overworld's stone, cobblestone dug: " + overworld);
+        check(helper, nether.is(Blocks.NETHERRACK) && dev.nooktech.quarry.QuarrySeals.dugForm(level, nether).is(Blocks.NETHERRACK),
+                "the Nether's netherrack, as it is dug: " + nether);
+        check(helper, end.is(Blocks.END_STONE) && dev.nooktech.quarry.QuarrySeals.dugForm(level, end).is(Blocks.END_STONE),
+                "the End's end stone, as it is dug: " + end);
+        check(helper, dev.nooktech.quarry.QuarrySeals.ground(Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.SMOOTH_STONE)
+                        && !dev.nooktech.quarry.QuarrySeals.ground(Blocks.SMOOTH_STONE.defaultBlockState(), null)
+                        && dev.nooktech.quarry.QuarrySeals.ground(Blocks.STONE.defaultBlockState(), null),
+                "a dimension's own stone is its ground, no tag naming it");
+        helper.succeed();
+    }
+
+    /**
+     * The ice that is ground over a cave's mouth: what the world makes of ice (an ice cave's packed ice and 26.4's brittle
+     * ice too), never what is built of it - 26.4's #minecraft:ice holds packed ice bricks and chiseled packed ice, which
+     * the tag no longer takes in (the 26.4 review, 2026-12-09). The 26.4 blocks are looked up, so the test runs on 26.3 too.
+     */
+    static void iceGround(GameTestHelper helper) {
+        for (Block ice : List.of(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE)) {
+            check(helper, ice.defaultBlockState().is(LargeQuarryBlockEntity.GROUND), ice + " is ground");
+        }
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        blocks.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace("brittle_ice")).ifPresent(brittle ->
+                check(helper, brittle.defaultBlockState().is(LargeQuarryBlockEntity.GROUND), "an ice cave's brittle ice is ground"));
+        for (String built : List.of("packed_ice_bricks", "chiseled_packed_ice")) {
+            blocks.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(built)).ifPresent(block ->
+                    check(helper, !block.defaultBlockState().is(LargeQuarryBlockEntity.GROUND), built + " is built, not ground"));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The air under a barrel and under a planks roof just outside the east cell is left as it is - only natural terrain is
+     * the ground over a cave (2026-12-09: a row of barrels over a dug area's rim had Fine Glass set under it) - while a
+     * cave's mouth under the grass is still stopped.
+     */
+    static void underBuilds(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos barrel = new BlockPos(6, 3, 3);
+        BlockPos underBarrel = new BlockPos(6, 2, 3);
+        BlockPos roof = new BlockPos(6, 3, 2);
+        BlockPos room = new BlockPos(6, 2, 2);
+        BlockPos grass = new BlockPos(5, 3, 1);
+        BlockPos mouth = new BlockPos(5, 2, 1);
+        helper.setBlock(barrel, Blocks.BARREL);
+        helper.setBlock(underBarrel.below(), Blocks.STONE);
+        helper.setBlock(roof, Blocks.OAK_PLANKS);
+        helper.setBlock(room.below(), Blocks.STONE);
+        helper.setBlock(grass, Blocks.GRASS_BLOCK);
+        helper.setBlock(mouth.below(), Blocks.STONE);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty(), "the hole clean:" + leftIn(helper, 4, 2));
+        check(helper, helper.getBlockState(underBarrel).isAir() && helper.getBlockState(room).isAir(),
+                "the air under the barrel and the roof left: " + helper.getBlockState(underBarrel) + ", " + helper.getBlockState(room));
+        check(helper, helper.getBlockState(barrel).is(Blocks.BARREL) && helper.getBlockState(roof).is(Blocks.OAK_PLANKS),
+                "the barrel and the roof as they were");
+        check(helper, helper.getBlockState(mouth).is(Blocks.COBBLESTONE) && helper.getBlockState(grass).is(Blocks.GRASS_BLOCK),
+                "the mouth under the grass stopped: " + helper.getBlockState(mouth));
+        helper.succeed();
+    }
+
+    /**
+     * What it seals its rim with: cobblestone, stone with its drops set to Silk Touch (the test server's world is a flat
+     * one: no stone of its own), and Fine Glass once a player in
+     * creative mode sets it - its owner only, and never in survival, either way (the user, 2026-12-09) - kept through a
+     * save. A cave's mouth and the water just outside the east cell are stopped with Fine Glass.
+     */
+    static void seal(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        // the test server's own mock player is always in creative mode: one of each, made for it
+        ServerPlayer survival = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ServerPlayer creative = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+        quarry.setOwner(survival.getUUID());
+        LargeQuarryMenu menu = LargeQuarryMenu.server(0, survival.getInventory(), quarry, "", true);
+        check(helper, quarry.seal() == LargeQuarryBlockEntity.Seal.DUG && quarry.sealState().is(Blocks.COBBLESTONE),
+                "cobblestone at first: " + quarry.sealState());
+        quarry.setDrops(LargeQuarryBlockEntity.Drops.SILK_TOUCH);
+        check(helper, quarry.sealState().is(Blocks.STONE), "stone with Silk Touch: " + quarry.sealState());
+        quarry.setDrops(LargeQuarryBlockEntity.Drops.FORTUNE);
+        check(helper, quarry.sealState().is(Blocks.COBBLESTONE), "cobblestone with Fortune III: " + quarry.sealState());
+        check(helper, !survival.isCreative() && !menu.clickMenuButton(survival, LargeQuarryMenu.NEXT_SEAL)
+                && quarry.seal() == LargeQuarryBlockEntity.Seal.DUG, "its owner in survival cannot set it: " + quarry.seal());
+        check(helper, !menu.clickMenuButton(creative, LargeQuarryMenu.NEXT_SEAL) && quarry.seal() == LargeQuarryBlockEntity.Seal.DUG,
+                "nor can another player in creative mode");
+        quarry.setOwner(creative.getUUID());
+        check(helper, menu.clickMenuButton(creative, LargeQuarryMenu.NEXT_SEAL) && quarry.seal() == LargeQuarryBlockEntity.Seal.FINE_GLASS
+                && quarry.sealState().is(TecBlocks.FINE_GLASS.get()), "its owner in creative mode sets Fine Glass: " + quarry.sealState());
+        quarry.setOwner(survival.getUUID());
+        check(helper, !menu.clickMenuButton(survival, LargeQuarryMenu.NEXT_SEAL) && quarry.seal() == LargeQuarryBlockEntity.Seal.FINE_GLASS,
+                "nor sets it back in survival");
+        var registries = helper.getLevel().registryAccess();
+        LargeQuarryBlockEntity reopened = new LargeQuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+        check(helper, reopened.seal() == LargeQuarryBlockEntity.Seal.FINE_GLASS, "kept through a save: " + reopened.seal());
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        BlockPos mouth = new BlockPos(6, 2, 3);
+        helper.setBlock(mouth.above(), Blocks.STONE);
+        helper.setBlock(mouth.below(), Blocks.STONE);
+        BlockPos water = new BlockPos(6, 2, 2);
+        helper.setBlock(water.below(), Blocks.STONE);
+        helper.setBlock(water, Blocks.WATER);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty(), "the hole clean:" + leftIn(helper, 4, 2));
+        check(helper, helper.getBlockState(mouth).is(TecBlocks.FINE_GLASS.get()) && helper.getBlockState(water).is(TecBlocks.FINE_GLASS.get()),
+                "the mouth and the water stopped with Fine Glass: " + helper.getBlockState(mouth) + ", " + helper.getBlockState(water));
         helper.succeed();
     }
 

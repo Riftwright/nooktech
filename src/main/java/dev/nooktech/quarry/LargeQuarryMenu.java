@@ -10,6 +10,7 @@ import dev.nooktech.machine.TecMachineMenu;
 import dev.nooktech.registry.TecMenus;
 import dev.nookworks.feature.DrawRights;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /**
  * The Large Quarry's screen, as the Quarry's ({@link QuarryMenu}): its power, status and three book fittings
@@ -39,6 +41,8 @@ public class LargeQuarryMenu extends TecMachineMenu {
     public static final int CLEAR_OF_MACHINES = 502;
     /** Its drops set to the next way: plain, Silk Touch, Fortune III (its settings tab). */
     public static final int NEXT_DROPS = 503;
+    /** Its seal set to the next one: the stone it digs, Fine Glass (its settings tab; in creative mode only). */
+    public static final int NEXT_SEAL = 504;
     /** A rectangle of the map chosen or let go: this, its two corners' columns and rows six bits each, and whether to dig. */
     /** A rectangle of the map: this bit, the dig bit 28, and its corners' columns and rows seven bits each (a 65 x 65 map). */
     public static final int RECT = 1 << 30;
@@ -58,7 +62,11 @@ public class LargeQuarryMenu extends TecMachineMenu {
     private static final int SWEEP = GO_ON_AT + 2;
     /** How its drops are set (LargeQuarryBlockEntity.Drops' ordinal). */
     private static final int DROPS = SWEEP + 1;
-    private static final int MAP_DATA = DROPS + 1;
+    /** What it seals with (LargeQuarryBlockEntity.Seal's ordinal). */
+    private static final int SEAL = DROPS + 1;
+    /** The block it seals with now, its dimension's stone as the server works it out: its id, low and high sixteen bits. */
+    private static final int SEAL_BLOCK = SEAL + 1;
+    private static final int MAP_DATA = SEAL_BLOCK + 2;
 
     private final ContainerData map;
     private final @Nullable LargeQuarryBlockEntity quarry;
@@ -150,6 +158,13 @@ public class LargeQuarryMenu extends TecMachineMenu {
                 if (index == DROPS) {
                     return quarry.drops().ordinal();
                 }
+                if (index == SEAL) {
+                    return quarry.seal().ordinal();
+                }
+                if (index == SEAL_BLOCK || index == SEAL_BLOCK + 1) {
+                    int id = BuiltInRegistries.BLOCK.getId(quarry.sealState().getBlock());
+                    return index == SEAL_BLOCK ? id & 0xFFFF : id >>> 16;
+                }
                 if (index == SWEEP) {
                     return Math.min(255, quarry.sweep()) | (quarry.sweepDue() ? 256 : 0);
                 }
@@ -224,6 +239,17 @@ public class LargeQuarryMenu extends TecMachineMenu {
             }
         }
         return (this.map.get(SWEEP) & 256) != 0;
+    }
+
+    /** The block it seals with now (its dimension's stone, or Fine Glass), as the server has it. */
+    public Block sealBlock() {
+        return BuiltInRegistries.BLOCK.byId((this.map.get(SEAL_BLOCK) & 0xFFFF) | (this.map.get(SEAL_BLOCK + 1) & 0xFFFF) << 16);
+    }
+
+    /** What it seals with. */
+    public LargeQuarryBlockEntity.Seal seal() {
+        LargeQuarryBlockEntity.Seal[] all = LargeQuarryBlockEntity.Seal.values();
+        return all[Math.floorMod(this.map.get(SEAL), all.length)];
     }
 
     /** How its drops are set. */
@@ -316,6 +342,18 @@ public class LargeQuarryMenu extends TecMachineMenu {
                 return this.quarry == null ? false : this.refused();
             }
             this.quarry.nextDrops();
+            return true;
+        }
+        if (id == NEXT_SEAL) {
+            // its owner's, and in creative mode only, either way: Fine Glass is a builder's finish, not a block a survival
+            // player has from nothing (the user, 2026-12-09: 「クリエ限定でガラスも選べる」)
+            if (this.quarry == null) {
+                return false;
+            }
+            if (!this.quarry.mayChange(player) || !player.isCreative()) {
+                return this.refused();
+            }
+            this.quarry.nextSeal();
             return true;
         }
         boolean rect = (id & RECT) != 0;

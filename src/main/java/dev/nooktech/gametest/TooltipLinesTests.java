@@ -31,6 +31,7 @@ final class TooltipLinesTests {
         test("tooltip_lines_keep_their_words_and_styles", 20, TooltipLinesTests::words);
         test("tooltip_lines_break_a_long_word_and_measure_bold", 20, TooltipLinesTests::longAndBold);
         test("tooltip_lines_japanese_broken_before_the_games_170_px", 20, TooltipLinesTests::beforeTheGame);
+        test("tooltip_lines_of_a_slot_broken_to_the_room_before_the_game", 20, TooltipLinesTests::forRoom);
     }
 
     /** As the game's font: a kana or ideograph 9 px, anything else 6, a pixel more each in bold. */
@@ -116,6 +117,37 @@ final class TooltipLinesTests {
         }
         check(helper, joined.toString().equals(hot), "read together, the line: " + joined);
         check(helper, TooltipLines.breakForVanilla(List.of(name, english), MEASURE) == null, "nothing of ours to break: left to the game");
+        helper.succeed();
+    }
+
+    /**
+     * Since 26.4 a slot's tooltip goes to the game as lines, with no GatherComponents asked: over the panel's last column
+     * (134 px of room) each line of ours wider is broken to the room, English and Japanese alike, words and colours kept;
+     * with the game's 170 px or more of room only the Japanese is broken, for the game; with less than LEAST, the same,
+     * the tooltip left to the game (as Nookworks' TooltipRoom#forRoom: one rule for the two).
+     */
+    static void forRoom(GameTestHelper helper) {
+        Component name = Component.literal("Magnet Chest");
+        Component english = Component.literal("Still hot: dip it in a brine cauldron to quench it").withStyle(ChatFormatting.GOLD);
+        Component japanese = Component.literal("電気のない時間が10時間になると、ボスも含めてデータがすべて消えます").withStyle(ChatFormatting.RED);
+        int room = TooltipLines.room(427, 277);
+        List<Component> broken = TooltipLines.forRoom(List.of(name, english, japanese), room, MEASURE);
+        check(helper, broken != null && broken.getFirst() == name && broken.size() >= 5, "both long lines broken, the name kept: " + broken);
+        StringBuilder joined = new StringBuilder();
+        for (Component piece : broken.subList(1, broken.size())) {
+            check(helper, TooltipLines.width(piece, MEASURE) <= room, "fits the room: " + piece.getString(Integer.MAX_VALUE));
+            joined.append(piece.getString(Integer.MAX_VALUE)).append('|');
+            piece.visitUnbounded((style, part) -> {
+                check(helper, part.isEmpty() || style.getColor() != null, "kept its colour: " + part);
+                return Optional.empty();
+            }, Style.EMPTY);
+        }
+        check(helper, joined.toString().replace("|", " ").contains("dip it in a brine"), "English broken at its spaces: " + joined);
+        List<Component> roomy = TooltipLines.forRoom(List.of(name, english, japanese), TooltipLines.VANILLA_WIDTH, MEASURE);
+        List<Component> forGame = TooltipLines.breakForVanilla(List.of(name, english, japanese), MEASURE);
+        check(helper, roomy != null && forGame != null && roomy.size() == forGame.size() && roomy.get(1) == english,
+                "with the game's room, only the Japanese broken, for the game");
+        check(helper, TooltipLines.forRoom(List.of(name, english), TooltipLines.LEAST - 1, MEASURE) == null, "too little room: left to the game");
         helper.succeed();
     }
 

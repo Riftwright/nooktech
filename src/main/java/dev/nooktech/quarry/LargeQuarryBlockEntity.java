@@ -37,12 +37,14 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -95,7 +97,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * Where the Quarry works a layer over all its chunks together, this one clears its chunks one at a time, nearest first,
  * each from its top down to the world's floor, so it keeps no more than the chunk it digs and the next few loaded
  * ({@link #LOOKAHEAD}), however many are chosen. Each layer of a chunk has two passes as the Quarry's: its liquids taken
- * out and, at the edge of the whole area, the liquid just outside it walled off with cobblestone (never inside the area:
+ * out and, at the edge of the whole area, the liquid just outside it walled off with its seal (never inside the area:
  * DECISIONS, "The Quarry after a big dig"), then the rest dug. A plain block is set to air
  * with no neighbour or shape updates (the whole chunk goes; nothing round it in the chunk needs telling) and its drops
  * worked out as the Quarry's are; a block with a block entity, or a Ropeway Station's frame, is broken as the Quarry
@@ -263,6 +265,8 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     private @Nullable Object dropsGeneration;
     /** What its drops are worked out as (its screen's settings tab). */
     private Drops drops = Drops.PLAIN;
+    /** What it stops a cave's mouth and turns a liquid outside into (its screen's settings tab). */
+    private Seal seal = Seal.DUG;
     private @Nullable ItemEnchantments dropsTool;
     /** The cell last asked whether it is on the area's edge, and whether it is (asked once a cell, not at every place). */
     private int edgeCell = -1;
@@ -375,6 +379,50 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         }
     }
 
+    /**
+     * What it stops a cave's mouth and turns the liquid outside its area into, chosen on its settings tab (the user,
+     * 2026-12-09: 「丸石は、掘った石を使っていると考えれば（実際には使ってないけど）、まあ分からなくもない」「シルクタッチ使ってる場合は、
+     * 埋めるブロックも石にしてもいいかもね」「クリエ限定でガラスも選べる、でいいと思うな」, then 「普通のガラスではなく「上質なガラス」
+     * にしてください」): the stone it digs - its dimension's ({@link QuarrySeals}): cobblestone, or stone when it digs with
+     * Silk Touch, in the Overworld; netherrack in the Nether, end stone in the End - or Fine Glass, which only a
+     * player in creative mode sets, or sets back. Not the blocks round it (the user: sand and gravel beside it would make that
+     * confusing). Either costs the same power and none of what it holds.
+     */
+    public enum Seal {
+        DUG("dug"), FINE_GLASS("fine_glass");
+
+        private final String id;
+
+        Seal(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return this.id;
+        }
+
+        public Seal next() {
+            return values()[(this.ordinal() + 1) % values().length];
+        }
+
+        static Seal of(String id) {
+            for (Seal seal : values()) {
+                if (seal.id.equals(id)) {
+                    return seal;
+                }
+            }
+            return DUG;
+        }
+
+        /** The block it sets in {@code level} (its dimension's stone) with its drops set to {@code drops}. */
+        public BlockState state(Drops drops, @Nullable Level level) {
+            if (this == FINE_GLASS) {
+                return dev.nooktech.registry.TecBlocks.FINE_GLASS.get().defaultBlockState();
+            }
+            return QuarryBlockEntity.dugStone(level, drops == Drops.SILK_TOUCH);
+        }
+    }
+
     /** Fortune's level when it digs with Fortune: III, the highest a survival book gives. */
     public static final int FORTUNE_LEVEL = 3;
     /**
@@ -402,6 +450,26 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     public Drops nextDrops() {
         this.setDrops(this.drops.next());
         return this.drops;
+    }
+
+    public Seal seal() {
+        return this.seal;
+    }
+
+    public void setSeal(Seal seal) {
+        this.seal = seal;
+        this.setChanged();
+    }
+
+    /** Its seal set to the next one (the stone it digs, Fine Glass, round); the new one. */
+    public Seal nextSeal() {
+        this.setSeal(this.seal.next());
+        return this.seal;
+    }
+
+    /** The block it stops a cave's mouth and turns a liquid outside into now: as its seal, its drops and its dimension are. */
+    public BlockState sealState() {
+        return this.seal.state(this.drops, this.level);
     }
 
     /** The pickaxe its drops are worked out with: netherite, with Silk Touch or Fortune III as its drops are set. */
@@ -1203,20 +1271,21 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     }
 
     /**
-     * The liquid lying against {@code pos} from outside the whole area turned to cobblestone (a waterlogged block's water
-     * let out), as the Quarry walls it: never inside the area - a chunk beside it to be dug has its liquid taken out when
+     * The liquid lying against {@code pos} from outside the whole area turned to its seal - cobblestone, stone, Fine Glass
+     * ({@link Seal}) - (a waterlogged block's water let out), as the Quarry walls it: never inside the area - a chunk beside it to be dug has its liquid taken out when
      * it is dug, and liquid run into a chunk already cleared is taken out by the next round over it. Until 2026-12-03
      * it walled off the liquid outside its own chunk, and water run into a cleared chunk from the next became cobblestone
      * pillars in the hole, never dug again.
      * <p>
-     * A cave's mouth there is stopped with cobblestone too, the same one cell outside (the user, 2026-12-03: 「おすすめで直して
+     * A cave's mouth there is stopped with its seal too, the same one cell outside (the user, 2026-12-03: 「おすすめで直して
      * いいです」, of the ways put to them): liquid that has not moved yet when the area is dug - a chunk never run before
      * keeps it waiting, and it starts once someone comes near - would run in by it later (after a whole-map dig and its
      * rounds left nothing, a player walking the rim for ten minutes brought 126 lava down the east wall). A mouth is an
      * opening - air, or what a liquid washes away (grass, vines, glow lichen) - under the ground of its column, so the
-     * open air over the rim and under a tree's leaves is left as it is.
+     * open air over the rim, under a tree and under anything built over it is left as it is.
      */
     private Step wallOff(ServerLevel level, Grid grid, int cell, BlockPos pos, int budget) {
+        BlockState seal = this.sealState();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos next = pos.relative(side);
             if (this.inArea(grid, next.getX(), next.getZ()) || !level.isLoaded(next) || !level.getWorldBorder().isWithinBounds(next)) {
@@ -1228,21 +1297,21 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
                 if (!mouth(level, next, state)) {
                     continue;
                 }
-                into = Blocks.COBBLESTONE.defaultBlockState();
+                into = seal;
             } else if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 into = state.setValue(BlockStateProperties.WATERLOGGED, false);
             } else if (state.getDestroySpeed(level, next) >= 0 && !state.hasBlockEntity()) {
-                into = Blocks.COBBLESTONE.defaultBlockState();
+                into = seal;
             } else {
                 continue;
             }
             if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner) || this.anotherDigs(level, next)) {
                 continue;
             }
-            // cobblestone set - a mouth stopped, or a liquid turned - is a block placed: asked as a placing too, so a claim
+            // its seal set - a mouth stopped, or a liquid turned - is a block placed: asked as a placing too, so a claim
             // that forbids only placing keeps its air or its water (the 2026-12-04 review for a mouth; the 2026-12-05 one
             // for a liquid, and for a quarry of no one's, asked as Nookworks' anonymous player)
-            if (into.is(Blocks.COBBLESTONE) && !Permission.mayPlace(level, next, side, Permission.actor(level, this.owner), into)) {
+            if (into == seal && !Permission.mayPlace(level, next, side, Permission.actor(level, this.owner), into)) {
                 continue;
             }
             if (budget <= 0) {
@@ -1266,22 +1335,32 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     }
 
     /**
+     * The natural terrain caves are cut through ({@code data/nooktech/tags/block/quarry_ground.json}, tools/gen_data.py):
+     * with the dimension's own stone ({@link QuarrySeals#ground}), the only blocks {@link #mouth} takes for the ground over
+     * a cave; a data pack adds its own.
+     */
+    public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, dev.nooktech.NookTech.id("quarry_ground"));
+
+    /**
      * Whether {@code state} at {@code pos}, just outside the area, is a cave's mouth onto it: an opening (air, or what a
-     * liquid would wash away) under the ground of its column - the highest block there that stands in the way, leaves left
-     * out, so neither the sky over the rim nor the room under a tree counts.
+     * liquid would wash away) under the ground of its column - its highest block of natural terrain ({@link #GROUND}), so
+     * neither the sky over the rim nor the room under a tree, a huge mushroom or anything built counts - or its dimension's
+     * own stone (another mod's world's, no tag naming it). The ground was
+     * first the highest block in the way with leaves left out, and the air under an oak's branch, a huge mushroom's cap
+     * (the user, 2026-12-09: 「空間じゃないところ（木の下とか）まで丸石で埋めちゃう」「キノコの下もなってるね」), then, with
+     * the parts of trees and huge mushrooms left out too, under a row of barrels over the rim (the same day: 「上に樽とか
+     * あるとガラスできちゃうね」) was taken for a mouth and filled; a roofed room's air was too (2026-12-04, kept then
+     * for want of a way to tell it from a cave's).
      */
     static boolean mouth(Level level, BlockPos pos, BlockState state) {
         if (!state.isAir() && !(state.canBeReplaced() && !state.hasBlockEntity())) {
             return false;
         }
-        // the ground's top: the heightmap's, under any barrier over it (a GameTest's arena is roofed with them)
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(pos.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        // down from the column's highest block (a GameTest's barrier roof, a tree, a build) to its terrain
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(pos.getX(), level.getHeight(Heightmap.Types.WORLD_SURFACE,
                 pos.getX(), pos.getZ()) - 1, pos.getZ());
-        while (at.getY() > pos.getY() && level.getBlockState(at).is(Blocks.BARRIER)) {
+        while (at.getY() > pos.getY() && !QuarrySeals.ground(level, level.getBlockState(at))) {
             at.move(Direction.DOWN);
-            while (at.getY() > pos.getY() && !level.getBlockState(at).isSolid() && level.getBlockState(at).getFluidState().isEmpty()) {
-                at.move(Direction.DOWN);
-            }
         }
         return pos.getY() < at.getY();
     }
@@ -2018,6 +2097,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         }
         output.putBoolean("tidy", this.tidy);
         output.putString("drops", this.drops.id());
+        output.putString("seal", this.seal.id());
         if (this.sweep > 0) {
             output.putInt("sweep", this.sweep);
             output.putInt("found", this.found);
@@ -2056,6 +2136,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         // a quarry saved before its rounds over the cleared chunks has them due: its first Start goes over them
         this.tidy = input.getBooleanOr("tidy", false);
         this.drops = Drops.of(input.getStringOr("drops", Drops.PLAIN.id()));
+        this.seal = Seal.of(input.getStringOr("seal", Seal.DUG.id()));
         this.sweep = this.tidy ? 0 : Math.max(0, Math.min(SWEEPS, input.getIntOr("sweep", 0)));
         this.found = this.sweep > 0 ? Math.max(0, input.getIntOr("found", 0)) : 0;
         cells(this.swept, this.sweep > 0 ? input.getIntArray("swept").orElse(new int[0]) : new int[0]);

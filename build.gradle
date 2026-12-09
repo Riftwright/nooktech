@@ -66,8 +66,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // 1.1.0 for 26.4 needs Nookworks 1.12.0, its first for 26.4: built against its published 26.4 jar (its port-26.4 at
 // 487629a3), run with libs/nookworks-dev-1.12.0.jar - the same commit's dev jar (python tools/nookworks_dev_jar.py
 // ../../../mine_mod_work/mc264).
+// 1.2.0 for 26.4 still needs only 1.12.0 and is built against it, but runs with Nookworks' 1.12.0.1, its 26.4 fix release
+// that players have (its cb6c749a): libs/nookworks-dev-1.12.0.1.jar, made the same way from that commit's build.
 def nookworksJar = files('libs/nookworks-1.12.0.jar')
-def nookworksDevJar = files('libs/nookworks-dev-1.12.0.jar')
+def nookworksDevJar = files('libs/nookworks-dev-1.12.0.1.jar')
 
 // JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
 repositories {

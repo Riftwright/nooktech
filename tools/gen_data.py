@@ -1415,6 +1415,12 @@ CRUSHING = {"minecraft:calcite": {"result": f"{NS}:limestone_powder", "count": 4
             # thing for one - an iron door's steel came back half as much again each time round the Recycler and the
             # Sinter Machine (r21 review, X09-1). Two Scrap an Iron Dust, in the Centrifuge (the user, 2026-11-06)
             "minecraft:coal": {"result": f"{NS}:coal_dust"}}
+# 26.4's calcite blocks, which Nookworks' 26.4 Crusher grinds to bone meal as it did calcite: limestone powder as their
+# calcite is (the user, 2026-12-09: 「なんで磨いた石が砕けないんだっけか？砕けてもよさそうな気がするけど…」; Nookworks grinds a
+# polished stone to what its stone gives). Each kept only where the game has it (26.3 has none), so the one file serves
+# both editions; the guide, one for both, leaves them out
+CRUSHING_26_4 = {item: {"result": f"{NS}:limestone_powder", "count": 4}
+                 for item in ("minecraft:calcite_pillar", "minecraft:polished_calcite", "minecraft:polished_calcite_bricks")}
 # the electrodes' durability counts electrolyses (they wear out by design): Nookworks' Repair Box leaves them be
 NOT_REPAIRABLE = (f"{NS}:iron_electrode", f"{NS}:graphite_electrode", f"{NS}:diamond_electrode")
 
@@ -1548,7 +1554,9 @@ def nookworks_maps():
     write(DATA / "nookworks/data_maps/item/retorting.json", {"replace": False, "values": retorting})
     steelworks = conditions("steelworks")
     write(DATA / "nookworks/data_maps/item/crushing.json",
-          {"replace": False, "values": {item: {"neoforge:conditions": steelworks} | entry for item, entry in CRUSHING.items()}})
+          {"replace": False, "values": {item: {"neoforge:conditions": steelworks} | entry for item, entry in CRUSHING.items()}
+                                        | {item: {"neoforge:conditions": steelworks + [{"type": "neoforge:registered", "value": item}]} | entry
+                                           for item, entry in CRUSHING_26_4.items()}})
     # crude salt sifted: its salt as Nookworks has it, and a time in four the calcium the sea left in it, as limestone
     # powder (a sifting loot table is Nookworks' own: ours is its copy with the powder's pool added)
     write(DATA / "nookworks/loot_table/sifting/nookworks/crude_salt.json", {"type": "minecraft:chest", "pools": [
@@ -1728,6 +1736,25 @@ def tags():
     # the brick furnaces are built of these (dev.nooktech.steel.BrickStructure.FIREBRICKS): any of the Nether Bricks
     # what the Storage Terminal never joins, beside the machines it leaves out by itself: empty, for a pack to fill
     write(DATA / NS / "tags/block/not_storage.json", {"values": []})
+    # what a Large Quarry takes for the ground over a cave's mouth just outside its area (dev.nooktech.quarry.
+    # LargeQuarryBlockEntity#mouth): the natural terrain caves are cut through, and nothing else, so the air under a tree,
+    # a huge mushroom or anything built over its rim - a roof, a row of barrels - is no cave (the user, 2026-12-09:
+    # 「上に樽とかあるとガラスできちゃうね」, then 「その案で直していいよ」); the common tags for another mod's terrain, each
+    # optional; a data pack adds its own. The ice by name, not #minecraft:ice: 26.4 puts packed ice bricks and chiseled
+    # packed ice in it, built blocks (its brittle ice, an ice cave's, is natural: optional, 26.3 has none)
+    write(DATA / NS / "tags/block/quarry_ground.json", {"values": [
+        "#minecraft:base_stone_overworld", "#minecraft:base_stone_nether", "#minecraft:dirt", "#minecraft:grass_blocks",
+        "#minecraft:moss_blocks", "#minecraft:sand", "#minecraft:terracotta", "#minecraft:ores", "minecraft:ice",
+        "minecraft:packed_ice", "minecraft:blue_ice", "minecraft:frosted_ice", {"id": "minecraft:brittle_ice", "required": False},
+        "#minecraft:nylium", "minecraft:gravel", "minecraft:suspicious_gravel", "minecraft:clay", "minecraft:mud",
+        "minecraft:muddy_mangrove_roots", "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:calcite",
+        "minecraft:dripstone_block", "minecraft:smooth_basalt", "minecraft:amethyst_block", "minecraft:budding_amethyst",
+        "minecraft:snow_block", "minecraft:powder_snow", "minecraft:obsidian", "minecraft:crying_obsidian",
+        "minecraft:magma_block", "minecraft:bedrock", "minecraft:sculk", "minecraft:raw_iron_block",
+        "minecraft:raw_copper_block", "minecraft:sulfur", "minecraft:potent_sulfur", "minecraft:cinnabar",
+        "minecraft:soul_sand", "minecraft:soul_soil", "minecraft:glowstone", "minecraft:ancient_debris", "minecraft:end_stone"]
+        + [{"id": f"#c:{tag}", "required": False} for tag in ("stones", "sands", "gravels", "sandstone/blocks", "ores",
+                                                              "netherracks", "end_stones", "obsidians")]})
     write(DATA / NS / "tags/block/firebricks.json", {"values": ["minecraft:nether_bricks", "minecraft:red_nether_bricks",
                                                                  "minecraft:cracked_nether_bricks", "minecraft:chiseled_nether_bricks"]})
     # the machines that stand on a Conveyor Belt (its corner posts) and take a Loading Arm on top (dev.nooktech.conveyor.
@@ -1808,6 +1835,10 @@ def tags():
     write(DATA / "c/tags/fluid/coal_tar.json", {"replace": False, "values": [f"{NS}:coal_tar"]})
     write(DATA / "c/tags/item/buckets/creosote.json", {"replace": False, "values": [f"{NS}:creosote_oil_bucket"]})
     write(DATA / "c/tags/fluid/benzene.json", {"replace": False, "values": [f"{NS}:benzene"]})
+    # poured from Nookworks' Kitchen Tap at its thick liquids' lower pitch, as lava and mercury: coal tar and creosote oil,
+    # thicker than 1500 as 26.3's viscosity had them (6000, 1800; benzene 650 not) - 26.4 has no viscosity, and Nookworks'
+    # TapStream reads this tag instead (the 26.4 review, 2026-12-09)
+    write(DATA / "nookworks/tags/fluid/thick.json", {"replace": False, "values": [f"{NS}:coal_tar", f"{NS}:creosote_oil"]})
     # for the test runs only, left out of the jar (build.gradle): another mod's liquid experience (gametest/ProbeLiquids),
     # what the enchanting machines' test holds since 26.4 made Nookworks' flowing form one fluid with its source
     write(DATA / "c/tags/fluid/experience.json", {"replace": False, "values": [{"id": "nooktech_probe:experience", "required": False}]})

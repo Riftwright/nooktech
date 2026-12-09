@@ -127,7 +127,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 final class SaveCompat {
     /** The fixtures kept, oldest first: each one release's. 1.0's is the first, kept as 1.0 is released (2026-12-06). */
-    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0");
+    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0", "1_2_0_mc26_3", "1_2_0");
     /** Where a fixture is set down: far from the tests' own plots and from Nookworks' fixtures (48000, 140, 48000). */
     private static final BlockPos AT = new BlockPos(52000, 150, -52000);
     private static final int PER_ROW = 16;

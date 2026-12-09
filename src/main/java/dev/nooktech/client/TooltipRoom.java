@@ -33,15 +33,22 @@ public final class TooltipRoom {
 
     /**
      * Last of the tooltip's handlers, after every line of ours is in; on the render thread over an open inventory only, as
-     * the creative search reads tooltips too, off that thread (as Nookworks' TooltipRoom#onItemTooltip).
+     * the creative search reads tooltips too, off that thread (as Nookworks' TooltipRoom#onItemTooltip): our lines broken
+     * to the room right of the pointer over the panel ({@link TooltipLines#forRoom}), else for the game's 170 px.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onItemTooltip(ItemTooltipEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!ours(event.getItemStack()) || !minecraft.isSameThread() || !(minecraft.gui.screen() instanceof AbstractContainerScreen<?>)) {
+        if (!ours(event.getItemStack()) || !minecraft.isSameThread() || !(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             return;
         }
-        List<Component> broken = TooltipLines.breakForVanilla(event.getToolTip(), (text, style) -> minecraft.font.width(FormattedText.of(text, style)));
+        // over the panel, the room right of the pointer: 26.4 draws a slot's tooltip from lines already broken and asks no
+        // GatherComponents of them (onGather below), so they are broken to that room here, before the game breaks them at
+        // its 170 px - or the tooltip flips left of the pointer again where the room is less (the 26.4 review, 2026-12-09)
+        int mouseX = (int) Math.floor(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()));
+        int room = mouseX >= screen.getLeftPos() && mouseX < screen.getLeftPos() + screen.getImageWidth()
+                ? TooltipLines.room(minecraft.getWindow().getGuiScaledWidth(), mouseX) : TooltipLines.VANILLA_WIDTH;
+        List<Component> broken = TooltipLines.forRoom(event.getToolTip(), room, (text, style) -> minecraft.font.width(FormattedText.of(text, style)));
         if (broken != null) {
             event.getToolTip().clear();
             event.getToolTip().addAll(broken);

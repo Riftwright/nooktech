@@ -102,6 +102,31 @@ public final class TooltipLines {
         return out;
     }
 
+    /**
+     * {@code lines} as they go to the game with {@code room} right of the pointer: each line wider than the room broken to
+     * it ({@link #fit}), while the room is under the game's own {@link #VANILLA_WIDTH} and not under {@link #LEAST}; else
+     * only {@link #breakForVanilla}'s. Null when nothing changes. Since 26.4 a slot's tooltip is drawn from lines the game
+     * has already broken, with no GatherComponents asked of them, so they are broken to the room here, before it does (the
+     * 26.4 review, 2026-12-09; as Nookworks' TooltipRoom#forRoom, baa9a2a2: one rule for the two).
+     */
+    public static @Nullable List<Component> forRoom(List<Component> lines, int room, Measure measure) {
+        if (room < LEAST || room >= VANILLA_WIDTH) {
+            return breakForVanilla(lines, measure);
+        }
+        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
+        for (Component line : lines) {
+            elements.add(Either.left(line));
+        }
+        if (!fit(elements, room, measure)) {
+            return null;
+        }
+        List<Component> out = new ArrayList<>();
+        for (Either<FormattedText, TooltipComponent> element : elements) {
+            element.ifLeft(text -> out.add(text instanceof Component component ? component : Component.literal(text.getString(Integer.MAX_VALUE))));
+        }
+        return out;
+    }
+
     /** How wide {@code text} is, each run measured in its own style. */
     public static int width(FormattedText text, Measure measure) {
         int[] width = {0};

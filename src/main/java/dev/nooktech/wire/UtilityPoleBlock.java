@@ -251,7 +251,7 @@ public class UtilityPoleBlock extends BaseEntityBlock implements SimpleWaterlogg
         BlockState under = level.getBlockState(pos.below());
         Direction facing = under.is(this) ? under.getValue(FACING) : context.getHorizontalDirection();
         return withFeeds(level, pos, this.defaultBlockState().setValue(FACING, facing).setValue(TOP, !level.getBlockState(pos.above()).is(this))
-                .setValue(BASE, !under.is(this)).setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER));
+                .setValue(BASE, !under.is(this)).setValue(WATERLOGGED, level.getFluidState(pos).isSourceOfType(Fluids.WATER)));
     }
 
     /**
@@ -273,7 +273,7 @@ public class UtilityPoleBlock extends BaseEntityBlock implements SimpleWaterlogg
             BlockPos at = pos.above(part);
             boolean top = part == high - 1 && !level.getBlockState(at.above()).is(this);
             level.setBlock(at, withFeeds(level, at, state.setValue(PART, part).setValue(BASE, false).setValue(TOP, top)
-                    .setValue(WATERLOGGED, level.getFluidState(at).getType() == Fluids.WATER)), Block.UPDATE_ALL);
+                    .setValue(WATERLOGGED, level.getFluidState(at).isSourceOfType(Fluids.WATER))), Block.UPDATE_ALL);
             if (!level.isClientSide() && level.getBlockEntity(at) instanceof UtilityPoleBlockEntity raised) {
                 raised.setOwner(DrawRights.ownerOf(placer));
             }
