@@ -63,8 +63,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // 1.0.0 needs Nookworks 1.11.1 (its DuctBlock.JOINS, #nookworks:duct_joins, which the add-on fills for its Lime Kiln and
 // the Stirring Tank in place of the mixin it had), built against its published 1.11.1 jar (its d3957639), run with
 // libs/nookworks-dev-1.11.1.jar - the same commit's dev jar.
-def nookworksJar = files('libs/nookworks-1.11.1.jar')
-def nookworksDevJar = files('libs/nookworks-dev-1.11.1.jar')
+// 1.1.0 needs Nookworks 1.12.0, which goes out with it on 26.3 and 26.4 (the user, 2026-12-09): built against its
+// published 26.3 jar, nookworks-1.12.0-mc26.3.jar (its 8e703633), run with libs/nookworks-dev-1.12.0-mc26.3.jar - the
+// same commit's dev jar (python tools/nookworks_dev_jar.py ../../mine_mod_work/rel1120).
+def nookworksJar = files('libs/nookworks-1.12.0-mc26.3.jar')
+def nookworksDevJar = files('libs/nookworks-dev-1.12.0-mc26.3.jar')
 
 // JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
 repositories {
@@ -159,7 +162,8 @@ neoForge {
             // ones kept: every block of ours, filled, and the scene beside them, into data/nooktech/structure/compat/<version>
             if (project.hasProperty('captureCompat')) {
                 systemProperty 'nooktech.captureCompat', project.file('src/main/resources/data/nooktech/structure/compat').absolutePath
-                systemProperty 'nooktech.captureCompatName', project.mod_version.toString().replace('.', '_')
+                systemProperty 'nooktech.captureCompatName', (project.mod_version.toString()
+                        + (project.hasProperty('jar_edition') ? '_mc' + project.jar_edition : '')).replace('.', '_')
             }
         }
         configureEach {
@@ -219,6 +223,11 @@ tasks.named('jar') {
     exclude 'data/nooktech/structure/compat/**' // the save-compatibility fixtures, for the GameTests only
     includeEmptyDirs = false // or the arena's folder ships empty, and the test package's folder with it
     from("LICENSE") { rename { "LICENSE_nooktech" } }
+    // the series' names (the user, 2026-12-09): the newest Minecraft's file plain, an older one's named by its game
+    // (gradle.properties' jar_edition): nooktech-1.1.0.jar for 26.4, nooktech-1.1.0-mc26.3.jar for 26.3
+    if (project.hasProperty('jar_edition')) {
+        archiveClassifier = "mc${project.jar_edition}"
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

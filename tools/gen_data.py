@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.11.1.jar"
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.12.0-mc26.3.jar"
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",

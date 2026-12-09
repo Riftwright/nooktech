@@ -1,7 +1,18 @@
 # Changelog
 
-What changed in each release of Nook Technology for Minecraft 26.3. The betas before 1.0.0 (0.1.0 to 0.10.0) are
-listed with their files on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
+What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1.0 for 26.4 too (its source on the
+branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
+
+## 1.1.0
+
+For Minecraft 26.3, and the first for 26.4. Needs Nookworks 1.12.0 or later: on NeoForge 26.3.0.76 or later, or on
+NeoForge 26.4.0.0-beta or later. The 26.4 file is a beta, as NeoForge for 26.4 still is one; it has the same blocks,
+items and recipes, and a 26.3 world opens in it. JEI and Jade are optional (they have no builds for 26.4 yet).
+
+### New
+
+- A row of Solar Troughs passes its power along it. A cable or a machine at any one trough of a row (the end one is handy) takes the whole row's power, so a row no longer needs a cable under every trough. Troughs set end to end, north and south, make a row.
 
 ## 1.0.1
 
