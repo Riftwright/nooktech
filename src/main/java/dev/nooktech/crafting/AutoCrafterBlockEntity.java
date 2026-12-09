@@ -16,6 +16,7 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nooktech.registry.TecSounds;
 import dev.nooktech.upgrade.SpeedGear;
+import dev.nookworks.Clamp;
 import dev.nookworks.machine.MachineBlockEntity;
 import dev.nookworks.machine.MachineTuning;
 import net.minecraft.core.BlockPos;
@@ -503,7 +504,7 @@ public class AutoCrafterBlockEntity extends TecMachineBlockEntity {
         for (int l = 1; l <= limit; l++) {
             int room = 0;
             for (int c : counts) {
-                room += Mth.clamp(l - c, 0, limit - c);
+                room += Clamp.clamp(l - c, 0, limit - c);
             }
             if (room >= amount) {
                 water = l;
@@ -511,7 +512,7 @@ public class AutoCrafterBlockEntity extends TecMachineBlockEntity {
             }
         }
         int own = this.items.get(slot).getCount();
-        return Mth.clamp(water - own, 0, Math.min(amount, limit - own));
+        return Clamp.clamp(water - own, 0, Math.min(amount, limit - own));
     }
 
     /**

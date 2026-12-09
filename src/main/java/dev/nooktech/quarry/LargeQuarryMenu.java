@@ -106,7 +106,7 @@ public class LargeQuarryMenu extends TecMachineMenu {
     private static List<Slot> ghosts(Container discard) {
         List<Slot> slots = new ArrayList<>();
         for (int i = 0; i < LargeQuarryBlockEntity.DISCARDS; i++) {
-            slots.add(new Slot(discard, i, DISCARD_X + i % 2 * 18, DISCARD_Y + i / 2 * 18) {
+            slots.add(new Slot(discard, i, DISCARD_X + i % 2 * 18, DISCARD_Y + i / 2 * 18, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;

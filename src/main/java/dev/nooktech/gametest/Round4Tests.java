@@ -47,6 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -252,8 +253,8 @@ final class Round4Tests {
      */
     static void furnaceWorks(GameTestHelper helper) {
         // their doors sound as the nether bricks they are set in (the sound check of 2026-11-14: as metal)
-        check(helper, TecBlocks.COKE_OVEN.get().defaultBlockState().getSoundType() == net.minecraft.world.level.block.SoundType.NETHER_BRICKS
-                && TecBlocks.BLAST_FURNACE.get().defaultBlockState().getSoundType() == net.minecraft.world.level.block.SoundType.NETHER_BRICKS,
+        check(helper, TecBlocks.COKE_OVEN.get().defaultBlockState().getSounds().equals(java.util.Optional.of(BlockSoundSets.NETHER_BRICKS))
+                && TecBlocks.BLAST_FURNACE.get().defaultBlockState().getSounds().equals(java.util.Optional.of(BlockSoundSets.NETHER_BRICKS)),
                 "the Coke Oven and Blast Furnace sound as nether bricks");
         SteelTests.build(helper, BrickStructure.COKE_OVEN, SteelTests.FRONT, TecBlocks.COKE_OVEN.get());
         CokeOvenBlockEntity oven = helper.getBlockEntity(SteelTests.FRONT, CokeOvenBlockEntity.class);

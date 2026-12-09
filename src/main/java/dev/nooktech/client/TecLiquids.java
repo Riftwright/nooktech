@@ -19,7 +19,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 
@@ -34,24 +34,23 @@ public final class TecLiquids {
 
     @SubscribeEvent
     static void models(RegisterFluidModelsEvent event) {
-        event.register(new FluidModel.Unbaked(new Material(NookTech.id("block/coal_tar_still")), new Material(NookTech.id("block/coal_tar_flow")),
-                null, (FluidTintSource) null), TecFluids.COAL_TAR.get(), TecFluids.FLOWING_COAL_TAR.get());
-        event.register(new FluidModel.Unbaked(new Material(NookTech.id("block/creosote_oil_still")),
-                new Material(NookTech.id("block/creosote_oil_flow")), null, (FluidTintSource) null),
-                TecFluids.CREOSOTE_OIL.get(), TecFluids.FLOWING_CREOSOTE_OIL.get());
-        event.register(new FluidModel.Unbaked(new Material(NookTech.id("block/benzene_still")), new Material(NookTech.id("block/benzene_flow")),
-                null, (FluidTintSource) null), TecFluids.BENZENE.get(), TecFluids.FLOWING_BENZENE.get());
+        event.register(TecFluids.COAL_TAR, new FluidModel.Unbaked(new Material(NookTech.id("block/coal_tar_still")),
+                new Material(NookTech.id("block/coal_tar_flow")), null, (FluidTintSource) null));
+        event.register(TecFluids.CREOSOTE_OIL, new FluidModel.Unbaked(new Material(NookTech.id("block/creosote_oil_still")),
+                new Material(NookTech.id("block/creosote_oil_flow")), null, (FluidTintSource) null));
+        event.register(TecFluids.BENZENE, new FluidModel.Unbaked(new Material(NookTech.id("block/benzene_still")),
+                new Material(NookTech.id("block/benzene_flow")), null, (FluidTintSource) null));
     }
 
     @SubscribeEvent
     static void looks(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(new Look(0x1C1814, 0.25F, 1.5F), TecFluids.COAL_TAR_TYPE.get());
-        event.registerFluidType(new Look(0x3A3414, -0.5F, 4.0F), TecFluids.CREOSOTE_OIL_TYPE.get());
-        event.registerFluidType(new Look(0xB4AF8C, -2.0F, 16.0F), TecFluids.BENZENE_TYPE.get());
+        event.registerFluid(new Look(0x1C1814, 0.25F, 1.5F), TecFluids.COAL_TAR.get());
+        event.registerFluid(new Look(0x3A3414, -0.5F, 4.0F), TecFluids.CREOSOTE_OIL.get());
+        event.registerFluid(new Look(0xB4AF8C, -2.0F, 16.0F), TecFluids.BENZENE.get());
     }
 
     /** One liquid's look from inside: its fog colour, lit as the spot the camera is in, and where the fog starts and closes. */
-    private record Look(int colour, float start, float end) implements IClientFluidTypeExtensions {
+    private record Look(int colour, float start, float end) implements IClientFluidExtensions {
         @Override
         public Identifier getRenderOverlayTexture(Minecraft mc) {
             return WOBBLE;

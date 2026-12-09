@@ -99,7 +99,7 @@ public final class LargeExperienceTankColumn implements ResourceHandler<FluidRes
         if (!level.isLoaded(at) || !(level.getBlockEntity(at) instanceof LargeExperienceTankBlockEntity tank) || tank.isRemoved()) {
             return null;
         }
-        return (fluid == null || tank.amount() <= 0 || tank.resource().getFluid().isSame(fluid)) && together(level, tank, next) ? tank : null;
+        return (fluid == null || tank.amount() <= 0 || tank.resource().getFluid() == fluid) && together(level, tank, next) ? tank : null;
     }
 
     /**

@@ -240,8 +240,10 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
      * the brass of its books' fittings beside them, they read as three more places for books.
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         for (Slot slot : this.menu.slots) {
             if (this.menu.isDiscard(slot)) {
                 MachineStyle.denySlot(g, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
@@ -254,8 +256,8 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.quarry.books"), COLUMN_X, BOOKS_LABEL_Y, COLUMN_W, MachineStyle.DIM, false);
         MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.quarry.discard"), COLUMN_X, FILTER_LABEL_Y, COLUMN_W, MachineStyle.DIM,
                 false);
@@ -315,7 +317,7 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
             this.cellTooltip(lines, cell);
             return;
         }
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot != null && this.menu.isDiscard(slot) && slot.hasItem()) {
             lines.add(slot.getItem().getHoverName());
             lines.add(Component.translatable("gui.nooktech.quarry.discarded").withStyle(ChatFormatting.GRAY));
@@ -372,7 +374,7 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
         if (this.menu.mayChange() && !this.menu.started() && cell != QuarryBlockEntity.CENTRE) {
             this.painting = this.menu.chosen(cell) ? 0 : 1;
             this.paint(cell);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         return true;
     }

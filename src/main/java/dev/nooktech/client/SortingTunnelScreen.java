@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.conveyor.SortingTunnelBlockEntity;
 import dev.nooktech.conveyor.SortingTunnelMenu;
+import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.SteelButton;
 import dev.nookworks.client.gui.TagPickerView;
@@ -17,6 +18,7 @@ import dev.nookworks.machine.RedstoneMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -153,7 +155,7 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
     /** Its own widgets hidden while the picker covers the lists; the picker shows and hides its own. */
     private void showMode() {
         boolean picking = this.menu.picking();
-        this.sorting.forEach(w -> w.visible = !picking);
+        this.sorting.forEach(w -> w.setVisible(!picking));
     }
 
     /** A list's caption: where it sends, its lamp lit while it is set to Exclude ("All else: left"). */
@@ -316,8 +318,10 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
 
     /** The picker over the lists while it is open: its sample's frame, its list, its scrollbar. */
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         if (this.view != null) {
             this.view.extractBackground(g, mouseX, mouseY);
         }
@@ -325,16 +329,17 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
 
     /** A tag entry wears a brass "#", a mod entry a brass "@", as on Nookworks' sorter. */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(graphics, slot, mouseX, mouseY);
+    protected void drawSlot(GuiGraphicsExtractor graphics, DrawnSlot drawn) {
+        super.drawSlot(graphics, drawn);
+        Slot slot = drawn.slot();
         if (this.isEntry(slot)) {
             TagPickerView.markEntry(graphics, slot);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         ItemStack waiting = this.menu.waiting();
         if (!waiting.isEmpty()) {
             // what waits at its entrance, at the caption row's right end, as Nookworks' sorter shows what it holds
@@ -351,16 +356,16 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
 
     // ---- what the pointer is told ----
 
-    /** What a tag or mod entry catches, in place of its sample's own tooltip, in the sorter's words. */
+    /**
+     * What a tag or mod entry catches, in place of its sample's own tooltip, in the sorter's words: the slot's widget's
+     * tooltip since 26.4, as on Nookworks' sorter.
+     */
     @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        if (this.isEntry(this.hoveredSlot)) {
-            List<Component> entry = TagPickerView.entryTooltip(stack, "gui.nookworks.sorter.tag_entry");
-            if (entry != null) {
-                return entry;
-            }
-        }
-        return super.getTooltipFromContainerItem(stack);
+    protected SlotWidget.TooltipProvider slotTooltips() {
+        return (slot, stack) -> {
+            List<Component> entry = this.isEntry(slot) ? TagPickerView.entryTooltip(stack, "gui.nookworks.sorter.tag_entry") : null;
+            return Tooltip.createForItem(entry != null ? entry : getTooltipFromItem(this.minecraft, stack), stack);
+        };
     }
 
     @Override
@@ -383,8 +388,8 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
             return;
         }
         // an empty entry: what the list does and how it is set (a caption, its switch, says its own)
-        if (this.isEntry(this.hoveredSlot) && !this.hoveredSlot.hasItem()) {
-            boolean right = this.hoveredSlot.container == this.menu.rightList();
+        if (this.isEntry(this.getRawHoveredSlot()) && !this.getRawHoveredSlot().hasItem()) {
+            boolean right = this.getRawHoveredSlot().container == this.menu.rightList();
             lines.add(Component.translatable(right ? "gui.nooktech.sorting_tunnel.right_list.tooltip" : "gui.nooktech.sorting_tunnel.left_list.tooltip"));
             lines.add(Component.translatable("gui.nooktech.sorting_tunnel.list.tooltip").withStyle(ChatFormatting.GRAY));
             return;

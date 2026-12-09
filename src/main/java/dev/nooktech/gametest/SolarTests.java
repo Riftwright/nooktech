@@ -40,7 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The Solar Trough (DECISIONS, "The Solar Trough goes in", 2026-12-02): power by the sun's height, a tenth in rain, none at
  * night, in a storm, roofed, with anything in its trough's way or in a world with no sun; Nookworks' generatorOutput
  * setting followed; pushed into what it touches; its trough turned to the sun, and what is in its way found by the
- * trough's own shape; its mirror tinted with the sky; its trough solid as it stands.
+ * trough's own shape; its mirror tinted with the sky; its trough solid as it stands; a row's power passed along it.
  */
 final class SolarTests {
     private SolarTests() {}
@@ -57,6 +57,43 @@ final class SolarTests {
         test("a_roofed_solar_trough_makes_nothing_and_pushes_what_it_has_into_a_machine_under_it", 40, SolarTests::roofed);
         test("a_solar_troughs_trough_is_solid_as_it_stands", 40, SolarTests::solid);
         test("a_broken_solar_trough_keeps_its_power_in_its_item", SolarTests::keeps);
+        test("a_row_of_solar_troughs_gives_its_power_through_any_trough_of_it", 40, SolarTests::row);
+    }
+
+    /**
+     * A north-south row passes its power along (the user, 2026-12-08: 「列の中で電気を受け渡す」): four troughs end to end,
+     * a machine under the northmost only, and every one of them gives into it - the southmost through the three before it.
+     * A trough past a gap in the row, and one beside the row three blocks east, are not of it and keep theirs. Roofed, so
+     * that none makes anything while the test looks.
+     */
+    static void row(GameTestHelper helper) {
+        List<SolarTroughBlockEntity> row = new ArrayList<>();
+        for (int z = 1; z <= 4; z++) {
+            row.add(roofedTrough(helper, new BlockPos(3, 2, z)));
+        }
+        helper.setBlock(new BlockPos(3, 1, 1), TecBlocks.ELECTRIC_SIFTER.get());
+        SolarTroughBlockEntity pastGap = roofedTrough(helper, new BlockPos(3, 2, 6));
+        SolarTroughBlockEntity beside = roofedTrough(helper, new BlockPos(6, 2, 2));
+        helper.runAfterDelay(30, () -> {
+            for (int i = 0; i < row.size(); i++) {
+                check(helper, row.get(i).energy().getAmountAsLong() < 2_000,
+                        "trough " + (i + 1) + " of the row gave its power: " + row.get(i).energy().getAmountAsLong());
+            }
+            ElectricSifterBlockEntity sifter = helper.getBlockEntity(new BlockPos(3, 1, 1), ElectricSifterBlockEntity.class);
+            check(helper, sifter.energyStored() > 2_000, "the machine under the first took more than one trough's: " + sifter.energyStored());
+            check(helper, pastGap.energy().getAmountAsLong() == 2_000, "a trough past a gap is not of the row: " + pastGap.energy().getAmountAsLong());
+            check(helper, beside.energy().getAmountAsLong() == 2_000, "nor one beside it: " + beside.energy().getAmountAsLong());
+            helper.succeed();
+        });
+    }
+
+    /** A trough at {@code at} under a roof clear of its trough (it makes nothing), holding 2,000 FE. */
+    private static SolarTroughBlockEntity roofedTrough(GameTestHelper helper, BlockPos at) {
+        helper.setBlock(at, TecBlocks.SOLAR_TROUGH.get());
+        helper.setBlock(at.above(3), Blocks.STONE);
+        SolarTroughBlockEntity trough = helper.getBlockEntity(at, SolarTroughBlockEntity.class);
+        trough.energy().set(2_000);
+        return trough;
     }
 
     /** Broken, its store goes into its item, as a Generator's does; set down, back - no more than it holds. */

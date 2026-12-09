@@ -114,7 +114,7 @@ public class QuarryMenu extends TecMachineMenu {
     private static List<Slot> ghosts(Container discard) {
         List<Slot> slots = new ArrayList<>();
         for (int i = 0; i < QuarryBlockEntity.DISCARDS; i++) {
-            slots.add(new Slot(discard, i, DISCARD_X + i % 3 * 18, DISCARD_Y + i / 3 * 18) {
+            slots.add(new Slot(discard, i, DISCARD_X + i % 3 * 18, DISCARD_Y + i / 3 * 18, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;

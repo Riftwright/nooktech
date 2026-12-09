@@ -2,6 +2,7 @@ package dev.nooktech.client.monitor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntUnaryOperator;
 
 import org.joml.Matrix3x2f;
@@ -19,6 +20,7 @@ import dev.nooktech.monitor.MonitorPalette;
 import dev.nooktech.monitor.MonitorSettings;
 import dev.nooktech.monitor.MonitorSymbols;
 import dev.nooktech.monitor.MonitorVisualizer;
+import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.RedstoneButton;
 import dev.nookworks.client.gui.StepSlider;
@@ -26,11 +28,12 @@ import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -379,10 +382,10 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
             }
         }
         if (this.interval != null) {
-            this.interval.visible = photos;
+            this.interval.setVisible(photos);
         }
         if (this.size != null) {
-            this.size.visible = text;
+            this.size.setVisible(text);
         }
         if (this.threshold != null) {
             this.threshold.setVisible(stock);
@@ -420,8 +423,10 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         int x = this.leftPos;
         int y = this.topPos;
         MachineStyle.panel(g, x, y, this.imageWidth, this.imageHeight);
@@ -432,7 +437,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         MachineStyle.energy(g, x + ENERGY_X, y + GAUGE_Y, GAUGE_H, this.menu.energy(), this.menu.energyCapacity(),
                 this.menu.state() == MonitorControllerBlockEntity.State.NO_POWER || this.menu.energy() <= 0 ? MachineStatus.Tone.BAD
                         : MachineStatus.Tone.GOOD);
-        this.preview(g, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W, PREVIEW_H, a);
+        this.preview(g, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W, PREVIEW_H, g.partialTicks());
         MachineStyle.display(g, x + 7, y + STATUS_Y, this.imageWidth - 14, 12, this.tone());
         int[] edges = this.tabEdges();
         int hovered = this.tabAt(mouseX, mouseY);
@@ -651,15 +656,21 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
 
     /**
      * An empty photo place shows a poster faded in it, so the row reads as the photos' and not a fourth row of the
-     * inventory; on hover it says it takes a photo print (#tooltip).
+     * inventory; on hover it says it takes a photo print (#tooltip). Since 26.4 every slot is a widget of its own, drawn
+     * here as Nookworks draws its own (its DrawnSlot), from the panel's corner.
      */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) {
+    protected void updateSlotWidgets() {
+        this.setSlotWidgets(DrawnSlot.all(this, this::drawSlot));
+    }
+
+    private void drawSlot(GuiGraphicsExtractor g, DrawnSlot drawn) {
+        Slot slot = drawn.slot();
         if (slot.index < MonitorControllerBlockEntity.SLOTS && !slot.hasItem() && this.photoPage()) {
             MachineStyle.ghost(g, this.poster, slot.x, slot.y);
             return;
         }
-        super.extractSlot(g, slot, mouseX, mouseY);
+        drawn.drawItem(g);
     }
 
     private void textPageBackground(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY) {
@@ -752,7 +763,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(side / MonitorSymbols.CELL, side / MonitorSymbols.CELL);
-        g.blit(RenderPipelines.GUI_TEXTURED, MonitorRenderer.SYMBOLS, 0, 0, MonitorSymbols.u(symbol), MonitorSymbols.v(symbol), MonitorSymbols.CELL,
+        g.blit(GuiPipeline.TEXTURED, MonitorRenderer.SYMBOLS, 0, 0, MonitorSymbols.u(symbol), MonitorSymbols.v(symbol), MonitorSymbols.CELL,
                 MonitorSymbols.CELL, MonitorSymbols.SHEET, MonitorSymbols.SHEET, colour);
         g.pose().popMatrix();
     }
@@ -1032,7 +1043,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         MachineStyle.fitText(g, this.font, this.title, this.titleLabelX, this.titleLabelY, REDSTONE_X - 4 - this.titleLabelX, MachineStyle.TITLE, true);
         MachineStyle.fitText(g, this.font, this.statusLine(), 18, STATUS_Y + 2, this.imageWidth - 32, MachineStyle.toneColour(this.tone()), false);
         // the figures beside the preview: the screen's size, then the page's own - the power and which photo is up of how
@@ -1196,15 +1207,25 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         return Component.translatable("gui.nooktech.monitor.of", Math.max(1, place), count);
     }
 
+    /** The screen's own tooltips are set before the slots' (the first one set is the one shown), as Nookworks' screens'. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractSlots(GuiGraphicsExtractor g) {
+        this.extractTooltip(g, g.mouseX(), g.mouseY());
+        super.extractSlots(g);
+    }
+
+    /** A widget before the slots lying round it (Nookworks' DrawnSlot#widgetFirst), as up to 26.3. */
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        return DrawnSlot.widgetFirst(this.children(), x, y);
+    }
+
+    private void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         List<Component> lines = new ArrayList<>();
         this.tooltip(lines, mouseX, mouseY);
         if (!lines.isEmpty() && this.menu.getCarried().isEmpty()) {
             this.tooltip(g, lines, mouseX, mouseY);
-            return;
         }
-        super.extractTooltip(g, mouseX, mouseY);
     }
 
     /**
@@ -1276,8 +1297,8 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
             return;
         }
         if (this.stockPage()) {
-            if (this.hoveredSlot != null && this.hoveredSlot.index >= MonitorMenu.STOCK_SLOT && !this.hoveredSlot.hasItem()) {
-                lines.add(Component.translatable(k + "stock_slot", this.hoveredSlot.index - MonitorMenu.STOCK_SLOT + 1));
+            if (this.getRawHoveredSlot() != null && this.getRawHoveredSlot().index >= MonitorMenu.STOCK_SLOT && !this.getRawHoveredSlot().hasItem()) {
+                lines.add(Component.translatable(k + "stock_slot", this.getRawHoveredSlot().index - MonitorMenu.STOCK_SLOT + 1));
                 lines.add(Component.translatable(k + "stock_slot.tooltip").withStyle(ChatFormatting.GRAY));
                 return;
             }
@@ -1298,13 +1319,13 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
             return;
         }
         if (this.photoPage()) {
-            if (this.hoveredSlot != null && this.hoveredSlot.index < MonitorControllerBlockEntity.SLOTS && !this.hoveredSlot.hasItem()) {
+            if (this.getRawHoveredSlot() != null && this.getRawHoveredSlot().index < MonitorControllerBlockEntity.SLOTS && !this.getRawHoveredSlot().hasItem()) {
                 lines.add(Component.translatable(k + "slot"));
                 lines.add(Component.translatable(k + "slot.tooltip").withStyle(ChatFormatting.GRAY));
                 return;
             }
-            if (this.hoveredSlot != null && this.hoveredSlot.index < MonitorControllerBlockEntity.SLOTS
-                    && MonitorControllerBlockEntity.isScreenCopy(this.hoveredSlot.getItem())) {
+            if (this.getRawHoveredSlot() != null && this.getRawHoveredSlot().index < MonitorControllerBlockEntity.SLOTS
+                    && MonitorControllerBlockEntity.isScreenCopy(this.getRawHoveredSlot().getItem())) {
                 lines.add(Component.translatable(k + "camera.copy"));
                 lines.add(Component.translatable(k + "camera.copy.tooltip").withStyle(ChatFormatting.GRAY));
                 return;
@@ -1390,7 +1411,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     }
 
     private void click() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
@@ -1495,8 +1516,8 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
             }
         }
         // a stock item's slot clicked, with something in hand or not: its line chosen (the menu sets or clears it)
-        if (this.stockPage() && this.hoveredSlot != null && this.hoveredSlot.index >= MonitorMenu.STOCK_SLOT) {
-            this.chosen = this.hoveredSlot.index - MonitorMenu.STOCK_SLOT;
+        if (this.stockPage() && this.getRawHoveredSlot() != null && this.getRawHoveredSlot().index >= MonitorMenu.STOCK_SLOT) {
+            this.chosen = this.getRawHoveredSlot().index - MonitorMenu.STOCK_SLOT;
             if (this.threshold != null) {
                 this.threshold.setFocused(false);
             }

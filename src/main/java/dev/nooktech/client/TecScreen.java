@@ -2,9 +2,11 @@ package dev.nooktech.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.RedstoneButton;
 import dev.nookworks.client.gui.tab.ScreenTabs;
@@ -16,6 +18,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -223,11 +227,13 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
     protected void tooltip(List<Component> lines, int mouseX, int mouseY) {}
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         if (this.tabs != null) {
             this.leftPos -= this.tabs.fit(this.children()); // first: all that follows is drawn from the left edge
         }
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
         int x = this.leftPos;
         int y = this.topPos;
         if (this.tabs != null) {
@@ -259,12 +265,26 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
     private static final int BLOCK_VEIL = 0x90;
 
     /**
-     * An empty slot shows its faded hint of what goes in it - but not while a stack is dragged across it, where vanilla
-     * shows the share each slot will get (r21 review, T11-2: the hint hid it).
+     * The slots drawn as ours ({@link #drawSlot}): since 26.4 every slot is a widget of its own, and the screen gives
+     * them, drawn by what its {@code extractSlot} drew up to 26.3 (Nookworks' DrawnSlot, as its own machine screens).
      */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) {
-        if (!slot.hasItem() && !(this.isQuickCrafting && this.quickCraftSlots.contains(slot))) {
+    protected void updateSlotWidgets() {
+        this.setSlotWidgets(DrawnSlot.all(this, this.slotTooltips(), this::drawSlot));
+    }
+
+    /** What a slot with something in it says on hover: its item's own tooltip, as vanilla's slots say. */
+    protected SlotWidget.TooltipProvider slotTooltips() {
+        return SlotWidget.defaultTooltip(this.minecraft);
+    }
+
+    /**
+     * An empty slot shows its faded hint of what goes in it - but not while a stack is dragged across it, where vanilla
+     * shows the share each slot will get (r21 review, T11-2: the hint hid it). Drawn from the panel's corner.
+     */
+    protected void drawSlot(GuiGraphicsExtractor g, DrawnSlot drawn) {
+        Slot slot = drawn.slot();
+        if (!slot.hasItem() && drawn.dragged() == null) {
             // the Liquid tab's slots show what the tabs say (an empty bucket, a filled one of what the machine takes)
             ItemStack tabHint = this.tabs != null && slot instanceof TabSlot ? this.tabs.hint(slot) : ItemStack.EMPTY;
             ItemStack hint = tabHint.isEmpty() ? this.hint(slot) : tabHint;
@@ -282,11 +302,11 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
                 return;
             }
         }
-        super.extractSlot(g, slot, mouseX, mouseY);
+        drawn.drawItem(g);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         this.titleCut = MachineStyle.fitText(g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.titleEnd() - 4 - this.titleLabelX,
                 MachineStyle.TITLE, true);
         if (this.inventory) {
@@ -296,8 +316,15 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
                 MachineStyle.toneColour(this.tone()), false);
     }
 
+    /** The screen's own tooltips are set before the slots' (the first one set is the one shown), as Nookworks' screens'. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractSlots(GuiGraphicsExtractor g) {
+        this.extractTooltip(g, g.mouseX(), g.mouseY());
+        super.extractSlots(g);
+    }
+
+    /** What the pointer is told by the screen itself; a slot's item tells its own (its widget's tooltip). */
+    private void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         // the tabs' own first: a tab's name, a Settings label cut short, the Liquid tab's slots, dials and choices
         List<Component> lines = new ArrayList<>(this.tabs == null ? List.of() : this.tabs.tooltip(mouseX, mouseY));
         boolean overStatus = lines.isEmpty() && this.isHovering(7, this.statusY, this.imageWidth - 14, 12, mouseX, mouseY);
@@ -314,12 +341,13 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
         } else {
             this.tooltip(lines, mouseX, mouseY);
             // an empty slot with a faded hint in it says what it takes, as Nookworks' do
-            if (lines.isEmpty() && this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
-                ItemStack hint = this.hint(this.hoveredSlot);
+            Slot hovered = this.getRawHoveredSlot();
+            if (lines.isEmpty() && hovered != null && !hovered.hasItem()) {
+                ItemStack hint = this.hint(hovered);
                 if (!hint.isEmpty()) {
-                    lines.add(this.takes(this.hoveredSlot, hint));
-                    if (this.inUse(this.hoveredSlot) && this.unavailable(this.hoveredSlot)) {
-                        lines.add(this.unavailableWhy(this.hoveredSlot).copy().withColor(UNAVAILABLE_MARK));
+                    lines.add(this.takes(hovered, hint));
+                    if (this.inUse(hovered) && this.unavailable(hovered)) {
+                        lines.add(this.unavailableWhy(hovered).copy().withColor(UNAVAILABLE_MARK));
                     }
                 }
             }
@@ -332,13 +360,11 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
                 broken.addAll(wrap(this.font, line, TOOLTIP_W));
             }
             if (this.tooltipLeft(mouseX, mouseY)) {
-                g.setTooltipForNextFrame(this.font, broken, java.util.Optional.empty(), LEFT_OF_POINTER, mouseX, mouseY, false, null);
+                g.setTooltipForNextFrame(this.font, broken, Optional.empty(), LEFT_OF_POINTER, mouseX, mouseY, false, null);
             } else {
                 g.setTooltipForNextFrame(broken, mouseX, mouseY);
             }
-            return;
         }
-        super.extractTooltip(g, mouseX, mouseY);
     }
 
     /**
@@ -363,7 +389,13 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
 
     /** A click on a tab is no click outside the screen: it throws nothing. */
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && (this.tabs == null || !this.tabs.inside(mouseX, mouseY));
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && (this.tabs == null || !this.tabs.inside(mouseX, mouseY));
+    }
+
+    /** A widget before the slots lying round it (Nookworks' DrawnSlot#widgetFirst), as on its machine screens. */
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        return DrawnSlot.widgetFirst(this.children(), x, y);
     }
 }

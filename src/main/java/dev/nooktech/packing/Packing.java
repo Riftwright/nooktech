@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecItems;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.block.StorageBlock;
 import dev.nookworks.carry.CarriedBlock;
 import dev.nookworks.carry.Carrying;
@@ -87,8 +88,8 @@ public final class Packing {
             item.set(dev.nooktech.registry.TecComponents.PACKED_AT.get(), at);
             net.minecraft.world.level.block.Block.popResource(level, pos, item);
         }
-        level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
-        level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+        level.playSound(null, pos, BlockSounds.event(SoundEvents.WOOL.placeSound()), SoundSource.BLOCKS, 1.0F, 0.8F);
+        level.playSound(null, pos, BlockSounds.event(SoundEvents.CHAIN.placeSound()), SoundSource.BLOCKS, 0.8F, 1.1F);
         return true;
     }
 
@@ -111,7 +112,7 @@ public final class Packing {
             tell(player, put.reason() != null ? put.reason() : Carrying.Why.BLOCKED.text());
             return false;
         }
-        level.playSound(null, at, carried.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
+        BlockSounds.play(level, null, at, carried.state().getSounds(level).placeSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
         level.playSound(null, at, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.7F, 0.9F);
         return true;
     }

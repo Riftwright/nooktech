@@ -19,6 +19,7 @@ import dev.nooktech.quarry.Quarries;
 import dev.nooktech.quarry.QuarryBlockEntity;
 import dev.nooktech.quarry.QuarryMenu;
 import dev.nooktech.registry.TecBlocks;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.poster.NookItemFrame;
 import dev.nookworks.registry.ModEntities;
 import dev.nookworks.registry.ModItems;
@@ -326,7 +327,7 @@ final class QuarryTests {
         check(helper, quarry.start(), "it starts");
         helper.succeedWhen(() -> {
             check(helper, emptied(helper, 0), "the cell dug");
-            List<Long> breaks = PumpkinCarverTests.ticksOf(helper, heard, SoundEvents.STONE_BREAK, new BlockPos(1, 2, 3), 2.5);
+            List<Long> breaks = PumpkinCarverTests.ticksOf(helper, heard, BlockSounds.event(SoundEvents.STONE.breakSound()), new BlockPos(1, 2, 3), 2.5);
             check(helper, breaks.size() >= 2, "heard where it digs: " + breaks);
             for (int i = 1; i < breaks.size(); i++) {
                 check(helper, breaks.get(i) - breaks.get(i - 1) >= 4, "every fourth tick at most: " + breaks);

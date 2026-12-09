@@ -16,6 +16,7 @@ import dev.nooktech.machine.TecMachineBlockEntity;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.rope.RopeKnotEntity;
 import dev.nookworks.NookworksConfig;
 import dev.nookworks.feature.DrawRights;
@@ -60,7 +61,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -620,8 +621,8 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             // Quarry was silent where it dug, its rasp heard only at the machine
             if (level.getGameTime() - this.heardAt >= HEARD_EVERY) {
                 this.heardAt = level.getGameTime();
-                SoundType sound = this.lastState.getSoundType();
-                level.playSound(null, this.lastDug, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 4.0F, sound.getPitch() * 0.8F);
+                BlockSoundSet sound = this.lastState.getSounds(level);
+                BlockSounds.play(level, null, this.lastDug, sound.breakSound(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 4.0F, sound.pitch() * 0.8F);
             }
             this.lastDug = null;
         }

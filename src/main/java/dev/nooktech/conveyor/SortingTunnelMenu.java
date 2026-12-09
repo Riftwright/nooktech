@@ -125,7 +125,7 @@ public class SortingTunnelMenu extends AbstractContainerMenu implements TabbedMe
         }
         this.addSlot(this.picker.sampleSlot(SAMPLE_X + 1, SAMPLE_Y + 1));
         // what waits at its entrance: shown, never clicked (the screen draws it over the inventory's caption)
-        this.addSlot(new Slot(waiting, 0, WAITING_X, inventoryY(tier) - 17) {
+        this.addSlot(new Slot(waiting, 0, WAITING_X, inventoryY(tier) - 17, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPickup(Player player) {
                 return false;
@@ -148,7 +148,7 @@ public class SortingTunnelMenu extends AbstractContainerMenu implements TabbedMe
     /** A list's slot: a ghost, set and cleared by clicks ({@link #clicked}), hidden while the picker covers the lists. */
     private final class Ghost extends Slot {
         Ghost(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

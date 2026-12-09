@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.nooktech.client.TecMachineScreen;
 import dev.nooktech.databank.BankMachineMenu;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,7 +16,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -179,11 +179,13 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastX = mouseX;
         this.lastY = mouseY;
         this.menu.showPage(this.page());
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
         this.pageTabs().forEach(page -> this.extractTab(g, page));
     }
 
@@ -315,8 +317,8 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
 
     /** A click on a tab, over the screen's top edge, drops nothing from the cursor. */
     @Override
-    protected boolean hasClickedOutside(double x, double y, int left, int top) {
-        return !this.overAnyTab(x, y) && super.hasClickedOutside(x, y, left, top);
+    protected boolean hasClickedOutside(double x, double y) {
+        return !this.overAnyTab(x, y) && super.hasClickedOutside(x, y);
     }
 
     /** Presses the menu's button {@code id}, heard as a button is. */
@@ -326,7 +328,7 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
     }
 
     protected void click() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     // ---------------------------------------------------------------- a collection's grid
@@ -379,7 +381,7 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
 
     /** The grid scrolled by a wheel's turn, kept within its rows. */
     protected int gridScrolled(int scroll, double wheel, int columns, int rows) {
-        return Mth.clamp(scroll - (int) Math.signum(wheel), 0, Math.max(0, this.gridRows(columns) - rows));
+        return Clamp.clamp(scroll - (int) Math.signum(wheel), 0, Math.max(0, this.gridRows(columns) - rows));
     }
 
     /** The place in the collection of the cell at ({@code mouseX}, {@code mouseY}) of a grid; -1 for none. */
@@ -387,8 +389,8 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
         if (!this.isHovering(gx, gy, columns * CELL, rows * CELL, mouseX, mouseY)) {
             return -1;
         }
-        int column = Mth.clamp((int) (mouseX - this.leftPos - gx) / CELL, 0, columns - 1);
-        int row = Mth.clamp((int) (mouseY - this.topPos - gy) / CELL, 0, rows - 1);
+        int column = Clamp.clamp((int) (mouseX - this.leftPos - gx) / CELL, 0, columns - 1);
+        int row = Clamp.clamp((int) (mouseY - this.topPos - gy) / CELL, 0, rows - 1);
         int index = (scroll + row) * columns + column;
         return index < this.all().size() ? index : -1;
     }

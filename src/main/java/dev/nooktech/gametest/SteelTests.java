@@ -356,11 +356,13 @@ final class SteelTests {
                     for (String code : DataTests.LANGUAGES) {
                         check(helper, DataTests.read("/assets/nooktech/lang/" + code + ".json").has(key), "its line in " + code);
                     }
-                    var block = dev.nooktech.compat.jei.ProcessCategory.blastFurnace().stream()
-                            .filter(r -> r.inputs().get(0).stream().anyMatch(s -> s.is(Items.RAW_IRON_BLOCK))).findFirst().orElse(null);
-                    check(helper, block != null && block.outputs().get(0).is(TecItems.PIG_IRON.get()) && block.outputs().get(0).getCount() == 9
-                            && block.inputs().get(1).stream().allMatch(s -> s.getCount() == 9) && block.ticks() == 9 * BlastFurnaceBlockEntity.TICKS_RAW,
-                            "its JEI page shows the block as nine charges: " + block);
+                    if (TecGameTests.jei()) {
+                        var block = dev.nooktech.compat.jei.ProcessCategory.blastFurnace().stream()
+                                .filter(r -> r.inputs().get(0).stream().anyMatch(s -> s.is(Items.RAW_IRON_BLOCK))).findFirst().orElse(null);
+                        check(helper, block != null && block.outputs().get(0).is(TecItems.PIG_IRON.get()) && block.outputs().get(0).getCount() == 9
+                                && block.inputs().get(1).stream().allMatch(s -> s.getCount() == 9) && block.ticks() == 9 * BlastFurnaceBlockEntity.TICKS_RAW,
+                                "its JEI page shows the block as nine charges: " + block);
+                    }
                 })
                 .thenSucceed();
     }
@@ -467,7 +469,7 @@ final class SteelTests {
         furnace.applyComponentsFromItemStack(carried);
         check(helper, furnace.fluxLeft() == 5, "set down, the lump's five charges are its own: " + furnace.fluxLeft());
         BlockPos at = helper.absolutePos(FRONT);
-        java.util.List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, furnace);
+        java.util.List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, furnace, null, ItemStack.EMPTY);
         check(helper, drops.size() == 1 && drops.get(0).getOrDefault(dev.nooktech.registry.TecComponents.FLUX_LEFT.get(), 0) == 5,
                 "broken, its item keeps them: " + drops);
         helper.succeed();
@@ -800,9 +802,11 @@ final class SteelTests {
             }
             String line = DataTests.read("/assets/nooktech/lang/en_us.json").get(key).getAsString();
             check(helper, ArcFurnaceBlockEntity.SCRAP_PER_STEEL == 2 && line.startsWith("Two Scrap"), "its line says the scrap a steel takes: " + line);
-            var page = dev.nooktech.compat.jei.ProcessCategory.arcFurnace();
-            check(helper, page.size() == 1 && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
-                    && s.getCount() == ArcFurnaceBlockEntity.SCRAP_PER_STEEL), "its JEI page shows two scrap a steel: " + page);
+            if (TecGameTests.jei()) {
+                var page = dev.nooktech.compat.jei.ProcessCategory.arcFurnace();
+                check(helper, page.size() == 1 && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
+                        && s.getCount() == ArcFurnaceBlockEntity.SCRAP_PER_STEEL), "its JEI page shows two scrap a steel: " + page);
+            }
             helper.succeed();
         });
     }

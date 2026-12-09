@@ -13,6 +13,7 @@ import dev.nooktech.woodcutting.WoodcutterBlockEntity;
 import dev.nooktech.woodcutting.WoodcutterMenu;
 import dev.nooktech.woodcutting.Woodcutting;
 import dev.nooktech.woodcutting.Woodcutting.Side;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -23,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -117,10 +117,12 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastX = mouseX;
         this.lastY = mouseY;
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
     }
 
     @Override
@@ -174,7 +176,7 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
             return;
         }
         List<Woodcutting.Made> woods = this.woods();
-        this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, woods.size() - WOOD_CELLS));
+        this.scroll = Clamp.clamp(this.scroll, 0, Math.max(0, woods.size() - WOOD_CELLS));
         Woodcutting.Made target = this.menu.target(this.editing);
         int woodOver = this.cellAt(WOODS_Y, WOODS_X, WOOD_CELLS, 1, this.lastX, this.lastY);
         for (int cell = 0; cell < WOOD_CELLS && this.scroll + cell < woods.size(); cell++) {
@@ -225,7 +227,7 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
         }
         int column = (int) (mouseX - this.leftPos - listX) / CELL;
         int row = (int) (mouseY - this.topPos - listY) / CELL;
-        return Mth.clamp(row, 0, rows - 1) * columns + Mth.clamp(column, 0, columns - 1);
+        return Clamp.clamp(row, 0, rows - 1) * columns + Clamp.clamp(column, 0, columns - 1);
     }
 
     /** A cell of a list: the thing's picture, framed in brass if it is what is set, lit under the pointer. */
@@ -344,7 +346,7 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
     }
 
     private void click() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     /** The wood under the pointer in the woods' row; null for none, or with the switch at any wood. */
@@ -361,7 +363,7 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (this.oneWood(this.editing) && this.isHovering(WOODS_X, WOODS_Y, WOOD_CELLS * CELL, CELL, x, y)) {
-            this.scroll = Mth.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.woods().size() - WOOD_CELLS));
+            this.scroll = Clamp.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.woods().size() - WOOD_CELLS));
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);

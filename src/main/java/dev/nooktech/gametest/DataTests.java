@@ -271,7 +271,7 @@ final class DataTests {
         BlockEntity chest = helper.getLevel().getBlockEntity(at);
         check(helper, chest != null, "the chest has its block entity");
         chest.applyComponentsFromItemStack(named);
-        List<ItemStack> drops = Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, chest);
+        List<ItemStack> drops = Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, chest, null, ItemStack.EMPTY);
         check(helper, drops.size() == 1 && "Ores".equals(drops.get(0).getHoverName().getString()), "a named magnet chest keeps its name: " + drops);
         for (String steel : new String[] {"steel_block", "h_beam", "catwalk"}) {
             JsonObject recipe = read("/data/nooktech/recipe/" + steel + ".json");

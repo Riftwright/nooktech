@@ -22,7 +22,7 @@ import dev.nookworks.feature.DrawRights;
 import dev.nookworks.machine.MachineIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -462,7 +462,7 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
 
     /** A client is told only its last second's reading, for its faces. */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("reading", this.lastSecond());
         return tag;

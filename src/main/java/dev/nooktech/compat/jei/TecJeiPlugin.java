@@ -247,8 +247,8 @@ public class TecJeiPlugin implements IModPlugin {
     /** The add-on's liquids whose part is off (by their bucket's part), a bucket of each as JEI lists them. */
     public static List<net.neoforged.neoforge.fluids.FluidStack> offLiquids() {
         return dev.nooktech.registry.TecFluids.FLUIDS.getEntries().stream().map(entry -> (net.minecraft.world.level.material.Fluid) entry.get())
-                .filter(fluid -> fluid.isSource(fluid.defaultFluidState()) && !TecParts.enabled(fluid.getBucket()))
-                .map(fluid -> new net.neoforged.neoforge.fluids.FluidStack(fluid, net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME))
+                .filter(fluid -> !TecParts.enabled(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(fluid.getBucket())))
+                .map(fluid -> new net.neoforged.neoforge.fluids.FluidStack(fluid, net.neoforged.neoforge.fluids.FluidStack.BUCKET_VOLUME))
                 .toList();
     }
 

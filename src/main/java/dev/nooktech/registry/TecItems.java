@@ -165,7 +165,7 @@ public final class TecItems {
     // what Nookworks' Crusher and Compressor make of the steelworks' things (DECISIONS, "0.3.0's content"), each with a use
     /** Slag ground in the Crusher: a fertilizer used as bone meal is, by hand or from a dispenser. */
     public static final DeferredItem<dev.nooktech.steel.SlagPowderItem> SLAG_POWDER = ITEMS.registerItem("slag_powder",
-            dev.nooktech.steel.SlagPowderItem::new);
+            dev.nooktech.steel.SlagPowderItem::new, p -> p.dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.BONE_MEAL));
     /** Coke ground in the Crusher: the Sinter Machine's fuel, a third Sinter a batch with one. */
     public static final DeferredItem<Item> COKE_BREEZE = ITEMS.registerSimpleItem("coke_breeze");
     /** Coal ground in the Crusher, pressed into Briquettes in the Compressor. */
@@ -177,7 +177,7 @@ public final class TecItems {
     // ---- steel quenched (dev.nooktech.quench) ----
     /** A Steel Ingot out of the fire, one at a time: too hot to hold, quenched in brine within half a minute. */
     public static final DeferredItem<dev.nooktech.quench.RedHotSteelItem> RED_HOT_STEEL_INGOT = ITEMS.registerItem("red_hot_steel_ingot",
-            dev.nooktech.quench.RedHotSteelItem::new, p -> p.stacksTo(1));
+            dev.nooktech.quench.RedHotSteelItem::new, p -> p.stacksTo(1).dispensed(TecDispensing.RED_HOT_STEEL_INGOT));
     /** Quenched in brine: what the later machines' hardest parts are made of. */
     public static final DeferredItem<Item> HARDENED_STEEL = ITEMS.registerSimpleItem("hardened_steel");
     // ---- the end-game parts (DECISIONS, "End-game parts, 0.3.0"): made with the add-on's own machines, no new machine ----

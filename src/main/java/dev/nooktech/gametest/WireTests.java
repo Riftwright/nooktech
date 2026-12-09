@@ -771,7 +771,7 @@ final class WireTests {
         InteractionResult result = WireCutting.onWire(helper.getLevel(), player, shears, InteractionHand.MAIN_HAND);
         check(helper, result == InteractionResult.SUCCESS, "shears cut it: " + result);
         // the shears' own snip, not the wire's (the self-review of 2026-11-15)
-        check(helper, heard.contains(net.minecraft.sounds.SoundEvents.SHEARS_SNIP)
+        check(helper, heard.contains(net.minecraft.sounds.SoundEvents.SHEARS_SNIP.value())
                 && !heard.contains(dev.nooktech.registry.TecSounds.WIRE_SNIP.get()), "heard as shears: " + heard);
         check(helper, helper.getBlockEntity(a, UtilityPoleBlockEntity.class).wires().isEmpty()
                 && helper.getBlockEntity(b, UtilityPoleBlockEntity.class).wires().isEmpty(), "both poles let it go");

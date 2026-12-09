@@ -3,6 +3,7 @@ package dev.nooktech.conveyor;
 
 import org.jspecify.annotations.Nullable;
 
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.feature.Permission;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -73,8 +74,8 @@ public class SortingTunnelItem extends ConveyorBeltItem {
             if (level.getBlockEntity(pos) instanceof SortingTunnelBlockEntity tunnel) {
                 tunnel.setOverBelt(true);
             }
-            SoundType sound = state.getSoundType(level, pos, player);
-            level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+            BlockSoundSet sound = state.getSounds(level, pos, player);
+            BlockSounds.play(level, null, pos, sound.placeSound(), SoundSource.BLOCKS, (sound.volume() + 1.0F) / 2.0F, sound.pitch() * 0.8F);
             level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
             if (player == null || !player.hasInfiniteMaterials()) {
                 stack.shrink(1);

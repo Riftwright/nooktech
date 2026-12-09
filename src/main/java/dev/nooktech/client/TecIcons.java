@@ -4,7 +4,7 @@ import dev.nooktech.NookTech;
 import dev.nooktech.machine.TankKind;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -42,7 +42,7 @@ public final class TecIcons {
     }
 
     private static void own(GuiGraphicsExtractor g, int icon, int x, int y, boolean dim) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, icon * 8, dim ? 8 : 0, 8, 8, SHEET_W, SHEET_H);
+        g.blit(GuiPipeline.TEXTURED, ICONS, x, y, icon * 8, dim ? 8 : 0, 8, 8, SHEET_W, SHEET_H);
     }
 
     /** The liquid's colour in its gauge. */

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.nooktech.NookTech;
 import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
 import dev.nooktech.zipline.ZiplineTrolley;
+import dev.nookworks.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -99,7 +100,7 @@ public final class ZiplineRiding {
             state.swingAnimation = 0.0F;
             float head = state.bodyRot + state.yRot;
             state.bodyRot = heading(trolley);
-            state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -HEAD_TURN, HEAD_TURN);
+            state.yRot = Clamp.clamp(Mth.wrapDegrees(head - state.bodyRot), -HEAD_TURN, HEAD_TURN);
         });
     }
 
@@ -120,7 +121,7 @@ public final class ZiplineRiding {
         SubmitNodeCollector collector = event.getSubmitNodeCollector();
         int light = event.getPackedLight();
         // coming up from under the view as the handle hooks on
-        float up = Mth.clamp((trolley.tickCount + event.getPartialTick()) / RISE_TICKS, 0.0F, 1.0F);
+        float up = Clamp.clamp((trolley.tickCount + event.getPartialTick()) / RISE_TICKS, 0.0F, 1.0F);
         float below = (1.0F - up) * (1.0F - up) * 0.7F;
         if (!player.isInvisible()) {
             AvatarRenderer<?> renderer = mc.getEntityRenderDispatcher().getRenderer(avatar);
@@ -131,9 +132,9 @@ public final class ZiplineRiding {
                 pose.translate(0.0F, -below, 0.0F);
                 arm(pose, side);
                 if (arm == HumanoidArm.RIGHT) {
-                    renderer.renderRightHand(pose, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+                    renderer.submitRightHand(pose, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
                 } else {
-                    renderer.renderLeftHand(pose, collector, light, skin, player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+                    renderer.submitLeftHand(pose, collector, light, skin, player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
                 }
                 pose.popPose();
             }

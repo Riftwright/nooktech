@@ -9,6 +9,7 @@ import dev.nooktech.NookTech;
 import dev.nooktech.cauldron.LiquidCauldronBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A liquid cauldron's surface (dev.nooktech.cauldron.LiquidCauldronBlock): the liquid in it drawn as vanilla draws a
@@ -44,8 +45,9 @@ public final class LiquidCauldronRenderer implements BlockEntityRenderer<LiquidC
     private static final float OUT = 14.0F;
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.LIQUID_CAULDRON.get(), LiquidCauldronRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.LIQUID_CAULDRON.get(), LiquidCauldronRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

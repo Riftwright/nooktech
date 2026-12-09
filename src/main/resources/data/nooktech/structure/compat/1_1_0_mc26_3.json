@@ -1,0 +1,538 @@
+{
+  "blocks": 87,
+  "places": {
+    "0,1,0": {
+      "state": "nooktech:short_range_magnet_chest[facing\u003dnorth]",
+      "entity": "nooktech:short_range_magnet_chest",
+      "items": [
+        "minecraft:coal 5",
+        "minecraft:cobblestone 3",
+        "minecraft:iron_ingot 4"
+      ]
+    },
+    "0,1,12": {
+      "state": "nooktech:benzene_cauldron[level\u003d1]"
+    },
+    "0,1,15": {
+      "state": "nooktech:signal_display[facing\u003dnorth,power\u003d0]"
+    },
+    "0,1,3": {
+      "state": "nooktech:centrifuge[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:centrifuge",
+      "items": [
+        "nookworks:crude_salt 3"
+      ],
+      "energy": 5000
+    },
+    "0,1,6": {
+      "state": "nooktech:loading_arm[facing\u003dnorth,stand\u003dnone]",
+      "entity": "nooktech:loading_arm"
+    },
+    "0,1,9": {
+      "state": "nooktech:blast_furnace[facing\u003dnorth,formed\u003dfalse,running\u003dfalse]",
+      "entity": "nooktech:blast_furnace",
+      "items": [
+        "minecraft:raw_iron 3",
+        "nooktech:coke 4"
+      ]
+    },
+    "1,1,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d0,running\u003dfalse]",
+      "entity": "nooktech:ropeway_station",
+      "energy": 20000
+    },
+    "1,1,27": {
+      "state": "nooktech:utility_pole[base\u003dtrue,east\u003dfalse,facing\u003deast,north\u003dfalse,part\u003d0,south\u003dfalse,top\u003dtrue,waterlogged\u003dfalse,west\u003dfalse]",
+      "entity": "nooktech:utility_pole"
+    },
+    "1,2,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d1,running\u003dfalse]"
+    },
+    "1,3,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d2,running\u003dfalse]"
+    },
+    "10,1,0": {
+      "state": "nooktech:fishing_machine[facing\u003dnorth,line\u003d0,rod\u003dfalse,running\u003dfalse]",
+      "entity": "nooktech:fishing_machine",
+      "items": [
+        "minecraft:fishing_rod 1"
+      ],
+      "energy": 400
+    },
+    "10,1,12": {
+      "state": "nooktech:fine_glass_pane[east\u003dfalse,north\u003dfalse,south\u003dfalse,waterlogged\u003dfalse,west\u003dfalse]"
+    },
+    "10,1,15": {
+      "state": "nookworks:electrolytic_cell[facing\u003dsouth,lit\u003dfalse,port_down\u003dfalse,port_east\u003dfalse,port_north\u003dfalse,port_south\u003dfalse,port_up\u003dfalse,port_west\u003dfalse]",
+      "entity": "nookworks:electrolytic_cell",
+      "fitted": "1 nooktech:iron_electrode worn 5, power 0"
+    },
+    "10,1,3": {
+      "state": "nooktech:large_quarry[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:large_quarry",
+      "energy": 5000
+    },
+    "10,1,6": {
+      "state": "nooktech:reversing_gear[axis\u003dy,powered\u003dfalse,triggered\u003dfalse]",
+      "entity": "nooktech:shaft"
+    },
+    "10,1,9": {
+      "state": "nooktech:furnace_works[across\u003d1,back\u003d0,facing\u003dsouth,kind\u003dblast_furnace,up\u003d0]"
+    },
+    "12,1,0": {
+      "state": "nooktech:auto_brewer[armed\u003dfalse,facing\u003dnorth,has_bottle_0\u003dfalse,has_bottle_1\u003dfalse,has_bottle_2\u003dfalse,running\u003dfalse]",
+      "entity": "nooktech:auto_brewer",
+      "items": [
+        "minecraft:glass_bottle 12"
+      ],
+      "fluids": [
+        "minecraft:water 750"
+      ],
+      "energy": 1280
+    },
+    "12,1,12": {
+      "state": "nooktech:tempered_velarium_block"
+    },
+    "12,1,15": {
+      "state": "nookworks:retort[facing\u003dsouth,lit\u003dfalse,port_down\u003dfalse,port_east\u003dfalse,port_north\u003dfalse,port_south\u003dfalse,port_up\u003dfalse,port_west\u003dfalse]",
+      "entity": "nookworks:retort",
+      "fitted": "nothing, power 2"
+    },
+    "12,1,3": {
+      "state": "nooktech:block_breaker[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:block_breaker",
+      "energy": 2000
+    },
+    "12,1,6": {
+      "state": "nooktech:hobson_joint[input\u003dnorth,output\u003deast]",
+      "entity": "nooktech:shaft"
+    },
+    "12,1,9": {
+      "state": "nooktech:coke_pusher[facing\u003dnorth]",
+      "entity": "nooktech:coke_pusher"
+    },
+    "14,1,0": {
+      "state": "nooktech:enchanter[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:enchanter",
+      "items": [
+        "minecraft:book 3",
+        "minecraft:lapis_lazuli 4"
+      ],
+      "fluids": [
+        "nookworks:liquid_experience 750"
+      ],
+      "energy": 800
+    },
+    "14,1,12": {
+      "state": "nooktech:primed_h_beam[axis\u003dy,cross_hi\u003dfalse,cross_lo\u003dfalse,end_hi\u003dfalse,end_lo\u003dfalse,side_hi\u003dnone,side_lo\u003dnone,splice_hi\u003dfalse,splice_lo\u003dfalse,turned\u003dfalse,waterlogged\u003dfalse]"
+    },
+    "14,1,27": {
+      "state": "nooktech:zipline_anchor[part\u003d0,waterlogged\u003dfalse]",
+      "entity": "nooktech:zipline_anchor"
+    },
+    "14,1,3": {
+      "state": "nooktech:block_placer[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:block_placer",
+      "items": [
+        "minecraft:cobblestone 3",
+        "minecraft:redstone 9"
+      ],
+      "energy": 200
+    },
+    "14,1,6": {
+      "state": "nooktech:utility_pole[base\u003dtrue,east\u003dfalse,facing\u003dnorth,north\u003dfalse,part\u003d0,south\u003dfalse,top\u003dtrue,waterlogged\u003dfalse,west\u003dfalse]",
+      "entity": "nooktech:utility_pole",
+      "energy": 2000
+    },
+    "14,1,9": {
+      "state": "nooktech:iron_tap[facing\u003dnorth,tapping\u003dfalse]"
+    },
+    "14,2,27": {
+      "state": "nooktech:zipline_anchor[part\u003d1,waterlogged\u003dfalse]"
+    },
+    "14,3,27": {
+      "state": "nooktech:zipline_anchor[part\u003d2,waterlogged\u003dfalse]"
+    },
+    "16,1,0": {
+      "state": "nooktech:enchantment_extractor[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:enchantment_extractor",
+      "items": [
+        "minecraft:book 4"
+      ],
+      "fluids": [
+        "nookworks:liquid_experience 750"
+      ],
+      "energy": 800
+    },
+    "16,1,12": {
+      "state": "nooktech:catwalk[east\u003dfalse,forced_east\u003dfalse,forced_north\u003dfalse,forced_south\u003dfalse,forced_west\u003dfalse,north\u003dfalse,post_ne\u003dfalse,post_nw\u003dfalse,post_se\u003dfalse,post_sw\u003dfalse,south\u003dfalse,waterlogged\u003dfalse,west\u003dfalse]"
+    },
+    "16,1,3": {
+      "state": "nooktech:power_meter[facing\u003dnorth]",
+      "entity": "nooktech:power_meter",
+      "energy": 5000
+    },
+    "16,1,6": {
+      "state": "nooktech:zipline_anchor[part\u003d0,waterlogged\u003dfalse]",
+      "entity": "nooktech:zipline_anchor"
+    },
+    "16,1,9": {
+      "state": "nooktech:slag_notch[facing\u003dnorth,tapping\u003dfalse]"
+    },
+    "18,1,0": {
+      "state": "nooktech:feeder[facing\u003dnorth,fill\u003d0,running\u003dfalse]",
+      "entity": "nooktech:feeder",
+      "items": [
+        "minecraft:wheat 12"
+      ]
+    },
+    "18,1,12": {
+      "state": "nooktech:steel_stairs[facing\u003dnorth,foot_post\u003dfalse,half\u003dbottom,head_post\u003dfalse,left_rail\u003dtrue,right_rail\u003dtrue,shape\u003dstraight,waterlogged\u003dfalse]"
+    },
+    "18,1,3": {
+      "state": "nooktech:monitor_screen[down\u003dfalse,facing\u003dnorth,left\u003dfalse,right\u003dfalse,up\u003dfalse]"
+    },
+    "18,1,6": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d0,running\u003dfalse]",
+      "entity": "nooktech:ropeway_station",
+      "items": [
+        "minecraft:coal 5",
+        "minecraft:cobblestone 3",
+        "minecraft:iron_ingot 4"
+      ],
+      "energy": 1000
+    },
+    "18,1,9": {
+      "state": "nooktech:desulfurizer[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:desulfurizer"
+    },
+    "2,1,0": {
+      "state": "nooktech:long_hopper_intake[down\u003dfalse,east\u003dfalse,gear\u003dnone,north\u003dfalse,south\u003dfalse,west\u003dfalse]",
+      "entity": "nooktech:long_hopper_intake",
+      "items": [
+        "minecraft:coal 5",
+        "minecraft:cobblestone 3",
+        "minecraft:iron_ingot 4"
+      ]
+    },
+    "2,1,12": {
+      "state": "nooktech:reinforced_machine_chassis"
+    },
+    "2,1,15": {
+      "state": "nooktech:packed_storage_barrel[facing\u003dnorth,tier\u003diron]",
+      "entity": "nooktech:packed_storage_barrel"
+    },
+    "2,1,3": {
+      "state": "nooktech:auto_crafter[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:auto_crafter",
+      "energy": 640
+    },
+    "2,1,6": {
+      "state": "nooktech:conveyor_trestle[axis\u003dz,foot\u003dtrue,waterlogged\u003dfalse]"
+    },
+    "2,1,9": {
+      "state": "nooktech:sinter_machine[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:sinter_machine",
+      "energy": 2560
+    },
+    "20,1,0": {
+      "state": "nooktech:wire_drawer[armed\u003dfalse,facing\u003dnorth,running\u003dfalse,wound\u003dnone]",
+      "entity": "nooktech:wire_drawer",
+      "items": [
+        "minecraft:iron_ingot 3"
+      ],
+      "energy": 1280
+    },
+    "20,1,12": {
+      "state": "nooktech:steel_ladder[facing\u003dnorth,top\u003dnone,waterlogged\u003dfalse]"
+    },
+    "20,1,3": {
+      "state": "nooktech:monitor_controller[down\u003dfalse,east\u003dfalse,facing\u003dnorth,north\u003dfalse,running\u003dfalse,south\u003dfalse,up\u003dfalse,west\u003dfalse]",
+      "entity": "nooktech:monitor_controller",
+      "energy": 1000
+    },
+    "20,1,6": {
+      "state": "nooktech:ropeway_tower[top\u003dtrue]",
+      "entity": "nooktech:ropeway_tower"
+    },
+    "20,1,9": {
+      "state": "nooktech:tar_still[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:tar_still",
+      "fluids": [
+        "nooktech:coal_tar 750"
+      ],
+      "energy": 2560
+    },
+    "22,1,0": {
+      "state": "nooktech:powered_smithing_table[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:powered_smithing_table",
+      "items": [
+        "minecraft:gold_ingot 5"
+      ],
+      "energy": 1280
+    },
+    "22,1,12": {
+      "state": "nooktech:large_experience_tank[down\u003dfalse,level\u003d1,up\u003dfalse]",
+      "entity": "nooktech:large_experience_tank",
+      "fluids": [
+        "nookworks:liquid_experience 750"
+      ]
+    },
+    "22,1,3": {
+      "state": "nooktech:conveyor_belt[corner\u003dnone,facing\u003dnorth,head\u003dtrue,left_drive\u003dfalse,right_drive\u003dfalse,running\u003dfalse,slope\u003dflat,stand\u003dfalse,tail\u003dtrue]",
+      "entity": "nooktech:conveyor_belt"
+    },
+    "22,1,6": {
+      "state": "nooktech:ropeway_pier[facing\u003dsouth]"
+    },
+    "22,1,9": {
+      "state": "nooktech:dye_works[facing\u003dnorth,liquor\u003dnone,running\u003dfalse]",
+      "entity": "nooktech:dye_works",
+      "fluids": [
+        "nookworks:methanol 750"
+      ],
+      "energy": 1280
+    },
+    "24,1,0": {
+      "state": "nooktech:powered_loom[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:powered_loom",
+      "energy": 1280
+    },
+    "24,1,12": {
+      "state": "nooktech:storage_terminal[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:storage_terminal",
+      "energy": 200
+    },
+    "24,1,3": {
+      "state": "nooktech:sorting_tunnel[corner\u003dnone,facing\u003dnorth,head\u003dtrue,left_drive\u003dfalse,right_drive\u003dfalse,running\u003dfalse,slope\u003dflat,stand\u003dfalse,tail\u003dtrue]",
+      "entity": "nooktech:sorting_tunnel"
+    },
+    "24,1,6": {
+      "state": "nooktech:battery[back_face\u003doutput,bottom_face\u003dinput,charge\u003d0,facing\u003dnorth,left_face\u003dinput,right_face\u003dinput,top_face\u003dinput]",
+      "entity": "nooktech:battery",
+      "energy": 4000
+    },
+    "24,1,9": {
+      "state": "nooktech:brine_cauldron[level\u003d1]"
+    },
+    "26,1,0": {
+      "state": "nooktech:tape_deck[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:tape_deck",
+      "energy": 1280
+    },
+    "26,1,12": {
+      "state": "nooktech:storage_cable[down\u003dnone,east\u003dnone,north\u003dnone,south\u003dnone,up\u003dnone,waterlogged\u003dfalse,west\u003dnone]"
+    },
+    "26,1,3": {
+      "state": "nooktech:precision_sorting_tunnel[corner\u003dnone,facing\u003dnorth,head\u003dtrue,left_drive\u003dfalse,right_drive\u003dfalse,running\u003dfalse,slope\u003dflat,stand\u003dfalse,tail\u003dtrue]",
+      "entity": "nooktech:sorting_tunnel"
+    },
+    "26,1,6": {
+      "state": "nooktech:solar_trough[running\u003dfalse]",
+      "entity": "nooktech:solar_trough"
+    },
+    "26,1,9": {
+      "state": "nooktech:liquid_cauldron[level\u003d1]",
+      "entity": "nooktech:liquid_cauldron"
+    },
+    "28,1,0": {
+      "state": "nooktech:woodcutter[armed\u003dfalse,facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:woodcutter",
+      "items": [
+        "minecraft:oak_log 3"
+      ],
+      "energy": 640
+    },
+    "28,1,12": {
+      "state": "nooktech:audio_cable[down\u003dnone,east\u003dnone,north\u003dnone,south\u003dnone,up\u003dnone,waterlogged\u003dfalse,west\u003dnone]"
+    },
+    "28,1,3": {
+      "state": "nooktech:splitter_tunnel[corner\u003dnone,facing\u003dnorth,head\u003dtrue,left_drive\u003dfalse,right_drive\u003dfalse,running\u003dfalse,slope\u003dflat,stand\u003dfalse,tail\u003dtrue]",
+      "entity": "nooktech:splitter_tunnel"
+    },
+    "28,1,6": {
+      "state": "nooktech:large_battery[back_face\u003doutput,bottom_face\u003dinput,charge\u003d0,facing\u003dnorth,half\u003dlower,left_face\u003dinput,right_face\u003dinput,top_face\u003dinput]",
+      "entity": "nooktech:battery",
+      "energy": 5000
+    },
+    "28,1,9": {
+      "state": "nooktech:coal_tar_cauldron[level\u003d1]"
+    },
+    "28,2,6": {
+      "state": "nooktech:large_battery[back_face\u003doutput,bottom_face\u003dinput,charge\u003d0,facing\u003dnorth,half\u003dupper,left_face\u003dinput,right_face\u003dinput,top_face\u003dinput]"
+    },
+    "30,1,0": {
+      "state": "nooktech:pumpkin_carver[armed\u003dfalse,facing\u003dnorth,loaded\u003dfalse,running\u003dfalse]",
+      "entity": "nooktech:pumpkin_carver",
+      "items": [
+        "minecraft:pumpkin 3"
+      ],
+      "energy": 512
+    },
+    "30,1,12": {
+      "state": "nooktech:stock_sensor[facing\u003dup,lit\u003dfalse]",
+      "entity": "nooktech:stock_sensor"
+    },
+    "30,1,3": {
+      "state": "nooktech:precision_splitter_tunnel[corner\u003dnone,facing\u003dnorth,head\u003dtrue,left_drive\u003dfalse,right_drive\u003dfalse,running\u003dfalse,slope\u003dflat,stand\u003dfalse,tail\u003dtrue]",
+      "entity": "nooktech:splitter_tunnel"
+    },
+    "30,1,6": {
+      "state": "nooktech:coke_oven[facing\u003dnorth,formed\u003dfalse,running\u003dfalse]",
+      "entity": "nooktech:coke_oven",
+      "items": [
+        "minecraft:coal 3"
+      ]
+    },
+    "30,1,9": {
+      "state": "nooktech:creosote_oil_cauldron[level\u003d1]"
+    },
+    "4,1,0": {
+      "state": "nooktech:long_hopper_pipe[down\u003dfalse,down_off\u003dfalse,east\u003dfalse,east_off\u003dfalse,north\u003dfalse,north_off\u003dfalse,south\u003dfalse,south_off\u003dfalse,up\u003dfalse,up_off\u003dfalse,west\u003dfalse,west_off\u003dfalse]"
+    },
+    "4,1,12": {
+      "state": "nooktech:steel_block"
+    },
+    "4,1,15": {
+      "state": "nookworks:baler[facing\u003dnorth]",
+      "entity": "nooktech:baler",
+      "items": [
+        "nooktech:iron_wire 3"
+      ],
+      "energy": 1000
+    },
+    "4,1,23": {
+      "state": "nooktech:ropeway_tower[top\u003dfalse]",
+      "entity": "nooktech:ropeway_tower"
+    },
+    "4,1,3": {
+      "state": "nooktech:mob_data_bank[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:mob_data_bank"
+    },
+    "4,1,6": {
+      "state": "nooktech:shaft[axis\u003dy]",
+      "entity": "nooktech:shaft"
+    },
+    "4,1,9": {
+      "state": "nooktech:lime_kiln[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:lime_kiln",
+      "energy": 1920
+    },
+    "4,2,23": {
+      "state": "nooktech:ropeway_tower[top\u003dfalse]",
+      "entity": "nooktech:ropeway_tower"
+    },
+    "4,3,23": {
+      "state": "nooktech:ropeway_tower[top\u003dtrue]",
+      "entity": "nooktech:ropeway_tower"
+    },
+    "5,1,27": {
+      "state": "nooktech:utility_pole[base\u003dtrue,east\u003dfalse,facing\u003dwest,north\u003dfalse,part\u003d0,south\u003dfalse,top\u003dtrue,waterlogged\u003dfalse,west\u003dfalse]",
+      "entity": "nooktech:utility_pole"
+    },
+    "6,1,0": {
+      "state": "nooktech:long_hopper_outlet[facing\u003dnorth,feed\u003dback]",
+      "entity": "nooktech:long_hopper_outlet"
+    },
+    "6,1,12": {
+      "state": "nooktech:h_beam[axis\u003dy,cross_hi\u003dfalse,cross_lo\u003dfalse,end_hi\u003dfalse,end_lo\u003dfalse,side_hi\u003dnone,side_lo\u003dnone,splice_hi\u003dfalse,splice_lo\u003dfalse,turned\u003dfalse,waterlogged\u003dfalse]"
+    },
+    "6,1,15": {
+      "state": "nookworks:crusher[running\u003dfalse]",
+      "entity": "nookworks:crusher",
+      "fitted": "1 nookworks:gold_sorter_gear, power 0"
+    },
+    "6,1,3": {
+      "state": "nooktech:chunk_loader[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:chunk_loader",
+      "energy": 5000
+    },
+    "6,1,6": {
+      "state": "nooktech:bevel_gearbox[input\u003dnorth,output\u003deast]",
+      "entity": "nooktech:shaft"
+    },
+    "6,1,9": {
+      "state": "nooktech:converter[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:converter",
+      "energy": 3840
+    },
+    "7,1,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d0,running\u003dfalse]",
+      "entity": "nooktech:ropeway_station"
+    },
+    "7,2,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d1,running\u003dfalse]"
+    },
+    "7,3,23": {
+      "state": "nooktech:ropeway_station[facing\u003dnorth,part\u003d2,running\u003dfalse]"
+    },
+    "8,1,0": {
+      "state": "nooktech:electric_sifter[armed\u003dfalse,facing\u003dnorth,heap\u003dnone,running\u003dfalse]",
+      "entity": "nooktech:electric_sifter",
+      "items": [
+        "minecraft:dirt 3"
+      ],
+      "energy": 1280
+    },
+    "8,1,12": {
+      "state": "nooktech:fine_glass"
+    },
+    "8,1,15": {
+      "state": "nookworks:electric_furnace[facing\u003dsouth,lit\u003dfalse,port_down\u003dfalse,port_east\u003dfalse,port_north\u003dfalse,port_south\u003dfalse,port_up\u003dfalse,port_west\u003dfalse]",
+      "entity": "nookworks:electric_furnace",
+      "fitted": "nothing, power 4"
+    },
+    "8,1,3": {
+      "state": "nooktech:quarry[facing\u003dnorth,running\u003dfalse]",
+      "entity": "nooktech:quarry",
+      "energy": 5000
+    },
+    "8,1,6": {
+      "state": "nooktech:clutch[axis\u003dy,powered\u003dfalse,triggered\u003dfalse]",
+      "entity": "nooktech:shaft"
+    },
+    "8,1,9": {
+      "state": "nooktech:arc_furnace[facing\u003dnorth,rig\u003dtrue,running\u003dfalse]",
+      "entity": "nooktech:arc_furnace",
+      "energy": 5000
+    },
+    "9,1,27": {
+      "state": "nooktech:zipline_anchor[part\u003d0,waterlogged\u003dfalse]",
+      "entity": "nooktech:zipline_anchor"
+    },
+    "9,2,27": {
+      "state": "nooktech:zipline_anchor[part\u003d1,waterlogged\u003dfalse]"
+    },
+    "9,3,27": {
+      "state": "nooktech:zipline_anchor[part\u003d2,waterlogged\u003dfalse]"
+    }
+  },
+  "scene": {
+    "from": "0,0,21",
+    "to": "15,5,28"
+  },
+  "entities": [
+    {
+      "type": "nooktech:gondola",
+      "at": "3.0,1.39,24.25",
+      "yaw": -90.0,
+      "state": "DOCKED",
+      "from": "1,1,23",
+      "home": "1,1,23",
+      "cargo": [
+        "0: 24 minecraft:iron_ingot",
+        "3: 7 minecraft:oak_log"
+      ]
+    },
+    {
+      "type": "nooktech:hand_truck",
+      "at": "11.5,1.0,23.5",
+      "yaw": 0.0,
+      "carries": [
+        "0, 0, 0 Block{minecraft:barrel}[facing\u003dup,open\u003dfalse] | 0: 64 minecraft:diamond | 5: 32 minecraft:iron_ingot | 26: 16 minecraft:oak_log"
+      ],
+      "facing": "south"
+    }
+  ],
+  "version": "1.1.0"
+}

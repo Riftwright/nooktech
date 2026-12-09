@@ -18,6 +18,7 @@ import dev.nooktech.sifter.ElectricSifterBlock.Heap;
 import dev.nooktech.sifter.ElectricSifterBlockEntity;
 import dev.nookworks.machine.MachineBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -36,10 +37,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Electric Sifter's tray, shaken on its springs while it sifts: thrown side to side across its front, a shake every
@@ -81,8 +82,9 @@ public final class ElectricSifterRenderer implements BlockEntityRenderer<Electri
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.ELECTRIC_SIFTER.get(), ElectricSifterRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.ELECTRIC_SIFTER.get(), ElectricSifterRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

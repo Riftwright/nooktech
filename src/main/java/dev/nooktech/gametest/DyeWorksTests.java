@@ -65,7 +65,9 @@ final class DyeWorksTests {
         test("dye_works_stands_idle_with_no_colour_chosen", 100, DyeWorksTests::idle);
         test("dye_works_switches_turn_colours_on_and_off_from_its_screen", DyeWorksTests::switches);
         test("dye_works_keeps_its_methanol_and_reserves_in_its_item", DyeWorksTests::kept);
-        test("dye_works_jei_shows_its_twelve_colours", DyeWorksTests::pages);
+        if (TecGameTests.jei()) {
+            test("dye_works_jei_shows_its_twelve_colours", DyeWorksTests::pages);
+        }
         test("dye_works_power_step_changed_mid_dye_keeps_its_share_of_the_work", 200, DyeWorksTests::powerStepMidDye);
     }
 

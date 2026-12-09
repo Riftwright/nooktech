@@ -107,7 +107,7 @@ public final class TecCauldrons {
 
     /** The liquid's own bucket sound, pouring or filling, else the plain bucket's. */
     static SoundEvent sound(Fluid fluid, boolean pouring) {
-        SoundEvent own = fluid.getFluidType().getSound(pouring ? SoundActions.BUCKET_EMPTY : SoundActions.BUCKET_FILL);
+        SoundEvent own = pouring ? fluid.getSound(SoundActions.BUCKET_EMPTY) : fluid.getPickupSound().orElse(null);
         return own != null ? own : pouring ? SoundEvents.BUCKET_EMPTY : SoundEvents.BUCKET_FILL;
     }
 }

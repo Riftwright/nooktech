@@ -10,6 +10,7 @@ import dev.nooktech.registry.TecEntities;
 import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
 import dev.nooktech.zipline.ZiplineTrolley;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -22,10 +23,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A Zipline Handle on its cable (ZiplineTrolley): its pulley on the cable, the groove's floor resting on it and turning
@@ -64,8 +65,9 @@ public final class ZiplineTrolleyRenderer extends EntityRenderer<ZiplineTrolley,
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(TecEntities.ZIPLINE_TROLLEY.get(), ZiplineTrolleyRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER,
+                renderers -> TecRenderers.entity(renderers, TecEntities.ZIPLINE_TROLLEY.get(), ZiplineTrolleyRenderer::new));
     }
 
     @Override

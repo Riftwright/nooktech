@@ -1061,6 +1061,9 @@ final class TunnelTests {
         player.setPos(over.x, over.y - player.getEyeHeight(), over.z);
         player.setYRot(0.0F);
         player.setXRot(0.0F);
+        // and its head, which the view follows: since 26.4 a new player faces any way round
+        player.setYHeadRot(0.0F);
+        player.yHeadRotO = 0.0F;
         var picked = player.pick(4.0, 1.0F, false);
         check(helper, picked instanceof BlockHitResult block && block.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
                 && block.getBlockPos().equals(abs), "the crosshair picks it there: " + picked.getType() + " " + picked.getLocation());

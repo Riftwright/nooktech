@@ -57,7 +57,7 @@ public class StockSensorMenu extends AbstractContainerMenu implements dev.nookte
         this.sensor = sensor;
         this.pos = pos;
         this.data = data;
-        this.addSlot(new Slot(filter, 0, FILTER_X, FILTER_Y) {
+        this.addSlot(new Slot(filter, 0, FILTER_X, FILTER_Y, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPickup(Player player) {
                 return false;
@@ -70,11 +70,11 @@ public class StockSensorMenu extends AbstractContainerMenu implements dev.nookte
         });
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, INVENTORY_Y + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, INVENTORY_Y + 58));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, INVENTORY_Y + 58, Slot.Section.HOTBAR));
         }
         this.addDataSlots(data);
     }

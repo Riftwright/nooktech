@@ -105,7 +105,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
         this.pos = pos;
         this.settings = settings;
         for (int i = 0; i < MonitorControllerBlockEntity.SLOTS; i++) {
-            this.addSlot(new Slot(slots, i, SLOT_X + i * 18, SLOT_Y) {
+            this.addSlot(new Slot(slots, i, SLOT_X + i * 18, SLOT_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return MonitorControllerBlockEntity.photoOf(stack) > 0 && !MonitorControllerBlockEntity.isScreenCopy(stack);
@@ -139,7 +139,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
         }
         // the stock page's items, in the photo places' row: ghosts, shown only on that page
         for (int i = 0; i < MonitorSettings.STOCK_LINES; i++) {
-            this.addSlot(new Slot(stock, i, SLOT_X + i * 18, SLOT_Y) {
+            this.addSlot(new Slot(stock, i, SLOT_X + i * 18, SLOT_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPickup(Player player) {
                     return false;
@@ -160,7 +160,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
     }
 
     private Slot inventorySlot(Inventory inventory, int index, int x, int y) {
-        return new Slot(inventory, index, x, y) {
+        return new Slot(inventory, index, x, y, index < 9 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY) {
             @Override
             public boolean isActive() {
                 return MonitorMenu.this.photosShown && !MonitorMenu.this.cameraShown || MonitorMenu.this.stockShown;

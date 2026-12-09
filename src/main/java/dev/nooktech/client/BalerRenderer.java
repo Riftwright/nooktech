@@ -18,6 +18,7 @@ import dev.nooktech.packing.BalerBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nookworks.recycling.BalerBlock;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -41,11 +42,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.DelegateBlockStateModel;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Nookworks' Baler as the add-on's machine, drawn moving (packing.BalerBlockEntity): its ram, the rod over it and the bale
@@ -101,8 +102,9 @@ public final class BalerRenderer implements BlockEntityRenderer<BalerBlockEntity
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.BALER.get(), BalerRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.BALER.get(), BalerRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

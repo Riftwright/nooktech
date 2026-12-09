@@ -9,11 +9,11 @@ import java.util.WeakHashMap;
 import dev.nooktech.NookTech;
 import dev.nooktech.cart.HandTruck;
 import dev.nooktech.registry.TecSounds;
+import dev.nookworks.Clamp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -133,7 +133,7 @@ public final class HandTruckSounds {
             double speed = speed(this.truck);
             boolean running = this.truck.level().tickRateManager().runsNormally();
             float want = running ? HandTruck.rollVolume(speed) : 0.0F;
-            this.volume += Mth.clamp(want - this.volume, -FADE_OUT, FADE_IN);
+            this.volume += Clamp.clamp(want - this.volume, -FADE_OUT, FADE_IN);
             if (want > 0.0F) {
                 this.pitch += (HandTruck.rollPitch(speed) - this.pitch) * 0.5F;
                 this.idle = 0;

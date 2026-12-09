@@ -68,9 +68,9 @@ public class IntakeMenu extends AbstractContainerMenu {
         this.intake = intake;
         this.data = data;
         for (int i = 0; i < LongHopperIntakeBlockEntity.BUFFER; i++) {
-            this.addSlot(new Slot(buffer, i, BUFFER_X + i * 18, SLOT_Y));
+            this.addSlot(new Slot(buffer, i, BUFFER_X + i * 18, SLOT_Y, Slot.Section.CONTAINER));
         }
-        this.addSlot(new Slot(gear, 0, GEAR_X, SLOT_Y) {
+        this.addSlot(new Slot(gear, 0, GEAR_X, SLOT_Y, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return SpeedGear.of(stack) != null;

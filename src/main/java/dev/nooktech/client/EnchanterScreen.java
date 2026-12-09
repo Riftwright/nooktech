@@ -8,6 +8,7 @@ import dev.nooktech.enchanting.EnchanterBlockEntity;
 import dev.nooktech.enchanting.EnchanterMenu;
 import dev.nooktech.enchanting.EnchantmentExtractorBlockEntity;
 import dev.nooktech.machine.TecText;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +19,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -115,11 +115,13 @@ public class EnchanterScreen extends TecMachineScreen<EnchanterMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastX = mouseX;
         this.lastY = mouseY;
         this.menu.showBankPage(this.onBankPage());
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
         if (this.hasBank()) {
             this.extractTab(g, false);
             this.extractTab(g, true);
@@ -157,7 +159,7 @@ public class EnchanterScreen extends TecMachineScreen<EnchanterMenu> {
         int ly = y + LIST_Y;
         MachineStyle.well(g, lx, ly, LIST_W, ROWS * ROW_H + 2);
         int count = rows.size() + 1;
-        this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, count - ROWS));
+        this.scroll = Clamp.clamp(this.scroll, 0, Math.max(0, count - ROWS));
         Holder<Enchantment> chosen = this.menu.chosen();
         int hovered = this.rowAt(this.lastX, this.lastY, count);
         boolean scrolls = count > ROWS;
@@ -286,8 +288,8 @@ public class EnchanterScreen extends TecMachineScreen<EnchanterMenu> {
 
     /** A click on a tab, over the screen's top edge, drops nothing from the cursor. */
     @Override
-    protected boolean hasClickedOutside(double x, double y, int left, int top) {
-        return !this.overTab(x, y, false) && !this.overTab(x, y, true) && super.hasClickedOutside(x, y, left, top);
+    protected boolean hasClickedOutside(double x, double y) {
+        return !this.overTab(x, y, false) && !this.overTab(x, y, true) && super.hasClickedOutside(x, y);
     }
 
     private void button(int id) {
@@ -296,13 +298,13 @@ public class EnchanterScreen extends TecMachineScreen<EnchanterMenu> {
     }
 
     private void click() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (this.onBankPage() && this.isHovering(LIST_X, LIST_Y, LIST_W, ROWS * ROW_H + 2, x, y)) {
-            this.scroll = Mth.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.menu.rows().size() + 1 - ROWS));
+            this.scroll = Clamp.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.menu.rows().size() + 1 - ROWS));
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);

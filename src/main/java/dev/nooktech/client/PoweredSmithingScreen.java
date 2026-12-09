@@ -318,8 +318,8 @@ public class PoweredSmithingScreen extends BankMachineScreen<PoweredSmithingMenu
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.page() == dev.nooktech.databank.BankMachineMenu.WORK && this.hoveredSlot != null
-                && this.hoveredSlot.index == PoweredSmithingTableBlockEntity.TEMPLATE && !this.hoveredSlot.hasItem()
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && this.page() == dev.nooktech.databank.BankMachineMenu.WORK && this.getRawHoveredSlot() != null
+                && this.getRawHoveredSlot().index == PoweredSmithingTableBlockEntity.TEMPLATE && !this.getRawHoveredSlot().hasItem()
                 && this.menu.getCarried().isEmpty()
                 && (this.menu.chosen() != null || this.menu.status() == dev.nooktech.machine.TecStatus.NO_BANK)) {
             this.button(PoweredSmithingMenu.CLEAR_TEMPLATE);

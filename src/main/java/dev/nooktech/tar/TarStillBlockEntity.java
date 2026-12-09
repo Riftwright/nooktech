@@ -14,6 +14,7 @@ import dev.nooktech.registry.TecBlockEntities;
 import dev.nooktech.registry.TecFluids;
 import dev.nooktech.registry.TecItems;
 import dev.nooktech.upgrade.Upgrades;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.fluid.Tanks;
 import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.registry.ModBlocks;
@@ -426,7 +427,7 @@ public class TarStillBlockEntity extends TecMachineBlockEntity {
         if (whole && Boolean.FALSE.equals(this.towerWas)) {
             // its tower topped out while it stood here: the condenser's copper sets with a ring
             this.toppedAt = level.getGameTime();
-            level.playSound(null, pos.above(COLUMNS + 1), SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1.0F, 0.7F);
+            level.playSound(null, pos.above(COLUMNS + 1), BlockSounds.event(SoundEvents.COPPER.placeSound()), SoundSource.BLOCKS, 1.0F, 0.7F);
         }
         if (this.towerWas != null && whole != this.towerWas) {
             // its tower formed or broke: the pipes and tanks at its Condenser ask it again (TecCapabilities)

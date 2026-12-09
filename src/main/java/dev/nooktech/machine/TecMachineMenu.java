@@ -150,7 +150,7 @@ public class TecMachineMenu extends AbstractContainerMenu implements TabbedMenu 
                 this.addSlot(this.tabs.add(new PartSlot(this.tabs, container, i, this.tabs.nextAddonSpot(), inventory.player, machine)));
                 continue;
             }
-            this.addSlot(new Slot(container, i, spot.x(), spot.y()) {
+            this.addSlot(new Slot(container, i, spot.x(), spot.y(), spot.output() ? Slot.Section.RESULT : Slot.Section.INPUT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return !spot.output() && this.container.canPlaceItem(this.getContainerSlot(), stack);

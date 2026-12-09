@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.11.1.jar"
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.12.0.jar"
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
@@ -1803,10 +1803,17 @@ def tags():
                                                                        + [f"{NS}:{name}" for name in OWN_CAULDRONS]})
     # mined as a block of iron is: with a stone pickaxe or better, else it drops nothing
     write(DATA / "minecraft/tags/block/needs_stone_tool.json", {"replace": False, "values": [f"{NS}:steel_block"]})
-    write(DATA / "c/tags/fluid/creosote.json", {"replace": False, "values": [f"{NS}:creosote_oil", f"{NS}:flowing_creosote_oil"]})
-    write(DATA / "c/tags/fluid/coal_tar.json", {"replace": False, "values": [f"{NS}:coal_tar", f"{NS}:flowing_coal_tar"]})
+    # one fluid a liquid since 26.4, its flowing states included (TecFluids): its old flowing_* id is an alias, named in no data
+    write(DATA / "c/tags/fluid/creosote.json", {"replace": False, "values": [f"{NS}:creosote_oil"]})
+    write(DATA / "c/tags/fluid/coal_tar.json", {"replace": False, "values": [f"{NS}:coal_tar"]})
     write(DATA / "c/tags/item/buckets/creosote.json", {"replace": False, "values": [f"{NS}:creosote_oil_bucket"]})
-    write(DATA / "c/tags/fluid/benzene.json", {"replace": False, "values": [f"{NS}:benzene", f"{NS}:flowing_benzene"]})
+    write(DATA / "c/tags/fluid/benzene.json", {"replace": False, "values": [f"{NS}:benzene"]})
+    # for the test runs only, left out of the jar (build.gradle): another mod's liquid experience (gametest/ProbeLiquids),
+    # what the enchanting machines' test holds since 26.4 made Nookworks' flowing form one fluid with its source
+    write(DATA / "c/tags/fluid/experience.json", {"replace": False, "values": [{"id": "nooktech_probe:experience", "required": False}]})
+    # swum in, and floating a mob up, as NeoForge's canSwim had them up to 26.3 (all three), as Nookworks' liquids are
+    for tag in ("swimmable", "entity_floatable"):
+        write(DATA / f"minecraft/tags/fluid/{tag}.json", {"replace": False, "values": [f"{NS}:{name}" for name in LIQUIDS]})
     write(DATA / "c/tags/item/buckets/benzene.json", {"replace": False, "values": [f"{NS}:benzene_bucket"]})
     write(DATA / "c/tags/item/buckets/coal_tar.json", {"replace": False, "values": [f"{NS}:coal_tar_bucket"]})
     # NeoForge's #c:buckets names only its own sub-tags (water, lava, milk...), never every #c:buckets/*: ours go in it
@@ -1826,6 +1833,41 @@ def tags():
     write(DATA / "c/tags/entity_type/bosses.json", {"replace": False, "values": [{"id": boss, "required": False} for boss in BOSSES]})
     write(DATA / "minecraft/tags/block/blocks_motion_no_leaves.json", {"replace": False, "values": sorted(f"{NS}:{name}" for name in every)})
 
+
+
+# the add-on's liquids (dev.nooktech.registry.TecFluids)
+LIQUIDS = ("coal_tar", "creosote_oil", "benzene")
+
+
+def sound_sets():
+    """The add-on's own block sounds, data since 26.4 (block_sound_set): the Conveyor Belt's - set down, broken and struck
+    as steel, walked on and fallen on soft, as a mat (TecBlocks.BELT)."""
+    write(DATA / NS / "block_sound_set/belt.json", {
+        "break_sound": "minecraft:block.metal.break", "step_sound": "minecraft:block.wool.step",
+        "place_sound": "minecraft:block.metal.place", "hit_sound": "minecraft:block.metal.hit",
+        "fall_sound": "minecraft:block.wool.fall"})
+
+
+def dispensing():
+    """What the add-on's things do from a dispenser, data since 26.4 (dispense_behavior; dev.nooktech.registry.TecDispensing):
+    each a list tried in order until one acts - the add-on's behaviour first, then vanilla's for what the item did before
+    (its default list's own: equip_sulfur_cube, drop_item; its filled bucket's: empty_bucket, drop_item)."""
+    default = [{"type": "minecraft:equip_sulfur_cube"}, {"type": "minecraft:drop_item"}]
+    filled_bucket = [{"type": "minecraft:empty_bucket"}, {"type": "minecraft:drop_item"}]
+    lists = {
+        # a Red-Hot Steel Ingot dipped into a cauldron of brine in front, else thrown out
+        "red_hot_steel_ingot": [{"type": f"{NS}:dip_in_brine"}, {"type": "minecraft:drop_item"}],
+        # Nookworks' Salt into a cauldron of water in front, else what vanilla does with any item
+        "salt": [{"type": f"{NS}:salt_into_brine"}] + default,
+        # another mod's bucket that fills a Liquid Cauldron: an empty cauldron in front filled, else the list it had -
+        # vanilla's default, vanilla's filled bucket's, Nookworks' liquid bucket's (its liquid_bucket.json)
+        "liquid_cauldron_bucket": [{"type": f"{NS}:fill_liquid_cauldron"}] + default,
+        "liquid_cauldron_filled_bucket": [{"type": f"{NS}:fill_liquid_cauldron"}] + filled_bucket,
+        "liquid_cauldron_liquid_bucket": [{"type": f"{NS}:fill_liquid_cauldron"},
+                                          {"type": "nookworks:liquid_dispensing", "pour_out_within_claims": True}] + filled_bucket,
+    }
+    for name, behaviours in lists.items():
+        write(DATA / NS / f"dispense_behavior/{name}.json", behaviours)
 
 
 def extras(prefix, folder):
@@ -1876,6 +1918,8 @@ def main():
             "random_sequence": f"{NS}:blocks/{cauldron}"})
     recipes()
     tags()  # before UNDER: it reads our common tags (steel)
+    sound_sets()
+    dispensing()
     UNDER.update(under())
     write_made_of()
     PART_UNDER.update(part_under())

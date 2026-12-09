@@ -1,6 +1,7 @@
 package dev.nooktech.sifter;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import dev.nooktech.machine.OutputBuffer;
@@ -11,11 +12,13 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nooktech.upgrade.SpeedGear;
 import dev.nookworks.NookworksConfig;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.block.entity.SifterBlockEntity;
 import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -167,9 +170,9 @@ public class ElectricSifterBlockEntity extends TecMachineBlockEntity {
     private void soundOf(ServerLevel level, BlockPos pos, ItemStack sifted) {
         int often = Math.max(3, (int) Math.round(3 * this.pace()));
         if (level.getRandom().nextInt(often) == 0) {
-            SoundEvent sound = sifted.getItem() instanceof BlockItem block
-                    ? block.getBlock().defaultBlockState().getSoundType().getBreakSound() : SoundEvents.SAND_BREAK;
-            level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.35F, 1.1F + level.getRandom().nextFloat() * 0.15F);
+            Optional<Holder<SoundEvent>> sound = sifted.getItem() instanceof BlockItem block
+                    ? block.getBlock().defaultBlockState().getSounds(level).breakSound() : SoundEvents.SAND.breakSound();
+            BlockSounds.play(level, null, pos, sound, SoundSource.BLOCKS, 0.35F, 1.1F + level.getRandom().nextFloat() * 0.15F);
         }
     }
 

@@ -8,12 +8,10 @@ import dev.nookworks.fluid.Bottles;
 import dev.nookworks.fluid.KeptFluid;
 import dev.nookworks.fluid.LiquidDispensing;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
@@ -21,19 +19,18 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * The add-on's liquids, as Nookworks has its oils (its OilFluids and ModOil): each a fluid type, a source and a flowing
- * fluid that keep their sources as Nookworks' do (its KeptFluid), the placed liquid, a bucket and a bottle (a quarter of a
- * bucket, {@link #BOTTLE} mB, registered in Nookworks' bottle table: {@link Setup}), held in Nookworks' Copper Tank
- * (mixin.CopperTankMixin) and set in a cauldron of their own (dev.nooktech.cauldron).
+ * The add-on's liquids, as Nookworks has its oils (its OilFluids and ModOil): each one fluid that keeps its sources as
+ * Nookworks' do (its KeptFluid) - since 26.4 a liquid's flowing states are the fluid's own (vanilla's {@code level} and
+ * {@code source}), and what NeoForge kept on a fluid type up to 26.3 (name, sounds, the push of its current, how a body
+ * moves in it) is the fluid's too - the placed liquid, a bucket and a bottle (a quarter of a bucket, {@link #BOTTLE} mB,
+ * registered in Nookworks' bottle table: {@link Setup}), held in Nookworks' Copper Tank (mixin.CopperTankMixin) and set
+ * in a cauldron of their own (dev.nooktech.cauldron). Each is swum in and floats a mob up (vanilla's tags
+ * {@code #minecraft:swimmable} and {@code #minecraft:entity_floatable}, tools/gen_data.py), as NeoForge's canSwim had it.
  * <ul>
  * <li><b>Coal tar</b>: what the Coke Oven drives out of coal, thick and black; distilled in the Tar Still into pitch and
  * creosote oil.</li>
@@ -47,35 +44,31 @@ public final class TecFluids {
     /** A bottle's worth, a quarter of a bucket, as every bottle of Nookworks' (its Bottles table). */
     public static final int BOTTLE = Bottles.AMOUNT;
 
-    public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, NookTech.MODID);
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, NookTech.MODID);
 
-    // coal tar: about 1.2 times as heavy as water and far thicker, slow to spread; a body wades through it nearly as
-    // through lava (WadeFluidType)
-    public static final Supplier<FluidType> COAL_TAR_TYPE = FLUID_TYPES.register("coal_tar", () -> new WadeFluidType(FluidType.Properties.create()
-            .descriptionId("block.nooktech.coal_tar").density(1_200).viscosity(6_000).temperature(293)
-            .canSwim(true).canDrown(true).canPushEntity(true).supportsBoating(false).motionScale(0.002)
-            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY), 0.55F));
-    public static final Supplier<FlowingFluid> COAL_TAR = FLUIDS.register("coal_tar", () -> new KeptFluid.Source(coalTar()));
-    public static final Supplier<FlowingFluid> FLOWING_COAL_TAR = FLUIDS.register("flowing_coal_tar", () -> new KeptFluid.Flowing(coalTar(), false));
+    static {
+        // each liquid's flowing half up to 26.3, folded into the liquid since: a chunk saved while one of ours was
+        // spreading names it among its pending fluid ticks, and one id the game does not know there drops every fluid
+        // tick of that chunk, water's too (as Nookworks aliases its own, its RenamedIds)
+        for (String name : List.of("coal_tar", "creosote_oil", "benzene")) {
+            FLUIDS.addAlias(NookTech.id("flowing_" + name), NookTech.id(name));
+        }
+    }
+
+    // coal tar: about 1.2 times as heavy as water and far thicker, slow to spread (two blocks out, losing two levels a
+    // block, a step every 30 ticks); a body wades through it nearly as through lava (a drag of 0.55, KeptFluid.move)
+    public static final Supplier<FlowingFluid> COAL_TAR = FLUIDS.register("coal_tar",
+            () -> new KeptFluid(properties("coal_tar", TecFluids.COAL_TAR_BUCKET, 0.55F), TecFluids.COAL_TAR_BLOCK, 2, 2, 30, 0.002, false));
 
     // creosote oil: a little heavier than water, an oil's thickness (Nookworks' Vegetable Oil wades at 0.7 too)
-    public static final Supplier<FluidType> CREOSOTE_OIL_TYPE = FLUID_TYPES.register("creosote_oil", () -> new WadeFluidType(FluidType.Properties.create()
-            .descriptionId("block.nooktech.creosote_oil").density(1_080).viscosity(1_800).temperature(293)
-            .canSwim(true).canDrown(true).canPushEntity(true).supportsBoating(false).motionScale(0.004)
-            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY), 0.7F));
-    public static final Supplier<FlowingFluid> CREOSOTE_OIL = FLUIDS.register("creosote_oil", () -> new KeptFluid.Source(creosote()));
-    public static final Supplier<FlowingFluid> FLOWING_CREOSOTE_OIL = FLUIDS.register("flowing_creosote_oil",
-            () -> new KeptFluid.Flowing(creosote(), false));
+    public static final Supplier<FlowingFluid> CREOSOTE_OIL = FLUIDS.register("creosote_oil",
+            () -> new KeptFluid(properties("creosote_oil", TecFluids.CREOSOTE_OIL_BUCKET, 0.7F), TecFluids.CREOSOTE_OIL_BLOCK, 4, 1, 10, 0.004,
+                    false));
 
-    // benzene: lighter than water and thinner (0.876 g/cm3, about 0.65 mPa s), quick to spread; a body moves in it as in
-    // water
-    public static final Supplier<FluidType> BENZENE_TYPE = FLUID_TYPES.register("benzene", () -> new WadeFluidType(FluidType.Properties.create()
-            .descriptionId("block.nooktech.benzene").density(876).viscosity(650).temperature(293)
-            .canSwim(true).canDrown(true).canPushEntity(true).supportsBoating(false).motionScale(0.01)
-            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY), 0.8F));
-    public static final Supplier<FlowingFluid> BENZENE = FLUIDS.register("benzene", () -> new KeptFluid.Source(benzene()));
-    public static final Supplier<FlowingFluid> FLOWING_BENZENE = FLUIDS.register("flowing_benzene", () -> new KeptFluid.Flowing(benzene(), false));
+    // benzene: lighter than water and thinner (0.876 g/cm3, about 0.65 mPa s), quick to spread - it runs as far and as
+    // quickly as water; a body moves in it as in water
+    public static final Supplier<FlowingFluid> BENZENE = FLUIDS.register("benzene",
+            () -> new KeptFluid(properties("benzene", TecFluids.BENZENE_BUCKET, 0.8F), TecFluids.BENZENE_BLOCK, 4, 1, 5, 0.01, false));
 
     public static final DeferredBlock<LiquidBlock> COAL_TAR_BLOCK = TecBlocks.BLOCKS.registerBlock("coal_tar",
             p -> new LiquidBlock(COAL_TAR.get(), p), TecFluids::liquid);
@@ -96,25 +89,18 @@ public final class TecFluids {
     public static final DeferredItem<Item> BENZENE_BOTTLE = TecItems.ITEMS.registerSimpleItem("benzene_bottle",
             p -> p.craftRemainder(Items.GLASS_BOTTLE).stacksTo(16));
 
-    private static BaseFlowingFluid.Properties coalTar() {
-        return new BaseFlowingFluid.Properties(COAL_TAR_TYPE, COAL_TAR, FLOWING_COAL_TAR).bucket(COAL_TAR_BUCKET).block(COAL_TAR_BLOCK)
-                .slopeFindDistance(2).levelDecreasePerBlock(2).tickRate(30);
-    }
-
-    private static BaseFlowingFluid.Properties creosote() {
-        return new BaseFlowingFluid.Properties(CREOSOTE_OIL_TYPE, CREOSOTE_OIL, FLOWING_CREOSOTE_OIL).bucket(CREOSOTE_OIL_BUCKET)
-                .block(CREOSOTE_OIL_BLOCK).slopeFindDistance(4).levelDecreasePerBlock(1).tickRate(10);
-    }
-
-    // thin as water: it runs as far and as quickly
-    private static BaseFlowingFluid.Properties benzene() {
-        return new BaseFlowingFluid.Properties(BENZENE_TYPE, BENZENE, FLOWING_BENZENE).bucket(BENZENE_BUCKET).block(BENZENE_BLOCK)
-                .slopeFindDistance(4).levelDecreasePerBlock(1).tickRate(5);
+    /**
+     * What the add-on's liquids share, as Nookworks' (its KeptFluid.properties): its bucket filled and emptied with
+     * water's sounds, drowned in, pushing bodies, carrying no boat, {@code drag} what is left of a body's speed each tick
+     * in it - named as their block here, {@code block.nooktech.<name>}.
+     */
+    private static Fluid.Properties properties(String name, DeferredItem<BucketItem> bucket, float drag) {
+        return KeptFluid.properties(name, bucket, drag).descriptionId("block.nooktech." + name);
     }
 
     private static net.minecraft.world.level.block.state.BlockBehaviour.Properties liquid(net.minecraft.world.level.block.state.BlockBehaviour.Properties p) {
         return p.mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().strength(100.0F).pushReaction(PushReaction.POPPED).noLootTable()
-                .liquid().sound(SoundType.EMPTY);
+                .liquid().noSound();
     }
 
     /** Loads this class, so its blocks and items are registered with the rest. */

@@ -10,6 +10,7 @@ import dev.nooktech.enchanting.EnchantmentExtractorBlockEntity;
 import dev.nooktech.machine.TecMachineBlock;
 import dev.nooktech.machine.Facing;
 import dev.nooktech.registry.TecBlockEntities;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The item in the Enchantment Extractor's clamp, lying flat on its dark steel bed between the clamp's jaws, as a
@@ -44,8 +45,9 @@ public final class EnchantmentExtractorRenderer implements BlockEntityRenderer<E
     private final ItemModelResolver items;
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.ENCHANTMENT_EXTRACTOR.get(), EnchantmentExtractorRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.ENCHANTMENT_EXTRACTOR.get(), EnchantmentExtractorRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

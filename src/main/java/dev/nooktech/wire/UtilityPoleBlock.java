@@ -382,7 +382,7 @@ public class UtilityPoleBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     /** Its crossarm lies across its facing: along x facing north or south, along z facing east or west. */

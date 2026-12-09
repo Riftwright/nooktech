@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.TecStartupConfig;
 import dev.nooktech.registry.TecAttachments;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.feature.DrawRights;
 import dev.nookworks.feature.Permission;
 import dev.nookworks.machine.MachineTuning;
@@ -180,7 +181,7 @@ public final class PlanterTilling {
         Kept kept = kept(planter);
         if (level.getGameTime() - kept.heardAt >= HEARD_EVERY) {
             kept.heardAt = level.getGameTime();
-            level.playSound(null, soil, work.sound().value(), SoundSource.BLOCKS, 0.7F, 1.0F);
+            BlockSounds.play(level, null, soil, work.sound(), SoundSource.BLOCKS, 0.7F, 1.0F); // a work with no sound is not heard
         }
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, old), soil.getX() + 0.5, soil.getY() + 1.05, soil.getZ() + 0.5, 4,
                 0.25, 0.02, 0.25, 0.0);

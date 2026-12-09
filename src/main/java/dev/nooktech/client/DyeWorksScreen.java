@@ -72,7 +72,7 @@ public class DyeWorksScreen extends TecMachineScreen<TecMachineMenu> {
     }
 
     private boolean copper() {
-        return this.menu.slots.get(DyeWorksBlockEntity.CATALYST).getItem().is(Tags.Items.STORAGE_BLOCKS_COPPER);
+        return this.menu.slots.get(DyeWorksBlockEntity.CATALYST).getItem().is(Tags.BlockItems.STORAGE_BLOCKS_COPPER.item());
     }
 
     private ItemStack held(Dye dye) {
@@ -95,10 +95,12 @@ public class DyeWorksScreen extends TecMachineScreen<TecMachineMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastX = mouseX;
         this.lastY = mouseY;
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
     }
 
     @Override
@@ -198,7 +200,7 @@ public class DyeWorksScreen extends TecMachineScreen<TecMachineMenu> {
         boolean on = (this.chosen() & dye.bit()) != 0;
         if (on || !dye.needsCopper || this.copper()) {
             this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, DyeWorksBlockEntity.BUTTON + dye.ordinal());
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         return true;
     }
@@ -221,7 +223,7 @@ public class DyeWorksScreen extends TecMachineScreen<TecMachineMenu> {
                     DyeWorksBlockEntity.DYES_PER_IRON_DUST, DyeWorksBlockEntity.DYES_PER_NUGGET));
             return;
         }
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot != null && slot.index < this.layout().slotCount() && !slot.hasItem()) {
             if (slot.index >= DyeWorksBlockEntity.FIRST_DYE) {
                 // an empty result slot: its colour, and whether it is made
@@ -248,7 +250,7 @@ public class DyeWorksScreen extends TecMachineScreen<TecMachineMenu> {
     private void switchLines(List<Component> lines, Dye dye) {
         boolean on = (this.chosen() & dye.bit()) != 0;
         boolean locked = dye.needsCopper && !this.copper();
-        lines.add(dye.stack().getHoverName().copy().withColor(dye.colour.getTextColor()));
+        lines.add(dye.stack().getHoverName().copy().withColor(dye.textRgb()));
         Dye working = DyeWorksBlockEntity.targetOf(this.menu.extra());
         if (on && dye == working && this.menu.status() == TecStatus.RUNNING) {
             lines.add(Component.translatable("gui.nooktech.dye_works.making",

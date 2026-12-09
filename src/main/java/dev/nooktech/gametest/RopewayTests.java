@@ -488,7 +488,7 @@ final class RopewayTests {
                 Gondola loaded = TecEntities.GONDOLA.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
                 check(helper, loaded != null, "a gondola can be made to load into");
                 loaded.load(TagValueInput.create(problems, helper.getLevel().registryAccess(), tag));
-                check(helper, problems.isEmpty(), "saved and read without problems: " + problems.getTreeReport());
+                check(helper, !problems.hasAnyProblems(), "saved and read without problems: " + problems.getTreeReport());
                 check(helper, loaded.state() == Gondola.State.MOVING && loaded.along() == gondola.along() && loaded.line().equals(gondola.line()),
                         "running, as far along the same line");
                 check(helper, loaded.position().distanceTo(gondola.position()) < 1.0E-6, "where it was");
@@ -522,7 +522,7 @@ final class RopewayTests {
         CompoundTag tag = output.buildResult();
         Gondola loaded = TecEntities.GONDOLA.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
         loaded.load(TagValueInput.create(problems, registries, tag));
-        check(helper, problems.isEmpty(), "saved and read without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), "saved and read without problems: " + problems.getTreeReport());
         for (int slot = 0; slot < gondola.cargo().getContainerSize(); slot++) {
             check(helper, ItemStack.matches(loaded.cargo().getItem(slot), gondola.cargo().getItem(slot)),
                     "slot " + slot + " as it was: " + loaded.cargo().getItem(slot));
@@ -536,7 +536,7 @@ final class RopewayTests {
         tag.put("cargo", old.buildResult().get("cargo"));
         Gondola before = TecEntities.GONDOLA.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
         before.load(TagValueInput.create(problems, registries, tag));
-        check(helper, problems.isEmpty(), "an old save read without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), "an old save read without problems: " + problems.getTreeReport());
         check(helper, before.cargo().getItem(0).is(Items.IRON_INGOT) && before.cargo().getItem(0).getCount() == 24
                 && before.cargo().getItem(1).is(Items.OAK_LOG) && before.cargo().getItem(1).getCount() == 7
                 && countIn(before.cargo(), Items.DIAMOND) == 0, "an old save's cargo read, in its order");

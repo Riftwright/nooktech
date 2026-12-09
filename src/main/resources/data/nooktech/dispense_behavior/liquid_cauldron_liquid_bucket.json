@@ -1,0 +1,15 @@
+[
+  {
+    "type": "nooktech:fill_liquid_cauldron"
+  },
+  {
+    "type": "nookworks:liquid_dispensing",
+    "pour_out_within_claims": true
+  },
+  {
+    "type": "minecraft:empty_bucket"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

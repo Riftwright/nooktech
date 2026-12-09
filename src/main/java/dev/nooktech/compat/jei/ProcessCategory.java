@@ -167,7 +167,7 @@ public class ProcessCategory extends AbstractRecipeCategory<ProcessCategory.Reci
             return List.of();
         }
         List<ItemStack> ore = new ArrayList<>(tagged(net.neoforged.neoforge.common.Tags.Items.RAW_MATERIALS_IRON, 1));
-        ore.addAll(tagged(net.neoforged.neoforge.common.Tags.Items.ORES_IRON, 1));
+        ore.addAll(tagged(net.neoforged.neoforge.common.Tags.BlockItems.ORES_IRON.item(), 1));
         List<ItemStack> coke = tagged(BlastFurnaceBlockEntity.COKES, 1);
         List<ItemStack> out = List.of(new ItemStack(TecItems.PIG_IRON.get()), new ItemStack(TecItems.SLAG.get()));
         int nine = BlastFurnaceBlockEntity.chargesIn(new ItemStack(Items.RAW_IRON_BLOCK));
@@ -175,7 +175,7 @@ public class ProcessCategory extends AbstractRecipeCategory<ProcessCategory.Reci
         Component flux = chance("flux", BlastFurnaceBlockEntity.CHARGES_PER_LUMP, BlastFurnaceBlockEntity.PIG_PER_SLAG);
         return List.of(
                 new Recipe(List.of(ore, coke, one(TecItems.LIMESTONE_LUMP.get(), 1)), List.of(), out, List.of(), BlastFurnaceBlockEntity.TICKS_RAW, flux),
-                new Recipe(List.of(tagged(net.neoforged.neoforge.common.Tags.Items.STORAGE_BLOCKS_RAW_IRON, 1), tagged(BlastFurnaceBlockEntity.COKES, nine),
+                new Recipe(List.of(tagged(net.neoforged.neoforge.common.Tags.BlockItems.STORAGE_BLOCKS_RAW_IRON.item(), 1), tagged(BlastFurnaceBlockEntity.COKES, nine),
                         one(TecItems.LIMESTONE_LUMP.get(), lumps)), List.of(),
                         List.of(new ItemStack(TecItems.PIG_IRON.get(), nine), new ItemStack(TecItems.SLAG.get(), nine / BlastFurnaceBlockEntity.PIG_PER_SLAG)),
                         List.of(), BlastFurnaceBlockEntity.TICKS_RAW * nine, flux),
@@ -307,7 +307,7 @@ public class ProcessCategory extends AbstractRecipeCategory<ProcessCategory.Reci
         for (dev.nooktech.dye.Dye dye : dev.nooktech.dye.Dye.ALL) {
             List<List<ItemStack>> in = new ArrayList<>(List.of(gunpowder, iron));
             if (dye.needsCopper) {
-                in.add(tagged(net.neoforged.neoforge.common.Tags.Items.STORAGE_BLOCKS_COPPER, 1));
+                in.add(tagged(net.neoforged.neoforge.common.Tags.BlockItems.STORAGE_BLOCKS_COPPER.item(), 1));
             }
             List<Liquid> liquids = List.of(new Liquid(TecFluids.BENZENE.get(), dev.nooktech.dye.DyeWorksBlockEntity.BENZENE_PER_DYE),
                     new Liquid(dev.nooktech.dye.MethanolStore.bottled(), dev.nooktech.dye.DyeWorksBlockEntity.METHANOL_PER_DYE));

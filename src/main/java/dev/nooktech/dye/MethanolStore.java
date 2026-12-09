@@ -5,7 +5,6 @@ import dev.nookworks.oil.OilFluids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
@@ -19,7 +18,10 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
  * Dye Works saved then reads its count into the tank as Nookworks' methanol (DyeWorksBlockEntity's loadAdditional).
  */
 public final class MethanolStore {
-    /** Any mod's methanol liquid: Nookworks' nookworks:methanol, and its flowing form (only a source goes into the tank). */
+    /**
+     * Any mod's methanol liquid: Nookworks' nookworks:methanol (one fluid since 26.4, its flowing states its own; up to
+     * 26.3 its flowing form was another fluid here, which no tank took).
+     */
     public static final TagKey<Fluid> TAG = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "methanol"));
     /** What a Bottle of Methanol holds: a quarter of a bucket, Nookworks' bottle's measure. */
     public static final int BOTTLE = OilFluids.BOTTLE;
@@ -31,9 +33,9 @@ public final class MethanolStore {
         return Tanks.tank(capacity, MethanolStore::holds, true, false, changed);
     }
 
-    /** Whether {@code fluid} is a methanol liquid the tank holds: a source in {@link #TAG}. */
+    /** Whether {@code fluid} is a methanol liquid the tank holds: one in {@link #TAG}. */
     public static boolean holds(Fluid fluid) {
-        return fluid.is(TAG) && (!(fluid instanceof FlowingFluid flowing) || flowing.getSource() == fluid);
+        return fluid.defaultFluidState().is(TAG);
     }
 
     /** Whether {@code resource} is methanol, any mod's. */

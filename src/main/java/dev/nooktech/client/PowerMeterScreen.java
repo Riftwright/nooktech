@@ -85,8 +85,10 @@ public class PowerMeterScreen extends TecMachineScreen<TecMachineMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        int xm = g.mouseX();
+        int ym = g.mouseY();
+        super.extractLabels(g);
         for (int i = 0; i < COLUMNS; i++) {
             int dx = DISPLAY_X + i * (DISPLAY_W + DISPLAY_GAP);
             Component label = Component.translatable("gui.nooktech.power_meter." + LABELS[i]);
@@ -136,7 +138,7 @@ public class PowerMeterScreen extends TecMachineScreen<TecMachineMenu> {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && this.isHovering(BUTTON_X, BUTTON_Y, BUTTON_W, BUTTON_H, event.x(), event.y())) {
             this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, PowerMeterBlockEntity.BUTTON_SCALE);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             return true;
         }
         return super.mouseClicked(event, doubleClick);

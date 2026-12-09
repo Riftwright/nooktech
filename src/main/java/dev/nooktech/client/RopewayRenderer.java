@@ -19,6 +19,7 @@ import dev.nooktech.ropeway.RopewayStationBlockEntity;
 import dev.nooktech.ropeway.RopewayTowerBlock;
 import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -42,10 +43,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A ropeway's node drawn beyond its block model: the two ropes of each of its cables, from it to the cable's middle (the
@@ -88,9 +89,11 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.ROPEWAY_STATION.get(), RopewayRenderer::new);
-        event.registerBlockEntityRenderer(TecBlockEntities.ROPEWAY_TOWER.get(), RopewayRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, renderers -> {
+            TecRenderers.blockEntity(renderers, TecBlockEntities.ROPEWAY_STATION.get(), RopewayRenderer::new);
+            TecRenderers.blockEntity(renderers, TecBlockEntities.ROPEWAY_TOWER.get(), RopewayRenderer::new);
+        });
     }
 
     @Override

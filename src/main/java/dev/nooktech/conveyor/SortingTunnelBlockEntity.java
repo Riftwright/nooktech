@@ -15,7 +15,7 @@ import dev.nookworks.sorter.SorterTags;
 import dev.nookworks.sorter.SorterTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -606,7 +606,7 @@ public class SortingTunnelBlockEntity extends ConveyorBeltBlockEntity implements
      * broken there, the client leaves the belt as the server will, not air for a moment (the self-review of 2026-11-14).
      */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveLists(output);

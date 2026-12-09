@@ -1,0 +1,11 @@
+[
+  {
+    "type": "nooktech:salt_into_brine"
+  },
+  {
+    "type": "minecraft:equip_sulfur_cube"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

@@ -17,6 +17,7 @@ import dev.nooktech.wire.UtilityPoleBlockEntity;
 import dev.nooktech.wire.WireCoilItem;
 import dev.nooktech.wire.WireSpans;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The wires strung from a Utility Pole: each pole draws its own half of each of its spans - both conductors, insulator
@@ -87,8 +88,9 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
     WireRenderer(BlockEntityRendererProvider.Context context) {}
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.UTILITY_POLE.get(), WireRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.UTILITY_POLE.get(), WireRenderer::new));
     }
 
     @Override

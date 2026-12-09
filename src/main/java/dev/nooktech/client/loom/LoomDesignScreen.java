@@ -21,6 +21,7 @@ import dev.nooktech.loom.BannerDesign;
 import dev.nooktech.loom.PoweredLoomBlockEntity;
 import dev.nooktech.loom.PoweredLoomMenu;
 import dev.nooktech.loom.SavedDesigns;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -42,7 +43,6 @@ import net.minecraft.tags.BannerPatternTags;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -298,7 +298,7 @@ public final class LoomDesignScreen extends Screen {
         if (row == NEW) {
             return layers < BannerDesign.MAX ? NEW : layers;
         }
-        return Mth.clamp(row, BASE, layers);
+        return Clamp.clamp(row, BASE, layers);
     }
 
     private boolean onLayer() {
@@ -400,7 +400,7 @@ public final class LoomDesignScreen extends Screen {
     }
 
     private void play(SoundEvent sound, float pitch) {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), pitch, 0.25F));
     }
 
     // ---------------------------------------------------------------- what is where
@@ -564,7 +564,7 @@ public final class LoomDesignScreen extends Screen {
         int layers = this.layers().size();
         int top = this.rowY(layers);
         int row = (int) Math.floor((y - this.top - top) / ROW_H);
-        return Mth.clamp(layers - 1 - row, 0, layers - 1);
+        return Clamp.clamp(layers - 1 - row, 0, layers - 1);
     }
 
     /** What the banner shows with the pointer at {@code hit}: the design as a click there would leave it. */
@@ -589,8 +589,10 @@ public final class LoomDesignScreen extends Screen {
     // ---------------------------------------------------------------- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractRenderState(g);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
         this.clampScrolls();
@@ -654,7 +656,7 @@ public final class LoomDesignScreen extends Screen {
             if (tx + w + 4 > screenW) {
                 tx = x - 16 - w;
                 if (tx < keep && x >= keep) {
-                    tx = Mth.clamp(x - w / 2, keep, Math.max(keep, screenW - w - 4));
+                    tx = Clamp.clamp(x - w / 2, keep, Math.max(keep, screenW - w - 4));
                     ty = y + 16;
                 }
             }
@@ -759,7 +761,7 @@ public final class LoomDesignScreen extends Screen {
         MachineStyle.fitText(g, this.font, this.hint(), this.left + TOOLS_X, this.top + HINT_Y, TOOLS_W, MachineStyle.TEXT, false);
         List<Holder<BannerPattern>> patterns = this.choices();
         int rows = (patterns.size() + COLUMNS - 1) / COLUMNS;
-        this.gridScroll = Mth.clamp(this.gridScroll, 0, Math.max(0, rows - ROWS));
+        this.gridScroll = Clamp.clamp(this.gridScroll, 0, Math.max(0, rows - ROWS));
         int gx = this.left + TOOLS_X;
         int gy = this.top + GRID_Y;
         MachineStyle.well(g, gx - 1, gy - 1, COLUMNS * CELL_W + 6, ROWS * CELL_H + 2);
@@ -857,7 +859,7 @@ public final class LoomDesignScreen extends Screen {
         }
         if (this.dragging()) {
             // the layer itself, under the pointer, kept to the layers' rows
-            int y = Mth.clamp(this.mouseY - ROW_H / 2, this.top + this.rowY(this.layers().size()), this.top + this.rowY(1));
+            int y = Clamp.clamp(this.mouseY - ROW_H / 2, this.top + this.rowY(this.layers().size()), this.top + this.rowY(1));
             g.nextStratum();
             g.fill(x - 2, y + 1, x + ROW_W + 2, y + ROW_H + 1, 0x60000000);
             g.fill(x - 2, y - 1, x + ROW_W + 2, y + ROW_H - 1, BRASS);
@@ -917,7 +919,7 @@ public final class LoomDesignScreen extends Screen {
         icon(g, PLUS_ICON, this.left + SAVED_X + 4, this.top + SHELF_Y + 9, canSave ? hit.kind() == Kind.SAVE ? MachineStyle.TITLE : MachineStyle.TEXT
                 : MachineStyle.DIM, false);
         int room = this.shelfRoom(SAVED_X + THUMB_W + 2, SAVED_END);
-        this.savedScroll = Mth.clamp(this.savedScroll, 0, Math.max(0, saved.size() - room));
+        this.savedScroll = Clamp.clamp(this.savedScroll, 0, Math.max(0, saved.size() - room));
         if (saved.isEmpty()) {
             MachineStyle.fitText(g, this.font, Component.translatable(K + "saved.none"), this.left + SAVED_X + THUMB_W + 6, this.top + SHELF_Y + 7,
                     SAVED_END - SAVED_X - THUMB_W - 8, MachineStyle.DIM, false);
@@ -938,7 +940,7 @@ public final class LoomDesignScreen extends Screen {
         g.text(this.font, Component.translatable(K + "held"), this.left + HELD_X, this.top + SHELF_CAPTION_Y, MachineStyle.TEXT, false);
         MachineStyle.well(g, this.left + HELD_X - 1, this.top + SHELF_Y - 1, HELD_END - HELD_X + 2, THUMB_H + 2);
         int heldRoom = this.shelfRoom(HELD_X, HELD_END);
-        this.heldScroll = Mth.clamp(this.heldScroll, 0, Math.max(0, held.size() - heldRoom));
+        this.heldScroll = Clamp.clamp(this.heldScroll, 0, Math.max(0, held.size() - heldRoom));
         if (held.isEmpty()) {
             MachineStyle.fitText(g, this.font, Component.translatable(K + "held.none"), this.left + HELD_X + 3, this.top + SHELF_Y + 7,
                     HELD_END - HELD_X - 6, MachineStyle.DIM, false);
@@ -1106,7 +1108,7 @@ public final class LoomDesignScreen extends Screen {
             case PATTERN -> {
                 BannerDesign next = this.withPattern(this.choices().get(hit.index()));
                 boolean added = next.layers().size() > this.layers().size();
-                this.apply(next, SoundEvents.UI_LOOM_SELECT_PATTERN);
+                this.apply(next, SoundEvents.UI_LOOM_SELECT_PATTERN.value());
                 if (added) {
                     this.selected = this.layers().size(); // the layer just laid, for its colour to be changed next
                 }
@@ -1120,7 +1122,7 @@ public final class LoomDesignScreen extends Screen {
                 if (next.equals(this.working)) {
                     this.play(SoundEvents.UI_BUTTON_CLICK.value(), 1.2F);
                 } else {
-                    this.apply(next, SoundEvents.UI_LOOM_SELECT_PATTERN);
+                    this.apply(next, SoundEvents.UI_LOOM_SELECT_PATTERN.value());
                 }
             }
             case ROW -> {
@@ -1144,7 +1146,7 @@ public final class LoomDesignScreen extends Screen {
             }
             case SAVE -> this.save();
             case SAVED -> {
-                this.apply(this.saved().get(hit.index()), SoundEvents.UI_LOOM_SELECT_PATTERN);
+                this.apply(this.saved().get(hit.index()), SoundEvents.UI_LOOM_SELECT_PATTERN.value());
                 this.selected = this.fit(NEW);
             }
             case SAVED_OFF -> {
@@ -1152,7 +1154,7 @@ public final class LoomDesignScreen extends Screen {
                 this.play(SoundEvents.UI_BUTTON_CLICK.value(), 0.8F);
             }
             case HELD -> {
-                this.apply(this.held().get(hit.index()).design(), SoundEvents.UI_LOOM_SELECT_PATTERN);
+                this.apply(this.held().get(hit.index()).design(), SoundEvents.UI_LOOM_SELECT_PATTERN.value());
                 this.selected = this.fit(NEW);
             }
             default -> {
@@ -1181,7 +1183,7 @@ public final class LoomDesignScreen extends Screen {
         if (this.dragging()) {
             int to = this.dropAt(event.y());
             if (to != this.pressed) {
-                this.apply(this.working.movedTo(this.pressed, to), SoundEvents.UI_LOOM_SELECT_PATTERN);
+                this.apply(this.working.movedTo(this.pressed, to), SoundEvents.UI_LOOM_SELECT_PATTERN.value());
                 this.selected = to + 1;
             }
         }
@@ -1228,15 +1230,15 @@ public final class LoomDesignScreen extends Screen {
      */
     private void clampScrolls() {
         int rows = (this.choices().size() + COLUMNS - 1) / COLUMNS;
-        this.gridScroll = Mth.clamp(this.gridScroll, 0, Math.max(0, rows - ROWS));
-        this.savedScroll = Mth.clamp(this.savedScroll, 0, Math.max(0, this.saved().size() - this.shelfRoom(SAVED_X + THUMB_W + 2, SAVED_END)));
-        this.heldScroll = Mth.clamp(this.heldScroll, 0, Math.max(0, this.held().size() - this.shelfRoom(HELD_X, HELD_END)));
+        this.gridScroll = Clamp.clamp(this.gridScroll, 0, Math.max(0, rows - ROWS));
+        this.savedScroll = Clamp.clamp(this.savedScroll, 0, Math.max(0, this.saved().size() - this.shelfRoom(SAVED_X + THUMB_W + 2, SAVED_END)));
+        this.heldScroll = Clamp.clamp(this.heldScroll, 0, Math.max(0, this.held().size() - this.shelfRoom(HELD_X, HELD_END)));
     }
 
     /** The choice in the layer list moved {@code by} rows down (or up, negative). */
     private void step(int by) {
         List<Integer> rows = this.rows();
-        int at = Mth.clamp(rows.indexOf(this.selected) + by, 0, rows.size() - 1);
+        int at = Clamp.clamp(rows.indexOf(this.selected) + by, 0, rows.size() - 1);
         if (rows.get(at) != this.selected) {
             this.selected = rows.get(at);
             this.play(SoundEvents.UI_BUTTON_CLICK.value(), 1.2F);

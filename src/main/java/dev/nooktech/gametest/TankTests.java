@@ -125,7 +125,7 @@ final class TankTests {
         Tanks.set(tanks.get(1).fluidHandler(), OilFluids.SOURCE.get(), 2_000);
         FluidResource oil = FluidResource.of(OilFluids.SOURCE.get());
         check(helper, insert(pipeAt(helper, new BlockPos(3, 3, 3)), oil, 40_000) == 30_000, "the oil's two tanks take 30,000 more");
-        check(helper, tanks.get(0).amount() == 2_000 && tanks.get(0).resource().getFluid().isSame(Fluids.WATER)
+        check(helper, tanks.get(0).amount() == 2_000 && tanks.get(0).resource().getFluid() == Fluids.WATER
                 && tanks.get(1).amount() == 16_000 && tanks.get(2).amount() == 16_000, "the water is left be: " + amounts(tanks));
         helper.succeed();
     }

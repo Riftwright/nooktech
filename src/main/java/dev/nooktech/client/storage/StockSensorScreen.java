@@ -180,8 +180,8 @@ public class StockSensorScreen extends TecScreen<StockSensorMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         ItemStack item = this.menu.filter();
         Component name = item.isEmpty() ? Component.translatable("gui.nooktech.stock_sensor.no_item") : item.getHoverName();
         MachineStyle.fitText(g, this.font, name, TEXT_X, StockSensorMenu.FILTER_Y, SIGNAL_X - 6 - TEXT_X, item.isEmpty() ? MachineStyle.DIM
@@ -199,7 +199,7 @@ public class StockSensorScreen extends TecScreen<StockSensorMenu> {
 
     @Override
     protected void tooltip(List<Component> lines, int mouseX, int mouseY) {
-        if (this.hoveredSlot != null && this.hoveredSlot.index == 0 && !this.hoveredSlot.hasItem()) {
+        if (this.getRawHoveredSlot() != null && this.getRawHoveredSlot().index == 0 && !this.getRawHoveredSlot().hasItem()) {
             lines.add(Component.translatable("gui.nooktech.stock_sensor.item"));
             lines.add(Component.translatable("gui.nooktech.stock_sensor.item.tooltip").withStyle(ChatFormatting.GRAY));
             return;

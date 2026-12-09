@@ -13,6 +13,7 @@ import dev.nooktech.registry.TecEntities;
 import dev.nookworks.carry.CarriedLook;
 import dev.nookworks.client.carry.CarriedBlockRendering;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -27,10 +28,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A Hand Truck: its frame and toe plate (tools/gen_models_cart.py's hand_truck_frame), its two wheels turned by the way
@@ -79,8 +80,9 @@ public final class HandTruckRenderer extends EntityRenderer<HandTruck, HandTruck
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(TecEntities.HAND_TRUCK.get(), HandTruckRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER,
+                renderers -> TecRenderers.entity(renderers, TecEntities.HAND_TRUCK.get(), HandTruckRenderer::new));
     }
 
     @Override

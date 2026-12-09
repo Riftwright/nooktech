@@ -24,8 +24,8 @@ import dev.nookworks.machine.MachineTuning;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -146,7 +146,7 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
         }
     };
     /** Its water, for empty glass bottles: filled from outside, never drawn out. */
-    private final FluidStacksResourceHandler water = Tanks.tank(TANK, fluid -> fluid.isSame(Fluids.WATER), true, false, this::setChanged);
+    private final FluidStacksResourceHandler water = Tanks.tank(TANK, fluid -> fluid == Fluids.WATER, true, false, this::setChanged);
     private int progress;
     /** The power setting's step, 0 for the stand's pace. */
     private int power;
@@ -924,7 +924,7 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
 
     /** A client is told only its bottles' colours, for their tint on its lid (its slots go to a screen through its menu). */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putIntArray("bottle_colours", this.colours.clone());
         return tag;

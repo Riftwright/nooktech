@@ -10,13 +10,13 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.Clamp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -137,7 +137,7 @@ public class SplitterTunnelBlockEntity extends SortingTunnelBlockEntity {
         for (int other : order) {
             room += out[other];
         }
-        int target = Mth.clamp(value, 0, out[way] + room);
+        int target = Clamp.clamp(value, 0, out[way] + room);
         int change = target - out[way];
         out[way] = target;
         // a rise taken from the others in order; a fall given to the first of them
@@ -211,7 +211,7 @@ public class SplitterTunnelBlockEntity extends SortingTunnelBlockEntity {
     }
 
     public void setBatch(int batch) {
-        int now = Mth.clamp(batch, 1, MOST_BATCH);
+        int now = Clamp.clamp(batch, 1, MOST_BATCH);
         if (this.tier().configurable && this.batch != now) {
             this.batch = now;
             this.leftInRun = Math.min(this.leftInRun, now);
@@ -519,10 +519,10 @@ public class SplitterTunnelBlockEntity extends SortingTunnelBlockEntity {
         super.loadAdditional(input);
         input.getIntArray("split_shares").filter(read -> read.length == 3 && read[0] >= 0 && read[1] >= 0 && read[2] >= 0
                 && read[0] + read[1] + read[2] == 100).ifPresent(read -> System.arraycopy(read, 0, this.shares, 0, 3));
-        this.lock = Mth.clamp(input.getIntOr("split_lock", NO_LOCK), NO_LOCK, RIGHT);
+        this.lock = Clamp.clamp(input.getIntOr("split_lock", NO_LOCK), NO_LOCK, RIGHT);
         this.inTurn = input.getBooleanOr("split_in_turn", false);
-        this.batch = Mth.clamp(input.getIntOr("split_batch", 1), 1, MOST_BATCH);
-        this.way = Mth.clamp(input.getIntOr("split_way", STRAIGHT), LEFT, RIGHT);
+        this.batch = Clamp.clamp(input.getIntOr("split_batch", 1), 1, MOST_BATCH);
+        this.way = Clamp.clamp(input.getIntOr("split_way", STRAIGHT), LEFT, RIGHT);
         this.leftInRun = Math.max(0, input.getIntOr("split_left_in_run", 0));
         input.getIntArray("split_credit").filter(read -> read.length == 3).ifPresent(read -> System.arraycopy(read, 0, this.credit, 0, 3));
         input.getIntArray("split_ways").ifPresent(read -> {
@@ -535,7 +535,7 @@ public class SplitterTunnelBlockEntity extends SortingTunnelBlockEntity {
 
     /** Its shares and settings, and the way each item in it goes, for the client, which carries each round its way. */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         int[] given = new int[this.ways.size() * 2];
         int i = 0;

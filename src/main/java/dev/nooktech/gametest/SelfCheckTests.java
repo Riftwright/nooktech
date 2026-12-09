@@ -58,7 +58,9 @@ final class SelfCheckTests {
         test("selfcheck_a_chunks_own_chest_keeps_its_mark_through_a_claims_question", 20, SelfCheckTests::naturalMark);
         test("selfcheck_centrifuge_hint_shows_only_what_its_slot_takes", 20, SelfCheckTests::centrifugeHint);
         test("selfcheck_compressor_has_no_gated_pressing_without_machine_upgrades", 20, SelfCheckTests::ungeared);
-        test("selfcheck_jei_hides_a_switched_off_parts_liquids", 20, SelfCheckTests::offLiquids);
+        if (TecGameTests.jei()) {
+            test("selfcheck_jei_hides_a_switched_off_parts_liquids", 20, SelfCheckTests::offLiquids);
+        }
         test("selfcheck_tab_opens_with_a_thing_of_no_part", 20, SelfCheckTests::rootOfNoPart);
         test("selfcheck_wrench_recovers_the_desulfurizer_tank_and_chassis", 20, SelfCheckTests::wrenchRecovers);
         test("selfcheck_coke_oven_page_promises_no_tar_it_burns_off", 20, SelfCheckTests::cokeOvenPage);

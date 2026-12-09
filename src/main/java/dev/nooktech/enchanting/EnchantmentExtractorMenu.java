@@ -69,7 +69,7 @@ public class EnchantmentExtractorMenu extends TecMachineMenu {
 
     /** The kind as a slot never shown or clicked: only sent. */
     private static Slot hidden(Container kind) {
-        return new Slot(kind, 0, -1000, -1000) {
+        return new Slot(kind, 0, -1000, -1000, Slot.Section.CONTAINER) {
             @Override
             public boolean isActive() {
                 return false;

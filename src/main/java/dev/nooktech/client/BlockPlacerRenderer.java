@@ -11,6 +11,7 @@ import dev.nooktech.automation.BlockPlacerBlockEntity;
 import dev.nooktech.automation.FrontMachineBlock;
 import dev.nooktech.registry.TecBlockEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -26,10 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Block Placer's ram, stroking out of its bezel and back for each block it sets (the server tells the players near it
@@ -58,8 +59,9 @@ public final class BlockPlacerRenderer implements BlockEntityRenderer<BlockPlace
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.BLOCK_PLACER.get(), BlockPlacerRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.BLOCK_PLACER.get(), BlockPlacerRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

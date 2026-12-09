@@ -2,11 +2,13 @@ package dev.nooktech.dye;
 
 import java.util.Locale;
 
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.ColorCollection;
 
 /**
  * The twelve dyes the Dye Works makes (the user, 2026-11-07), in the order its screen and its turn go: the rainbow's,
@@ -50,8 +52,19 @@ public enum Dye implements StringRepresentable {
 
     /** Its dye's colour, as vanilla tints with it (a sheep's wool, a leather tunic): opaque RGB. */
     public int rgb() {
-        return this.colour.getTextureDiffuseColor() | 0xFF000000;
+        return CommonColors.TEXTURE_TINT_COLORS.pick(this.colour) | 0xFF000000;
     }
+
+    /**
+     * Its dye's colour as a sign writes with it: RGB. Vanilla's {@code DyeColor#getTextColor} up to 26.3; since 26.4 the
+     * table is the client's sign renderer's alone, so it is kept here, the same sixteen in vanilla's order of dyes.
+     */
+    public int textRgb() {
+        return TEXT_COLOURS.pick(this.colour);
+    }
+
+    private static final ColorCollection<Integer> TEXT_COLOURS = new ColorCollection<>(0xFFFFFF, 0xFF681F, 0xFF00FF, 0x9AC0CD, 0xFFFF00,
+            0xBFFF00, 0xFF69B4, 0x808080, 0xD3D3D3, 0x00FFFF, 0xA020F0, 0x0000FF, 0x8B4513, 0x00FF00, 0xFF0000, 0x000000);
 
     /** Its bit in a set of dyes: {@code 1 << ordinal}. */
     public int bit() {

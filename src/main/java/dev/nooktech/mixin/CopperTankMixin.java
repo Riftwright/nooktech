@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.Fluid;
 abstract class CopperTankMixin {
     @ModifyReturnValue(method = "holds(Lnet/minecraft/world/level/material/Fluid;)Z", at = @At("RETURN"))
     private static boolean nooktech$holdsTar(boolean holds, Fluid fluid) {
-        return holds || fluid.isSame(TecFluids.COAL_TAR.get()) || fluid.isSame(TecFluids.CREOSOTE_OIL.get())
-                || fluid.isSame(TecFluids.BENZENE.get());
+        return holds || fluid == TecFluids.COAL_TAR.get() || fluid == TecFluids.CREOSOTE_OIL.get()
+                || fluid == TecFluids.BENZENE.get();
     }
 }

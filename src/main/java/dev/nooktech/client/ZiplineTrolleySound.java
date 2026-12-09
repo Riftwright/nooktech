@@ -2,10 +2,10 @@ package dev.nooktech.client;
 
 import dev.nooktech.registry.TecSounds;
 import dev.nooktech.zipline.ZiplineTrolley;
+import dev.nookworks.Clamp;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 
 /**
  * A zipline trolley's pulley whirring along its cable, as a minecart rolls on its rails (vanilla's MinecartSoundInstance):
@@ -47,7 +47,7 @@ final class ZiplineTrolleySound extends AbstractTickableSoundInstance {
         // blocks a tick, as the client sees it run
         float speed = (float) Math.sqrt(this.trolley.distanceToSqr(this.trolley.xo, this.trolley.yo, this.trolley.zo));
         if (speed >= 0.01F && this.trolley.level().tickRateManager().runsNormally()) {
-            float pace = Mth.clamp(speed / (float) ZiplineTrolley.TOP_SPEED, 0.0F, 1.0F);
+            float pace = Clamp.clamp(speed / (float) ZiplineTrolley.TOP_SPEED, 0.0F, 1.0F);
             this.volume = 0.15F + 0.55F * pace;
             this.pitch = 0.7F + 0.6F * pace;
         } else {

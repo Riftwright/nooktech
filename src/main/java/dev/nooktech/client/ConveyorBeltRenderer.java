@@ -12,6 +12,7 @@ import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -27,10 +28,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A Conveyor Belt's drum hubs, turning with its drums as it runs ({@link ConveyorBeltBlockEntity#drumDegrees}) - the
@@ -49,11 +50,13 @@ public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorB
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.CONVEYOR_BELT.get(), ConveyorBeltRenderer::new);
-        // a Sorting Tunnel is a belt: its drums' hubs where its run ends
-        event.registerBlockEntityRenderer(TecBlockEntities.SORTING_TUNNEL.get(), ConveyorBeltRenderer::new);
-        event.registerBlockEntityRenderer(TecBlockEntities.SPLITTER_TUNNEL.get(), ConveyorBeltRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, renderers -> {
+            TecRenderers.blockEntity(renderers, TecBlockEntities.CONVEYOR_BELT.get(), ConveyorBeltRenderer::new);
+            // a Sorting Tunnel is a belt: its drums' hubs where its run ends
+            TecRenderers.blockEntity(renderers, TecBlockEntities.SORTING_TUNNEL.get(), ConveyorBeltRenderer::new);
+            TecRenderers.blockEntity(renderers, TecBlockEntities.SPLITTER_TUNNEL.get(), ConveyorBeltRenderer::new);
+        });
     }
 
     public static final class State extends BlockEntityRenderState {

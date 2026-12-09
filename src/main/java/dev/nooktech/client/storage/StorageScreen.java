@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
@@ -20,6 +21,8 @@ import dev.nooktech.storage.StorageSettings;
 import dev.nooktech.storage.StorageTerminalBlockEntity;
 import dev.nooktech.storage.StorageTile;
 import dev.nooktech.storage.StorageView;
+import dev.nookworks.Clamp;
+import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.RedstoneButton;
 import dev.nookworks.machine.MachineStatus;
@@ -27,6 +30,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -229,8 +233,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
         }
         int maxList = this.maxListScroll();
-        this.listScroll = Mth.clamp(this.listScroll, 0, maxList);
-        this.tileScroll = Mth.clamp(this.tileScroll, 0, this.maxTileScroll());
+        this.listScroll = Clamp.clamp(this.listScroll, 0, maxList);
+        this.tileScroll = Clamp.clamp(this.tileScroll, 0, this.maxTileScroll());
     }
 
     // ---- what is where
@@ -345,8 +349,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     // ---- drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         int x = this.leftPos;
         int y = this.topPos;
         if (this.sideOpen()) {
@@ -815,7 +821,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         this.cuts.clear();
         // no title or inventory label: the screen is as tall as a large chest's, so it fits a 720-line window at the
         // game's own scale; its name is the status display's first line on hover
@@ -954,8 +960,20 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         return TecClientConfig.storageHints();
     }
 
+    /** The screen's own tooltips are set before the slots' (the first one set is the one shown), as Nookworks' screens'. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractSlots(GuiGraphicsExtractor g) {
+        this.extractTooltip(g, g.mouseX(), g.mouseY());
+        super.extractSlots(g);
+    }
+
+    /** A widget before the slots lying round it (Nookworks' DrawnSlot#widgetFirst), as up to 26.3. */
+    @Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        return DrawnSlot.widgetFirst(this.children(), x, y);
+    }
+
+    private void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         List<Component> lines = new ArrayList<>();
         boolean holding = !this.menu.getCarried().isEmpty();
         StorageList.Shown item = holding ? null : this.shownAt(mouseX, mouseY);
@@ -990,9 +1008,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
         if (!lines.isEmpty()) {
             this.tooltip(g, lines, mouseX, mouseY);
-            return;
         }
-        super.extractTooltip(g, mouseX, mouseY);
     }
 
     /**
@@ -1194,7 +1210,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     private void click() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
     @Override
@@ -1224,8 +1240,8 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (pressed != null) {
             this.sweptItems.add(pressed.entry().resource());
         }
-        if (this.hoveredSlot != null) {
-            this.sweptSlots.add(this.hoveredSlot.index);
+        if (this.getRawHoveredSlot() != null) {
+            this.sweptSlots.add(this.getRawHoveredSlot().index);
         }
         Tab over = this.tabAt(mx, my);
         if (over != Tab.NONE) {
@@ -1296,7 +1312,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             return true;
         }
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         boolean picks = !holding && slot != null && slot.hasItem() && button == InputConstants.MOUSE_BUTTON_LEFT && !event.hasShiftDown();
         boolean done = super.mouseClicked(event, doubleClick);
         this.carryingFromSlot = picks;
@@ -1374,11 +1390,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (this.dragging == 1) {
             int max = this.maxTileScroll();
             double at = (my - this.topPos - TILES_Y) / (TILE_ROWS * TILE);
-            this.tileScroll = Mth.clamp((int) Math.round(at * (max + 1) - 0.5), 0, max);
+            this.tileScroll = Clamp.clamp((int) Math.round(at * (max + 1) - 0.5), 0, max);
         } else if (this.dragging == 2) {
             int max = this.maxListScroll();
             double at = (my - this.topPos - LIST_Y) / (ROWS * TILE);
-            this.listScroll = Mth.clamp((int) Math.round(at * (max + 1) - 0.5), 0, max);
+            this.listScroll = Clamp.clamp((int) Math.round(at * (max + 1) - 0.5), 0, max);
         }
     }
 
@@ -1429,7 +1445,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             return;
         }
         this.sweptCell = -1;
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (MOUSE_TWEAKS || slot == null || !slot.hasItem() || !this.sweptSlots.add(slot.index) || !slot.mayPlace(slot.getItem())
                 || this.minecraft.gameMode == null || this.minecraft.player == null) {
             return;
@@ -1461,11 +1477,11 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         int steps = (int) Math.signum(scrollY);
         if (steps != 0 && (this.overList(x, y) || this.in(x, y, LIST_BAR_X, LIST_Y, BAR_W, ROWS * TILE))) {
-            this.listScroll = Mth.clamp(this.listScroll - steps, 0, this.maxListScroll());
+            this.listScroll = Clamp.clamp(this.listScroll - steps, 0, this.maxListScroll());
             return true;
         }
         if (steps != 0 && this.in(x, y, TILES_X, TILES_Y, TILE_COLS * TILE + BAR_W + 1, TILE_ROWS * TILE)) {
-            this.tileScroll = Mth.clamp(this.tileScroll - steps, 0, this.maxTileScroll());
+            this.tileScroll = Clamp.clamp(this.tileScroll - steps, 0, this.maxTileScroll());
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -1493,14 +1509,14 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     /** A click on the side panel or the tabs is on the screen: what is held is not thrown out there. */
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+    protected boolean hasClickedOutside(double mx, double my) {
         if (this.sideOpen() && this.in(mx, my, SIDE_X, 0, SIDE_W, SIDE_H)) {
             return false;
         }
         if (this.in(mx, my, this.tabX(), TAB_Y, TAB_W, TAB_H * 2 + 2)) {
             return false;
         }
-        return super.hasClickedOutside(mx, my, xo, yo);
+        return super.hasClickedOutside(mx, my);
     }
 
     @Override

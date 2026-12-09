@@ -193,7 +193,7 @@ public abstract class BankMachineMenu extends TecMachineMenu {
 
     private static List<Slot> withBank(List<Slot> extra, Bank bank, int collectX, int collectY) {
         List<Slot> all = new ArrayList<>(extra);
-        all.add(new Slot(bank.learnt(), 0, -1000, -1000) {
+        all.add(new Slot(bank.learnt(), 0, -1000, -1000, Slot.Section.CONTAINER) {
             @Override
             public boolean isActive() {
                 return false;
@@ -219,7 +219,7 @@ public abstract class BankMachineMenu extends TecMachineMenu {
         private final DataSlot state;
 
         CollectSlot(Container collecting, DataSlot state, int x, int y) {
-            super(collecting, 0, x, y);
+            super(collecting, 0, x, y, Slot.Section.CONTAINER);
             this.state = state;
         }
 

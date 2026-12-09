@@ -22,6 +22,7 @@ import dev.nooktech.shaft.ShaftLine;
 import dev.nookworks.client.render.MotorRenderer;
 import dev.nookworks.machine.DriveSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -36,10 +37,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The turning parts of a line of shafts, going round with the Motor (or Drive Wheel) at the line's end, as far round as
@@ -79,8 +80,9 @@ public final class ShaftRenderer implements BlockEntityRenderer<ShaftBlockEntity
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.SHAFT.get(), ShaftRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.SHAFT.get(), ShaftRenderer::new));
     }
 
     enum Kind { SHAFT, CLUTCH, GEARBOX, JOINT }

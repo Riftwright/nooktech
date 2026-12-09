@@ -235,7 +235,7 @@ public class StorageMenu extends AbstractContainerMenu {
     /** A cell of the crafting grid: shown while its tab is open. */
     private class Cell extends Slot {
         Cell(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

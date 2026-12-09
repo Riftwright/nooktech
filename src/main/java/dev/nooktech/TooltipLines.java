@@ -12,6 +12,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A tooltip's lines broken to the room right of the pointer, so the tooltip stays there as the game's short ones do (the
@@ -23,6 +24,10 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
  * broken where it runs out, as the game's own splitter breaks one - each piece in its own style, measured in it (a bold
  * letter is a pixel wider: r24 review, CX-08 / GM-10, a Russian name or an F3+H id still jumped). Shown by
  * client.TooltipRoom; measured with the caller's font, so it is tested without one.
+ * <p>
+ * Since 26.4 the game itself breaks an item's tooltip lines at {@link #VANILLA_WIDTH} first, and in Japanese and Chinese
+ * between any two characters, a closing bracket or a small kana at a line's start; {@link #breakForVanilla} breaks such a
+ * line of ours there between words before it does, as Nookworks' TooltipRoom does its own.
  */
 public final class TooltipLines {
     private TooltipLines() {}
@@ -31,6 +36,9 @@ public final class TooltipLines {
     public static final int OFFSET = 16;
     /** With less room than this right of the pointer, a tooltip is left where the game sets it: left of the pointer. */
     public static final int LEAST = 48;
+
+    /** What the game breaks an item's tooltip lines to since 26.4 ({@code Tooltip.splitTooltip}). */
+    public static final int VANILLA_WIDTH = 170;
 
     /** The room for a tooltip's text right of the pointer at {@code mouseX} on a screen {@code screenWidth} wide. */
     public static int room(int screenWidth, int mouseX) {
@@ -69,10 +77,35 @@ public final class TooltipLines {
         return broke;
     }
 
+    /**
+     * {@code lines} with each Japanese or Chinese one wider than {@link #VANILLA_WIDTH} broken to it between words, each
+     * character in its own style ({@link #lines}), so the game finds nothing of it left to break; null when there is none.
+     * Other languages the game breaks at spaces, and they are left to it.
+     */
+    public static @Nullable List<Component> breakForVanilla(List<Component> lines, Measure measure) {
+        List<Component> out = null;
+        for (int i = 0; i < lines.size(); i++) {
+            Component line = lines.get(i);
+            if (width(line, measure) <= VANILLA_WIDTH || !CjkLines.needed(line.getString(Integer.MAX_VALUE))) {
+                if (out != null) {
+                    out.add(line);
+                }
+                continue;
+            }
+            if (out == null) {
+                out = new ArrayList<>(lines.subList(0, i));
+            }
+            for (FormattedText piece : lines(line, VANILLA_WIDTH, measure)) {
+                out.add(piece instanceof Component component ? component : Component.literal(piece.getString(Integer.MAX_VALUE)));
+            }
+        }
+        return out;
+    }
+
     /** How wide {@code text} is, each run measured in its own style. */
     public static int width(FormattedText text, Measure measure) {
         int[] width = {0};
-        text.visit((style, part) -> {
+        text.visitUnbounded((style, part) -> {
             width[0] += measure.width(part, style);
             return Optional.empty();
         }, Style.EMPTY);
@@ -88,7 +121,7 @@ public final class TooltipLines {
     public static List<FormattedText> lines(FormattedText text, int width, Measure measure) {
         StringBuilder plain = new StringBuilder();
         List<Style> styles = new ArrayList<>();
-        text.visit((style, part) -> {
+        text.visitUnbounded((style, part) -> {
             plain.append(part);
             for (int k = 0; k < part.length(); k++) {
                 styles.add(style);

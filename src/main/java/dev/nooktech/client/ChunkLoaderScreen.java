@@ -214,8 +214,10 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         int cell = this.cellAt(mouseX, mouseY);
         if (cell >= 0 && this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE && (this.menu.inReach(cell) || this.menu.chosen(cell))) {
             g.outline(this.leftPos + MAP_X + cell % SIDE * CELL, this.topPos + MAP_Y + cell / SIDE * CELL, CELL, CELL, HOVER);
@@ -223,8 +225,8 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         String owner = this.menu.ownerName();
         Component[][] rows = {
             {Component.translatable("gui.nooktech.chunk_loader.kept"),
@@ -336,7 +338,7 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
         if (this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE && (chosen || this.menu.inReach(cell))) {
             this.painting = chosen ? 0 : 1;
             this.paint(cell);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         return true;
     }

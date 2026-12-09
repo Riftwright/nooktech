@@ -124,7 +124,7 @@ final class RenewableTests {
         tank.setData(TecAttachments.MAGMA_LEFT.get(), 7);
         tank.setData(TecAttachments.SULFUR_LEFT.get(), 3);
         BlockPos at = helper.absolutePos(pos);
-        java.util.List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, tank);
+        java.util.List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, tank, null, ItemStack.EMPTY);
         ItemStack item = drops.stream().filter(stack -> stack.is(ModBlocks.STIRRING_TANK.get().asItem())).findFirst().orElse(ItemStack.EMPTY);
         check(helper, item.getOrDefault(dev.nooktech.registry.TecComponents.MAGMA_LEFT.get(), 0) == 7
                 && item.getOrDefault(dev.nooktech.registry.TecComponents.SULFUR_LEFT.get(), 0) == 3, "broken, its item keeps both: " + drops);

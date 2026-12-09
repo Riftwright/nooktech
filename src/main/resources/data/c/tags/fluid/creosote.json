@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "nooktech:creosote_oil",
-    "nooktech:flowing_creosote_oil"
+    "nooktech:creosote_oil"
   ]
 }

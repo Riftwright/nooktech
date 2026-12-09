@@ -10,7 +10,7 @@ import dev.nooktech.registry.TecBlockEntities;
 import dev.nookworks.machine.MachineIO;
 import dev.nookworks.machine.Readout;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -213,7 +213,7 @@ public class ZiplineAnchorBlockEntity extends BlockEntity implements Readout {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveCustomOnly(registries);
     }
 

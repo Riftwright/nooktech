@@ -207,7 +207,7 @@ final class HandTruckTests {
         HandTruck loaded = TecEntities.HAND_TRUCK.get().create(level, EntitySpawnReason.LOAD);
         check(helper, loaded != null, "a truck to read it into");
         loaded.load(TagValueInput.create(problems, level.registryAccess(), tag));
-        check(helper, problems.isEmpty(), "read without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), "read without problems: " + problems.getTreeReport());
         check(helper, loaded.carried() != null && loaded.carried().equals(truck.carried()), "its load whole");
         check(helper, loaded.loadedFacing() == Direction.EAST && loaded.facing() == Direction.EAST && loaded.loaded(), "its facings");
         check(helper, loaded.carried().parts().get(0).data() != null && loaded.carried().parts().get(0).data().getListOrEmpty("Items").size() == 3,
@@ -257,7 +257,7 @@ final class HandTruckTests {
         }
         check(helper, truck.isRemoved(), "struck apart");
         // set down heard as by hand (the sound check of 2026-11-14: it came down silent)
-        check(helper, heard.contains(Blocks.BARREL.defaultBlockState().getSoundType().getPlaceSound()), "its barrel heard set down: " + heard);
+        check(helper, heard.contains(dev.nookworks.block.BlockSounds.event(Blocks.BARREL.defaultBlockState().getSounds(level).placeSound())), "its barrel heard set down: " + heard);
         check(helper, helper.getBlockState(spot).is(Blocks.BARREL) && full(helper.getBlockEntity(spot, BarrelBlockEntity.class)), "its barrel set down on its spot, full");
         check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(spot)).inflate(2),
                 e -> e.getItem().is(TecItems.HAND_TRUCK.get())).size() == 1, "its item given back");

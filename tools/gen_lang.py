@@ -3283,7 +3283,7 @@ SOUNDS = {
 # ---- what the texts are checked against after writing: Nookworks' and vanilla's own names in each language
 # the Nookworks the add-on is built against (build.gradle, gradle.properties nookworks_version_floor): its names are the ones
 # a player sees beside the add-on's
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.11.1.jar"  # the release needs 1.11.1, its published jar (build.gradle)
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.12.0.jar"  # the release needs 1.12.0, its published jar (build.gradle)
 NEOFORM = Path.home() / ".gradle/caches/neoformruntime"
 # vanilla's things the texts name, by their keys, with how English running text names them (a plural, lowercase): where
 # the English text names one, each other language's text names it by the game's own name for it there

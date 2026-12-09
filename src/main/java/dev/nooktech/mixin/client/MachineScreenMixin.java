@@ -17,6 +17,7 @@ import dev.nooktech.machine.SoulStirring;
 import dev.nooktech.upgrade.UpgradeMenu;
 import dev.nooktech.upgrade.UpgradeSlot;
 import dev.nooktech.upgrade.Upgrades;
+import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineScreen;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.StepSlider;
@@ -188,16 +189,18 @@ abstract class MachineScreenMixin extends AbstractContainerScreen<MachineMenu> {
         ((TabbedScreen) (Object) this).tabs().addSetting(slider, () -> UpgradeScreenParts.label(slider.shown()));
     }
 
-    @Inject(method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
-    private void nooktech$sliderTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    @Inject(method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+    private void nooktech$sliderTooltip(GuiGraphicsExtractor g, CallbackInfo ci) {
         if (this.nooktech$slider != null) {
             this.nooktech$slider.setTooltip(this.nooktech$sliderTooltip.at(this.nooktech$slider.shown()));
         }
     }
 
-    @Inject(method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V", at = @At("HEAD"),
+    /** Drawn in the slot's widget, as Nookworks draws its own slots since 26.4 (its DrawnSlot, the screen's drawSlot). */
+    @Inject(method = "drawSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ldev/nookworks/client/gui/DrawnSlot;)V", at = @At("HEAD"),
             cancellable = true)
-    private void nooktech$hintUpgrade(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
+    private void nooktech$hintUpgrade(GuiGraphicsExtractor g, DrawnSlot drawn, CallbackInfo ci) {
+        Slot slot = drawn.slot();
         if (slot instanceof UpgradeSlot upgrade && !slot.hasItem()) {
             MachineStyle.ghost(g, UpgradeScreenParts.hint(upgrade.kind), slot.x, slot.y);
             ci.cancel();
@@ -211,7 +214,7 @@ abstract class MachineScreenMixin extends AbstractContainerScreen<MachineMenu> {
     @Inject(method = "tooltipAt(II)Ljava/util/List;", at = @At("RETURN"))
     private void nooktech$whatItTakes(int mouseX, int mouseY, CallbackInfoReturnable<List<Component>> cir) {
         List<Component> lines = cir.getReturnValue();
-        if (lines.isEmpty() && this.hoveredSlot instanceof UpgradeSlot upgrade && !upgrade.hasItem()) {
+        if (lines.isEmpty() && this.getRawHoveredSlot() instanceof UpgradeSlot upgrade && !upgrade.hasItem()) {
             lines.add(UpgradeScreenParts.takes(upgrade.kind));
         }
     }

@@ -66,7 +66,7 @@ public final class SoulStirring {
 
     /** Whether tank {@code which} holds {@code fluid}: the add-on's creosote oil; any mod's liquid experience, as Nookworks' gauges. */
     public static boolean holds(int which, Fluid fluid) {
-        return which == CREOSOTE ? fluid.isSame(TecFluids.CREOSOTE_OIL.get()) : GaugePouring.holds(GuiTank.Kind.EXPERIENCE, fluid);
+        return which == CREOSOTE ? fluid == TecFluids.CREOSOTE_OIL.get() : GaugePouring.holds(GuiTank.Kind.EXPERIENCE, fluid);
     }
 
     /** A Stirring Tank with the add-on's two tanks (mixin.StirringTankMixin). */

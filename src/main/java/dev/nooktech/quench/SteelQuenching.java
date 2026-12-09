@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import com.mojang.serialization.MapCodec;
+
 import dev.nooktech.NookTech;
 import dev.nooktech.TecParts;
 import dev.nooktech.registry.TecBlocks;
@@ -19,7 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +40,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.RegisterCauldronInteractionEvent;
@@ -328,24 +329,33 @@ public final class SteelQuenching {
             event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> handler(level, pos), TecBlocks.BRINE_CAULDRON.get());
         }
 
-        @SubscribeEvent
-        static void setup(FMLCommonSetupEvent event) {
-            event.enqueueWork(() -> DispenserBlock.registerBehavior(TecItems.RED_HOT_STEEL_INGOT.get(), new Dispense()));
-        }
-
         private Registration() {}
     }
 
-    /** A dispenser facing a cauldron of brine dips the ingot in, and waits while it cannot; facing anything else, throws it. */
-    static final class Dispense extends DefaultDispenseItemBehavior {
+    /**
+     * A dispenser facing a cauldron of brine dips the ingot in, and waits while it cannot; facing anything else, throws it
+     * ({@code nooktech:dip_in_brine}, then vanilla's {@code drop_item}: the list data/nooktech/dispense_behavior/
+     * red_hot_steel_ingot.json, which the ingot names - TecDispensing).
+     */
+    public static final class Dispense implements DispenseBehavior {
+        public static final Dispense INSTANCE = new Dispense();
+        public static final MapCodec<Dispense> MAP_CODEC = MapCodec.unit(INSTANCE);
+
+        private Dispense() {}
+
         @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
+        public MapCodec<Dispense> codec() {
+            return MAP_CODEC;
+        }
+
+        @Override
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             if (source.level().getBlockState(front).is(TecBlocks.BRINE_CAULDRON.get())) {
                 dip(source.level(), front, stack);
-                return stack;
+                return DispenseResult.success(stack);
             }
-            return super.execute(source, stack);
+            return DispenseResult.failure(); // thrown out by the next behaviour
         }
     }
 

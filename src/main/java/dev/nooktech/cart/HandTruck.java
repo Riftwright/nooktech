@@ -9,6 +9,8 @@ import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.NookTech;
 import dev.nooktech.registry.TecEntities;
 import dev.nooktech.registry.TecItems;
+import dev.nookworks.Clamp;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.carry.CarriedBlock;
 import dev.nookworks.carry.CarriedLook;
 import dev.nookworks.carry.Carrying;
@@ -245,7 +247,7 @@ public class HandTruck extends VehicleEntity {
         if (jump != null && !jump.hasModifier(NO_JUMP.id())) {
             jump.addTransientModifier(NO_JUMP);
         }
-        this.playSound(SoundEvents.CHAIN_HIT, 0.6F, 1.1F);
+        this.playSound(BlockSounds.event(SoundEvents.CHAIN.hitSound()), 0.6F, 1.1F);
     }
 
     /** Let go of: it stands up where it is. */
@@ -257,7 +259,7 @@ public class HandTruck extends VehicleEntity {
             this.entityData.set(DATA_HOLDER, -1);
             this.setDeltaMovement(Vec3.ZERO);
             if (!this.level().isClientSide()) {
-                this.playSound(SoundEvents.CHAIN_PLACE, 0.6F, 0.9F);
+                this.playSound(BlockSounds.event(SoundEvents.CHAIN.placeSound()), 0.6F, 0.9F);
             }
         }
     }
@@ -425,7 +427,7 @@ public class HandTruck extends VehicleEntity {
         double ahead = (this.getX() - this.xo) * -Mth.sin(yaw) + (this.getZ() - this.zo) * Mth.cos(yaw);
         this.wheelSpin += (float) (ahead / WHEEL_RADIUS);
         float want = this.held() ? 1.0F : 0.0F;
-        this.tilt += Mth.clamp(want - this.tilt, -0.2F, 0.2F);
+        this.tilt += Clamp.clamp(want - this.tilt, -0.2F, 0.2F);
     }
 
     // ---------------------------------------------------------------- choosing and loading
@@ -581,8 +583,8 @@ public class HandTruck extends VehicleEntity {
         }
         this.setCarried(taken.get(), this.facing());
         this.loadedFrom = net.minecraft.core.GlobalPos.of(level.dimension(), pos.immutable());
-        level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
-        level.playSound(null, this.getX(), this.getY(), this.getZ(), taken.get().state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.7F, 0.9F);
+        level.playSound(null, pos, BlockSounds.event(SoundEvents.CHAIN.placeSound()), SoundSource.BLOCKS, 0.8F, 0.8F);
+        BlockSounds.play(level, null, this.getX(), this.getY(), this.getZ(), taken.get().state().getSounds(level).placeSound(), SoundSource.BLOCKS, 0.7F, 0.9F);
         return true;
     }
 
@@ -604,7 +606,7 @@ public class HandTruck extends VehicleEntity {
             TecTriggers.did(player, TecTriggers.MOVED_HOUSE);
         }
         this.setCarried(null, this.facing());
-        level.playSound(null, spot, load.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
+        BlockSounds.play(level, null, spot, load.state().getSounds(level).placeSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
         return true;
     }
 
@@ -638,7 +640,7 @@ public class HandTruck extends VehicleEntity {
                         if (Carrying.put(level, anchor(load, turn, spot), turn, load, actor, this).placed()) {
                             this.entityData.set(DATA_LOOK, CarriedLook.EMPTY);
                             // heard as a load set down by hand is (#unload; the sound check of 2026-11-14: it came down silent)
-                            level.playSound(null, spot, load.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
+                            BlockSounds.play(level, null, spot, load.state().getSounds(level).placeSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
                             return;
                         }
                     }

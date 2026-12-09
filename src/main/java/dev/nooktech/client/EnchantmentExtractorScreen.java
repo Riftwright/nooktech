@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.nooktech.enchanting.EnchantmentExtractorBlockEntity;
 import dev.nooktech.enchanting.EnchantmentExtractorMenu;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.enchantment.Enchantment;
 
@@ -117,10 +117,12 @@ public class EnchantmentExtractorScreen extends TecMachineScreen<EnchantmentExtr
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastX = mouseX;
         this.lastY = mouseY;
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
     }
 
     @Override
@@ -131,7 +133,7 @@ public class EnchantmentExtractorScreen extends TecMachineScreen<EnchantmentExtr
         g.fill(lx - 1, ly - 1, lx + LIST_W + 1, ly + ROWS * ROW_H + 3, 0xFF1A1C20);
         MachineStyle.well(g, lx, ly, LIST_W, ROWS * ROW_H + 2);
         List<EnchantmentExtractorBlockEntity.Entry> entries = this.entries();
-        this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, entries.size() - ROWS));
+        this.scroll = Clamp.clamp(this.scroll, 0, Math.max(0, entries.size() - ROWS));
         if (entries.isEmpty()) {
             this.emptyList(g, lx, ly);
             return;
@@ -207,7 +209,7 @@ public class EnchantmentExtractorScreen extends TecMachineScreen<EnchantmentExtr
         }
         if (entries.get(row).extractable() && row < EnchantmentExtractorMenu.MOST_ROWS) {
             this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, EnchantmentExtractorMenu.ROW_BUTTON + row);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         return true;
     }
@@ -215,7 +217,7 @@ public class EnchantmentExtractorScreen extends TecMachineScreen<EnchantmentExtr
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (this.isHovering(LIST_X, LIST_Y, LIST_W, ROWS * ROW_H + 2, x, y)) {
-            this.scroll = Mth.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.entries().size() - ROWS));
+            this.scroll = Clamp.clamp(this.scroll - (int) Math.signum(scrollY), 0, Math.max(0, this.entries().size() - ROWS));
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);

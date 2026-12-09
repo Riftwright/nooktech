@@ -127,7 +127,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 final class SaveCompat {
     /** The fixtures kept, oldest first: each one release's. 1.0's is the first, kept as 1.0 is released (2026-12-06). */
-    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1");
+    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0");
     /** Where a fixture is set down: far from the tests' own plots and from Nookworks' fixtures (48000, 140, 48000). */
     private static final BlockPos AT = new BlockPos(52000, 150, -52000);
     private static final int PER_ROW = 16;
@@ -176,8 +176,7 @@ final class SaveCompat {
         afterTest(helper, () -> force(level, plot, false));
         whenReady(helper, plot, System.nanoTime() + WAIT_NANOS, () -> make(helper, (made, json) -> {
             // this build's fixture read back through the structure's save, as a file is
-            StructureTemplate template = new StructureTemplate();
-            template.load(level.holderLookup(Registries.BLOCK), made.save(new CompoundTag()));
+            StructureTemplate template = StructureTemplate.load(level.holderLookup(Registries.BLOCK), made.save(new CompoundTag()));
             List<Fixture> fixtures = new ArrayList<>();
             fixtures.add(new Fixture("this build", template, json));
             for (String name : FIXTURES) {
@@ -647,8 +646,7 @@ final class SaveCompat {
             List<JsonObject> entities = new ArrayList<>(entities(level, size));
             entities.sort(Comparator.comparing(JsonObject::toString));
             check(helper, entities.size() == 2, "the scene holds a gondola and a hand truck: " + entities);
-            StructureTemplate template = new StructureTemplate();
-            template.fillFromWorld(level, AT, size, true, List.of());
+            StructureTemplate template = StructureTemplate.createFromWorld(level, AT, size, "?", true, List.of());
             JsonObject json = new JsonObject();
             json.addProperty("blocks", blocks.size());
             JsonObject placesJson = new JsonObject();

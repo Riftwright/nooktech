@@ -135,7 +135,7 @@ public class PoweredSmithingMenu extends BankMachineMenu {
 
     /** What it would make, as a slot never shown or clicked: only sent. */
     private static Slot ghost(Container made) {
-        return new Slot(made, 0, -1000, -1000) {
+        return new Slot(made, 0, -1000, -1000, Slot.Section.CONTAINER) {
             @Override
             public boolean isActive() {
                 return false;

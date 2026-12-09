@@ -16,7 +16,7 @@ wire), drawn thinner as the wire runs low and turned a quarter about its axis as
 import json
 import zipfile
 
-NOOKWORKS_JAR = "libs/nookworks-1.11.1.jar"  # the published jar the add-on is built against (build.gradle)
+NOOKWORKS_JAR = "libs/nookworks-1.12.0.jar"  # the published jar the add-on is built against (build.gradle)
 MOVING = ("rod", "ram", "bale")
 
 

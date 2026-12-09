@@ -1,5 +1,6 @@
 package dev.nooktech.cart;
 
+import dev.nookworks.block.BlockSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -37,7 +38,7 @@ public class HandTruckItem extends Item {
         if (level instanceof ServerLevel server) {
             server.addFreshEntity(truck);
             server.gameEvent(player, GameEvent.ENTITY_PLACE, truck.position());
-            server.playSound(null, truck.getX(), truck.getY(), truck.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            server.playSound(null, truck.getX(), truck.getY(), truck.getZ(), BlockSounds.event(SoundEvents.CHAIN.placeSound()), SoundSource.BLOCKS, 0.8F, 0.8F);
             ItemStack stack = context.getItemInHand();
             if (player == null || !player.hasInfiniteMaterials()) {
                 stack.shrink(1);

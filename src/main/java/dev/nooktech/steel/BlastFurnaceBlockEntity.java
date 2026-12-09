@@ -92,7 +92,7 @@ public class BlastFurnaceBlockEntity extends BrickFurnaceBlockEntity {
 
     /** Whether {@code stack} is iron the furnace smelts as ore, with flux: raw iron, a block of it or iron ore, not sinter. */
     public static boolean ore(ItemStack stack) {
-        return stack.is(Tags.Items.RAW_MATERIALS_IRON) || stack.is(Tags.Items.STORAGE_BLOCKS_RAW_IRON) || stack.is(Tags.Items.ORES_IRON);
+        return stack.is(Tags.Items.RAW_MATERIALS_IRON) || stack.is(Tags.BlockItems.STORAGE_BLOCKS_RAW_IRON.item()) || stack.is(Tags.BlockItems.ORES_IRON.item());
     }
 
     /** Whether {@code stack} takes flux: ore, and iron pellets (only sinter has its flux baked in). */
@@ -112,7 +112,7 @@ public class BlastFurnaceBlockEntity extends BrickFurnaceBlockEntity {
 
     /** How many charges {@code stack} is: a raw iron, an ore, a sinter or a pellet one, a block of raw iron nine; anything else none. */
     public static int chargesIn(ItemStack stack) {
-        return stack.is(Tags.Items.STORAGE_BLOCKS_RAW_IRON) ? 9 : iron(stack) ? 1 : 0;
+        return stack.is(Tags.BlockItems.STORAGE_BLOCKS_RAW_IRON.item()) ? 9 : iron(stack) ? 1 : 0;
     }
 
     /** The ticks the charge in it takes: a sinter's or a pellet's, an ore's, a block of raw iron's nine ores' time. */

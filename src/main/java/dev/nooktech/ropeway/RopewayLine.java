@@ -9,6 +9,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
+import dev.nookworks.Clamp;
 import dev.nookworks.machine.MachineIO;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -129,7 +130,7 @@ public final class RopewayLine {
 
     /** How far a line turns at {@code here} between cables from {@code before} and to {@code after}, in degrees. */
     public static double turn(Vec3 before, Vec3 here, Vec3 after) {
-        return Math.toDegrees(Math.acos(Mth.clamp(across(before, here).dot(across(here, after)), -1.0, 1.0)));
+        return Math.toDegrees(Math.acos(Clamp.clamp(across(before, here).dot(across(here, after)), -1.0, 1.0)));
     }
 
     /** The centre of each of {@code line}'s nodes: its ends stations, the rest towers. */

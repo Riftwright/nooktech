@@ -68,6 +68,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -440,8 +441,8 @@ final class PlayFixTests {
         check(helper, state.isCollisionShapeFullBlock(helper.getLevel(), helper.absolutePos(pos)) && state.is(BlockTags.BLOCKS_MOTION),
                 "solid to stand on, as Nookworks' chassis");
         check(helper, state.is(BlockTags.MINEABLE_WITH_PICKAXE) && state.requiresCorrectToolForDrops(), "mined with a pickaxe");
-        check(helper, state.getSoundType() == net.minecraft.world.level.block.SoundType.METAL, "it sounds of metal");
-        List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null);
+        check(helper, state.getSounds().equals(java.util.Optional.of(BlockSoundSets.METAL)), "it sounds of metal");
+        List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(pos), null, null, ItemStack.EMPTY);
         check(helper, drops.size() == 1 && drops.getFirst().is(item), "it gives itself back: " + drops);
         JsonObject blockstate = DataTests.read("/assets/" + NookTech.MODID + "/blockstates/reinforced_machine_chassis.json");
         JsonObject itemDef = DataTests.read("/assets/" + NookTech.MODID + "/items/reinforced_machine_chassis.json");
@@ -810,7 +811,7 @@ final class PlayFixTests {
                 .thenWaitUntil(() -> {
                     for (int i = 0; i < 3; i++) {
                         FluidState poured = helper.getBlockState(new BlockPos(2, 2, 1 + 2 * i)).getFluidState();
-                        check(helper, poured.isSource() && poured.getType().isSame(liquids.get(i)), buckets.get(i) + " poured out as its source: " + poured);
+                        check(helper, poured.isSource() && poured.getType() == liquids.get(i), buckets.get(i) + " poured out as its source: " + poured);
                         check(helper, dispensers.get(i).getItem(0).is(Items.BUCKET), "the empty bucket kept: " + dispensers.get(i).getItem(0));
                     }
                 })

@@ -8,7 +8,7 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nookworks.machine.Readout;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -106,7 +106,7 @@ public class RopewayTowerBlockEntity extends BlockEntity implements RopewayNode,
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveCustomOnly(registries);
     }
 

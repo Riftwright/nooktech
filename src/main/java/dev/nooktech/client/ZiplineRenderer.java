@@ -14,6 +14,7 @@ import dev.nooktech.NookTech;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nooktech.registry.TecComponents;
 import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -36,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The steel cables strung from a Zipline Anchor: each anchor draws its own half of each of its cables, from the eye on
@@ -76,8 +77,9 @@ public final class ZiplineRenderer implements BlockEntityRenderer<ZiplineAnchorB
     ZiplineRenderer(BlockEntityRendererProvider.Context context) {}
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.ZIPLINE_ANCHOR.get(), ZiplineRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.ZIPLINE_ANCHOR.get(), ZiplineRenderer::new));
     }
 
     @Override

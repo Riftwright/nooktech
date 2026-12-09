@@ -7,6 +7,7 @@ import org.joml.Vector4fc;
 
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.Clamp;
 import dev.nookworks.machine.MachineBlockEntity;
 import dev.nookworks.machine.MachineIO;
 import dev.nookworks.machine.MachineTuning;
@@ -39,7 +40,9 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
  * as its Generator's), less as the sun is lower, in proportion to the sine of its height - about {@code PEAK / pi}, one
  * Generator's worth, over a whole day. A tenth of that in rain; nothing in a thunderstorm, at night, without open sky
  * above it, with anything in its trough's way (TroughSweep), or in a world with no sun. What it makes it keeps
- * ({@link #CAPACITY}) and pushes into what it touches and what cables there reach, as Nookworks' Generator pushes.
+ * ({@link #CAPACITY}) and pushes into what it touches and what cables there reach, as Nookworks' Generator pushes - and
+ * what that does not take, through the rest of its row ({@link #alongTheRow}): a north-south row is one long trough, and
+ * one cable at any trough of it carries the whole row's power.
  */
 public class SolarTroughBlockEntity extends BlockEntity implements Readout {
     /** What it makes at noon under a clear sky, at Nookworks' generatorOutput of 1: three Generators' worth. */
@@ -70,6 +73,12 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
 
     /** Ticks between looks at whether anything is in its trough's way (inTheWaySeen). */
     private static final int SEEN_EVERY = 10;
+    /** How many troughs along its row, each way, a trough's power is passed through (alongTheRow). */
+    public static final int ROW_REACH = 64;
+    /** After its row took none of its power - nowhere to put it, or all of it full - the ticks before it tries again. */
+    private static final int ROW_REST = 20;
+    /** The game time before which it does not give through its row again (ROW_REST). Not saved. */
+    private long rowRestUntil = Long.MIN_VALUE;
 
     private final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 0, MAX_PUSH) {
         @Override
@@ -188,12 +197,12 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
         r = Mth.lerp(SILVER, r, bright);
         g = Mth.lerp(SILVER, g, bright);
         b = Mth.lerp(SILVER, b, bright);
-        float glowing = Mth.clamp(glow.w(), 0, 1) * GLOW;
+        float glowing = Clamp.clamp(glow.w(), 0, 1) * GLOW;
         r = Mth.lerp(glowing, r, glow.x());
         g = Mth.lerp(glowing, g, glow.y());
         b = Mth.lerp(glowing, b, glow.z());
-        return ARGB.colorFromFloat(1, Mth.clamp(Math.max(r, DARKEST_R), 0, 1), Mth.clamp(Math.max(g, DARKEST_G), 0, 1),
-                Mth.clamp(Math.max(b, DARKEST_B), 0, 1));
+        return ARGB.colorFromFloat(1, Clamp.clamp(Math.max(r, DARKEST_R), 0, 1), Clamp.clamp(Math.max(g, DARKEST_G), 0, 1),
+                Clamp.clamp(Math.max(b, DARKEST_B), 0, 1));
     }
 
     /**
@@ -305,8 +314,46 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
             trough.energy.set((int) Math.min(CAPACITY, trough.energy.getAmountAsLong() + trough.making));
         }
         if (trough.energy.getAmountAsLong() > 0) {
-            MachineIO.pushEnergy(server, pos, trough.energy, MAX_PUSH);
+            int sent = MachineIO.pushEnergy(server, pos, trough.energy, MAX_PUSH);
+            if (sent < MAX_PUSH && trough.energy.getAmountAsLong() > 0 && level.getGameTime() >= trough.rowRestUntil
+                    && alongTheRow(server, pos, trough.energy, MAX_PUSH - sent) == 0) {
+                trough.rowRestUntil = level.getGameTime() + ROW_REST;
+            }
         }
+    }
+
+    /**
+     * Gives up to {@code budget} FE of {@code energy} out through the rest of its row - the troughs end to end with it to
+     * the north and the south, at its height - nearest first, each sending it on into what that one touches and the
+     * cables there. So a row needs a cable or a machine at one trough of it, not one under each (the user, 2026-12-08,
+     * of a cable under every trough: a boxy pedestal set on a thin cable looks afloat - 「列の中で電気を受け渡す…技術的に
+     * 可能であれば、ぜひそうしてください」). Up to {@link #ROW_REACH} troughs each way, only in loaded chunks; the row ends at
+     * anything else. Returns FE sent.
+     */
+    public static int alongTheRow(ServerLevel level, BlockPos pos, SimpleEnergyHandler energy, int budget) {
+        int sent = 0;
+        boolean north = true, south = true;
+        for (int step = 1; step <= ROW_REACH && (north || south); step++) {
+            for (int way = 0; way < 2; way++) {
+                if (way == 0 ? !north : !south) {
+                    continue;
+                }
+                BlockPos next = way == 0 ? pos.north(step) : pos.south(step);
+                if (!(level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof SolarTroughBlock)) {
+                    if (way == 0) {
+                        north = false;
+                    } else {
+                        south = false;
+                    }
+                    continue;
+                }
+                sent += MachineIO.pushEnergy(level, next, energy, budget - sent);
+                if (sent >= budget || energy.getAmountAsLong() <= 0) {
+                    return sent;
+                }
+            }
+        }
+        return sent;
     }
 
     @Override

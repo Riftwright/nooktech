@@ -1,0 +1,11 @@
+[
+  {
+    "type": "nooktech:fill_liquid_cauldron"
+  },
+  {
+    "type": "minecraft:empty_bucket"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

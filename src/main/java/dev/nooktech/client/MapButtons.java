@@ -53,8 +53,8 @@ final class MapButtons {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-            MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active && this.isHoveredOrFocused(),
+        protected void extractContents(GuiGraphicsExtractor g) {
+            MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active && (this.isHovered() || this.isFocused()),
                     this.active);
             int left = this.getX() + (this.getWidth() - 11) / 2;
             int top = this.getY() + (this.getHeight() - 11) / 2;

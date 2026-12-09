@@ -9,6 +9,7 @@ import dev.nooktech.NookTech;
 import dev.nooktech.packing.PackedBarrelBlock;
 import dev.nookworks.carry.CarriedBlock;
 import dev.nookworks.registry.ModDataComponents;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A packed Storage Barrel's item wears the tag of the barrel inside, as the packed block set down does
@@ -48,8 +49,8 @@ public final class PackedTierLook {
     }
 
     @SubscribeEvent
-    static void properties(RegisterSelectItemModelPropertyEvent event) {
-        event.register(NookTech.id("packed_tier"), PackedTier.TYPE);
+    static void properties(RegisterEvent event) {
+        event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, NookTech.id("packed_tier"), () -> PackedTier.TYPE);
     }
 
     private PackedTierLook() {}

@@ -83,8 +83,8 @@ public class AutoBrewerScreen extends TecMachineScreen<AutoBrewerMenu> {
 
     /** Each place's number beside it, 1 at the bottom: the one the chain is at in brass, a closed one's faint. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         int at = this.menu.extra() - 1;
         for (int place = 0; place < AutoBrewerBlockEntity.INGREDIENTS; place++) {
             Slot slot = this.place(place);
@@ -96,12 +96,12 @@ public class AutoBrewerScreen extends TecMachineScreen<AutoBrewerMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int place = placeOf(this.hoveredSlot);
+        int place = placeOf(this.getRawHoveredSlot());
         if (place >= 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.menu.getCarried().isEmpty()
                 && !this.place(place).hasItem()) {
             this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, AutoBrewerMenu.CLOSE_BUTTON + place);
             this.menu.predictClosed(place);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, this.menu.closed(place) ? 0.8F : 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, this.menu.closed(place) ? 0.8F : 1.0F, 0.25F));
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -128,7 +128,7 @@ public class AutoBrewerScreen extends TecMachineScreen<AutoBrewerMenu> {
     @Override
     protected void tooltip(List<Component> lines, int mouseX, int mouseY) {
         super.tooltip(lines, mouseX, mouseY);
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         int place = placeOf(slot);
         if (place < 0 || !lines.isEmpty() || slot.hasItem()) {
             return;

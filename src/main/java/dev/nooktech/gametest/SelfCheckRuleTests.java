@@ -98,10 +98,12 @@ final class SelfCheckRuleTests {
         check(helper, CokeOvenBlockEntity.keepsTar(), "with the coal tar part on and a Tar Still to be had, it keeps its tar");
         check(helper, TecLayout.COKE_OVEN.shownTanks().equals(TecLayout.COKE_OVEN.tanks()) && !TecLayout.COKE_OVEN.shownTanks().isEmpty(),
                 "its tar gauge shown");
-        var pages = ProcessCategory.cokeOven();
-        check(helper, pages.size() == 2 && pages.stream().allMatch(page -> page.liquidsOut().size() == 1
-                && page.liquidsOut().get(0).fluid() == TecFluids.COAL_TAR.get()), "its JEI pages give coal tar: " + pages);
-        check(helper, pages.get(1).liquidsOut().get(0).amount() == 9 * CokeOvenBlockEntity.TAR_PER_COAL, "a block of coal nine coals' tar");
+        if (TecGameTests.jei()) {
+            var pages = ProcessCategory.cokeOven();
+            check(helper, pages.size() == 2 && pages.stream().allMatch(page -> page.liquidsOut().size() == 1
+                    && page.liquidsOut().get(0).fluid() == TecFluids.COAL_TAR.get()), "its JEI pages give coal tar: " + pages);
+            check(helper, pages.get(1).liquidsOut().get(0).amount() == 9 * CokeOvenBlockEntity.TAR_PER_COAL, "a block of coal nine coals' tar");
+        }
         check(helper, !CokeOvenBlockEntity.keepsTar(part -> false, thing -> false), "no Tar Still to be had: it flares its tar");
         check(helper, CokeOvenBlockEntity.keepsTar(part -> true, thing -> true), "with all of Nookworks': it keeps it");
         helper.succeed();

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import dev.nooktech.NookTech;
+import dev.nooktech.client.TecRenderers;
 import dev.nooktech.monitor.MonitorControllerBlockEntity;
 import dev.nooktech.monitor.MonitorLayout;
 import dev.nooktech.monitor.MonitorPalette;
@@ -16,6 +17,7 @@ import dev.nooktech.monitor.MonitorSymbols;
 import dev.nooktech.registry.TecBlockEntities;
 import dev.nookworks.client.PhotoTextures;
 import dev.nookworks.photo.Photo;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -40,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * What a Monitor shows, drawn by its controller across its whole screen while it is on: a photo fitted whole with dark
@@ -99,8 +101,9 @@ public final class MonitorRenderer implements BlockEntityRenderer<MonitorControl
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.MONITOR_CONTROLLER.get(), MonitorRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.MONITOR_CONTROLLER.get(), MonitorRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

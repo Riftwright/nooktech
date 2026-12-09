@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.loom.BannerDesign;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Holder;
@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,7 +71,7 @@ public final class BannerArt {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
-        g.fill(0, 0, FLAG_W, FLAG_H, 0xFF000000 | base.getTextureDiffuseColor());
+        g.fill(0, 0, FLAG_W, FLAG_H, 0xFF000000 | CommonColors.TEXTURE_TINT_COLORS.pick(base));
         g.enableScissor(0, 0, FLAG_W, FLAG_H);
         for (int i = 0; i < layers.size(); i++) {
             Holder<BannerPattern> pattern = pattern(layers.get(i).pattern());
@@ -89,7 +90,7 @@ public final class BannerArt {
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
         g.enableScissor(0, 0, SHIELD_W, SHIELD_H);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, g.getSprite(Sheets.SHIELD_BASE), -1, -1, 64, 64);
+        g.blitSprite(GuiPipeline.TEXTURED, g.getSprite(Sheets.SHIELD_BASE), -1, -1, 64, 64);
         layer(g, Sheets.SHIELD_PATTERN_BASE, base, 0xFF);
         for (int i = 0; i < layers.size(); i++) {
             Holder<BannerPattern> pattern = pattern(layers.get(i).pattern());
@@ -104,6 +105,6 @@ public final class BannerArt {
 
     /** One pattern's texture, its face at the origin (a texture's face starts a pixel in, past the model's edge). */
     private static void layer(GuiGraphicsExtractor g, SpriteId sprite, DyeColor colour, int alpha) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, g.getSprite(sprite), -1, -1, 64, 64, (alpha & 0xFF) << 24 | colour.getTextureDiffuseColor() & 0xFFFFFF);
+        g.blitSprite(GuiPipeline.TEXTURED, g.getSprite(sprite), -1, -1, 64, 64, (alpha & 0xFF) << 24 | CommonColors.TEXTURE_TINT_COLORS.pick(colour) & 0xFFFFFF);
     }
 }

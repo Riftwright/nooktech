@@ -139,7 +139,7 @@ public class PoweredLoomScreen extends BankMachineScreen<PoweredLoomMenu> {
     @Override
     protected void workTooltip(List<Component> lines, int mouseX, int mouseY) {
         super.workTooltip(lines, mouseX, mouseY);
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot == null || slot.hasItem() || slot.index < PoweredLoomBlockEntity.FIRST_DYE || slot.index >= PoweredLoomBlockEntity.FIRST_DYE + PoweredLoomBlockEntity.DYES) {
             return;
         }

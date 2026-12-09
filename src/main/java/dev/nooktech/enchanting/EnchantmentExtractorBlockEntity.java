@@ -25,6 +25,7 @@ import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -530,7 +531,7 @@ public class EnchantmentExtractorBlockEntity extends TecMachineBlockEntity {
 
     /** A client is told only the item in it, for its clamp. */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         output.store("shown_item", ItemStack.OPTIONAL_CODEC, this.items.get(INPUT).copyWithCount(Math.min(1, this.items.get(INPUT).getCount())));
         return output.buildResult();

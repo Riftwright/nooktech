@@ -11,6 +11,7 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.power.PowerMeterBlock;
 import dev.nooktech.power.PowerMeterBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Power Meter's readout: its last second's flow lit in the dark glass window of each face that is not a terminal -
@@ -55,8 +56,9 @@ public final class PowerMeterRenderer implements BlockEntityRenderer<PowerMeterB
     private final Font font;
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.POWER_METER.get(), PowerMeterRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.POWER_METER.get(), PowerMeterRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

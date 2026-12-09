@@ -87,7 +87,9 @@ final class SelfCheckMachineTests {
         test("selfcheck_a_battery_feeds_itself_nothing_through_a_power_meter", 100, SelfCheckMachineTests::meterRelay);
         test("selfcheck_a_geared_carver_pays_the_power_it_shows", SelfCheckMachineTests::carverPays);
         test("selfcheck_a_blast_furnaces_outlets_count_as_laid_bricks", SelfCheckMachineTests::outletsLaid);
-        test("selfcheck_the_enchanting_machines_keep_another_experience_liquid", SelfCheckMachineTests::experienceKept);
+        if (ProbeLiquids.on()) {
+            test("selfcheck_the_enchanting_machines_keep_another_experience_liquid", SelfCheckMachineTests::experienceKept);
+        }
     }
 
     /**
@@ -393,12 +395,12 @@ final class SelfCheckMachineTests {
     }
 
     /**
-     * An Enchanter and an Enchantment Extractor each holding a liquid of #c:experience other than Nookworks' own (its
-     * flowing form, the one such liquid there is here): a job paid, what is left is still that liquid. A job turned it
-     * into Nookworks' (the self-check of 2026-11-28).
+     * An Enchanter and an Enchantment Extractor each holding a liquid of #c:experience other than Nookworks' own (up to
+     * 26.3 its flowing form; since 26.4, when a liquid is one fluid, ProbeLiquids' of "another mod"): a job paid, what is
+     * left is still that liquid. A job turned it into Nookworks' (the self-check of 2026-11-28).
      */
     static void experienceKept(GameTestHelper helper) {
-        Fluid other = ExperienceFluids.FLOWING.get();
+        Fluid other = ProbeLiquids.EXPERIENCE.get();
         check(helper, other != ExperienceFluids.SOURCE.get() && other.defaultFluidState().is(ExperienceFluids.EXPERIENCE),
                 "a liquid of #c:experience that is not Nookworks' own");
         ServerLevel level = helper.getLevel();

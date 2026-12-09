@@ -121,7 +121,7 @@ final class SoulStirTests {
                 && held(loaded).nooktech$soulStored(SoulStirring.EXPERIENCE) == 600, "and read again");
         // broken, its item keeps them with Nookworks' own liquids, and they are its own again set down
         BlockPos at = helper.absolutePos(pos);
-        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, loaded);
+        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at, loaded, null, ItemStack.EMPTY);
         ItemStack item = drops.stream().filter(stack -> stack.is(ModBlocks.STIRRING_TANK.get().asItem())).findFirst().orElse(ItemStack.EMPTY);
         helper.setBlock(pos, Blocks.AIR);
         helper.setBlock(pos, ModBlocks.STIRRING_TANK.get());

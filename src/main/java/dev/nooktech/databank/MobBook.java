@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.neoforged.neoforge.common.Tags;
 
 /**
@@ -120,7 +121,7 @@ public final class MobBook {
         if (!(stack.getItem() instanceof SpawnEggItem)) {
             return null;
         }
-        EntityType<?> type = SpawnEggItem.getType(stack);
+        EntityType<?> type = TypedEntityData.getType(stack);
         return type != null && kind(type) == Kind.SPAWNABLE ? type : null;
     }
 

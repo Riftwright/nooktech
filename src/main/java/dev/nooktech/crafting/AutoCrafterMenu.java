@@ -90,7 +90,7 @@ public class AutoCrafterMenu extends TecMachineMenu {
     /** A slot that shows what it holds and takes nothing in or out: a pattern's cell, or what the pattern makes. */
     private static class Ghost extends Slot {
         Ghost(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

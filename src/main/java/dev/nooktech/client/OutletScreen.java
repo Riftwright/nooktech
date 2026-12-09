@@ -97,8 +97,8 @@ public class OutletScreen extends TecScreen<OutletMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         g.text(this.font, Component.translatable("gui.nooktech.outlet.priority"), 14, ROW_Y + 4, MachineStyle.TEXT, false);
         int priority = this.menu.priority();
         String shown = priority > 0 ? "+" + priority : String.valueOf(priority);

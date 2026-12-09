@@ -20,7 +20,7 @@ import dev.nookworks.machine.MachineBlockEntity;
 import dev.nookworks.machine.Readout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -557,7 +557,7 @@ public class LoadingArmBlockEntity extends BlockEntity implements Readout {
 
     /** A client is told what it holds, where in its swing it is, and the kinds its machine takes off the belt now. */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         this.saveAdditional(output);
         output.store("wanted_kinds", ItemStack.CODEC.listOf(), List.copyOf(this.wanted));

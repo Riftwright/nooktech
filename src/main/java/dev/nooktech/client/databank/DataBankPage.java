@@ -27,13 +27,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -167,10 +167,10 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
             MachineStyle.slot(g, x + DataBankExtension.SLOT_X - 1, y + DataBankExtension.SLOT_Y - 1);
         }
         if (this.modeButton != null) {
-            this.modeButton.visible = present && !unpowered;
+            this.modeButton.setVisible(present && !unpowered);
         }
         if (this.slotCover != null) {
-            this.slotCover.visible = unpowered;
+            this.slotCover.setVisible(unpowered);
         }
         if (unpowered) {
             this.unpowered(g, context, book, mouseX, mouseY);
@@ -441,7 +441,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         }
         Optional<TextureAtlasSprite> sprite = this.sprite(egg);
         if (sprite.isPresent()) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite.get(), x, y, size, size, SILHOUETTE);
+            g.blitSprite(GuiPipeline.TEXTURED, sprite.get(), x, y, size, size, SILHOUETTE);
         } else {
             g.fill(x + size / 4, y + size / 4, x + size - size / 4, y + size - size / 4, SILHOUETTE);
         }
@@ -503,7 +503,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
      */
     public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
         for (var child : event.getScreen().children()) {
-            if (child instanceof Grid grid && grid.visible && grid.isMouseOver(event.getMouseX(), event.getMouseY())
+            if (child instanceof Grid grid && grid.isVisible() && grid.isMouseOver(event.getMouseX(), event.getMouseY())
                     && grid.mouseScrolled(event.getMouseX(), event.getMouseY(), event.getScrollDeltaX(), event.getScrollDeltaY())) {
                 event.setCanceled(true);
                 return;
@@ -580,7 +580,9 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
             DataBankNetwork.Book book = this.book();
             if (book == null) {
                 return;
@@ -787,7 +789,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
     private static final class SlotCover extends AbstractWidget {
         SlotCover(int x, int y) {
             super(x, y, 16, 16, Component.translatable("gui.nooktech.mob_data_bank.status.no_power.empty"));
-            this.visible = false;
+            this.setVisible(false);
         }
 
         @Override
@@ -798,7 +800,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         public void playDownSound(net.minecraft.client.sounds.SoundManager sounds) {}
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {}
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {}
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput output) {}
@@ -816,8 +818,10 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-            MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.isHoveredOrFocused(), true);
+        protected void extractContents(GuiGraphicsExtractor g) {
+            int mouseX = g.mouseX();
+            int mouseY = g.mouseY();
+            MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), (this.isHovered() || this.isFocused()), true);
             boolean toMap = DataBankPage.this.mode == Mode.BOOK;
             g.item(new ItemStack(toMap ? Items.REDSTONE : Items.BOOK), this.getX() + 1, this.getY() + 1);
             if (this.isHovered()) {

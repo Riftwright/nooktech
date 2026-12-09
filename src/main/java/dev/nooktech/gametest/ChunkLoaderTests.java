@@ -59,6 +59,8 @@ final class ChunkLoaderTests {
         // changes a server setting every loader goes by while it runs
         TecGameTests.testAlone("chunk_loader_sleeps_while_its_owner_is_away", 80, ChunkLoaderTests::ownerAway);
         TecGameTests.testAlone("the_operators_command_lists_what_keeps_chunks_and_frees_a_loader", 60, ChunkLoaderTests::command);
+        TecGameTests.test("the_operators_command_builds_into_26_4s_command_tree", ChunkLoaderTests::commandTree);
+        TecGameTests.test("the_operators_command_is_on_the_server", ChunkLoaderTests::commandOnServer);
     }
 
     /**
@@ -571,6 +573,50 @@ final class ChunkLoaderTests {
                 });
             });
         });
+    }
+
+    /**
+     * The operator's command built into 26.4's command tree as the server builds its own at start - which stops there on
+     * an argument type of Brigadier's own rather than 26.4's - and its lines read as a player would type them. Built here
+     * from ChunkCommands alone, so a fault in it is named here rather than as the server not starting.
+     */
+    static void commandTree(GameTestHelper helper) {
+        net.minecraft.commands.Commands commands = new net.minecraft.commands.Commands(dev.nooktech.chunk.ChunkCommands::register);
+        net.minecraft.commands.CommandSourceStack source = helper.getLevel().getServer().createCommandSourceStack();
+        for (String line : java.util.List.of("nooktech chunks", "nooktech chunks release 1 64 -3")) {
+            try {
+                commands.parseBox().parse(line, net.minecraft.commands.ParseContext.of(source)).unpack();
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                check(helper, false, "\"" + line + "\" reads: " + e.getMessage());
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The server this test runs on has {@code /nooktech chunks}: NeoForge fires the event mods register their commands
+     * from (its first 26.4 test build never did, leaving the operator without it), and the server's own tree takes the
+     * lines; a line it has no command for is refused.
+     */
+    static void commandOnServer(GameTestHelper helper) {
+        net.minecraft.commands.Commands server = helper.getLevel().getServer().getCommands();
+        net.minecraft.commands.CommandSourceStack source = helper.getLevel().getServer().createCommandSourceStack();
+        for (String line : java.util.List.of("nooktech chunks", "nooktech chunks release 1 64 -3")) {
+            try {
+                server.parseBox().parse(line, net.minecraft.commands.ParseContext.of(source)).unpack();
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                check(helper, false, "the server takes \"" + line + "\": " + e.getMessage());
+            }
+        }
+        boolean unknownRefused;
+        try {
+            server.parseBox().parse("nooktech no_such_part", net.minecraft.commands.ParseContext.of(source)).unpack();
+            unknownRefused = false;
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            unknownRefused = true;
+        }
+        check(helper, unknownRefused, "control: the server refuses a line it has no command for");
+        helper.succeed();
     }
 
     /**

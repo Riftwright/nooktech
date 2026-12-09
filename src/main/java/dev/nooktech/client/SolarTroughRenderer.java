@@ -11,6 +11,7 @@ import dev.nooktech.NookTech;
 import dev.nooktech.power.SolarTroughBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -26,10 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Solar Trough's trough (block/solar_trough_mirror), turned on its north-south axle to face the sun: through the day
@@ -58,8 +59,9 @@ public final class SolarTroughRenderer implements BlockEntityRenderer<SolarTroug
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.SOLAR_TROUGH.get(), SolarTroughRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.SOLAR_TROUGH.get(), SolarTroughRenderer::new));
     }
 
     SolarTroughRenderer(BlockEntityRendererProvider.Context context) {}

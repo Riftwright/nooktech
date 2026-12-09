@@ -83,7 +83,7 @@ public class AutoCrafterScreen extends TecMachineScreen<AutoCrafterMenu> {
     @Override
     protected void tooltip(List<Component> lines, int mouseX, int mouseY) {
         super.tooltip(lines, mouseX, mouseY);
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (!lines.isEmpty() || slot == null || slot.hasItem()) {
             return;
         }

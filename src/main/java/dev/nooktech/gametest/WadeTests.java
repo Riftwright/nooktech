@@ -15,8 +15,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Bodies move through the add-on's fluids (WadeFluidType): NeoForge 26.3 leaves anyone in a modded fluid frozen, not even
- * falling, unless the fluid moves them itself (Nookworks found it in its own four, 2026-11-04).
+ * Bodies move through the add-on's fluids (Nookworks' KeptFluid.move, each its own drag): NeoForge 26.3 left anyone in a
+ * modded fluid frozen, not even falling, unless the fluid moved them itself (Nookworks found it in its own four,
+ * 2026-11-04).
  */
 final class WadeTests {
     private WadeTests() {}

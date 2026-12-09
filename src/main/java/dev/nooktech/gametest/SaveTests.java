@@ -145,7 +145,7 @@ final class SaveTests {
         check(helper, loaded != null, name + "'s type should make one for its block");
         ProblemReporter.Collector problems = new ProblemReporter.Collector();
         loaded.loadWithComponents(TagValueInput.create(problems, level.registryAccess(), saved));
-        check(helper, problems.isEmpty(), name + " should load without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), name + " should load without problems: " + problems.getTreeReport());
         old.onChunkUnloaded();
         level.setBlockEntity(loaded);
         check(helper, level.getBlockEntity(at) == loaded, name + " loaded should stand in the old one's place");
@@ -159,7 +159,7 @@ final class SaveTests {
         ProblemReporter.Collector problems = new ProblemReporter.Collector();
         TagValueOutput output = TagValueOutput.createWithContext(problems, helper.getLevel().registryAccess());
         entity.saveWithFullMetadata(output);
-        check(helper, problems.isEmpty(), entity.getClass().getSimpleName() + " should save without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), entity.getClass().getSimpleName() + " should save without problems: " + problems.getTreeReport());
         return output.buildResult();
     }
 
@@ -169,7 +169,7 @@ final class SaveTests {
         BlockEntity copy = entity.getType().create(entity.getBlockPos(), entity.getBlockState());
         ProblemReporter.Collector problems = new ProblemReporter.Collector();
         copy.handleUpdateTag(TagValueInput.create(problems, helper.getLevel().registryAccess(), update));
-        check(helper, problems.isEmpty(), kind.getSimpleName() + "'s update tag should read without problems: " + problems.getTreeReport());
+        check(helper, !problems.hasAnyProblems(), kind.getSimpleName() + "'s update tag should read without problems: " + problems.getTreeReport());
         return kind.cast(copy);
     }
 
@@ -641,7 +641,7 @@ final class SaveTests {
             ZiplineTrolley copy = TecEntities.ZIPLINE_TROLLEY.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
             check(helper, copy != null, "a trolley can be made to load into");
             copy.load(TagValueInput.create(problems, helper.getLevel().registryAccess(), tag));
-            check(helper, problems.isEmpty(), "saved and read without problems: " + problems.getTreeReport());
+            check(helper, !problems.hasAnyProblems(), "saved and read without problems: " + problems.getTreeReport());
             check(helper, copy.from().equals(trolley.from()) && copy.to().equals(trolley.to()), "on the same cable, the same way");
             check(helper, copy.along() == trolley.along() && copy.speed() == trolley.speed(), "as far along it, as fast: "
                     + copy.along() + " / " + trolley.along() + ", " + copy.speed() + " / " + trolley.speed());

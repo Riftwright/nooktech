@@ -98,7 +98,7 @@ public class AutoBrewerMenu extends TecMachineMenu {
     private static List<Slot> kindSlots(Container kinds) {
         List<Slot> slots = new ArrayList<>();
         for (int i = 0; i < AutoBrewerBlockEntity.INGREDIENTS; i++) {
-            slots.add(new Slot(kinds, i, -1000, -1000) {
+            slots.add(new Slot(kinds, i, -1000, -1000, Slot.Section.CONTAINER) {
                 @Override
                 public boolean isActive() {
                     return false;

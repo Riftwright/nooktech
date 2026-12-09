@@ -7,13 +7,13 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.client.databank.BankMachineScreen;
 import dev.nooktech.deck.TapeDeckBlockEntity;
 import dev.nooktech.deck.TapeDeckMenu;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -123,7 +123,7 @@ public class TapeDeckScreen extends BankMachineScreen<TapeDeckMenu> {
         // its list
         List<Item> tracks = this.menu.tracks();
         int rows = (tracks.size() + LIST_COLUMNS - 1) / LIST_COLUMNS;
-        this.listScroll = Mth.clamp(this.listScroll, 0, Math.max(0, rows - LIST_ROWS));
+        this.listScroll = Clamp.clamp(this.listScroll, 0, Math.max(0, rows - LIST_ROWS));
         MachineStyle.well(g, x + LIST_X - 1, y + LIST_Y - 1, LIST_COLUMNS * CELL + 5, LIST_ROWS * CELL + 2);
         int hovered = this.listAt(this.lastX, this.lastY);
         Item now = this.menu.playing() ? this.menu.track() : null;
@@ -173,8 +173,8 @@ public class TapeDeckScreen extends BankMachineScreen<TapeDeckMenu> {
         if (!this.isHovering(LIST_X, LIST_Y, LIST_COLUMNS * CELL, LIST_ROWS * CELL, mouseX, mouseY)) {
             return -1;
         }
-        int column = Mth.clamp((int) (mouseX - this.leftPos - LIST_X) / CELL, 0, LIST_COLUMNS - 1);
-        int row = Mth.clamp((int) (mouseY - this.topPos - LIST_Y) / CELL, 0, LIST_ROWS - 1);
+        int column = Clamp.clamp((int) (mouseX - this.leftPos - LIST_X) / CELL, 0, LIST_COLUMNS - 1);
+        int row = Clamp.clamp((int) (mouseY - this.topPos - LIST_Y) / CELL, 0, LIST_ROWS - 1);
         int index = (this.listScroll + row) * LIST_COLUMNS + column;
         return index < this.menu.tracks().size() ? index : -1;
     }
@@ -207,7 +207,7 @@ public class TapeDeckScreen extends BankMachineScreen<TapeDeckMenu> {
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (this.workShown() && this.isHovering(LIST_X, LIST_Y, LIST_COLUMNS * CELL + 4, LIST_ROWS * CELL, x, y)) {
             int rows = (this.menu.tracks().size() + LIST_COLUMNS - 1) / LIST_COLUMNS;
-            this.listScroll = Mth.clamp(this.listScroll - (int) Math.signum(scrollY), 0, Math.max(0, rows - LIST_ROWS));
+            this.listScroll = Clamp.clamp(this.listScroll - (int) Math.signum(scrollY), 0, Math.max(0, rows - LIST_ROWS));
             return true;
         }
         if (this.onBankPage() && this.isHovering(GRID_X, GRID_Y, COLUMNS * CELL + 4, ROWS * CELL, x, y)) {

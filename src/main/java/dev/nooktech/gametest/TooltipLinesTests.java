@@ -30,6 +30,7 @@ final class TooltipLinesTests {
         test("tooltip_lines_fit_the_room_right_of_the_pointer", 20, TooltipLinesTests::fit);
         test("tooltip_lines_keep_their_words_and_styles", 20, TooltipLinesTests::words);
         test("tooltip_lines_break_a_long_word_and_measure_bold", 20, TooltipLinesTests::longAndBold);
+        test("tooltip_lines_japanese_broken_before_the_games_170_px", 20, TooltipLinesTests::beforeTheGame);
     }
 
     /** As the game's font: a kana or ideograph 9 px, anything else 6, a pixel more each in bold. */
@@ -51,7 +52,7 @@ final class TooltipLinesTests {
     }
 
     private static String text(Either<FormattedText, TooltipComponent> element) {
-        return element.left().map(FormattedText::getString).orElse("");
+        return element.left().map(t -> t.getString(Integer.MAX_VALUE)).orElse("");
     }
 
     /**
@@ -87,6 +88,38 @@ final class TooltipLinesTests {
     }
 
     /**
+     * Since 26.4 the game breaks an item's tooltip lines at 170 px, Japanese between any two characters: a line of ours
+     * wider is broken there between words first, none starting with a closing bracket, each piece in its colour; the
+     * lines around it kept as they were, and a line in English (the game breaks it at its spaces) left to the game.
+     */
+    static void beforeTheGame(GameTestHelper helper) {
+        Component name = Component.literal("赤熱した鋼のインゴット");
+        String hot = "まだ熱い：ブラインの大釜に浸けると焼き入れされる（あと30秒）";
+        Component line = Component.literal(hot).withStyle(ChatFormatting.GOLD);
+        Component english = Component.literal("Still hot: dip it in a brine cauldron to quench it (30 seconds left)");
+        check(helper, TooltipLines.width(line, MEASURE) > TooltipLines.VANILLA_WIDTH && TooltipLines.width(english, MEASURE) > TooltipLines.VANILLA_WIDTH,
+                "both wider than the game's 170 px");
+        List<Component> broken = TooltipLines.breakForVanilla(List.of(name, line, english), MEASURE);
+        check(helper, broken != null && broken.size() >= 4 && broken.getFirst() == name && broken.getLast() == english,
+                "only the Japanese line broken: " + broken);
+        StringBuilder joined = new StringBuilder();
+        for (Component piece : broken.subList(1, broken.size() - 1)) {
+            String text = piece.getString(Integer.MAX_VALUE);
+            check(helper, TooltipLines.width(piece, MEASURE) <= TooltipLines.VANILLA_WIDTH, "fits 170 px: " + text);
+            check(helper, !text.isEmpty() && "）、。".indexOf(text.charAt(0)) < 0, "no line starts with a closing mark: " + text);
+            piece.visitUnbounded((style, part) -> {
+                check(helper, part.isEmpty() || net.minecraft.network.chat.TextColor.fromLegacyFormat(ChatFormatting.GOLD).equals(style.getColor()),
+                        "kept its colour: " + part);
+                return Optional.empty();
+            }, Style.EMPTY);
+            joined.append(text);
+        }
+        check(helper, joined.toString().equals(hot), "read together, the line: " + joined);
+        check(helper, TooltipLines.breakForVanilla(List.of(name, english), MEASURE) == null, "nothing of ours to break: left to the game");
+        helper.succeed();
+    }
+
+    /**
      * A word longer than the room - a Russian name, an F3+H id - broken where the line runs out, the pieces read together
      * the word, each fitting (r24 review, CX-08 / GM-10); a bold line measured bold: one that fits plain but not bold is
      * broken, and keeps its bold.
@@ -106,8 +139,8 @@ final class TooltipLinesTests {
         List<FormattedText> idLines = TooltipLines.lines(Component.literal("Before " + id).withStyle(ChatFormatting.DARK_GRAY), 100, MEASURE);
         StringBuilder read = new StringBuilder();
         for (FormattedText line : idLines) {
-            check(helper, TooltipLines.width(line, MEASURE) <= 100, "fits 100 px: " + line.getString());
-            read.append(read.isEmpty() ? "" : "|").append(line.getString());
+            check(helper, TooltipLines.width(line, MEASURE) <= 100, "fits 100 px: " + line.getString(Integer.MAX_VALUE));
+            read.append(read.isEmpty() ? "" : "|").append(line.getString(Integer.MAX_VALUE));
         }
         check(helper, read.toString().startsWith("Before|nooktech:prec"), "the short word on its own line, the id broken after: " + read);
 
@@ -117,8 +150,8 @@ final class TooltipLinesTests {
         check(helper, TooltipLines.fit(bolded, 84, MEASURE) && bolded.size() == 2, "broken as bold: " + bolded.size());
         for (Either<FormattedText, TooltipComponent> element : bolded) {
             FormattedText line = element.left().orElseThrow();
-            check(helper, TooltipLines.width(line, MEASURE) <= 84, "fits 84 px bold: " + line.getString());
-            line.visit((style, piece) -> {
+            check(helper, TooltipLines.width(line, MEASURE) <= 84, "fits 84 px bold: " + line.getString(Integer.MAX_VALUE));
+            line.visitUnbounded((style, piece) -> {
                 check(helper, piece.isEmpty() || style.isBold(), "kept bold: " + piece);
                 return Optional.empty();
             }, Style.EMPTY);
@@ -135,19 +168,19 @@ final class TooltipLinesTests {
         List<FormattedText> lines = TooltipLines.lines(Component.literal(japanese), 80, MEASURE);
         StringBuilder joined = new StringBuilder();
         for (FormattedText line : lines) {
-            String piece = line.getString();
+            String piece = line.getString(Integer.MAX_VALUE);
             check(helper, plain(piece) <= 80, "fits 80 px: " + piece);
             check(helper, !piece.isEmpty() && "、。ーっゃゅょッャュョ".indexOf(piece.charAt(0)) < 0, "no line starts with a closing mark or small kana: " + piece);
             joined.append(piece);
         }
         check(helper, joined.toString().equals(japanese), "the Japanese read together is the line: " + joined);
-        check(helper, joined.indexOf("10時間") >= 0 && lines.stream().noneMatch(l -> l.getString().endsWith("10")), "10時間 kept together");
+        check(helper, joined.indexOf("10時間") >= 0 && lines.stream().noneMatch(l -> l.getString(Integer.MAX_VALUE).endsWith("10")), "10時間 kept together");
 
         String english = "Loses all its data, bosses too, after ten hours without power";
         List<FormattedText> english80 = TooltipLines.lines(Component.literal(english), 80, MEASURE);
         List<String> words = new ArrayList<>();
         for (FormattedText line : english80) {
-            String piece = line.getString();
+            String piece = line.getString(Integer.MAX_VALUE);
             check(helper, plain(piece) <= 80, "fits 80 px: " + piece);
             check(helper, !piece.startsWith(" ") && !piece.endsWith(" "), "broken at a space, dropped: [" + piece + "]");
             words.add(piece);
@@ -159,7 +192,7 @@ final class TooltipLinesTests {
         List<FormattedText> parts = TooltipLines.lines(mixed, 90, MEASURE);
         check(helper, parts.size() >= 2, "broken: " + parts.size());
         for (FormattedText line : parts) {
-            line.visit((style, piece) -> {
+            line.visitUnbounded((style, piece) -> {
                 for (char c : piece.toCharArray()) {
                     boolean head = "機械に入れると：".indexOf(c) >= 0;
                     ChatFormatting want = head ? ChatFormatting.GRAY : ChatFormatting.GOLD;

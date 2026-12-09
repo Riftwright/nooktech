@@ -18,13 +18,18 @@ import dev.nookworks.experience.Move;
 import dev.nookworks.fluid.Bottles;
 import dev.nookworks.fluid.CopperTankBlock;
 import dev.nookworks.fluid.CopperTankBlockEntity;
+import dev.nookworks.fluid.LiquidDispensing;
 import dev.nookworks.oil.OilFluids;
 import dev.nookworks.registry.ModBlocks;
 import dev.nookworks.registry.ModOil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -114,7 +119,7 @@ final class LiquidTests {
     /**
      * Each bottle of the add-on's is one of Nookworks' bottle table (dev.nookworks.fluid.Bottles, registered by
      * TecFluids.Setup), both ways; the Copper Tank's bottleOf and filledBottle read the same table (no hook of the add-on's
-     * left on it); and each bottle and bucket has a dispenser behaviour (Nookworks', given by the table and by
+     * left on it); and each bottle and bucket has Nookworks' dispenser behaviour (its list given by the table and by
      * LiquidDispensing.bucket).
      */
     static void bottleTable(GameTestHelper helper) {
@@ -125,11 +130,17 @@ final class LiquidTests {
             check(helper, Bottles.filled(fluid).is(bottle), "a glass bottle drawn of " + fluid + " is " + Bottles.filled(fluid));
             check(helper, CopperTankBlock.bottleOf(new ItemStack(bottle)) == fluid && CopperTankBlock.filledBottle(fluid).is(bottle),
                     "the Copper Tank reads the same table for " + bottle);
-            check(helper, DispenserBlock.DISPENSER_REGISTRY.get(bottle) != null, bottle + " has a dispenser behaviour");
-            check(helper, DispenserBlock.DISPENSER_REGISTRY.get(buckets().get(i)) != null, buckets().get(i) + " has a dispenser behaviour");
+            check(helper, dispensedBy(bottle, LiquidDispensing.LIQUID_BOTTLE), bottle + " has Nookworks' dispenser behaviour");
+            check(helper, dispensedBy(buckets().get(i), LiquidDispensing.LIQUID_BUCKET), buckets().get(i) + " has Nookworks' dispenser behaviour");
         }
         check(helper, TecFluids.BOTTLE == Bottles.AMOUNT, "a bottle of ours holds what Nookworks' do: " + TecFluids.BOTTLE);
         helper.succeed();
+    }
+
+    /** Whether {@code item}'s dispenser behaviour is the list {@code list} (since 26.4 data, set on items as a world loads). */
+    private static boolean dispensedBy(Item item, ResourceKey<List<DispenseBehavior>> list) {
+        Holder<List<DispenseBehavior>> behaviour = item.components().get(DataComponents.DISPENSE_BEHAVIOR);
+        return behaviour != null && behaviour.is(list);
     }
 
     /** Powers the dispenser under {@code above} (a redstone block over it), or takes the power away. */
@@ -198,7 +209,7 @@ final class LiquidTests {
             InteractionResult bottled = use(helper, player, pos, new ItemStack(Items.GLASS_BOTTLE));
             check(helper, player.getMainHandItem().is(Items.GLASS_BOTTLE) && helper.getBlockState(pos).is(own)
                     && helper.getBlockState(pos).getValue(LayeredCauldronBlock.LEVEL) == 3, "a glass bottle takes nothing out: " + bottled);
-            check(helper, Block.getDrops(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos), null).stream().anyMatch(s -> s.is(Items.CAULDRON)),
+            check(helper, Block.getDrops(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos), null, null, ItemStack.EMPTY).stream().anyMatch(s -> s.is(Items.CAULDRON)),
                     "broken, it gives back a cauldron");
             use(helper, player, pos, new ItemStack(Items.BUCKET));
             check(helper, player.getMainHandItem().is(bucket) && helper.getBlockState(pos).is(Blocks.CAULDRON),
@@ -369,7 +380,7 @@ final class LiquidTests {
         }
         check(helper, wrong.isEmpty(), "a liquid cauldron should take none of these: " + wrong);
         for (Fluid fluid : liquids()) {
-            check(helper, !LiquidCauldrons.takes(fluid) && !LiquidCauldrons.takes(((net.minecraft.world.level.material.FlowingFluid) fluid).getFlowing())
+            check(helper, !LiquidCauldrons.takes(fluid)
                     && dev.nooktech.cauldron.TecCauldrons.cauldronOf(fluid) != null, "it takes not " + fluid + ", which has its own cauldron");
         }
         for (Item bucket : buckets()) {

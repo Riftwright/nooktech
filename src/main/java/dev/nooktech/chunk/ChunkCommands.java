@@ -6,10 +6,13 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mojang.brigadier.CommandDispatcher;
+
 import dev.nooktech.NookTech;
 import dev.nooktech.quarry.Quarries;
 import dev.nooktech.quarry.QuarryBlockEntity;
 import dev.nooktech.ropeway.Ropeways;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -38,7 +41,15 @@ public final class ChunkCommands {
 
     @SubscribeEvent
     static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal(NookTech.MODID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        register(event.getDispatcher());
+    }
+
+    /**
+     * The commands, on {@code dispatcher}. Public for tests: 26.4 builds its command tree of 26.4's own argument types,
+     * and stops the server at start on any other, so a test builds it from here as the server would.
+     */
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal(NookTech.MODID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("chunks").executes(c -> list(c.getSource()))
                         .then(Commands.literal("release").then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(c -> release(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos")))))));

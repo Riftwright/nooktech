@@ -5,16 +5,21 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.nooktech.NookTech;
 import dev.nooktech.TecParts;
 import dev.nooktech.registry.TecBlocks;
+import dev.nooktech.registry.TecDispensing;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,9 +34,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -121,7 +126,7 @@ public final class BrineSalting {
         BlockState brine = TecBlocks.BRINE_CAULDRON.get().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, water);
         level.setBlockAndUpdate(pos, brine);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(brine));
-        level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
+        level.playSound(null, pos, BlockSounds.event(SoundEvents.SAND.placeSound()), SoundSource.BLOCKS, 0.6F, 1.4F);
         if (level instanceof ServerLevel server) {
             Dissolved saved = Dissolved.of(server);
             if (saved.salt.remove(pos.asLong()) != null) {
@@ -264,35 +269,34 @@ public final class BrineSalting {
     /**
      * A dispenser facing a cauldron of water puts a salt into it a shot while it is short of brine; facing anything else
      * (or a cauldron that wants no more), or with the steelworks switched off, it does what it did before with Salt -
-     * throws it.
+     * vanilla's default, which throws it ({@code nooktech:salt_into_brine}, then vanilla's default list's own: the list
+     * data/nooktech/dispense_behavior/salt.json, which Salt is given, {@link Registration#components}). A salt put in is
+     * spent from the stack, with a dispenser's own click and puff.
      */
-    static final class Dispense implements DispenseItemBehavior {
-        private final DispenseItemBehavior before;
-        /** A salt put in: spent from the stack, with a dispenser's own click and puff. */
-        private final DispenseItemBehavior salted = new DefaultDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource source, ItemStack stack) {
-                stack.shrink(1);
-                return stack;
-            }
-        };
+    public static final class Dispense implements DispenseBehavior {
+        public static final Dispense INSTANCE = new Dispense();
+        public static final MapCodec<Dispense> MAP_CODEC = MapCodec.unit(INSTANCE);
 
-        Dispense(DispenseItemBehavior before) {
-            this.before = before;
+        private Dispense() {}
+
+        @Override
+        public MapCodec<Dispense> codec() {
+            return MAP_CODEC;
         }
 
         @Override
-        public ItemStack dispense(BlockSource source, ItemStack stack) {
+        public DispenseResult execute(BlockSource source, ItemStack stack) {
             BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
             if (TecParts.enabled(TecParts.STEELWORKS) && source.level().getBlockState(front).is(Blocks.WATER_CAULDRON)) {
                 try (Transaction transaction = Transaction.openRoot()) {
                     if (handler(source.level(), front).insert(ItemResource.of(stack), 1, transaction) == 1) {
                         transaction.commit();
-                        return this.salted.dispense(source, stack);
+                        stack.shrink(1);
+                        return DispenseResult.success(stack);
                     }
                 }
             }
-            return this.before.dispense(source, stack);
+            return DispenseResult.failure(); // the rest of the list: what vanilla does with any item
         }
     }
 
@@ -326,11 +330,17 @@ public final class BrineSalting {
             }
         }
 
+        /**
+         * Nookworks' Salt given the add-on's dispenser list ({@link Dispense}), as the game sets items' components - unless
+         * it names a list other than vanilla's default by then (another mod's), which is left to it.
+         */
         @SubscribeEvent
-        static void setup(FMLCommonSetupEvent event) {
-            event.enqueueWork(() -> {
-                DispenseItemBehavior before = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(ModItems.SALT.get(), new DefaultDispenseItemBehavior());
-                DispenserBlock.registerBehavior(ModItems.SALT.get(), new Dispense(before));
+        static void components(ModifyDefaultComponentsEvent event) {
+            event.modify(ModItems.SALT.get(), (components, context, item) -> {
+                Holder<java.util.List<DispenseBehavior>> before = components.get(DataComponents.DISPENSE_BEHAVIOR);
+                if (before == null || before.is(DispenseBehaviorIds.DEFAULT)) {
+                    components.set(DataComponents.DISPENSE_BEHAVIOR, context.getOrThrow(TecDispensing.SALT));
+                }
             });
         }
 

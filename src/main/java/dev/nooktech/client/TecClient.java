@@ -6,18 +6,24 @@ import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecMachineMenu;
 import dev.nooktech.registry.TecMenus;
 import dev.nooktech.upgrade.UpgradeEvents;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The add-on's client side: its screens, its items' looks, the pack that names Nookworks' gears as ours, and forgetting a
@@ -38,40 +44,53 @@ public final class TecClient {
         }
     }
 
+    /**
+     * Each menu's screen, in vanilla's client registry of them (26.4, as Nookworks' NookworksClient registers its own),
+     * keyed by the menu's own id.
+     */
     @SubscribeEvent
-    static void screens(RegisterMenuScreensEvent event) {
-        event.register(TecMenus.INTAKE.get(), IntakeScreen::new);
-        event.register(TecMenus.MOTOR.get(), MotorScreen::new);
-        // Nookworks' Water Pump: the add-on's machine screen, on its own menu type (pump.WaterPumpMenu)
-        event.register(TecMenus.WATER_PUMP.get(), (dev.nooktech.pump.WaterPumpMenu menu, Inventory inventory, Component title) ->
-                new TecMachineScreen<>(menu, inventory, title));
-        event.register(TecMenus.SORTING_TUNNEL.get(), SortingTunnelScreen::new);
-        event.register(TecMenus.SPLITTER_TUNNEL.get(), SplitterTunnelScreen::new);
-        event.register(TecMenus.OUTLET.get(), OutletScreen::new);
-        // the Power Meter's screen shows its readings in its own way and the Dye Works' its colours' switches; every other
-        // machine's is the add-on's machine screen
-        event.register(TecMenus.MACHINE.get(), (TecMachineMenu menu, Inventory inventory, Component title) ->
-                menu.layout() == TecLayout.POWER_METER ? new PowerMeterScreen(menu, inventory, title)
-                        : menu.layout() == TecLayout.DYE_WORKS ? new DyeWorksScreen(menu, inventory, title) : new TecMachineScreen<>(menu, inventory, title));
-        event.register(TecMenus.AUTO_CRAFTER.get(), AutoCrafterScreen::new);
-        event.register(TecMenus.WOODCUTTER.get(), WoodcutterScreen::new);
-        event.register(TecMenus.POWERED_SMITHING_TABLE.get(), PoweredSmithingScreen::new);
-        event.register(TecMenus.POWERED_LOOM.get(), PoweredLoomScreen::new);
-        event.register(TecMenus.TAPE_DECK.get(), TapeDeckScreen::new);
-        event.register(TecMenus.AUTO_BREWER.get(), AutoBrewerScreen::new);
-        event.register(TecMenus.CHUNK_LOADER.get(), ChunkLoaderScreen::new);
-        event.register(TecMenus.QUARRY.get(), QuarryScreen::new);
-        event.register(TecMenus.LARGE_QUARRY.get(), LargeQuarryScreen::new);
-        event.register(TecMenus.ENCHANTMENT_EXTRACTOR.get(), EnchantmentExtractorScreen::new);
-        event.register(TecMenus.ENCHANTER.get(), EnchanterScreen::new);
-        event.register(TecMenus.STORAGE.get(), dev.nooktech.client.storage.StorageScreen::new);
-        event.register(TecMenus.STOCK_SENSOR.get(), dev.nooktech.client.storage.StockSensorScreen::new);
+    static void screens(RegisterEvent event) {
+        event.register(ClientRegistries.MENU_SCREEN, screens -> {
+            screen(screens, TecMenus.INTAKE.get(), IntakeScreen::new);
+            screen(screens, TecMenus.MOTOR.get(), MotorScreen::new);
+            // Nookworks' Water Pump: the add-on's machine screen, on its own menu type (pump.WaterPumpMenu)
+            screen(screens, TecMenus.WATER_PUMP.get(), (dev.nooktech.pump.WaterPumpMenu menu, Inventory inventory, Component title) ->
+                    new TecMachineScreen<>(menu, inventory, title));
+            screen(screens, TecMenus.SORTING_TUNNEL.get(), SortingTunnelScreen::new);
+            screen(screens, TecMenus.SPLITTER_TUNNEL.get(), SplitterTunnelScreen::new);
+            screen(screens, TecMenus.OUTLET.get(), OutletScreen::new);
+            // the Power Meter's screen shows its readings in its own way and the Dye Works' its colours' switches; every other
+            // machine's is the add-on's machine screen
+            screen(screens, TecMenus.MACHINE.get(), (TecMachineMenu menu, Inventory inventory, Component title) ->
+                    menu.layout() == TecLayout.POWER_METER ? new PowerMeterScreen(menu, inventory, title)
+                            : menu.layout() == TecLayout.DYE_WORKS ? new DyeWorksScreen(menu, inventory, title) : new TecMachineScreen<>(menu, inventory, title));
+            screen(screens, TecMenus.AUTO_CRAFTER.get(), AutoCrafterScreen::new);
+            screen(screens, TecMenus.WOODCUTTER.get(), WoodcutterScreen::new);
+            screen(screens, TecMenus.POWERED_SMITHING_TABLE.get(), PoweredSmithingScreen::new);
+            screen(screens, TecMenus.POWERED_LOOM.get(), PoweredLoomScreen::new);
+            screen(screens, TecMenus.TAPE_DECK.get(), TapeDeckScreen::new);
+            screen(screens, TecMenus.AUTO_BREWER.get(), AutoBrewerScreen::new);
+            screen(screens, TecMenus.CHUNK_LOADER.get(), ChunkLoaderScreen::new);
+            screen(screens, TecMenus.QUARRY.get(), QuarryScreen::new);
+            screen(screens, TecMenus.LARGE_QUARRY.get(), LargeQuarryScreen::new);
+            screen(screens, TecMenus.ENCHANTMENT_EXTRACTOR.get(), EnchantmentExtractorScreen::new);
+            screen(screens, TecMenus.ENCHANTER.get(), EnchanterScreen::new);
+            screen(screens, TecMenus.STORAGE.get(), dev.nooktech.client.storage.StorageScreen::new);
+            screen(screens, TecMenus.STOCK_SENSOR.get(), dev.nooktech.client.storage.StockSensorScreen::new);
+        });
+    }
+
+    /** {@code constructor} as {@code menu}'s screen, in vanilla's client registry of them. */
+    public static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void screen(
+            RegisterEvent.RegisterHelper<MenuScreens.ScreenConstructor<?, ?>> screens, MenuType<M> menu,
+            MenuScreens.ScreenConstructor<M, S> constructor) {
+        screens.register(BuiltInRegistries.MENU.getKey(menu), constructor);
     }
 
     /** A battery's item showing its charge on its gauge (BatteryCharge). */
     @SubscribeEvent
-    static void itemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(BatteryCharge.TYPE, BatteryCharge.MAP_CODEC);
+    static void itemProperties(RegisterEvent event) {
+        event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, BatteryCharge.TYPE, () -> BatteryCharge.MAP_CODEC);
     }
 
     /** Leaving a server, the client goes back to its own parts and upgrade setting (TecNetwork). */

@@ -14,6 +14,7 @@ import dev.nooktech.steel.CokeOvenBlockEntity;
 import dev.nooktech.steel.CokePusherBlock;
 import dev.nooktech.steel.CokePusherBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -31,10 +32,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Coke Pusher's ram (models/block/coke_pusher_ram, tools/gen_models_ports.py): its head - the oven's door on that
@@ -59,8 +60,9 @@ public final class CokePusherRenderer implements BlockEntityRenderer<CokePusherB
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.COKE_PUSHER.get(), CokePusherRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.COKE_PUSHER.get(), CokePusherRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {

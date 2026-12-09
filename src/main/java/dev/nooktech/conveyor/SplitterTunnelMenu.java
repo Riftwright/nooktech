@@ -90,7 +90,7 @@ public class SplitterTunnelMenu extends AbstractContainerMenu implements TabbedM
         this.tunnel = tunnel;
         this.tabs.enable(MachineTab.SETTINGS);
         // what waits at its entrance: shown, never clicked
-        this.addSlot(new Slot(waiting, 0, WAITING_X, INVENTORY_Y - 17) {
+        this.addSlot(new Slot(waiting, 0, WAITING_X, INVENTORY_Y - 17, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPickup(Player player) {
                 return false;

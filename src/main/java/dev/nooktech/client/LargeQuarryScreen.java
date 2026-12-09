@@ -94,9 +94,9 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         SteelButton drops = this.addRenderableWidget(new SteelButton(0, 0, DROPS_BUTTON_W, 14, this.menu.drops().label(),
                 this.press(LargeQuarryMenu.NEXT_DROPS)) {
             @Override
-            protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+            protected void extractContents(GuiGraphicsExtractor g) {
                 this.setMessage(LargeQuarryScreen.this.menu.drops().label());
-                super.extractContents(g, mouseX, mouseY, a);
+                super.extractContents(g);
             }
         });
         drops.setTooltip(this.wrappedTip(Component.translatable("gui.nooktech.large_quarry.drops.hint")));
@@ -225,8 +225,10 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        super.extractBackground(g);
         for (Slot slot : this.menu.slots) {
             if (this.menu.isDiscard(slot)) {
                 MachineStyle.denySlot(g, this.leftPos + slot.x - 1, this.topPos + slot.y - 1);
@@ -241,8 +243,8 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.large_quarry.drops_now", this.menu.drops().label()), MAP_X, DROPS_Y, MAP,
                 MachineStyle.DIM, false);
         MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.quarry.discard"), COLUMN_X, 18, COLUMN_W, MachineStyle.DIM, false);
@@ -290,7 +292,7 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
             this.cellTooltip(lines, cell);
             return;
         }
-        Slot slot = this.hoveredSlot;
+        Slot slot = this.getRawHoveredSlot();
         if (slot != null && this.menu.isDiscard(slot) && slot.hasItem()) {
             lines.add(slot.getItem().getHoverName());
             lines.add(Component.translatable("gui.nooktech.quarry.discarded").withStyle(ChatFormatting.GRAY));
@@ -342,7 +344,7 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
             this.anchor = cell;
             this.over = cell;
             this.dig = cell == LargeQuarryBlockEntity.CENTRE || !this.menu.chosen(cell);
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         }
         return true;
     }

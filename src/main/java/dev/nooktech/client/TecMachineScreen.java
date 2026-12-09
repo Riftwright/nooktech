@@ -525,8 +525,8 @@ public class TecMachineScreen<M extends TecMachineMenu> extends TecScreen<M> imp
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         if (this.slider != null) {
             this.slider.setTooltip(this.sliderTooltip.at(this.slider.shown()));
         }

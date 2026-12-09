@@ -45,9 +45,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -59,10 +61,10 @@ public final class TecBlocks {
 
     /**
      * A rubber belt over steel rollers: set down, broken and struck as steel, walked on soft, as a mat is (its steps and
-     * its fall the wool's); with a hopper's copper sound it clanked under every step.
+     * its fall the wool's); with a hopper's copper sound it clanked under every step. Since 26.4 a block's sounds are data:
+     * this set is data/nooktech/block_sound_set/belt.json (tools/gen_data.py).
      */
-    static final SoundType BELT = new SoundType(1.0F, 1.0F, SoundEvents.METAL_BREAK, SoundEvents.WOOL_STEP, SoundEvents.METAL_PLACE,
-            SoundEvents.METAL_HIT, SoundEvents.WOOL_FALL);
+    static final ResourceKey<BlockSoundSet> BELT = ResourceKey.create(Registries.BLOCK_SOUND_SET, NookTech.id("belt"));
 
     // a Magnet Chest pulling only what lies right by it, of Nookworks' Magnet Chest's steel
     public static final DeferredBlock<ShortRangeMagnetChestBlock> SHORT_RANGE_MAGNET_CHEST = BLOCKS.registerBlock("short_range_magnet_chest",
@@ -145,7 +147,7 @@ public final class TecBlocks {
     // their shape (forceSolidOn), so a bucket of water poured on one washes none away
     public static final DeferredBlock<dev.nooktech.monitor.MonitorScreenBlock> MONITOR_SCREEN = BLOCKS.registerBlock("monitor_screen",
             dev.nooktech.monitor.MonitorScreenBlock::new,
-            p -> p.mapColor(MapColor.SNOW).strength(0.8F).sound(SoundType.METAL).noOcclusion().forceSolidOn());
+            p -> p.mapColor(MapColor.SNOW).strength(0.8F).sound(BlockSoundSets.METAL).noOcclusion().forceSolidOn());
     public static final DeferredBlock<dev.nooktech.monitor.MonitorControllerBlock> MONITOR_CONTROLLER = BLOCKS.registerBlock("monitor_controller",
             dev.nooktech.monitor.MonitorControllerBlock::new, p -> machine(p).noOcclusion().forceSolidOn()
                     .lightLevel(state -> state.getValue(dev.nookworks.machine.MachineBlockEntity.RUNNING) ? 3 : 0));
@@ -154,17 +156,17 @@ public final class TecBlocks {
     // a length of belt with a sorter's housing over it (conveyor.SortingTunnelBlock): as the belt, of its dark steel
     public static final DeferredBlock<dev.nooktech.conveyor.SortingTunnelBlock> SORTING_TUNNEL = BLOCKS.registerBlock("sorting_tunnel",
             p -> new dev.nooktech.conveyor.SortingTunnelBlock(dev.nookworks.sorter.SorterTier.ITEM, p),
-            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
     public static final DeferredBlock<dev.nooktech.conveyor.SortingTunnelBlock> PRECISION_SORTING_TUNNEL = BLOCKS.registerBlock("precision_sorting_tunnel",
             p -> new dev.nooktech.conveyor.SortingTunnelBlock(dev.nookworks.sorter.SorterTier.PRECISION, p),
-            p -> p.mapColor(MapColor.COLOR_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+            p -> p.mapColor(MapColor.COLOR_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
     // the same housing splitting by shares (conveyor.SplitterTunnelBlock)
     public static final DeferredBlock<dev.nooktech.conveyor.SplitterTunnelBlock> SPLITTER_TUNNEL = BLOCKS.registerBlock("splitter_tunnel",
             p -> new dev.nooktech.conveyor.SplitterTunnelBlock(dev.nookworks.sorter.SorterTier.ITEM, p),
-            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
     public static final DeferredBlock<dev.nooktech.conveyor.SplitterTunnelBlock> PRECISION_SPLITTER_TUNNEL = BLOCKS.registerBlock("precision_splitter_tunnel",
             p -> new dev.nooktech.conveyor.SplitterTunnelBlock(dev.nookworks.sorter.SorterTier.PRECISION, p),
-            p -> p.mapColor(MapColor.COLOR_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+            p -> p.mapColor(MapColor.COLOR_GRAY).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).noOcclusion());
     // a turret and its arm on a machine's top: no full block
     public static final DeferredBlock<LoadingArmBlock> LOADING_ARM = BLOCKS.registerBlock("loading_arm", LoadingArmBlock::new,
             p -> machine(p).noOcclusion().forceSolidOn());
@@ -214,11 +216,11 @@ public final class TecBlocks {
     // the bass drum under a note block as nether bricks do (the r25 check of 2026-11-28: they played the harp)
     public static final DeferredBlock<BrickFurnaceBlock> COKE_OVEN = BLOCKS.registerBlock("coke_oven",
             p -> new BrickFurnaceBlock(BrickStructure.COKE_OVEN, p),
-            p -> keeper(p).sound(SoundType.NETHER_BRICKS).instrument(NoteBlockInstrument.BASEDRUM)
+            p -> keeper(p).sound(BlockSoundSets.NETHER_BRICKS).instrument(NoteBlockInstrument.BASEDRUM)
                     .lightLevel(TecBlocks::fireLight)); // keeps its tar
     public static final DeferredBlock<BrickFurnaceBlock> BLAST_FURNACE = BLOCKS.registerBlock("blast_furnace",
             p -> new BrickFurnaceBlock(BrickStructure.BLAST_FURNACE, p),
-            p -> machine(p).sound(SoundType.NETHER_BRICKS).instrument(NoteBlockInstrument.BASEDRUM).lightLevel(TecBlocks::fireLight));
+            p -> machine(p).sound(BlockSoundSets.NETHER_BRICKS).instrument(NoteBlockInstrument.BASEDRUM).lightLevel(TecBlocks::fireLight));
     public static final DeferredBlock<BrickFurnaceBlock.Machine<SinterMachineBlockEntity>> SINTER_MACHINE = BLOCKS.registerBlock("sinter_machine",
             p -> new BrickFurnaceBlock.Machine<>(TecBlockEntities.SINTER_MACHINE, SinterMachineBlockEntity::new,
                     SteelMachineBlockEntity::serverTick, TecSounds.SINTER_MACHINE_RUN, p),
@@ -236,7 +238,7 @@ public final class TecBlocks {
     // into (steel.FurnaceWorks): set and taken away by the furnace, no hand's to break
     public static final DeferredBlock<dev.nooktech.steel.FurnaceWorksBlock> FURNACE_WORKS = BLOCKS.registerBlock("furnace_works",
             dev.nooktech.steel.FurnaceWorksBlock::new, p -> p.mapColor(net.minecraft.world.level.material.MapColor.METAL)
-                    .strength(-1.0F, 3_600_000.0F).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.METAL)
+                    .strength(-1.0F, 3_600_000.0F).noLootTable().noOcclusion().forceSolidOn().sound(BlockSoundSets.METAL)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).isValidSpawn((s, l, p2, e) -> false)
                     .isRedstoneConductor((s, l, p2) -> false).isSuffocating((s, l, p2) -> false).isViewBlocking((s, l, p2, near) -> false));
     // where the brick furnaces give out at a side (steel.FurnacePorts; the user, 2026-11-26): the Coke Oven's pusher, of
@@ -250,7 +252,7 @@ public final class TecBlocks {
             p -> new dev.nooktech.steel.FurnaceOutletBlock(dev.nooktech.steel.FurnaceOutletBlock.Kind.SLAG, p), TecBlocks::outlet);
 
     private static BlockBehaviour.Properties outlet(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.NETHER).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.NETHER_BRICKS)
+        return p.mapColor(MapColor.NETHER).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(BlockSoundSets.NETHER_BRICKS)
                 .instrument(NoteBlockInstrument.BASEDRUM).lightLevel(dev.nooktech.steel.FurnaceOutletBlock::light);
     }
     public static final DeferredBlock<BrickFurnaceBlock.Desulfurizer> DESULFURIZER = BLOCKS.registerBlock("desulfurizer",
@@ -293,7 +295,7 @@ public final class TecBlocks {
     public static final DeferredBlock<Block> REINFORCED_MACHINE_CHASSIS = BLOCKS.registerSimpleBlock("reinforced_machine_chassis",
             p -> machine(p).noOcclusion());
     public static final DeferredBlock<Block> STEEL_BLOCK = BLOCKS.registerSimpleBlock("steel_block",
-            p -> p.mapColor(MapColor.COLOR_GRAY).strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+            p -> p.mapColor(MapColor.COLOR_GRAY).strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE));
     // the steel decoration: rolled steel, a pickaxe's; not full blocks, so they let light by - and solid whatever their
     // shape (forceSolidOn), so water poured on a catwalk washes none of it away, as Nookworks' pipes
@@ -308,7 +310,7 @@ public final class TecBlocks {
             net.minecraft.world.level.block.IronBarsBlock::new, TecBlocks::glass);
     // nine Tempered Velarium Ingots, the Heavy Hammer's head (the user, 2026-11-05): as hard as Nookworks' velarium block
     public static final DeferredBlock<Block> TEMPERED_VELARIUM_BLOCK = BLOCKS.registerSimpleBlock("tempered_velarium_block",
-            p -> p.mapColor(MapColor.COLOR_CYAN).strength(50.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK));
+            p -> p.mapColor(MapColor.COLOR_CYAN).strength(50.0F, 1200.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.NETHERITE_BLOCK));
     // the H-beam in the red-brown of its shop primer (錆止め塗装; the user, 2026-11-05: 「赤いのも作ってみて」), the same beam
     public static final DeferredBlock<HBeamBlock> PRIMED_H_BEAM = BLOCKS.registerBlock("primed_h_beam", HBeamBlock::new,
             p -> metal(p).mapColor(MapColor.TERRACOTTA_RED).noOcclusion().forceSolidOn());
@@ -352,7 +354,7 @@ public final class TecBlocks {
     /** Steel, as Nookworks' machines and its Iron Workbench are (its ModBlocks.metalProperties). */
     /** Glass's properties, as vanilla's glass and its pane have them. */
     private static BlockBehaviour.Properties glass(BlockBehaviour.Properties p) {
-        return p.instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(SoundType.GLASS).noOcclusion()
+        return p.instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(BlockSoundSets.GLASS).noOcclusion()
                 .isValidSpawn(TecBlocks::never).isRedstoneConductor(TecBlocks::never).isSuffocating(TecBlocks::never);
     }
 
@@ -365,7 +367,7 @@ public final class TecBlocks {
     }
 
     static BlockBehaviour.Properties metal(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL);
+        return p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL);
     }
 
     /**
@@ -374,12 +376,12 @@ public final class TecBlocks {
      * Machines and the structural steel keep wanting a pickaxe. In steel, or in a hopper's black iron ({@link #ironLine}).
      */
     static BlockBehaviour.Properties steelLine(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL);
+        return p.mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(BlockSoundSets.METAL);
     }
 
     /** A hopper's black iron, the Long Hopper's: as hard as a hopper, sounding as one (vanilla's hopper is metal). */
     static BlockBehaviour.Properties ironLine(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.COLOR_BLACK).strength(3.0F, 4.8F).sound(SoundType.METAL);
+        return p.mapColor(MapColor.COLOR_BLACK).strength(3.0F, 4.8F).sound(BlockSoundSets.METAL);
     }
 
     /** A machine of dark steel, as Nookworks' are: it mines, sounds and shows on a map as theirs do beside it. */
@@ -394,7 +396,7 @@ public final class TecBlocks {
      * or a creeper. A pickaxe is still the quick way.
      */
     static BlockBehaviour.Properties keeper(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.METAL).strength(3.0F, ModBlocks.KEEPER_BLAST_RESISTANCE).sound(SoundType.METAL);
+        return p.mapColor(MapColor.METAL).strength(3.0F, ModBlocks.KEEPER_BLAST_RESISTANCE).sound(BlockSoundSets.METAL);
     }
 
     /**
@@ -403,7 +405,7 @@ public final class TecBlocks {
      * as a wooden fence does, by its own odds (UtilityPoleBlock#getFlammability; the r25 check of 2026-11-28).
      */
     static BlockBehaviour.Properties spruce(BlockBehaviour.Properties p) {
-        return p.mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
+        return p.mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(BlockSoundSets.WOOD).ignitedByLava();
     }
 
     /**
@@ -412,7 +414,7 @@ public final class TecBlocks {
      */
     public static final DeferredBlock<dev.nooktech.packing.PackedBarrelBlock> PACKED_STORAGE_BARREL = BLOCKS.registerBlock("packed_storage_barrel",
             dev.nooktech.packing.PackedBarrelBlock::new, p -> p.mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS)
-                    .strength(2.5F).sound(SoundType.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).noOcclusion());
+                    .strength(2.5F).sound(BlockSoundSets.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).noOcclusion());
 
     private TecBlocks() {}
 }

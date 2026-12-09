@@ -13,8 +13,10 @@ import dev.nooktech.carving.PumpkinCarverBlockEntity;
 import dev.nooktech.machine.Facing;
 import dev.nooktech.machine.TecMachineBlock;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.Clamp;
 import dev.nookworks.machine.MachineBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -30,10 +32,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * The Pumpkin Carver's lid at work: its turntable, the pumpkin on it, and its knife, drawn as the block's are - facing
@@ -79,8 +81,9 @@ public final class PumpkinCarverRenderer implements BlockEntityRenderer<PumpkinC
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(TecBlockEntities.PUMPKIN_CARVER.get(), PumpkinCarverRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                renderers -> TecRenderers.blockEntity(renderers, TecBlockEntities.PUMPKIN_CARVER.get(), PumpkinCarverRenderer::new));
     }
 
     public static final class State extends BlockEntityRenderState {
@@ -146,7 +149,7 @@ public final class PumpkinCarverRenderer implements BlockEntityRenderer<PumpkinC
 
     /** Smoothly from 0 to 1, slow at both ends, as a table brought round and stopped. */
     static float ease(float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = Clamp.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
     }
 

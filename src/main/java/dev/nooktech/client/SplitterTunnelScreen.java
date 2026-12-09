@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.conveyor.SplitterTunnelBlockEntity;
 import dev.nooktech.conveyor.SplitterTunnelMenu;
+import dev.nookworks.Clamp;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.SteelButton;
 import dev.nookworks.client.gui.StepSlider;
@@ -18,7 +19,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -85,9 +85,9 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
         SteelButton dealing = this.addRenderableWidget(new SteelButton(0, 0, 56, 14, this.dealingName(),
                 () -> this.press(SplitterTunnelMenu.BUTTON_IN_TURN + (this.menu.inTurn() ? 0 : 1))) {
             @Override
-            protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+            protected void extractContents(GuiGraphicsExtractor g) {
                 this.setMessage(SplitterTunnelScreen.this.dealingName());
-                super.extractContents(g, mouseX, mouseY, a);
+                super.extractContents(g);
             }
         });
         this.screenTabs().addSetting(dealing, () -> Component.translatable("gui.nooktech.splitter_tunnel.dealing"));
@@ -129,7 +129,7 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
     /** The share a pointer at {@code mouseY} puts a slider at: 5 % notches, or each 1 % with Shift. */
     private int valueAt(double mouseY, boolean fine) {
         double t = (this.topPos + SplitterTunnelMenu.TRACK_BOTTOM - mouseY) / (SplitterTunnelMenu.TRACK_BOTTOM - SplitterTunnelMenu.TRACK_TOP);
-        int value = (int) Math.round(Mth.clamp(t, 0, 1) * 100);
+        int value = (int) Math.round(Clamp.clamp(t, 0, 1) * 100);
         return fine ? value : Math.round(value / 5.0F) * 5;
     }
 
@@ -170,13 +170,13 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
                 this.predicted = SplitterTunnelBlockEntity.even(this.shown(), this.menu.lock());
                 this.predictedAt = Util.getMillis();
                 this.press(SplitterTunnelMenu.BUTTON_EVEN);
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
             int lock = this.lockAt(event.x(), event.y());
             if (lock >= 0) {
                 this.press(SplitterTunnelMenu.BUTTON_LOCK + lock);
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
             int way = this.sliderAt(event.x(), event.y());
@@ -215,7 +215,7 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
             int step = this.minecraft.hasShiftDown() ? 1 : 5;
             int now = this.shown()[way];
             int next = scrollY > 0 ? (now / step + 1) * step : ((now + step - 1) / step - 1) * step;
-            this.set(way, Mth.clamp(next, 0, 100));
+            this.set(way, Clamp.clamp(next, 0, 100));
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
@@ -278,10 +278,12 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
     private int lastMouseY;
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         this.lastMouseX = mouseX;
         this.lastMouseY = mouseY;
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
     }
 
     /** An arrow for a way, a shaft with a head, 7 by 5 (up: 5 by 7): left, up, or right. */
@@ -360,8 +362,8 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int xm, int ym) {
-        super.extractLabels(g, xm, ym);
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        super.extractLabels(g);
         ItemStack waiting = this.menu.waiting();
         if (!waiting.isEmpty()) {
             // what waits at its entrance, at the caption row's right end, as the Sorting Tunnel shows it
@@ -398,7 +400,7 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
                 return false;
             }
             this.keyPressed(new net.minecraft.client.input.KeyEvent(scrollY > 0 ? com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT
-                    : com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, 0, 0));
+                    : com.mojang.blaze3d.platform.InputConstants.KEY_LEFT, 0, 0, false));
             return true;
         }
     }

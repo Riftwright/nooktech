@@ -202,7 +202,7 @@ public class EnchanterMenu extends TecMachineMenu {
         boolean shown;
 
         BookSlot(Container books) {
-            super(books, 0, BOOK_X, BOOK_Y);
+            super(books, 0, BOOK_X, BOOK_Y, Slot.Section.CONTAINER);
         }
 
         @Override
@@ -259,7 +259,7 @@ public class EnchanterMenu extends TecMachineMenu {
 
     /** A book as a slot never shown or clicked: only sent. */
     private static Slot hidden(Container shown, int index) {
-        return new Slot(shown, index, -1000, -1000) {
+        return new Slot(shown, index, -1000, -1000, Slot.Section.CONTAINER) {
             @Override
             public boolean isActive() {
                 return false;

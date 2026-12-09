@@ -6,6 +6,7 @@ import dev.nooktech.machine.TecMachineBlockEntity;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.block.BlockSounds;
 import dev.nookworks.block.GeneratorBlock;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.registry.ModBlocks;
@@ -141,7 +142,7 @@ public class DesulfurizerBlockEntity extends TecMachineBlockEntity {
         dust.setUnlimitedLifetime();
         level.addFreshEntity(dust);
         level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 4, 0.08, 0.02, 0.08, 0.01);
-        level.playSound(null, pos, SoundEvents.SAND_FALL, SoundSource.BLOCKS, 0.3F, 1.4F);
+        level.playSound(null, pos, BlockSounds.event(SoundEvents.SAND.fallSound()), SoundSource.BLOCKS, 0.3F, 1.4F);
         this.setChanged();
     }
 

@@ -214,7 +214,7 @@ public class DyeWorksBlockEntity extends TecMachineBlockEntity {
 
     /** Whether its catalyst slot holds a Block of Copper: cyan and light blue can be made. */
     public boolean hasCopper() {
-        return this.items.get(CATALYST).is(Tags.Items.STORAGE_BLOCKS_COPPER);
+        return this.items.get(CATALYST).is(Tags.BlockItems.STORAGE_BLOCKS_COPPER.item());
     }
 
     // ---------------------------------------------------------------- its colours
@@ -559,7 +559,7 @@ public class DyeWorksBlockEntity extends TecMachineBlockEntity {
         for (Dye dye : Dye.ALL) {
             if ((chosen & dye.bit()) != 0) {
                 MutableComponent name = Component.translatable("color.minecraft." + dye.getSerializedName());
-                names.add(dye.needsCopper && !copper ? name.withColor(TecText.QUIET) : name.withColor(dye.colour.getTextColor()));
+                names.add(dye.needsCopper && !copper ? name.withColor(TecText.QUIET) : name.withColor(dye.textRgb()));
             }
         }
         MutableComponent list = Component.empty();
@@ -583,7 +583,7 @@ public class DyeWorksBlockEntity extends TecMachineBlockEntity {
             case GUNPOWDER -> stack.is(Tags.Items.GUNPOWDERS);
             case IRON -> ironWorth(stack) > 0;
             case METHANOL -> stack.is(ModOil.METHANOL.get());
-            case CATALYST -> stack.is(Tags.Items.STORAGE_BLOCKS_COPPER);
+            case CATALYST -> stack.is(Tags.BlockItems.STORAGE_BLOCKS_COPPER.item());
             default -> false;
         };
     }

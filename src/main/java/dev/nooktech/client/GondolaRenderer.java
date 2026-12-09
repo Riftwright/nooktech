@@ -10,6 +10,7 @@ import dev.nooktech.registry.TecEntities;
 import dev.nooktech.ropeway.Gondola;
 import dev.nooktech.ropeway.RopewayLine;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -22,10 +23,10 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * A Gondola on its rope: the open steel bucket at its foot, the C-shaped hanger down its back corner on the outer side -
@@ -71,8 +72,9 @@ public final class GondolaRenderer extends EntityRenderer<Gondola, GondolaRender
     }
 
     @SubscribeEvent
-    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(TecEntities.GONDOLA.get(), GondolaRenderer::new);
+    static void renderers(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER,
+                renderers -> TecRenderers.entity(renderers, TecEntities.GONDOLA.get(), GondolaRenderer::new));
     }
 
     @Override

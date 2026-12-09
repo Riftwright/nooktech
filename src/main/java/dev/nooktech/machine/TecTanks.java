@@ -128,9 +128,9 @@ public final class TecTanks implements LiquidTab.Tanks {
             case VEGETABLE_OIL -> GaugePouring.holds(GuiTank.Kind.VEGETABLE_OIL, fluid);
             // the Dye Works' methanol: any mod's, as by pipe (MethanolStore)
             case METHANOL -> MethanolStore.holds(fluid);
-            case COAL_TAR -> fluid.isSame(TecFluids.COAL_TAR.get());
-            case CREOSOTE_OIL -> fluid.isSame(TecFluids.CREOSOTE_OIL.get());
-            case BENZENE -> fluid.isSame(TecFluids.BENZENE.get());
+            case COAL_TAR -> fluid == TecFluids.COAL_TAR.get();
+            case CREOSOTE_OIL -> fluid == TecFluids.CREOSOTE_OIL.get();
+            case BENZENE -> fluid == TecFluids.BENZENE.get();
         };
     }
 

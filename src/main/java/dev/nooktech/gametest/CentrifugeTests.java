@@ -223,7 +223,7 @@ final class CentrifugeTests {
             check(helper, !CentrifugeBlockEntity.takes(CentrifugeBlockEntity.INPUT, new ItemStack(TecItems.SLAG.get()))
                     && !CentrifugeBlockEntity.takes(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.END_GRAVEL.get())), "its input does not take them");
             check(helper, Spin.of(new ItemStack(dev.nookworks.registry.ModRecycling.SCRAP.get())) != null, "what else it spins it still spins");
-            check(helper, ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.outputs().stream()
+            check(helper, !TecGameTests.jei() || ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.outputs().stream()
                     .anyMatch(stack -> stack.is(TecItems.VELARIUM_DUST.get()))), "JEI shows no dust");
         } finally {
             WorldFeatures.restore(was);
@@ -252,7 +252,7 @@ final class CentrifugeTests {
                 check(helper, Spin.of(new ItemStack(gravel.input())) == null
                         && !CentrifugeBlockEntity.takes(CentrifugeBlockEntity.INPUT, new ItemStack(gravel.input())), gravel + " is not taken");
             }
-            check(helper, ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.inputs().stream().flatMap(List::stream)
+            check(helper, !TecGameTests.jei() || ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.inputs().stream().flatMap(List::stream)
                     .anyMatch(stack -> GRAVELS.stream().anyMatch(gravel -> stack.is(gravel.input())))), "JEI shows no gravel");
             check(helper, Spin.of(new ItemStack(TecItems.SLAG.get())) == Spin.SLAG || !Spin.velariumHad(), "Slag still is, while velarium can be had");
         } finally {
@@ -284,7 +284,7 @@ final class CentrifugeTests {
     static void noAmalgam(GameTestHelper helper) {
         ItemStack amalgam = new ItemStack(ModItems.TRACE_AMALGAM.get());
         check(helper, Spin.of(amalgam) == null && !CentrifugeBlockEntity.takes(CentrifugeBlockEntity.INPUT, amalgam), "a Mixed Amalgam is not spun");
-        check(helper, ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.inputs().stream().flatMap(List::stream)
+        check(helper, !TecGameTests.jei() || ProcessCategory.centrifuge().stream().noneMatch(recipe -> recipe.inputs().stream().flatMap(List::stream)
                 .anyMatch(stack -> stack.is(ModItems.TRACE_AMALGAM.get()))), "nor shown in JEI");
         check(helper, net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet().stream()
                 .noneMatch(id -> id.getNamespace().equals(dev.nooktech.NookTech.MODID) && id.getPath().contains("amalgam")), "the add-on has no amalgam of its own");

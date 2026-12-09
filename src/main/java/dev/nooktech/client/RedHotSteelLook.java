@@ -14,6 +14,7 @@ import dev.nooktech.registry.TecItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.network.chat.Component;
@@ -26,8 +27,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * How steel being quenched looks (dev.nooktech.quench): a red-hot Steel Ingot as it cools where nothing touches it - in a
@@ -59,8 +60,8 @@ public final class RedHotSteelLook {
     @EventBusSubscriber(modid = NookTech.MODID, value = Dist.CLIENT)
     static final class Registration {
         @SubscribeEvent
-        static void properties(RegisterConditionalItemModelPropertyEvent event) {
-            event.register(NookTech.id("still_hot"), StillHot.MAP_CODEC);
+        static void properties(RegisterEvent event) {
+            event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, NookTech.id("still_hot"), () -> StillHot.MAP_CODEC);
         }
 
         @SubscribeEvent

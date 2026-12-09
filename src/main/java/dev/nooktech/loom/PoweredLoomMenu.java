@@ -106,7 +106,7 @@ public class PoweredLoomMenu extends BankMachineMenu {
     /** The design as a banner, for the client to know it by: never shown, so never clicked; nothing moved in or out of it. */
     private static final class DesignSlot extends Slot {
         DesignSlot(Container design) {
-            super(design, 0, 0, 0);
+            super(design, 0, 0, 0, Slot.Section.CONTAINER);
         }
 
         @Override

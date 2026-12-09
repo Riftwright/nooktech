@@ -15,13 +15,11 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterCauldronInteractionEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Two liquids of "another mod", for the test runs only (build.gradle's gameTestServer sets nooktech.probeLiquids; the
+ * Liquids of "another mod", for the test runs only (build.gradle's gameTestServer sets nooktech.probeLiquids; the
  * gametest package is left out of the jar): what another mod's liquid with a bucket and no cauldron of its own is to the
  * add-on's Liquid Cauldron (cauldron.LiquidCauldrons). Both are in a namespace of their own, neither vanilla's,
  * Nookworks' nor the add-on's, and neither has a cauldron NeoForge knows of:
@@ -30,37 +28,35 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * mod installed (a stack of its bucket made before items had their components; the drink add-on's session, 2026-12-08).</li>
  * <li>{@link #HANDLED}: its bucket given a use on an empty cauldron by hand, as a mod may do for its own liquid - the add-on
  * leaves it to that.</li>
+ * <li>{@link #EXPERIENCE}: a liquid experience of #c:experience that is not Nookworks' own, with no bucket - what the
+ * enchanting machines keep (gametest.SelfCheckMachineTests). Up to 26.3 Nookworks' own flowing form was one; since 26.4
+ * a liquid is one fluid, so this one stands in, put in the tag by data/c/tags/fluid/experience.json (tools/gen_data.py;
+ * left out of the jar).</li>
  * </ul>
  */
 public final class ProbeLiquids {
     public static final String NAMESPACE = "nooktech_probe";
 
-    private static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, NAMESPACE);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, NAMESPACE);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(NAMESPACE);
 
-    private static final Supplier<FluidType> PLAIN_TYPE = TYPES.register("plain",
-            () -> new FluidType(FluidType.Properties.create().descriptionId("block.nooktech_probe.plain")));
-    public static final Supplier<FlowingFluid> PLAIN = FLUIDS.register("plain", () -> new BaseFlowingFluid.Source(plain()));
-    private static final Supplier<FlowingFluid> FLOWING_PLAIN = FLUIDS.register("flowing_plain", () -> new BaseFlowingFluid.Flowing(plain()));
+    public static final Supplier<FlowingFluid> PLAIN = FLUIDS.register("plain",
+            () -> new BaseFlowingFluid(properties("plain", ProbeLiquids.PLAIN_BUCKET), null));
     public static final DeferredItem<BucketItem> PLAIN_BUCKET = ITEMS.registerItem("plain_bucket", p -> new BucketItem(PLAIN.get(), p),
             p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
 
-    private static final Supplier<FluidType> HANDLED_TYPE = TYPES.register("handled",
-            () -> new FluidType(FluidType.Properties.create().descriptionId("block.nooktech_probe.handled")));
-    public static final Supplier<FlowingFluid> HANDLED = FLUIDS.register("handled", () -> new BaseFlowingFluid.Source(handled()));
-    private static final Supplier<FlowingFluid> FLOWING_HANDLED = FLUIDS.register("flowing_handled", () -> new BaseFlowingFluid.Flowing(handled()));
+    public static final Supplier<FlowingFluid> HANDLED = FLUIDS.register("handled",
+            () -> new BaseFlowingFluid(properties("handled", ProbeLiquids.HANDLED_BUCKET), null));
     public static final DeferredItem<BucketItem> HANDLED_BUCKET = ITEMS.registerItem("handled_bucket", p -> new BucketItem(HANDLED.get(), p),
             p -> p.craftRemainder(Items.BUCKET).stacksTo(1));
 
+    public static final Supplier<FlowingFluid> EXPERIENCE = FLUIDS.register("experience",
+            () -> new BaseFlowingFluid(Fluid.Properties.of().descriptionId("block.nooktech_probe.experience"), null));
+
     private ProbeLiquids() {}
 
-    private static BaseFlowingFluid.Properties plain() {
-        return new BaseFlowingFluid.Properties(PLAIN_TYPE, PLAIN, FLOWING_PLAIN).bucket(PLAIN_BUCKET);
-    }
-
-    private static BaseFlowingFluid.Properties handled() {
-        return new BaseFlowingFluid.Properties(HANDLED_TYPE, HANDLED, FLOWING_HANDLED).bucket(HANDLED_BUCKET);
+    private static Fluid.Properties properties(String name, DeferredItem<BucketItem> bucket) {
+        return Fluid.Properties.of().bucketItem(bucket.key()).descriptionId("block.nooktech_probe." + name);
     }
 
     /** Whether this run has them (the test server's runs). */
@@ -72,7 +68,6 @@ public final class ProbeLiquids {
         if (!on()) {
             return;
         }
-        TYPES.register(modEventBus);
         FLUIDS.register(modEventBus);
         ITEMS.register(modEventBus);
         // the handled bucket's own use on an empty cauldron - a full water cauldron, to tell it by - set before the

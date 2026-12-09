@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import dev.nooktech.registry.TecComponents;
+import dev.nooktech.registry.TecDispensing;
 import dev.nooktech.advancement.PartCondition;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.power.KeepChargeRecipe;
@@ -44,8 +45,8 @@ public class NookTech {
         TecBlocks.BLOCKS.register(modEventBus);
         TecItems.ITEMS.register(modEventBus);
         TecFluids.init();
-        TecFluids.FLUID_TYPES.register(modEventBus);
         TecFluids.FLUIDS.register(modEventBus);
+        TecDispensing.TYPES.register(modEventBus);
         TecComponents.COMPONENTS.register(modEventBus);
         TecBlockEntities.BLOCK_ENTITY_TYPES.register(modEventBus);
         TecEntities.ENTITY_TYPES.register(modEventBus);

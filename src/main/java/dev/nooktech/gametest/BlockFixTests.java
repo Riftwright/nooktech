@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -317,7 +317,7 @@ final class BlockFixTests {
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     for (int i = 0; i < blocks.size(); i++) {
-                        check(helper, helper.getLevel().getFluidState(helper.absolutePos(OUTLETS.get(i))).getType().isSame(Fluids.WATER),
+                        check(helper, helper.getLevel().getFluidState(helper.absolutePos(OUTLETS.get(i))).getType() == Fluids.WATER,
                                 blocks.get(i) + "'s water flows out into the side opened: " + helper.getBlockState(OUTLETS.get(i)));
                     }
                 })
@@ -560,7 +560,7 @@ final class BlockFixTests {
     static void instruments(GameTestHelper helper) {
         check(helper, Blocks.NETHER_BRICKS.defaultBlockState().instrument() == NoteBlockInstrument.BASEDRUM, "nether bricks play the bass drum");
         for (Block block : List.of(TecBlocks.COKE_OVEN.get(), TecBlocks.BLAST_FURNACE.get(), TecBlocks.IRON_TAP.get(), TecBlocks.SLAG_NOTCH.get())) {
-            check(helper, block.defaultBlockState().getSoundType() == SoundType.NETHER_BRICKS, block + " sounds as nether bricks");
+            check(helper, block.defaultBlockState().getSounds().equals(java.util.Optional.of(BlockSoundSets.NETHER_BRICKS)), block + " sounds as nether bricks");
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 check(helper, state.instrument() == NoteBlockInstrument.BASEDRUM, state + " should play the bass drum: " + state.instrument());
             }

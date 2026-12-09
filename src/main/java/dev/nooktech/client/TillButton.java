@@ -36,8 +36,8 @@ public final class TillButton extends SteelButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active && this.isHoveredOrFocused(),
+    protected void extractContents(GuiGraphicsExtractor g) {
+        MachineStyle.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.active && (this.isHovered() || this.isFocused()),
                 this.active);
         boolean on = this.tilling.getAsBoolean();
         int left = this.getX() + 3;

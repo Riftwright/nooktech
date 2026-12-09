@@ -155,6 +155,15 @@ public final class TecGameTests {
         modEventBus.addListener(TecGameTests::onRegisterTests);
     }
 
+    /**
+     * Whether JEI is in this run: what a JEI page shows is read from its categories, which are JEI's classes. Since 26.4
+     * it is not (JEI has no 26.4 build yet, and build.gradle runs without it): those tests, and the checks of a page in a
+     * test, wait for it, as the Jade tests wait for Jade.
+     */
+    static boolean jei() {
+        return ModList.get().isLoaded("jei");
+    }
+
     static void test(String name, Consumer<GameTestHelper> body) {
         FUNCTIONS.register(name, () -> body);
     }
@@ -201,6 +210,14 @@ public final class TecGameTests {
     @SuppressWarnings("removal")
     static ServerPlayer serverPlayer(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        // facing south, head and all, as Nookworks' MockPlayers since 26.4: a new living thing now faces any way round
+        // (26.3 at most 6 degrees), and a test that turns its player by its yaw leaves the head - and the view, which
+        // follows the head - where it was
+        player.setYRot(0.0F);
+        player.setYBodyRot(0.0F);
+        player.setYHeadRot(0.0F);
+        player.yHeadRotO = 0.0F;
+        player.setOldPosAndRot();
         MinecraftServer server = helper.getLevel().getServer();
         afterTest(helper, () -> {
             if (server.getPlayerList().getPlayer(player.getUUID()) == player) {

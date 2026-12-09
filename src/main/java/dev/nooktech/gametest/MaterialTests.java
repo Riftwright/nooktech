@@ -33,6 +33,7 @@ import dev.nookworks.registry.ModRecycling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -95,7 +96,9 @@ final class MaterialTests {
         test("red_hot_steel_falling_into_brine_is_quenched_and_cooled_steel_is_not", 200, MaterialTests::fallenIn);
         test("brine_spends_exactly_one_level_a_quench", 200, MaterialTests::oneLevelAQuench);
         test("red_hot_steel_burns_a_bare_hand_and_is_dropped", MaterialTests::burns);
-        test("jei_shows_the_new_pressings_breeze_batch_and_pellet_charge", MaterialTests::jei);
+        if (TecGameTests.jei()) {
+            test("jei_shows_the_new_pressings_breeze_batch_and_pellet_charge", MaterialTests::jei);
+        }
         testAlone("brine_takes_no_salt_with_the_steelworks_off", 20, MaterialTests::brineOff);
         test("salt_kept_for_a_cauldron_goes_when_its_water_changes_or_it_is_broken", MaterialTests::staleSalt);
         test("a_client_agrees_to_salt_on_a_cauldron_part_salted_by_machine", MaterialTests::clientSalt);
@@ -564,7 +567,7 @@ final class MaterialTests {
             DispenserBlockEntity dispenser = helper.getBlockEntity(at, DispenserBlockEntity.class);
             ItemStack shot = new ItemStack(ModItems.SALT.get(), 4);
             BlockSource source = new BlockSource(level, helper.absolutePos(at), helper.getBlockState(at), dispenser);
-            ItemStack left = DispenserBlock.DISPENSER_REGISTRY.get(ModItems.SALT.get()).dispense(source, shot);
+            ItemStack left = DispenseBehavior.dispense(shot.get(DataComponents.DISPENSE_BEHAVIOR).value(), source, shot);
             check(helper, left.getCount() == 3, "the dispenser spends a salt: " + left);
             check(helper, helper.getEntities(EntityTypes.ITEM).stream().anyMatch(item -> item.getItem().is(ModItems.SALT.get())),
                     "thrown out, as before the add-on");
