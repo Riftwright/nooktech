@@ -77,10 +77,31 @@ public final class DataBankExtension implements SpawnerControllerExtensions.Exte
         return new BankSlot(controller);
     }
 
-    /** Only an egg that registers its mob: none of a boss's or of a mob not to be taken out. */
+    /**
+     * Whether the client's open controller screen shows a bank without its power, as the client half works it out
+     * (NookTechClient sets it; false on a server). There the egg slot stands on a container of Nookworks' that takes
+     * anything, so the client moved an egg into it - a shift-click from the inventory, a click - that the server, whose
+     * slot takes none then ({@link BankSlot#getMaxStackSize}), put back: the egg blinked out and in (the 1.2.0 self-review,
+     * 2026-12-09; the user, of that flicker: 「直して」).
+     */
+    private static java.util.function.BooleanSupplier clientDark = () -> false;
+
+    public static void clientDark(java.util.function.BooleanSupplier dark) {
+        clientDark = dark;
+    }
+
+    /** The one set, for a test to put back. */
+    public static java.util.function.BooleanSupplier clientDark() {
+        return clientDark;
+    }
+
+    /**
+     * Only an egg that registers its mob: none of a boss's or of a mob not to be taken out; and on the client none while
+     * the bank has no power ({@link #clientDark}), as the server takes none then.
+     */
     @Override
     public boolean mayPlace(int index, ItemStack stack) {
-        return MobBook.registers(stack) != null;
+        return MobBook.registers(stack) != null && !clientDark.getAsBoolean();
     }
 
     @Override

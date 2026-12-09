@@ -166,11 +166,22 @@ final class RenewableTests {
         });
     }
 
-    /** Calcite and dripstone grind to limestone powder in the Crusher, no longer to bone meal; iron to iron dust. */
+    /**
+     * Calcite and dripstone grind to limestone powder in the Crusher, no longer to bone meal; iron to iron dust. On 26.4
+     * its calcite pillar, polished calcite and their bricks as calcite does, four (Nookworks' 26.4 map gave bone meal);
+     * looked up by id, the one test on both editions.
+     */
     static void limestone(GameTestHelper helper) {
         for (Item rock : new Item[] {Items.CALCITE, Items.DRIPSTONE_BLOCK, Items.POINTED_DRIPSTONE}) {
             CrushingRecipe crushed = CrushingRecipe.of(new ItemStack(rock));
             check(helper, crushed != null && crushed.output().is(TecItems.LIMESTONE_POWDER.get()), rock + " crushes to limestone powder");
+        }
+        for (String id : new String[] {"calcite_pillar", "polished_calcite", "polished_calcite_bricks"}) {
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(id)).ifPresent(rock -> {
+                CrushingRecipe crushed = CrushingRecipe.of(new ItemStack(rock));
+                check(helper, crushed != null && crushed.output().is(TecItems.LIMESTONE_POWDER.get()) && crushed.output().getCount() == 4,
+                        id + " crushes to four limestone powder");
+            });
         }
         CrushingRecipe dust = CrushingRecipe.of(new ItemStack(Items.IRON_INGOT));
         check(helper, dust != null && dust.output().is(TecItems.IRON_DUST.get()), "an iron ingot crushes to iron dust");

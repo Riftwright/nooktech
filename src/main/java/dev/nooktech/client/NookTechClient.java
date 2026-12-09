@@ -20,6 +20,8 @@ public final class NookTechClient {
         // the Mob Data Bank's page on Nookworks' Spawner Controller, under the id its server half has (NookTech)
         dev.nookworks.client.gui.SpawnerControllerPages.register(dev.nooktech.databank.DataBankExtension.ID,
                 new dev.nooktech.client.databank.DataBankPage());
+        // its egg slot closed on this side too while the bank has no power, as the server's is
+        dev.nooktech.databank.DataBankExtension.clientDark(dev.nooktech.client.databank.DataBankPage::dark);
         // its grid's wheel, which Nookworks' container screen never hands to a page's widgets
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.nooktech.client.databank.DataBankPage::onScroll);
         // the Stirring Tank's two tanks of the add-on's, drawn in its row: once its room is made (NookTech, constructed

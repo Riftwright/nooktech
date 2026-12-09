@@ -65,6 +65,9 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     private @Nullable SteelButton allOff;
     private @Nullable SteelButton clear;
     private @Nullable SteelButton drops;
+    private @Nullable SteelButton seal;
+    /** Whether the seal button's tooltip was last set for a player in creative mode; null before it was set. */
+    private @Nullable Boolean sealTipCreative;
     private @Nullable Component startTip;
     /** The chunk a drag began on, -1 for none; the chunk it is over now; whether it chooses (or lets go). */
     private int anchor = -1;
@@ -101,7 +104,23 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         });
         drops.setTooltip(this.wrappedTip(Component.translatable("gui.nooktech.large_quarry.drops.hint")));
         this.drops = this.screenTabs().addSetting(drops, () -> Component.translatable("gui.nooktech.large_quarry.drops"));
+        // what it stops a cave's mouth and the liquid outside with: the stone it digs, or Fine Glass (in creative mode only)
+        SteelButton seal = this.addRenderableWidget(new SteelButton(0, 0, DROPS_BUTTON_W, 14, this.sealLabel(),
+                this.press(LargeQuarryMenu.NEXT_SEAL)) {
+            @Override
+            protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+                this.setMessage(LargeQuarryScreen.this.sealLabel());
+                super.extractContents(g, mouseX, mouseY, a);
+            }
+        });
+        this.sealTipCreative = null;
+        this.seal = this.screenTabs().addSetting(seal, () -> Component.translatable("gui.nooktech.large_quarry.seal"));
         this.updateStart();
+    }
+
+    /** The block it seals with as the server has it: its dimension's stone, or Fine Glass. */
+    private Component sealLabel() {
+        return this.menu.sealBlock().getName();
     }
 
     private SteelButton setting(SteelButton button, String key) {
@@ -144,6 +163,17 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         }
         if (this.drops != null) {
             this.drops.active = this.menu.mayChange(); // its owner's, digging or not
+        }
+        if (this.seal != null) {
+            // its owner's, in creative mode only; a survival player is told why it does not press
+            boolean creative = this.minecraft.player != null && this.minecraft.player.isCreative();
+            this.seal.active = this.menu.mayChange() && creative;
+            if (this.sealTipCreative == null || this.sealTipCreative != creative) {
+                this.sealTipCreative = creative;
+                Component hint = Component.translatable("gui.nooktech.large_quarry.seal.hint");
+                this.seal.setTooltip(this.wrappedTip(creative ? hint
+                        : Component.translatable("gui.nooktech.large_quarry.seal.creative_only").append("\n").append(hint)));
+            }
         }
     }
 

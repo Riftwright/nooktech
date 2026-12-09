@@ -219,7 +219,7 @@ public class HBeamBlock extends Block implements SimpleWaterloggedBlock {
         Direction.Axis axis = context.getClickedFace().getAxis();
         boolean turned = axis == Direction.Axis.Y ? context.getHorizontalDirection().getAxis() == Direction.Axis.X
                 : context.isSecondaryUseActive();
-        boolean wet = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        boolean wet = context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER);
         return fitted(this.defaultBlockState().setValue(AXIS, axis).setValue(TURNED, turned).setValue(WATERLOGGED, wet), context.getLevel(),
                 context.getClickedPos());
     }

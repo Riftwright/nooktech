@@ -107,7 +107,7 @@ public class ConveyorTrestleBlock extends Block implements SimpleWaterloggedBloc
             axis = below.getBlock() instanceof ConveyorTrestleBlock ? below.getValue(AXIS) : context.getHorizontalDirection().getAxis();
         }
         return this.defaultBlockState().setValue(AXIS, axis).setValue(FOOT, foot(level, pos.below(), below))
-                .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+                .setValue(WATERLOGGED, level.getFluidState(pos).isSourceOfType(Fluids.WATER));
     }
 
     @Override

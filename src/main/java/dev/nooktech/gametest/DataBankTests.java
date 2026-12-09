@@ -65,6 +65,7 @@ final class DataBankTests {
     static void register() {
         TecGameTests.test("data_bank_book_holds_what_a_spawner_can_take_and_bosses_apart", DataBankTests::book);
         TecGameTests.test("data_bank_registers_a_mob_by_its_egg_only", 60, DataBankTests::egg);
+        TecGameTests.test("data_bank_book_takes_26_4s_frostbite_by_its_egg", DataBankTests::frostbite);
         TecGameTests.test("data_bank_boss_joins_every_bank_its_killer_owns_when_killed", 60, DataBankTests::kill);
         TecGameTests.test("data_bank_switches_linked_spawners_for_power_with_a_cooldown", 200, DataBankTests::switching);
         TecGameTests.test("data_bank_redstone_map_picks_the_mob", 260, DataBankTests::redstone);
@@ -129,12 +130,31 @@ final class DataBankTests {
      * #c:capturing_not_supported (Nook of the Dead's infected; no vanilla mob is, so a zombie stands in) is kept apart as
      * a danger. Neither a boss's egg nor such a mob's registers.
      */
+    /**
+     * 26.4's new mob, the Frostbite (a zombie that throws ice balls), goes in the book as any mob with an egg does: a spawner
+     * can be set to it (the 26.4 review, 2026-12-09). Looked up by id, so on 26.3, which has none, it passes at once.
+     */
+    static void frostbite(GameTestHelper helper) {
+        Optional<EntityType<?>> frostbite = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.withDefaultNamespace("frostbite"));
+        Optional<Item> egg = BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace("frostbite_spawn_egg"));
+        if (frostbite.isPresent()) {
+            check(helper, MobBook.kind(frostbite.get()) == MobBook.Kind.SPAWNABLE, "the Frostbite goes on a spawner: " + MobBook.kind(frostbite.get()));
+            check(helper, egg.isPresent() && MobBook.registers(new ItemStack(egg.get())) == frostbite.get(), "its egg registers it");
+            check(helper, MobBook.pages().stream().anyMatch(page -> page.type() == frostbite.get()), "it has a page");
+        }
+        helper.succeed();
+    }
+
     static void book(GameTestHelper helper) {
         check(helper, MobBook.kind(EntityTypes.ZOMBIE) == MobBook.Kind.SPAWNABLE && MobBook.kind(EntityTypes.PIG) == MobBook.Kind.SPAWNABLE,
                 "a zombie and a pig go on a spawner");
         check(helper, MobBook.kind(EntityTypes.WITHER) == MobBook.Kind.BOSS && MobBook.kind(EntityTypes.ENDER_DRAGON) == MobBook.Kind.BOSS,
                 "the Wither and the Ender Dragon are bosses");
         check(helper, MobBook.kind(EntityTypes.PLAYER) == null && MobBook.kind(EntityTypes.ITEM_FRAME) == null, "no page for the player or a frame");
+        // 26.4's boats and minecarts name their entity in their item as an egg does: still no page (the 26.4 review)
+        for (EntityType<?> vehicle : List.of(EntityTypes.OAK_BOAT, EntityTypes.BAMBOO_RAFT, EntityTypes.MINECART, EntityTypes.COMMAND_BLOCK_MINECART)) {
+            check(helper, MobBook.kind(vehicle) == null, "no page for a boat or a minecart: " + vehicle + " " + MobBook.kind(vehicle));
+        }
         check(helper, MobBook.kind(EntityTypes.ZOMBIE, tag -> tag == Tags.EntityTypes.CAPTURING_NOT_SUPPORTED) == MobBook.Kind.DANGER,
                 "a mob not to be taken out is a danger");
         // no egg of theirs in survival: joined by a kill, so the book can be had whole (the user, 2026-11-04)
@@ -572,6 +592,18 @@ final class DataBankTests {
         player.getInventory().setItem(0, new ItemStack(Items.PIG_SPAWN_EGG));
         menu.quickMoveStack(player, menu.slots.size() - 9);
         check(helper, player.getInventory().getItem(0).is(Items.PIG_SPAWN_EGG) && rig.bank().eggs().isEmpty(), "no egg goes in");
+        // the client's slot stands on a container that takes anything: the client half's word that the bank is dark closes
+        // it there too, so a shift-click or a click moves no egg in that the server would put back (a flicker)
+        SpawnerControllerExtensions.Extension extension = SpawnerControllerExtensions.all().get(index);
+        ItemStack egg = new ItemStack(Items.PIG_SPAWN_EGG);
+        check(helper, extension.mayPlace(0, egg), "a registering egg may go in where nothing says the bank is dark");
+        java.util.function.BooleanSupplier before = DataBankExtension.clientDark();
+        DataBankExtension.clientDark(() -> true);
+        try {
+            check(helper, !extension.mayPlace(0, egg), "none while the client half says the bank has no power");
+        } finally {
+            DataBankExtension.clientDark(before);
+        }
         check(helper, DataBankNetwork.act(player, new DataBankNetwork.Action(menu.containerId, DataBankNetwork.Action.MAP,
                 id(EntityTypes.ZOMBIE), 5)) == Result.NO_POWER && rig.bank().mapped(5) == null, "the map is not changed: no power");
         menu.clickMenuButton(player, SpawnerControllerExtensions.FIRST_BUTTON + index * SpawnerControllerExtensions.BUTTONS

@@ -1,0 +1,82 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:dirt",
+    "#minecraft:grass_blocks",
+    "#minecraft:moss_blocks",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:ores",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:frosted_ice",
+    {
+      "id": "minecraft:brittle_ice",
+      "required": false
+    },
+    "#minecraft:nylium",
+    "minecraft:gravel",
+    "minecraft:suspicious_gravel",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:muddy_mangrove_roots",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    "minecraft:smooth_basalt",
+    "minecraft:amethyst_block",
+    "minecraft:budding_amethyst",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:magma_block",
+    "minecraft:bedrock",
+    "minecraft:sculk",
+    "minecraft:raw_iron_block",
+    "minecraft:raw_copper_block",
+    "minecraft:sulfur",
+    "minecraft:potent_sulfur",
+    "minecraft:cinnabar",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:glowstone",
+    "minecraft:ancient_debris",
+    "minecraft:end_stone",
+    {
+      "id": "#c:stones",
+      "required": false
+    },
+    {
+      "id": "#c:sands",
+      "required": false
+    },
+    {
+      "id": "#c:gravels",
+      "required": false
+    },
+    {
+      "id": "#c:sandstone/blocks",
+      "required": false
+    },
+    {
+      "id": "#c:ores",
+      "required": false
+    },
+    {
+      "id": "#c:netherracks",
+      "required": false
+    },
+    {
+      "id": "#c:end_stones",
+      "required": false
+    },
+    {
+      "id": "#c:obsidians",
+      "required": false
+    }
+  ]
+}

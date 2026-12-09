@@ -57,6 +57,48 @@
         }
       ],
       "result": "nooktech:coal_dust"
+    },
+    "minecraft:calcite_pillar": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "minecraft:calcite_pillar"
+        }
+      ],
+      "result": "nooktech:limestone_powder",
+      "count": 4
+    },
+    "minecraft:polished_calcite": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "minecraft:polished_calcite"
+        }
+      ],
+      "result": "nooktech:limestone_powder",
+      "count": 4
+    },
+    "minecraft:polished_calcite_bricks": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "neoforge:registered",
+          "value": "minecraft:polished_calcite_bricks"
+        }
+      ],
+      "result": "nooktech:limestone_powder",
+      "count": 4
     }
   }
 }
