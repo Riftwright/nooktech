@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "nooktech:block/plasma_bulkhead_0",
+    "all": "nooktech:block/plasma_bulkhead_5"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        8,
+        8
+      ],
+      "to": [
+        8.5,
+        16,
+        16
+      ],
+      "light_emission": 15,
+      "shade": false,
+      "faces": {
+        "west": {
+          "texture": "#all"
+        },
+        "east": {
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

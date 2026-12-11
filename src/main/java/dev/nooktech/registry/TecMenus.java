@@ -64,5 +64,8 @@ public final class TecMenus {
     public static final Supplier<MenuType<dev.nooktech.pump.WaterPumpMenu>> WATER_PUMP = MENUS.register("water_pump",
             () -> IMenuTypeExtension.create(dev.nooktech.pump.WaterPumpMenu::client));
 
+    public static final Supplier<MenuType<dev.nooktech.transport.TransporterMenu>> COORDINATE_TRANSPORTER = MENUS.register("coordinate_transporter",
+            () -> IMenuTypeExtension.create(dev.nooktech.transport.TransporterMenu::client));
+
     private TecMenus() {}
 }

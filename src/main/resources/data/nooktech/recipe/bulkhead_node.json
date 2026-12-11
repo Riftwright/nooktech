@@ -1,0 +1,50 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "bulkhead"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "fine_glass"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_ingot",
+        "nookworks:caustic_soda",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HGH",
+    "GEG",
+    "HGH"
+  ],
+  "key": {
+    "H": "nooktech:hardened_steel",
+    "G": "nooktech:fine_glass",
+    "E": "nooktech:diamond_electrode"
+  },
+  "result": {
+    "id": "nooktech:bulkhead_node",
+    "count": 1
+  }
+}

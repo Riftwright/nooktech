@@ -3177,6 +3177,215 @@ def extras(prefix, folder):
         spec.loader.exec_module(module)
         module.main(me)
 
+# ---------------------------------------------------------------- the Coordinate Transporter (a prototype, 2026-12-09)
+EXIT_MODES = ("energy", "liquid", "block", "dispenser", "dropper")
+
+
+def coordinate_transporter():
+    """
+    The Coordinate Transporter, a machine cabinet; and its exits: a cube of swirling light in its mode's colour, as large
+    as its stage (a speck, then the whole cell), its mouth - a vortex into a dark eye - on its facing side; inside its
+    veil a swirl turning the other way and a dark core in that, seen through it: a hole in the air from any side. Lit of themselves (light_emission), translucent, nothing culled: a cable or a
+    pipe ending at an open one meets its bright square rim. Drawn facing north, turned by the blockstate.
+    """
+    machine("coordinate_transporter", "coordinate_transporter_front", "coordinate_transporter_side", "coordinate_transporter_top")
+    variants = {}
+    for mode in EXIT_MODES:
+        side, mouth = f"{NS}:block/transporter_exit_{mode}", f"{NS}:block/transporter_exit_{mode}_mouth"
+        core = f"{NS}:block/transporter_exit_{mode}_core"
+        swirl = f"{NS}:block/transporter_exit_{mode}_swirl"
+        for stage, half in enumerate((2, 4, 6, 8)):
+            def cube(h, north, others, name):
+                lo, hi = 8 - h, 8 + h
+                face = lambda tex: {"texture": tex, "uv": [0, 0, 16, 16]}
+                return {"from": [lo, lo, lo], "to": [hi, hi, hi], "name": name, "light_emission": 14, "shade": False,
+                        "faces": {"north": face(north), "south": face(others), "east": face(others), "west": face(others),
+                                  "up": face(others), "down": face(others)}}
+            block_model(f"transporter_exit_{mode}_{stage}", {
+                "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+                "textures": {"particle": side, "side": side, "mouth": mouth, "core": core, "swirl": swirl},
+                "elements": [cube(half * 0.4, "#core", "#core", "core"), cube(half * 0.75, "#swirl", "#swirl", "swirl"),
+                             cube(half, "#mouth", "#side", "veil")]})
+            for facing, turn in TURN_NORTH.items():
+                variants[f"facing={facing},mode={mode},stage={stage}"] = {"model": f"{NS}:block/transporter_exit_{mode}_{stage}", **turn}
+    blockstate("transporter_exit", {"variants": variants})
+
+
+# ---------------------------------------------------------------- the Bulkhead Node and Plasma Bulkhead (2026-12-10)
+# the membrane's quarters: for each plane (its normal), the two axes in it, in the order the block's properties name
+# a quarter by (dev.nooktech.bulkhead.PlasmaBulkheadBlock#QUARTERS)
+PLASMA_PLANES = {"x": ("y", "z"), "y": ("x", "z"), "z": ("x", "y")}
+PLASMA_SIDES = {"x": ("west", "east"), "y": ("down", "up"), "z": ("north", "south")}
+# the membrane's panel tints (gen_tec.py's PLASMA_TINTS; client.BulkheadNodeModel's TINTS), and how far each quarter's
+# list of them is turned (nn, np, pn, pp), so no two panels of a block share one
+PLASMA_TINTS = 6
+PLASMA_TURNS = (0, 3, 5, 2)
+
+
+def plasma_quarter(normal, su, sv):
+    """A quarter of a membrane a pixel thin through the block's middle, its normal {@code normal}: the low (n) or high (p)
+    half of the block along each of the plane's axes. Its two faces only, textured as the place in the block they are."""
+    axes = "xyz"
+    lo, hi = [0, 0, 0], [16, 16, 16]
+    n = axes.index(normal)
+    lo[n], hi[n] = 7.5, 8.5
+    u, v = PLASMA_PLANES[normal]
+    for axis, side in ((u, su), (v, sv)):
+        i = axes.index(axis)
+        lo[i], hi[i] = (0, 8) if side == "n" else (8, 16)
+    return {"from": lo, "to": hi, "light_emission": 15, "shade": False,
+            "faces": {d: {"texture": "#all"} for d in PLASMA_SIDES[normal]}}
+
+
+# The node's shape (the user, 2026-12-11: 「ノードももう少し立体感的な形を足して、それっぽくできそうだな」; of four on trial,
+# 「コレはbがカッコいいかな」): its frame and core, and a prong along each of the six ways - the ways a face's edges leave it
+NODE_SIDES = ("north", "south", "east", "west", "up", "down")
+
+
+def node_part(lo, hi, texture, tone=None):
+    """One part of a node: Hardened Steel (shaded) or its light ({@code tone} given: unshaded, and glowing once full,
+    brightly once on)."""
+    part = {"from": list(lo), "to": list(hi), "faces": {d: {"texture": f"#{texture}"} for d in NODE_SIDES}}
+    if tone is not None:
+        part["shade"] = False
+        if tone != "dark":
+            part["light_emission"] = 15 if tone == "lit" else 6
+    return part
+
+
+def node_parts(tone):
+    """The node's model at one tone (dark, dim, lit): its frame round fine glass, its electrode's core inside, and along
+    each of the six ways a collar, a prong and a light at its tip, to half a pixel short of its block's side
+    (BulkheadNodeBlock.BODY, its shape)."""
+    core = {"from": [6, 6, 6], "to": [10, 10, 10], "name": "core",
+            "faces": {d: {"texture": "#core", "uv": [6, 6, 10, 10]} for d in NODE_SIDES}}
+    if tone == "lit":
+        core |= {"light_emission": 15, "shade": False}
+    frame = {"from": [5, 5, 5], "to": [11, 11, 11], "name": "frame",
+             "faces": {d: {"texture": "#frame", "uv": [5, 5, 11, 11]} for d in NODE_SIDES}}
+    parts = [core, frame]
+    for axis in range(3):
+        for high in (False, True):
+            def span(a0, a1, w0, w1):
+                lo, hi = [w0] * 3, [w1] * 3
+                lo[axis], hi[axis] = (a0, a1) if high else (16 - a1, 16 - a0)
+                return lo, hi
+            parts.append(node_part(*span(11, 12.5, 6.5, 9.5), "steel"))
+            parts.append(node_part(*span(12.5, 14.5, 7, 9), "steel"))
+            parts.append(node_part(*span(14.5, 15.5, 7, 9), "glow", tone))
+    return parts
+
+
+def bulkhead():
+    """
+    The Bulkhead Node (node_parts): a hardened steel frame six pixels a side round fine glass, its Diamond Electrode's
+    core four pixels a side inside - dark while it fills, dim once full, bright and lit of itself while it is on - and a
+    prong along each of the six ways, a light at its tip. The Plasma Bulkhead: a membrane a pixel thin through the
+    middle of its block (「バリアは薄く（1ピクセルとか）」), in quarters, each drawn where the block's state says a face covers
+    it - a face runs from its nodes' middles, so a cell at its edge holds half of it and a box's edge an L of two planes.
+    The quarters of a face inside a node's block are drawn by the node's model (client.BulkheadNodeModel), the same
+    models. Lit of itself, translucent; it has no item.
+    """
+    sides = ("north", "south", "east", "west", "up", "down")
+    for tone in ("dark", "dim", "lit"):
+        block_model(f"bulkhead_node_{tone}", {
+            "parent": "minecraft:block/block", "render_type": "minecraft:translucent",
+            "textures": {"particle": f"{NS}:block/bulkhead_node_frame", "frame": f"{NS}:block/bulkhead_node_frame",
+                         "core": f"{NS}:block/bulkhead_node_core_{tone}", "steel": f"{NS}:block/bulkhead_node_steel",
+                         "glow": f"{NS}:block/bulkhead_node_glow_{tone}"},
+            "elements": node_parts(tone)})
+    blockstate("bulkhead_node", {"variants": {
+        "active=false,charged=false": {"model": f"{NS}:block/bulkhead_node_dark"},
+        "active=true,charged=false": {"model": f"{NS}:block/bulkhead_node_dark"},
+        "active=false,charged=true": {"model": f"{NS}:block/bulkhead_node_dim"},
+        "active=true,charged=true": {"model": f"{NS}:block/bulkhead_node_lit"}}})
+    # held and shown as a block is (its prongs reach nearly a block's size)
+    block_model("bulkhead_node_item", {"parent": f"{NS}:block/bulkhead_node_dim"})
+    item("bulkhead_node", f"{NS}:block/bulkhead_node_item")
+    # each quarter - one panel - in one of the membrane's tints (gen_tec's PLASMA_TINTS), chosen by its place: the tints
+    # listed in another order for each quarter, so that the four panels of a block, drawn with one draw, are four tints
+    parts = []
+    for normal in PLASMA_PLANES:
+        for su in "np":
+            for sv in "np":
+                turn = (PLASMA_TURNS[("n", "p").index(su) * 2 + ("n", "p").index(sv)] + "xyz".index(normal)) % PLASMA_TINTS
+                apply = []
+                for k in range(PLASMA_TINTS):
+                    tint = (k + turn) % PLASMA_TINTS
+                    name = f"plasma_bulkhead_{normal}_{su}{sv}_{tint}"
+                    block_model(name, {
+                        "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+                        "textures": {"particle": f"{NS}:block/plasma_bulkhead_0", "all": f"{NS}:block/plasma_bulkhead_{tint}"},
+                        "elements": [plasma_quarter(normal, su, sv)]})
+                    apply.append({"model": f"{NS}:block/{name}"})
+                parts.append({"when": {f"{normal}_{su}{sv}": "true"}, "apply": apply})
+    # where two planes meet at a right angle in a cell - a box's edge, its two walls' membranes each ending at the line
+    # through the cell's middle - the half-pixel square between their ends, on the corner's outer side, filled: else a
+    # hair of a gap runs down the edge (the user, 2026-12-11: 「バリアとバリアの間に微妙に隙間あるのが気になる」). Only
+    # where each plane holds one side of the line there (an L): where one runs on across it, the other's end lies inside it
+    for p_axis, q_axis in (("x", "y"), ("x", "z"), ("y", "z")):
+        r_axis = next(a for a in "xyz" if a not in (p_axis, q_axis))
+        for h in "np":
+            for s1 in "np":  # which way along q the p-plane's leg goes
+                for s2 in "np":  # which way along p the q-plane's leg goes
+                    other = {"n": "p", "p": "n"}
+                    when = {plasma_quarter_name(p_axis, {r_axis: h, q_axis: s1}): "true",
+                            plasma_quarter_name(p_axis, {r_axis: h, q_axis: other[s1]}): "false",
+                            plasma_quarter_name(q_axis, {r_axis: h, p_axis: s2}): "true",
+                            plasma_quarter_name(q_axis, {r_axis: h, p_axis: other[s2]}): "false"}
+                    lo, hi = {}, {}
+                    lo[r_axis], hi[r_axis] = (0, 8) if h == "n" else (8, 16)
+                    # the gap's side of the line: away from the other plane's leg
+                    lo[p_axis], hi[p_axis] = (7.5, 8) if s2 == "p" else (8, 8.5)
+                    lo[q_axis], hi[q_axis] = (7.5, 8) if s1 == "p" else (8, 8.5)
+                    faces = {PLASMA_SIDES[p_axis][0 if s2 == "p" else 1]: {"texture": "#all"},
+                             PLASMA_SIDES[q_axis][0 if s1 == "p" else 1]: {"texture": "#all"}}
+                    name = f"plasma_bulkhead_joint_{p_axis}{q_axis}_{h}{s1}{s2}"
+                    block_model(name, {
+                        "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+                        "textures": {"particle": f"{NS}:block/plasma_bulkhead_0", "all": f"{NS}:block/plasma_bulkhead_0"},
+                        "elements": [{"from": [lo[a] for a in "xyz"], "to": [hi[a] for a in "xyz"], "light_emission": 15,
+                                      "shade": False, "faces": faces}]})
+                    parts.append({"when": when, "apply": {"model": f"{NS}:block/{name}"}})
+    blockstate("plasma_bulkhead", {"multipart": parts})
+    # the membrane's edge (the user's picture, 2026-12-11: the wall's edge drawn in light; then 「くっきりしすぎ」): for each
+    # quarter, a bar a pixel wide along each of its four edges, inside it, as thick as the membrane - drawn where the
+    # quarter beside it across that edge is not held (client.PlasmaBulkheadModel, PlasmaBulkheadBlock.rims), so it runs
+    # round a face, along its nodes' middles, and down a box's edges
+    axes = "xyz"
+    for normal in PLASMA_PLANES:
+        u, v = PLASMA_PLANES[normal]
+        for su in "np":
+            for sv in "np":
+                for edge in ("un", "up", "vn", "vp"):
+                    lo, hi = [0, 0, 0], [16, 16, 16]
+                    n = axes.index(normal)
+                    lo[n], hi[n] = 7.45, 8.55  # the membrane's own thickness, a hair proud of its faces
+                    for axis, side in ((u, su), (v, sv)):
+                        i = axes.index(axis)
+                        lo[i], hi[i] = (0, 8) if side == "n" else (8, 16)
+                    i = axes.index(u if edge[0] == "u" else v)
+                    if edge[1] == "n":
+                        hi[i] = lo[i] + 1
+                    else:
+                        lo[i] = hi[i] - 1
+                    block_model(f"plasma_bulkhead_rim_{normal}_{su}{sv}_{edge}", {
+                        "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+                        "textures": {"particle": f"{NS}:block/plasma_bulkhead_rim", "rim": f"{NS}:block/plasma_bulkhead_rim"},
+                        "elements": [{"from": lo, "to": hi, "light_emission": 15, "shade": False,
+                                      "faces": {d: {"texture": "#rim"} for d in ("north", "south", "east", "west", "up", "down")}}]})
+    # the ripple a strike sends out across the membrane - its rings, its haze and the point it struck
+    # (client.BulkheadRippleParticle takes them in that order) - and the glints on it
+    write(ASSETS / "particles/bulkhead_ripple.json",
+          {"textures": [f"{NS}:bulkhead_ripple_ring", f"{NS}:bulkhead_ripple_haze", f"{NS}:bulkhead_ripple_point"]})
+    write(ASSETS / "particles/bulkhead_glint.json", {"textures": [f"{NS}:bulkhead_glint"]})
+
+
+def plasma_quarter_name(normal, halves):
+    """The block property of the quarter of the plane facing along {@code normal} on the given halves of its two axes."""
+    u, v = PLASMA_PLANES[normal]
+    return f"{normal}_{halves[u]}{halves[v]}"
+
 def main():
     long_hopper()
     short_range_magnet_chest()
@@ -3198,6 +3407,8 @@ def main():
     large_quarry()
     block_breaker()
     block_placer()
+    coordinate_transporter()
+    bulkhead()
     power_meter()
     conveyor_belt()
     loading_arm()

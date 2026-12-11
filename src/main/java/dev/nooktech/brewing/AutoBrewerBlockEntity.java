@@ -848,8 +848,11 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
     }
 
     /**
-     * Out from below: a bottle finished, or one no batch is brewing nor would brew; from an ingredient place, what a used
-     * one left there (no ingredient itself: dragon's breath's glass bottle), as from a stand.
+     * Out from below: a bottle finished, or one no batch is brewing nor would brew - but never an empty glass bottle in a
+     * bottle place, which waits there for its water as its status says (no recipe brews the glass itself, so a hopper
+     * below drew one out before the tank had filled it: the trial Wither line of 2026-12-10 threw four to twelve of them
+     * a Wither); from an ingredient place, what a used one left there (no ingredient itself: dragon's breath's
+     * glass bottle), as from a stand.
      */
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
@@ -859,8 +862,11 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
         if (slot >= INGREDIENT) {
             return this.level != null && !this.isReagent(stack);
         }
-        return (this.finished & 1 << slot) != 0
-                || !this.brewing() && !(this.level instanceof ServerLevel server && this.nextStep(server) != NONE);
+        if ((this.finished & 1 << slot) != 0) {
+            return true;
+        }
+        return !stack.is(Items.GLASS_BOTTLE)
+                && !this.brewing() && !(this.level instanceof ServerLevel server && this.nextStep(server) != NONE);
     }
 
     /**

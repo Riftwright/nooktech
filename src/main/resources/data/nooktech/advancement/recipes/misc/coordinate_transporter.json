@@ -1,0 +1,58 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coordinate_transporter"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "block_placer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "warps"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:item_warp_sender",
+        "nookworks:horizontal_item_warp_sender",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "nooktech:coordinate_transporter"
+      }
+    },
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nooktech:block_placer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nooktech:coordinate_transporter"
+    ]
+  }
+}

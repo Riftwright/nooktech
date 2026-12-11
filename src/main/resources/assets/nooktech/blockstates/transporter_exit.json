@@ -1,0 +1,464 @@
+{
+  "variants": {
+    "facing=north,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0"
+    },
+    "facing=east,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0",
+      "y": 90
+    },
+    "facing=south,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0",
+      "y": 180
+    },
+    "facing=west,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0",
+      "y": 270
+    },
+    "facing=up,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0",
+      "x": 270
+    },
+    "facing=down,mode=energy,stage=0": {
+      "model": "nooktech:block/transporter_exit_energy_0",
+      "x": 90
+    },
+    "facing=north,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1"
+    },
+    "facing=east,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1",
+      "y": 90
+    },
+    "facing=south,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1",
+      "y": 180
+    },
+    "facing=west,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1",
+      "y": 270
+    },
+    "facing=up,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1",
+      "x": 270
+    },
+    "facing=down,mode=energy,stage=1": {
+      "model": "nooktech:block/transporter_exit_energy_1",
+      "x": 90
+    },
+    "facing=north,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2"
+    },
+    "facing=east,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2",
+      "y": 90
+    },
+    "facing=south,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2",
+      "y": 180
+    },
+    "facing=west,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2",
+      "y": 270
+    },
+    "facing=up,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2",
+      "x": 270
+    },
+    "facing=down,mode=energy,stage=2": {
+      "model": "nooktech:block/transporter_exit_energy_2",
+      "x": 90
+    },
+    "facing=north,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3"
+    },
+    "facing=east,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3",
+      "y": 90
+    },
+    "facing=south,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3",
+      "y": 180
+    },
+    "facing=west,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3",
+      "y": 270
+    },
+    "facing=up,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3",
+      "x": 270
+    },
+    "facing=down,mode=energy,stage=3": {
+      "model": "nooktech:block/transporter_exit_energy_3",
+      "x": 90
+    },
+    "facing=north,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0"
+    },
+    "facing=east,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0",
+      "y": 90
+    },
+    "facing=south,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0",
+      "y": 180
+    },
+    "facing=west,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0",
+      "y": 270
+    },
+    "facing=up,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0",
+      "x": 270
+    },
+    "facing=down,mode=liquid,stage=0": {
+      "model": "nooktech:block/transporter_exit_liquid_0",
+      "x": 90
+    },
+    "facing=north,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1"
+    },
+    "facing=east,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1",
+      "y": 90
+    },
+    "facing=south,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1",
+      "y": 180
+    },
+    "facing=west,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1",
+      "y": 270
+    },
+    "facing=up,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1",
+      "x": 270
+    },
+    "facing=down,mode=liquid,stage=1": {
+      "model": "nooktech:block/transporter_exit_liquid_1",
+      "x": 90
+    },
+    "facing=north,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2"
+    },
+    "facing=east,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2",
+      "y": 90
+    },
+    "facing=south,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2",
+      "y": 180
+    },
+    "facing=west,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2",
+      "y": 270
+    },
+    "facing=up,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2",
+      "x": 270
+    },
+    "facing=down,mode=liquid,stage=2": {
+      "model": "nooktech:block/transporter_exit_liquid_2",
+      "x": 90
+    },
+    "facing=north,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3"
+    },
+    "facing=east,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3",
+      "y": 90
+    },
+    "facing=south,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3",
+      "y": 180
+    },
+    "facing=west,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3",
+      "y": 270
+    },
+    "facing=up,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3",
+      "x": 270
+    },
+    "facing=down,mode=liquid,stage=3": {
+      "model": "nooktech:block/transporter_exit_liquid_3",
+      "x": 90
+    },
+    "facing=north,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0"
+    },
+    "facing=east,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0",
+      "y": 90
+    },
+    "facing=south,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0",
+      "y": 180
+    },
+    "facing=west,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0",
+      "y": 270
+    },
+    "facing=up,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0",
+      "x": 270
+    },
+    "facing=down,mode=block,stage=0": {
+      "model": "nooktech:block/transporter_exit_block_0",
+      "x": 90
+    },
+    "facing=north,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1"
+    },
+    "facing=east,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1",
+      "y": 90
+    },
+    "facing=south,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1",
+      "y": 180
+    },
+    "facing=west,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1",
+      "y": 270
+    },
+    "facing=up,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1",
+      "x": 270
+    },
+    "facing=down,mode=block,stage=1": {
+      "model": "nooktech:block/transporter_exit_block_1",
+      "x": 90
+    },
+    "facing=north,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2"
+    },
+    "facing=east,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2",
+      "y": 90
+    },
+    "facing=south,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2",
+      "y": 180
+    },
+    "facing=west,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2",
+      "y": 270
+    },
+    "facing=up,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2",
+      "x": 270
+    },
+    "facing=down,mode=block,stage=2": {
+      "model": "nooktech:block/transporter_exit_block_2",
+      "x": 90
+    },
+    "facing=north,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3"
+    },
+    "facing=east,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3",
+      "y": 90
+    },
+    "facing=south,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3",
+      "y": 180
+    },
+    "facing=west,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3",
+      "y": 270
+    },
+    "facing=up,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3",
+      "x": 270
+    },
+    "facing=down,mode=block,stage=3": {
+      "model": "nooktech:block/transporter_exit_block_3",
+      "x": 90
+    },
+    "facing=north,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0"
+    },
+    "facing=east,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0",
+      "y": 90
+    },
+    "facing=south,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0",
+      "y": 180
+    },
+    "facing=west,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0",
+      "y": 270
+    },
+    "facing=up,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0",
+      "x": 270
+    },
+    "facing=down,mode=dispenser,stage=0": {
+      "model": "nooktech:block/transporter_exit_dispenser_0",
+      "x": 90
+    },
+    "facing=north,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1"
+    },
+    "facing=east,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1",
+      "y": 90
+    },
+    "facing=south,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1",
+      "y": 180
+    },
+    "facing=west,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1",
+      "y": 270
+    },
+    "facing=up,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1",
+      "x": 270
+    },
+    "facing=down,mode=dispenser,stage=1": {
+      "model": "nooktech:block/transporter_exit_dispenser_1",
+      "x": 90
+    },
+    "facing=north,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2"
+    },
+    "facing=east,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2",
+      "y": 90
+    },
+    "facing=south,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2",
+      "y": 180
+    },
+    "facing=west,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2",
+      "y": 270
+    },
+    "facing=up,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2",
+      "x": 270
+    },
+    "facing=down,mode=dispenser,stage=2": {
+      "model": "nooktech:block/transporter_exit_dispenser_2",
+      "x": 90
+    },
+    "facing=north,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3"
+    },
+    "facing=east,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3",
+      "y": 90
+    },
+    "facing=south,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3",
+      "y": 180
+    },
+    "facing=west,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3",
+      "y": 270
+    },
+    "facing=up,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3",
+      "x": 270
+    },
+    "facing=down,mode=dispenser,stage=3": {
+      "model": "nooktech:block/transporter_exit_dispenser_3",
+      "x": 90
+    },
+    "facing=north,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0"
+    },
+    "facing=east,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0",
+      "y": 90
+    },
+    "facing=south,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0",
+      "y": 180
+    },
+    "facing=west,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0",
+      "y": 270
+    },
+    "facing=up,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0",
+      "x": 270
+    },
+    "facing=down,mode=dropper,stage=0": {
+      "model": "nooktech:block/transporter_exit_dropper_0",
+      "x": 90
+    },
+    "facing=north,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1"
+    },
+    "facing=east,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1",
+      "y": 90
+    },
+    "facing=south,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1",
+      "y": 180
+    },
+    "facing=west,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1",
+      "y": 270
+    },
+    "facing=up,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1",
+      "x": 270
+    },
+    "facing=down,mode=dropper,stage=1": {
+      "model": "nooktech:block/transporter_exit_dropper_1",
+      "x": 90
+    },
+    "facing=north,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2"
+    },
+    "facing=east,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2",
+      "y": 90
+    },
+    "facing=south,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2",
+      "y": 180
+    },
+    "facing=west,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2",
+      "y": 270
+    },
+    "facing=up,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2",
+      "x": 270
+    },
+    "facing=down,mode=dropper,stage=2": {
+      "model": "nooktech:block/transporter_exit_dropper_2",
+      "x": 90
+    },
+    "facing=north,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3"
+    },
+    "facing=east,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3",
+      "y": 90
+    },
+    "facing=south,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3",
+      "y": 180
+    },
+    "facing=west,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3",
+      "y": 270
+    },
+    "facing=up,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3",
+      "x": 270
+    },
+    "facing=down,mode=dropper,stage=3": {
+      "model": "nooktech:block/transporter_exit_dropper_3",
+      "x": 90
+    }
+  }
+}

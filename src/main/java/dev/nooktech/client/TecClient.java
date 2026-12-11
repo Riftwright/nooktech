@@ -58,6 +58,7 @@ public final class TecClient {
         event.register(TecMenus.POWERED_SMITHING_TABLE.get(), PoweredSmithingScreen::new);
         event.register(TecMenus.POWERED_LOOM.get(), PoweredLoomScreen::new);
         event.register(TecMenus.TAPE_DECK.get(), TapeDeckScreen::new);
+        event.register(TecMenus.COORDINATE_TRANSPORTER.get(), TransporterScreen::new);
         event.register(TecMenus.AUTO_BREWER.get(), AutoBrewerScreen::new);
         event.register(TecMenus.CHUNK_LOADER.get(), ChunkLoaderScreen::new);
         event.register(TecMenus.QUARRY.get(), QuarryScreen::new);

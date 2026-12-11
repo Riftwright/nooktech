@@ -10,6 +10,10 @@
     "nooktech:long_hopper_intake",
     "nooktech:long_hopper_outlet",
     "nooktech:large_battery",
-    "nooktech:mob_data_bank"
+    "nooktech:mob_data_bank",
+    "nooktech:coordinate_transporter",
+    "nooktech:transporter_exit",
+    "nooktech:bulkhead_node",
+    "nooktech:plasma_bulkhead"
   ]
 }

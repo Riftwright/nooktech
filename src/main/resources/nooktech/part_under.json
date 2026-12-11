@@ -20,6 +20,17 @@
       "steelworks"
     ]
   ],
+  "nooktech:bulkhead_node": [
+    [
+      "fine_glass"
+    ],
+    [
+      "machine_upgrades"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
   "nooktech:centrifuge": [
     [
       "machine_upgrades"
@@ -34,6 +45,14 @@
     ]
   ],
   "nooktech:coal_tar_bucket": [
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:coordinate_transporter": [
+    [
+      "block_placer"
+    ],
     [
       "steelworks"
     ]

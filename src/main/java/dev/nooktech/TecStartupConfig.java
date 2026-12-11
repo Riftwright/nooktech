@@ -72,6 +72,10 @@ public final class TecStartupConfig {
                 "for power alone, on a redstone pulse or on and on.");
         part(builder, TecParts.BLOCK_PLACER, "blockPlacer", "The Block Placer: sets the blocks in it down in front of it as its owner would,",
                 "on a redstone pulse or on and on.");
+        part(builder, TecParts.COORDINATE_TRANSPORTER, "coordinateTransporter", "The Coordinate Transporter: sends power, liquid, blocks and items",
+                "by warp to up to eight coordinates near it, through walls.");
+        part(builder, TecParts.BULKHEAD, "bulkhead", "The Bulkhead Node: four at a rectangle's corners raise a wall of plasma between them that",
+                "nothing passes or breaks, once each is filled with power.");
         part(builder, TecParts.FINE_GLASS, "fineGlass", "Fine Glass and the Reinforced Mob Bottle: glass melted clean from quartz in the Sealed",
                 "Retort, made into a Mob Bottle that takes a mob at any health.");
         part(builder, TecParts.HEAVY_HAMMER, "heavyHammer", "The Heavy Hammer: a Tempered Velarium Block's head that digs 7 by 7 and three deep at a",

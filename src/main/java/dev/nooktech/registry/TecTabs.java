@@ -34,7 +34,7 @@ public final class TecTabs {
     public static final List<Supplier<? extends ItemLike>> ORDER = List.of(
             // machines
             TecItems.ELECTRIC_SIFTER, TecItems.WIRE_DRAWER, TecItems.PUMPKIN_CARVER, TecItems.WOODCUTTER, TecItems.AUTO_CRAFTER, TecItems.POWERED_SMITHING_TABLE, TecItems.POWERED_LOOM, TecItems.TAPE_DECK, TecItems.AUTO_BREWER, TecItems.ENCHANTER, TecItems.ENCHANTMENT_EXTRACTOR,
-            TecItems.FISHING_MACHINE, TecItems.FEEDER, TecItems.CENTRIFUGE, TecItems.MOB_DATA_BANK, TecItems.CHUNK_LOADER, TecItems.QUARRY, TecItems.LARGE_QUARRY, TecItems.BLOCK_BREAKER, TecItems.BLOCK_PLACER,
+            TecItems.FISHING_MACHINE, TecItems.FEEDER, TecItems.CENTRIFUGE, TecItems.MOB_DATA_BANK, TecItems.CHUNK_LOADER, TecItems.QUARRY, TecItems.LARGE_QUARRY, TecItems.BLOCK_BREAKER, TecItems.BLOCK_PLACER, TecItems.COORDINATE_TRANSPORTER, TecItems.BULKHEAD_NODE,
             // storage: the terminal, the cable joining containers to it, and the sensor reading a count off it; the display
             // showing a signal, a sensor's or a comparator's
             TecItems.STORAGE_TERMINAL, TecItems.STORAGE_CABLE, TecItems.STOCK_SENSOR, TecItems.SIGNAL_DISPLAY,
@@ -81,6 +81,12 @@ public final class TecTabs {
                         // its own, it was in no tab, and found by name nowhere (r21 review, D14-1)
                         if (item.get().asItem() == TecItems.FINE_GLASS_PANE.get().asItem() && TecParts.enabled(TecItems.FINE_GLASS.get())) {
                             output.accept(dev.nooktech.glass.ReinforcedMobBottle.make());
+                        }
+                        // and a Bulkhead Node already full, after the empty one a recipe makes: for a creative world's builder
+                        if (item.get().asItem() == TecItems.BULKHEAD_NODE.get() && TecParts.enabled(TecItems.BULKHEAD_NODE.get())) {
+                            ItemStack full = new ItemStack(TecItems.BULKHEAD_NODE.get());
+                            full.set(dev.nookworks.registry.ModDataComponents.HELD_ENERGY.get(), dev.nooktech.bulkhead.BulkheadNodeBlockEntity.CAPACITY);
+                            output.accept(full);
                         }
                     }), TecTabs::shown))
                     .build());

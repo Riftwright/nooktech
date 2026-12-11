@@ -122,7 +122,13 @@ def main():
     # named where each keys them (key("...")) or registers them (simpleModelWrapper(NookTech.id("block/..."))). Those
     # whose names are put together in code are found by their folders (above) or their constants (below); one that names
     # its models neither way, and is none of those, would go unchecked, so it is reported
-    found_otherwise = {"BrickFurnaceRenderer", "ConveyorSupportModel", "ElectricSifterRenderer"}
+    # (client.BulkheadNodeModel draws the Plasma Bulkhead's quarter models, checked through its blockstate below;
+    # client.PlasmaBulkheadModel its rims, every normal, quarter and edge of them checked here)
+    for normal in "xyz":
+        for quarter in ("nn", "np", "pn", "pp"):
+            for edge in ("un", "up", "vn", "vp"):
+                check_model(f"nooktech:block/plasma_bulkhead_rim_{normal}_{quarter}_{edge}")
+    found_otherwise = {"BrickFurnaceRenderer", "ConveyorSupportModel", "ElectricSifterRenderer", "BulkheadNodeModel", "PlasmaBulkheadModel"}
     for java_file in sorted((MOD / "src/main/java/dev/nooktech/client").rglob("*.java")):
         java_text = java_file.read_text(encoding="utf-8")
         if "StandaloneModelKey" in java_text:

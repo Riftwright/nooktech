@@ -21,6 +21,8 @@
     "nooktech:large_quarry",
     "nooktech:block_breaker",
     "nooktech:block_placer",
+    "nooktech:coordinate_transporter",
+    "nooktech:bulkhead_node",
     "nooktech:power_meter",
     "nooktech:battery",
     "nooktech:large_battery",

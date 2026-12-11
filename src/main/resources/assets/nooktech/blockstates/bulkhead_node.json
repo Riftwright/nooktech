@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,charged=false": {
+      "model": "nooktech:block/bulkhead_node_dark"
+    },
+    "active=true,charged=false": {
+      "model": "nooktech:block/bulkhead_node_dark"
+    },
+    "active=false,charged=true": {
+      "model": "nooktech:block/bulkhead_node_dim"
+    },
+    "active=true,charged=true": {
+      "model": "nooktech:block/bulkhead_node_lit"
+    }
+  }
+}

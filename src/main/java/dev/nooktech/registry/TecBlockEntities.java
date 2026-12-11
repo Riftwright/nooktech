@@ -89,6 +89,15 @@ public final class TecBlockEntities {
             () -> new BlockEntityType<>(BlockBreakerBlockEntity::new, TecBlocks.BLOCK_BREAKER.get()));
     public static final Supplier<BlockEntityType<BlockPlacerBlockEntity>> BLOCK_PLACER = BLOCK_ENTITY_TYPES.register("block_placer",
             () -> new BlockEntityType<>(BlockPlacerBlockEntity::new, TecBlocks.BLOCK_PLACER.get()));
+    public static final Supplier<BlockEntityType<dev.nooktech.transport.CoordinateTransporterBlockEntity>> COORDINATE_TRANSPORTER =
+            BLOCK_ENTITY_TYPES.register("coordinate_transporter", () -> new BlockEntityType<>(dev.nooktech.transport.CoordinateTransporterBlockEntity::new,
+                    TecBlocks.COORDINATE_TRANSPORTER.get()));
+    public static final Supplier<BlockEntityType<dev.nooktech.transport.TransporterExitBlockEntity>> TRANSPORTER_EXIT =
+            BLOCK_ENTITY_TYPES.register("transporter_exit", () -> new BlockEntityType<>(dev.nooktech.transport.TransporterExitBlockEntity::new,
+                    TecBlocks.TRANSPORTER_EXIT.get()));
+    public static final Supplier<BlockEntityType<dev.nooktech.bulkhead.BulkheadNodeBlockEntity>> BULKHEAD_NODE = BLOCK_ENTITY_TYPES.register(
+            // its saved data set from an item by operators alone: the faces it raised are read from it
+            "bulkhead_node", () -> new BlockEntityType<>(dev.nooktech.bulkhead.BulkheadNodeBlockEntity::new, true, TecBlocks.BULKHEAD_NODE.get()));
     public static final Supplier<BlockEntityType<PowerMeterBlockEntity>> POWER_METER = BLOCK_ENTITY_TYPES.register("power_meter",
             () -> new BlockEntityType<>(PowerMeterBlockEntity::new, TecBlocks.POWER_METER.get()));
     public static final Supplier<BlockEntityType<dev.nooktech.monitor.MonitorControllerBlockEntity>> MONITOR_CONTROLLER = BLOCK_ENTITY_TYPES.register(
@@ -118,6 +127,10 @@ public final class TecBlockEntities {
             () -> new BlockEntityType<>(dev.nooktech.power.SolarTroughBlockEntity::new, TecBlocks.SOLAR_TROUGH.get()));
     public static final Supplier<BlockEntityType<BatteryBlockEntity>> BATTERY = BLOCK_ENTITY_TYPES.register("battery",
             () -> new BlockEntityType<>(BatteryBlockEntity::new, TecBlocks.BATTERY.get(), TecBlocks.LARGE_BATTERY.get()));
+    /** The empty one of the upper parts whose block's own is its foot's (UpperPartBlockEntity). */
+    public static final Supplier<BlockEntityType<dev.nooktech.machine.UpperPartBlockEntity>> UPPER_PART = BLOCK_ENTITY_TYPES.register("upper_part",
+            () -> new BlockEntityType<>(dev.nooktech.machine.UpperPartBlockEntity::of, TecBlocks.ZIPLINE_ANCHOR.get(),
+                    TecBlocks.ROPEWAY_STATION.get(), TecBlocks.LARGE_BATTERY.get()));
     public static final Supplier<BlockEntityType<CokeOvenBlockEntity>> COKE_OVEN = BLOCK_ENTITY_TYPES.register("coke_oven",
             () -> new BlockEntityType<>(CokeOvenBlockEntity::new, TecBlocks.COKE_OVEN.get()));
     public static final Supplier<BlockEntityType<BlastFurnaceBlockEntity>> BLAST_FURNACE = BLOCK_ENTITY_TYPES.register("blast_furnace",

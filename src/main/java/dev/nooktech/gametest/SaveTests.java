@@ -214,6 +214,13 @@ final class SaveTests {
             check(helper, entity != null, block.getId() + " should have its block entity");
             left.remove(entity.getType());
             reload(helper, pos, BlockEntity.class);
+            if (state.getBlock() instanceof LargeBatteryBlock) {
+                // its upper half's, the empty one of upper parts (UpperPartBlockEntity), owner and all its lower half's
+                BlockEntity upper = helper.getLevel().getBlockEntity(helper.absolutePos(pos.above()));
+                check(helper, upper instanceof dev.nooktech.machine.UpperPartBlockEntity, "a Large Battery's upper half should have its empty block entity: " + upper);
+                left.remove(upper.getType());
+                reload(helper, pos.above(), BlockEntity.class);
+            }
         }
         // Nookworks' Baler, whose block entity is the add-on's while it is installed (mixin.BalerBlockMixin)
         BlockPos baler = new BlockPos(2 * (spot % 4), 1 + 4 * (spot / 16), 2 * (spot / 4 % 4));

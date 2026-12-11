@@ -1,0 +1,568 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "x_nn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_nn_5"
+        }
+      ]
+    },
+    {
+      "when": {
+        "x_np": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_np_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "x_pn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pn_4"
+        }
+      ]
+    },
+    {
+      "when": {
+        "x_pp": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_x_pp_1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "y_nn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_nn_0"
+        }
+      ]
+    },
+    {
+      "when": {
+        "y_np": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_np_3"
+        }
+      ]
+    },
+    {
+      "when": {
+        "y_pn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pn_5"
+        }
+      ]
+    },
+    {
+      "when": {
+        "y_pp": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_y_pp_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "z_nn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_nn_1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "z_np": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_np_4"
+        }
+      ]
+    },
+    {
+      "when": {
+        "z_pn": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_3"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pn_0"
+        }
+      ]
+    },
+    {
+      "when": {
+        "z_pp": "true"
+      },
+      "apply": [
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_4"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_5"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_0"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_1"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_2"
+        },
+        {
+          "model": "nooktech:block/plasma_bulkhead_z_pp_3"
+        }
+      ]
+    },
+    {
+      "when": {
+        "x_nn": "true",
+        "x_pn": "false",
+        "y_nn": "true",
+        "y_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_nnn"
+      }
+    },
+    {
+      "when": {
+        "x_nn": "true",
+        "x_pn": "false",
+        "y_pn": "true",
+        "y_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_nnp"
+      }
+    },
+    {
+      "when": {
+        "x_pn": "true",
+        "x_nn": "false",
+        "y_nn": "true",
+        "y_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_npn"
+      }
+    },
+    {
+      "when": {
+        "x_pn": "true",
+        "x_nn": "false",
+        "y_pn": "true",
+        "y_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_npp"
+      }
+    },
+    {
+      "when": {
+        "x_np": "true",
+        "x_pp": "false",
+        "y_np": "true",
+        "y_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_pnn"
+      }
+    },
+    {
+      "when": {
+        "x_np": "true",
+        "x_pp": "false",
+        "y_pp": "true",
+        "y_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_pnp"
+      }
+    },
+    {
+      "when": {
+        "x_pp": "true",
+        "x_np": "false",
+        "y_np": "true",
+        "y_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_ppn"
+      }
+    },
+    {
+      "when": {
+        "x_pp": "true",
+        "x_np": "false",
+        "y_pp": "true",
+        "y_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xy_ppp"
+      }
+    },
+    {
+      "when": {
+        "x_nn": "true",
+        "x_np": "false",
+        "z_nn": "true",
+        "z_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_nnn"
+      }
+    },
+    {
+      "when": {
+        "x_nn": "true",
+        "x_np": "false",
+        "z_pn": "true",
+        "z_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_nnp"
+      }
+    },
+    {
+      "when": {
+        "x_np": "true",
+        "x_nn": "false",
+        "z_nn": "true",
+        "z_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_npn"
+      }
+    },
+    {
+      "when": {
+        "x_np": "true",
+        "x_nn": "false",
+        "z_pn": "true",
+        "z_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_npp"
+      }
+    },
+    {
+      "when": {
+        "x_pn": "true",
+        "x_pp": "false",
+        "z_np": "true",
+        "z_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_pnn"
+      }
+    },
+    {
+      "when": {
+        "x_pn": "true",
+        "x_pp": "false",
+        "z_pp": "true",
+        "z_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_pnp"
+      }
+    },
+    {
+      "when": {
+        "x_pp": "true",
+        "x_pn": "false",
+        "z_np": "true",
+        "z_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_ppn"
+      }
+    },
+    {
+      "when": {
+        "x_pp": "true",
+        "x_pn": "false",
+        "z_pp": "true",
+        "z_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_xz_ppp"
+      }
+    },
+    {
+      "when": {
+        "y_nn": "true",
+        "y_np": "false",
+        "z_nn": "true",
+        "z_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_nnn"
+      }
+    },
+    {
+      "when": {
+        "y_nn": "true",
+        "y_np": "false",
+        "z_np": "true",
+        "z_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_nnp"
+      }
+    },
+    {
+      "when": {
+        "y_np": "true",
+        "y_nn": "false",
+        "z_nn": "true",
+        "z_np": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_npn"
+      }
+    },
+    {
+      "when": {
+        "y_np": "true",
+        "y_nn": "false",
+        "z_np": "true",
+        "z_nn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_npp"
+      }
+    },
+    {
+      "when": {
+        "y_pn": "true",
+        "y_pp": "false",
+        "z_pn": "true",
+        "z_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_pnn"
+      }
+    },
+    {
+      "when": {
+        "y_pn": "true",
+        "y_pp": "false",
+        "z_pp": "true",
+        "z_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_pnp"
+      }
+    },
+    {
+      "when": {
+        "y_pp": "true",
+        "y_pn": "false",
+        "z_pn": "true",
+        "z_pp": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_ppn"
+      }
+    },
+    {
+      "when": {
+        "y_pp": "true",
+        "y_pn": "false",
+        "z_pp": "true",
+        "z_pn": "false"
+      },
+      "apply": {
+        "model": "nooktech:block/plasma_bulkhead_joint_yz_ppp"
+      }
+    }
+  ]
+}

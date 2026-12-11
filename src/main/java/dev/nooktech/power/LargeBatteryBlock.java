@@ -204,9 +204,11 @@ public class LargeBatteryBlock extends BatteryBlock implements MachineIO.Part {
         return this.storeAt(state, pos);
     }
 
+    /** The lower half's holds the battery; the upper's holds nothing (UpperPartBlockEntity), answering claims as the lower. */
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new BatteryBlockEntity(pos, state) : null;
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new BatteryBlockEntity(pos, state)
+                : dev.nooktech.machine.UpperPartBlockEntity.of(pos, state);
     }
 
     @Override

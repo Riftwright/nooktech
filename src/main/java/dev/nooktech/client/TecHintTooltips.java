@@ -54,6 +54,8 @@ public final class TecHintTooltips {
             new Hint(TecItems.FORGED_ROTOR, "forged_rotor"),
             new Hint(TecItems.BLOCK_BREAKER, "block_breaker"),
             new Hint(TecItems.BLOCK_PLACER, "block_placer"),
+            new Hint(TecItems.COORDINATE_TRANSPORTER, "coordinate_transporter"),
+            new Hint(TecItems.BULKHEAD_NODE, "bulkhead_node"),
             new Hint(TecItems.POWER_METER, "power_meter"),
             new Hint(TecItems.STOCK_SENSOR, "stock_sensor"),
             new Hint(TecItems.SIGNAL_DISPLAY, "signal_display"),

@@ -51,6 +51,7 @@ public class NookTech {
         TecEntities.ENTITY_TYPES.register(modEventBus);
         TecMenus.MENUS.register(modEventBus);
         TecSounds.SOUND_EVENTS.register(modEventBus);
+        dev.nooktech.registry.TecParticles.PARTICLE_TYPES.register(modEventBus);
         TecTabs.TABS.register(modEventBus);
         TecAttachments.ATTACHMENT_TYPES.register(modEventBus);
         dev.nooktech.sifter.SoulSoilFinds.SERIALIZERS.register(modEventBus);
