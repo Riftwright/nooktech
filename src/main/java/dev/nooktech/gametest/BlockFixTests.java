@@ -168,19 +168,19 @@ final class BlockFixTests {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
-        check(helper, fence.getFireSpreadSpeed(level, at, Direction.UP) == 5 && fence.getFlammability(level, at, Direction.UP) == 20,
+        check(helper, fence.getIgniteOdds(level, at, Direction.UP) == 5 && fence.getBurnOdds(level, at, Direction.UP) == 20,
                 "vanilla's oak fence: 5 to catch, 20 to burn");
         for (int part = 0; part < UtilityPoleBlock.HEIGHT; part++) {
             BlockState pole = TecBlocks.UTILITY_POLE.get().defaultBlockState().setValue(UtilityPoleBlock.PART, part)
                     .setValue(UtilityPoleBlock.BASE, part == 0).setValue(UtilityPoleBlock.TOP, part == UtilityPoleBlock.HEIGHT - 1);
             for (Direction face : Direction.values()) {
-                int catches = pole.getFireSpreadSpeed(level, at, face);
-                int burns = pole.getFlammability(level, at, face);
-                check(helper, catches == fence.getFireSpreadSpeed(level, at, face) && burns == fence.getFlammability(level, at, face)
+                int catches = pole.getIgniteOdds(level, at, face);
+                int burns = pole.getBurnOdds(level, at, face);
+                check(helper, catches == fence.getIgniteOdds(level, at, face) && burns == fence.getBurnOdds(level, at, face)
                         && pole.isFlammable(level, at, face), "part " + part + " burns as a fence from " + face + ": " + catches + "/" + burns);
             }
             BlockState wet = pole.setValue(UtilityPoleBlock.WATERLOGGED, true);
-            check(helper, wet.getFireSpreadSpeed(level, at, Direction.UP) == 0 && !wet.isFlammable(level, at, Direction.UP),
+            check(helper, wet.getIgniteOdds(level, at, Direction.UP) == 0 && !wet.isFlammable(level, at, Direction.UP),
                     "part " + part + " in water does not burn");
         }
         check(helper, !fence.setValue(BlockStateProperties.WATERLOGGED, true).isFlammable(level, at, Direction.UP), "as a wet fence does not");

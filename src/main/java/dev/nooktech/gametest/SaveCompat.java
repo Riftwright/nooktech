@@ -127,7 +127,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  */
 final class SaveCompat {
     /** The fixtures kept, oldest first: each one release's. 1.0's is the first, kept as 1.0 is released (2026-12-06). */
-    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0", "1_2_0_mc26_3", "1_2_0");
+    static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0", "1_2_0_mc26_3", "1_2_0", "1_3_0_mc26_3", "1_3_0");
     /** Where a fixture is set down: far from the tests' own plots and from Nookworks' fixtures (48000, 140, 48000). */
     private static final BlockPos AT = new BlockPos(52000, 150, -52000);
     private static final int PER_ROW = 16;
@@ -257,9 +257,19 @@ final class SaveCompat {
 
     /**
      * What a place from fixture {@code name} is meant to be now, where a version changed it on purpose - each change named
-     * here, with its reason and the fix for old worlds that makes it so. None yet.
+     * here, with its reason and the fix for old worlds that makes it so.
      */
     static JsonObject intended(String name, JsonObject was) {
+        String state = was.get("state").getAsString();
+        if (!was.has("entity") && (state.matches(NookTech.MODID + ":(zipline_anchor|ropeway_station)\\[.*part=[12].*")
+                || state.matches(NookTech.MODID + ":large_battery\\[.*half=upper.*"))) {
+            // after 1.2.0 (2026-12-10): the upper parts of these have an empty block entity (UpperPartBlockEntity), so world
+            // generation's placeholder there finds one; one from before had none, and is given it as it loads - holding
+            // nothing, it changes nothing else
+            JsonObject now = was.deepCopy();
+            now.addProperty("entity", NookTech.MODID + ":upper_part");
+            return now;
+        }
         return was;
     }
 
@@ -393,6 +403,9 @@ final class SaveCompat {
         }
         Identifier type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType());
         out.addProperty("entity", String.valueOf(type));
+        if (entity instanceof dev.nooktech.machine.UpperPartBlockEntity) {
+            return out; // it holds nothing: what its block's handlers show is its foot's, described there
+        }
         if (type == null || !type.getNamespace().equals(NookTech.MODID)) {
             MachineUpgrades fitted = entity.getExistingDataOrNull(TecAttachments.UPGRADES.get());
             if (fitted != null) {
@@ -761,8 +774,8 @@ final class SaveCompat {
     /** Things put in what takes them: a few kinds of item, a fluid, energy - each by the block's own rules. */
     private static void fill(ServerLevel level, BlockPos pos) {
         BlockEntity entity = level.getBlockEntity(pos);
-        if (entity == null) {
-            return;
+        if (entity == null || entity instanceof dev.nooktech.machine.UpperPartBlockEntity) {
+            return; // an upper part's handlers are its foot's, filled there
         }
         List<Item> samples = samples();
         if (entity instanceof Container container) {

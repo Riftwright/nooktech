@@ -66,6 +66,10 @@ public final class TecParts {
     public static final String LARGE_QUARRY = "large_quarry";
     public static final String BLOCK_BREAKER = "block_breaker";
     public static final String BLOCK_PLACER = "block_placer";
+    /** The Coordinate Transporter (the user, 2026-12-09, a prototype). */
+    public static final String COORDINATE_TRANSPORTER = "coordinate_transporter";
+    /** The Bulkhead Node and its Plasma Bulkhead (the user, 2026-12-10). */
+    public static final String BULKHEAD = "bulkhead";
     public static final String POWER_METER = "power_meter";
     public static final String MONITOR = "monitor";
     public static final String CONVEYOR = "conveyor";
@@ -312,6 +316,8 @@ public final class TecParts {
         parts.put(LARGE_QUARRY, List.of(TecItems.LARGE_QUARRY));
         parts.put(BLOCK_BREAKER, List.of(TecItems.BLOCK_BREAKER));
         parts.put(BLOCK_PLACER, List.of(TecItems.BLOCK_PLACER));
+        parts.put(COORDINATE_TRANSPORTER, List.of(TecItems.COORDINATE_TRANSPORTER));
+        parts.put(BULKHEAD, List.of(TecItems.BULKHEAD_NODE));
         parts.put(POWER_METER, List.of(TecItems.POWER_METER));
         // its photos are Nookworks' prints (its printing part), but its text and signs need nothing of Nookworks': no NEEDS
         parts.put(MONITOR, List.of(TecItems.MONITOR_SCREEN, TecItems.MONITOR_CONTROLLER, TecItems.AUDIO_CABLE));

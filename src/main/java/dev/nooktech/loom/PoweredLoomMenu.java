@@ -55,7 +55,7 @@ public class PoweredLoomMenu extends BankMachineMenu {
     /** Opens the screen of {@code loom} for {@code player}. */
     public static void open(Player player, PoweredLoomBlockEntity loom) {
         Component title = loom.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, loom), title),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, loom), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.POWERED_LOOM, loom.getBlockPos()));
     }
 

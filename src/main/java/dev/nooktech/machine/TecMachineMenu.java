@@ -86,7 +86,7 @@ public class TecMachineMenu extends AbstractContainerMenu implements TabbedMenu 
     public static <T extends BlockEntity & TecMachineInfo> void open(Player player, T machine) {
         TecLayout layout = machine.layout();
         Component title = machine.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new TecMachineMenu(id, inventory, layout, machine.slots(), data(machine),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new TecMachineMenu(id, inventory, layout, machine.slots(), data(machine),
                 machine), title), buf -> write(buf, layout, machine.getBlockPos()));
     }
 

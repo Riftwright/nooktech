@@ -93,6 +93,10 @@ final class CarryTests {
             "ropeway_pier", "furnace_works", "desulfurizer", "brine_cauldron", "liquid_cauldron", "coal_tar_cauldron", "creosote_oil_cauldron",
             "benzene_cauldron", "h_beam", "primed_h_beam", "fine_glass_pane", "catwalk", "steel_stairs", "steel_ladder", "storage_cable",
             "audio_cable", "stock_sensor", "coal_tar", "creosote_oil", "benzene", "coke_pusher",
+            // the Coordinate Transporter keeps exits open at its coordinates, each found from where it stands; and an exit
+            "coordinate_transporter", "transporter_exit",
+            // the Bulkhead Node and its wall, which nothing breaks or moves: the Wrench's Recover mode alone takes a node up
+            "bulkhead_node", "plasma_bulkhead",
             // its trough wider than its block, drawn over its neighbours
             "solar_trough");
 

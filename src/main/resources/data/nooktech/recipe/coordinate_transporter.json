@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "coordinate_transporter"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "block_placer"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "warps"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:item_warp_sender",
+        "nookworks:horizontal_item_warp_sender",
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    "SPS",
+    "SHS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "W": "nookworks:item_warp_sender",
+    "P": "nooktech:block_placer",
+    "H": "nookworks:horizontal_item_warp_sender"
+  },
+  "result": {
+    "id": "nooktech:coordinate_transporter",
+    "count": 1
+  }
+}

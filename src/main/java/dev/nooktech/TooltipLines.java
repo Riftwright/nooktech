@@ -127,6 +127,39 @@ public final class TooltipLines {
         return out;
     }
 
+    /**
+     * {@link #forRoom} for an item's own tooltip lines, its name kept one line: the name's pieces joined by line breaks,
+     * which the game's splitter keeps, the other lines broken as forRoom breaks them. Since 26.4 the creative screen puts
+     * the tab's name (and in a search, the item's tags) second in the list and draws the first as the tooltip's title, so a
+     * name broken into list lines had the tab's name drawn between its pieces (Nookworks found it in its own, V2,
+     * 2026-12-10; its TooltipRoom#forItem, ffc494c6). Null when nothing changes.
+     */
+    public static @Nullable List<Component> forItem(List<Component> lines, int room, Measure measure) {
+        if (lines.isEmpty()) {
+            return null;
+        }
+        List<Component> name = forRoom(lines.subList(0, 1), room, measure);
+        List<Component> rest = forRoom(lines.subList(1, lines.size()), room, measure);
+        if (name == null && rest == null) {
+            return null;
+        }
+        List<Component> out = new ArrayList<>();
+        if (name == null) {
+            out.add(lines.getFirst());
+        } else {
+            MutableComponent whole = Component.empty();
+            for (int i = 0; i < name.size(); i++) {
+                if (i > 0) {
+                    whole.append("\n");
+                }
+                whole.append(name.get(i));
+            }
+            out.add(whole);
+        }
+        out.addAll(rest == null ? lines.subList(1, lines.size()) : rest);
+        return out;
+    }
+
     /** How wide {@code text} is, each run measured in its own style. */
     public static int width(FormattedText text, Measure measure) {
         int[] width = {0};

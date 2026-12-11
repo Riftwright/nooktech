@@ -980,7 +980,7 @@ final class ProgressTests {
 
     /**
      * The creative tab: after Nookworks' four (its Posters the last), the Long Hopper's intake for its icon, every item of
-     * the add-on in it once with every part on, in Nookworks' groups - machines, what makes them faster (Nookworks' Sorter
+     * the add-on in it once with every part on (the Bulkhead Node twice, empty and full), in Nookworks' groups - machines, what makes them faster (Nookworks' Sorter
      * Gears among it), power, carrying, materials.
      */
     static void creativeTab(GameTestHelper helper) {
@@ -990,7 +990,23 @@ final class ProgressTests {
         var level = helper.getLevel();
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
         List<Item> shown = tab.getDisplayItems().stream().map(ItemStack::getItem).toList();
-        check(helper, new HashSet<>(shown).size() == shown.size(), "nothing in it twice: " + shown);
+        // nothing twice - but a Bulkhead Node full beside the empty one a recipe makes (for a creative world's builder)
+        List<ItemStack> stacks = List.copyOf(tab.getDisplayItems());
+        List<Item> twice = new ArrayList<>();
+        for (int i = 0; i < stacks.size(); i++) {
+            for (int j = i + 1; j < stacks.size(); j++) {
+                if (ItemStack.isSameItemSameComponents(stacks.get(i), stacks.get(j))) {
+                    twice.add(stacks.get(i).getItem());
+                }
+            }
+        }
+        check(helper, twice.isEmpty(), "nothing in it twice: " + twice);
+        long nodes = shown.stream().filter(item -> item == TecItems.BULKHEAD_NODE.get()).count();
+        long others = shown.size() - nodes;
+        check(helper, nodes == 2 && new HashSet<>(shown).size() == others + 1, "every item once, the Bulkhead Node empty and full: " + shown);
+        check(helper, stacks.stream().anyMatch(stack -> stack.is(TecItems.BULKHEAD_NODE.get())
+                && stack.getOrDefault(dev.nookworks.registry.ModDataComponents.HELD_ENERGY.get(), 0) == dev.nooktech.bulkhead.BulkheadNodeBlockEntity.CAPACITY),
+                "one of them full");
         List<String> missing = new ArrayList<>();
         for (var entry : TecItems.ITEMS.getEntries()) {
             if (!shown.contains(entry.get())) {

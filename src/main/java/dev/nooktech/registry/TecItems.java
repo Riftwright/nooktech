@@ -53,6 +53,8 @@ public final class TecItems {
     public static final DeferredItem<BlockItem> LARGE_QUARRY = ITEMS.registerSimpleBlockItem(TecBlocks.LARGE_QUARRY);
     public static final DeferredItem<BlockItem> BLOCK_BREAKER = ITEMS.registerSimpleBlockItem(TecBlocks.BLOCK_BREAKER);
     public static final DeferredItem<BlockItem> BLOCK_PLACER = ITEMS.registerSimpleBlockItem(TecBlocks.BLOCK_PLACER);
+    public static final DeferredItem<BlockItem> COORDINATE_TRANSPORTER = ITEMS.registerSimpleBlockItem(TecBlocks.COORDINATE_TRANSPORTER);
+    public static final DeferredItem<BlockItem> BULKHEAD_NODE = ITEMS.registerSimpleBlockItem(TecBlocks.BULKHEAD_NODE);
     public static final DeferredItem<BlockItem> POWER_METER = ITEMS.registerSimpleBlockItem(TecBlocks.POWER_METER);
     public static final DeferredItem<BlockItem> MONITOR_SCREEN = ITEMS.registerSimpleBlockItem(TecBlocks.MONITOR_SCREEN);
     public static final DeferredItem<BlockItem> MONITOR_CONTROLLER = ITEMS.registerSimpleBlockItem(TecBlocks.MONITOR_CONTROLLER);

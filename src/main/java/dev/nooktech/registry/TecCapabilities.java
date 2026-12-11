@@ -113,6 +113,28 @@ public final class TecCapabilities {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.BLOCK_BREAKER.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.BLOCK_PLACER.get(), TecCapabilities::sided);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.BLOCK_PLACER.get(), (be, side) -> be.energy());
+        // the Coordinate Transporter takes power, liquid and items in on every side (in dropper mode what comes in goes
+        // straight on); its exits offer what their mode moves, so a cable or a pipe joins one - power and liquid only
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.COORDINATE_TRANSPORTER.get(), (be, side) -> be.intakeEnergy());
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.COORDINATE_TRANSPORTER.get(), (be, side) -> be.intakeTank());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.COORDINATE_TRANSPORTER.get(), (be, side) -> be.intake(sided(be, side)));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.TRANSPORTER_EXIT.get(), (be, side) -> {
+            var state = be.getBlockState();
+            return state.getValue(dev.nooktech.transport.TransporterExitBlock.MODE) == dev.nooktech.transport.TransporterMode.ENERGY
+                    && !state.getValue(dev.nooktech.transport.TransporterExitBlock.CLOSING)
+                    ? net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler.INSTANCE : null;
+        });
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.TRANSPORTER_EXIT.get(), (be, side) -> {
+            var state = be.getBlockState();
+            if (state.getValue(dev.nooktech.transport.TransporterExitBlock.MODE) != dev.nooktech.transport.TransporterMode.LIQUID
+                    || state.getValue(dev.nooktech.transport.TransporterExitBlock.CLOSING)) {
+                return null;
+            }
+            // its transporter's tank looked up at every call (a pipe keeps what it is handed: TransporterExitBlockEntity#exitTank)
+            return new net.neoforged.neoforge.transfer.DelegatingResourceHandler<>(be::exitTank);
+        });
+        // a Bulkhead Node takes power on every side until it is full, and gives none out
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.BULKHEAD_NODE.get(), (be, side) -> be.energy());
         // the Power Meter takes power at its in side only, and gives it out of its out side itself
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.POWER_METER.get(), (be, side) -> be.energy(side));
         // a flat Conveyor Belt's top takes what a block over it hands down (Nookworks' machines, a hopper), set on the belt

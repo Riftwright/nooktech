@@ -73,7 +73,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
         Component title = controller.getBlockState().getBlock().getName();
         BlockPos pos = controller.getBlockPos();
         MonitorSettings settings = controller.settings();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, controller), title), buf -> {
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, controller), title), buf -> {
                     buf.writeBlockPos(pos);
                     MonitorSettings.STREAM_CODEC.encode(buf, settings);
                 });

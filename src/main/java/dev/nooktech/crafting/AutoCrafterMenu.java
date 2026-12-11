@@ -43,7 +43,7 @@ public class AutoCrafterMenu extends TecMachineMenu {
     /** Opens the screen of {@code crafter} for {@code player}. */
     public static void open(Player player, AutoCrafterBlockEntity crafter) {
         Component title = crafter.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new AutoCrafterMenu(id, inventory, crafter, crafter.pattern(),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new AutoCrafterMenu(id, inventory, crafter, crafter.pattern(),
                 crafter.made(), TecMachineMenu.data(crafter), crafter, crafter.getBlockPos()), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.AUTO_CRAFTER, crafter.getBlockPos()));
     }

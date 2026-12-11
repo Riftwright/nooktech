@@ -56,7 +56,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
         String name = player.level() instanceof ServerLevel level ? loader.ownerName(level.getServer()) : "";
         boolean may = loader.mayChange(player);
         BlockPos pos = loader.getBlockPos();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, loader, name, may), title), buf -> {
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, loader, name, may), title), buf -> {
                     TecMachineMenu.write(buf, TecLayout.CHUNK_LOADER, pos);
                     buf.writeUtf(name);
                     buf.writeBoolean(may);

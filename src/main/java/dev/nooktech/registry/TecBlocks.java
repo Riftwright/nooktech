@@ -140,6 +140,33 @@ public final class TecBlocks {
             p -> machine(p).noOcclusion());
     public static final DeferredBlock<BlockPlacerBlock> BLOCK_PLACER = BLOCKS.registerBlock("block_placer", BlockPlacerBlock::new,
             TecBlocks::machine);
+    // the Coordinate Transporter: a full cabinet; its exits stand as an End portal does (TransporterExitBlock) - no hand,
+    // blast, Wither or dragon breaks one (#minecraft:wither_immune, #minecraft:dragon_immune), nothing pushes one, nothing
+    // bumps into one, and it glows
+    public static final DeferredBlock<dev.nooktech.transport.CoordinateTransporterBlock> COORDINATE_TRANSPORTER = BLOCKS.registerBlock(
+            "coordinate_transporter", dev.nooktech.transport.CoordinateTransporterBlock::new, TecBlocks::machine);
+    public static final DeferredBlock<dev.nooktech.transport.TransporterExitBlock> TRANSPORTER_EXIT = BLOCKS.registerBlock("transporter_exit",
+            dev.nooktech.transport.TransporterExitBlock::new, p -> p.mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE)
+                    .strength(-1.0F, 3_600_000.0F).noLootTable().noOcclusion().noCollision().sound(BlockSoundSets.AMETHYST_BLOCK)
+                    .lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)
+                    .isValidSpawn((s, l, p2, e) -> false).isRedstoneConductor((s, l, p2) -> false).isSuffocating((s, l, p2) -> false)
+                    .isViewBlocking((s, l, p2, near) -> false));
+    // the Bulkhead Node and the Plasma Bulkhead it raises (the user, 2026-12-10): nothing breaks either - no hand or tool,
+    // blast, Wither or dragon (#minecraft:wither_immune, #minecraft:dragon_immune) - and nothing pushes either; the node is
+    // taken up by the Nookworks Wrench's Recover mode alone (#nookworks:wrench_pickup), its charge kept
+    public static final DeferredBlock<dev.nooktech.bulkhead.BulkheadNodeBlock> BULKHEAD_NODE = BLOCKS.registerBlock("bulkhead_node",
+            dev.nooktech.bulkhead.BulkheadNodeBlock::new, p -> p.mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)
+                    // its shape read from the plasma beside it (BulkheadNodeBlock#fins), and solid all the same: no flow washes it away
+                    .strength(-1.0F, 3_600_000.0F).noOcclusion().dynamicShape().forceSolidOn().sound(BlockSoundSets.NETHERITE_BLOCK)
+                    .lightLevel(s -> s.getValue(dev.nooktech.bulkhead.BulkheadNodeBlock.ACTIVE) ? 10
+                            : s.getValue(dev.nooktech.bulkhead.BulkheadNodeBlock.CHARGED) ? 3 : 0)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).isValidSpawn((s, l, p2, e) -> false)
+                    .isRedstoneConductor((s, l, p2) -> false));
+    public static final DeferredBlock<dev.nooktech.bulkhead.PlasmaBulkheadBlock> PLASMA_BULKHEAD = BLOCKS.registerBlock("plasma_bulkhead",
+            dev.nooktech.bulkhead.PlasmaBulkheadBlock::new, p -> p.mapColor(net.minecraft.world.level.material.MapColor.COLOR_LIGHT_BLUE)
+                    .strength(-1.0F, 3_600_000.0F).noLootTable().noOcclusion().sound(BlockSoundSets.AMETHYST_BLOCK).lightLevel(s -> 7).randomTicks()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE).isValidSpawn((s, l, p2, e) -> false)
+                    .isRedstoneConductor((s, l, p2) -> false).isSuffocating((s, l, p2) -> false).isViewBlocking((s, l, p2, near) -> false));
     // a box between two terminals: no full block, so it lets light by
     public static final DeferredBlock<PowerMeterBlock> POWER_METER = BLOCKS.registerBlock("power_meter", PowerMeterBlock::new,
             p -> machine(p).noOcclusion());
@@ -402,7 +429,7 @@ public final class TecBlocks {
     /**
      * Spruce, as Nookworks' Crate is wood: an axe's, a bass under a note block, set alight by lava beside it - but not
      * flammable of itself, so a fire eats no feed (Nookworks' Planter and barrels are not either). The Utility Pole burns
-     * as a wooden fence does, by its own odds (UtilityPoleBlock#getFlammability; the r25 check of 2026-11-28).
+     * as a wooden fence does, by its own odds (UtilityPoleBlock#getBurnOdds; the r25 check of 2026-11-28).
      */
     static BlockBehaviour.Properties spruce(BlockBehaviour.Properties p) {
         return p.mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(BlockSoundSets.WOOD).ignitedByLava();

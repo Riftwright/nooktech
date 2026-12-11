@@ -164,7 +164,7 @@ public class StorageMenu extends AbstractContainerMenu {
     /** Opens the screen of {@code terminal} for {@code player}. */
     public static void open(Player player, StorageTerminalBlockEntity terminal) {
         Component title = terminal.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new StorageMenu(id, inventory, terminal, terminal.getBlockPos()), title),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new StorageMenu(id, inventory, terminal, terminal.getBlockPos()), title),
                 buf -> buf.writeBlockPos(terminal.getBlockPos()));
     }
 

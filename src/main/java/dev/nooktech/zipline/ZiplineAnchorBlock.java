@@ -169,9 +169,10 @@ public class ZiplineAnchorBlock extends BaseEntityBlock implements SimpleWaterlo
         return pos.below(state.getValue(PART));
     }
 
+    /** The foot's is the anchor's; its upper parts' hold nothing (UpperPartBlockEntity). */
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(PART) == 0 ? new ZiplineAnchorBlockEntity(pos, state) : null;
+        return state.getValue(PART) == 0 ? new ZiplineAnchorBlockEntity(pos, state) : dev.nooktech.machine.UpperPartBlockEntity.of(pos, state);
     }
 
     /** The foot, on the server: now and then it looks along its cables for one left dangling (ZiplineAnchorBlockEntity). */

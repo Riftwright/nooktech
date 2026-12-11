@@ -69,6 +69,7 @@ public final class TecClient {
             screen(screens, TecMenus.POWERED_SMITHING_TABLE.get(), PoweredSmithingScreen::new);
             screen(screens, TecMenus.POWERED_LOOM.get(), PoweredLoomScreen::new);
             screen(screens, TecMenus.TAPE_DECK.get(), TapeDeckScreen::new);
+            screen(screens, TecMenus.COORDINATE_TRANSPORTER.get(), TransporterScreen::new);
             screen(screens, TecMenus.AUTO_BREWER.get(), AutoBrewerScreen::new);
             screen(screens, TecMenus.CHUNK_LOADER.get(), ChunkLoaderScreen::new);
             screen(screens, TecMenus.QUARRY.get(), QuarryScreen::new);

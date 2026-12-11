@@ -56,6 +56,13 @@
     "nookworks:compressor",
     "nookworks:crusher"
   ],
+  "nooktech:bulkhead_node": [
+    "nookworks:brass_ingot",
+    "nookworks:caustic_soda",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
   "nooktech:catwalk": [
     "nookworks:machine_chassis"
   ],
@@ -79,6 +86,11 @@
   ],
   "nooktech:converter": [
     "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:coordinate_transporter": [
+    "nookworks:horizontal_item_warp_sender",
+    "nookworks:item_warp_sender",
     "nookworks:machine_chassis"
   ],
   "nooktech:copper_wire": [

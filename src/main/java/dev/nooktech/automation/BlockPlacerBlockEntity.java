@@ -69,6 +69,15 @@ public class BlockPlacerBlockEntity extends FrontMachineBlockEntity {
     /** Ticks a space its owner may not place in is taken as still not theirs, unless it or its owner changes first. */
     public static final int PROTECTED_RECHECK = 40;
     private static final int[] ALL = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    /**
+     * How a placing refused after it was made is taken back: as quietly as it was made (its blocks were set with nothing
+     * told while their snapshots were kept), clients told, no neighbour or shape updates, and no block entity's last words.
+     * A block taken back with them let fall what its item put in it - a chest's contents - while its item stayed in the
+     * slot, every try (the placing audit, 2026-12-10: a claim mod refusing the placing but not Nookworks' question before
+     * it, five diamonds each try); a two-block thing's other half taken back first broke the first half by its shape
+     * update, with the same fall.
+     */
+    public static final int UNDO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 
     /** Ticks until it may set the next block. */
     private int cooldown;
@@ -263,7 +272,7 @@ public class BlockPlacerBlockEntity extends FrontMachineBlockEntity {
                 }
                 for (BlockSnapshot snapshot : snapshots.reversed()) {
                     level.restoringBlockSnapshots = true;
-                    snapshot.restore(snapshot.getFlags() | Block.UPDATE_CLIENTS);
+                    snapshot.restore(UNDO);
                     level.restoringBlockSnapshots = false;
                 }
             } else {

@@ -41,7 +41,7 @@ public class AutoBrewerMenu extends TecMachineMenu {
     /** Opens the screen of {@code brewer} for {@code player}. */
     public static void open(Player player, AutoBrewerBlockEntity brewer) {
         Component title = brewer.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, brewer), title),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, brewer), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.AUTO_BREWER, brewer.getBlockPos()));
     }
 

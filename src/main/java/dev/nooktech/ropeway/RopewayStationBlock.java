@@ -192,9 +192,10 @@ public class RopewayStationBlock extends TecMachineBlock {
         return true;
     }
 
+    /** The foot's is the station's; its upper parts' hold nothing (UpperPartBlockEntity). */
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(PART) == 0 ? new RopewayStationBlockEntity(pos, state) : null;
+        return state.getValue(PART) == 0 ? new RopewayStationBlockEntity(pos, state) : dev.nooktech.machine.UpperPartBlockEntity.of(pos, state);
     }
 
     @Override

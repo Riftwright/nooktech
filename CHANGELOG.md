@@ -4,6 +4,41 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.3.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later. The 26.4 file is a beta, as NeoForge for 26.4 still is one; NeoForge's newer 26.4 betas no
+longer load 1.2.0 for 26.4. JEI and Jade are optional.
+
+### New
+
+- Coordinate Transporter: sends what it is given through walls to up to eight coordinates, as far as 64 blocks each way, set with Nookworks' Wrench on a block's face or on its screen. Five modes: power, liquid, blocks (set in place), dispenser and dropper. An exit opens at each coordinate, which no Wither, dragon or blast breaks; none opens in a powered Warp Anchor's hold or where its owner may not build. Each coordinate can be given the one item it takes, and a switch makes those filters match exactly (the same potion, enchantments, wear and name).
+- Bulkhead Node and Plasma Bulkhead: four Bulkhead Nodes at a rectangle's corners, up to 16 blocks apart, raise a wall of plasma between them; eight seal a box. Nothing passes it and no Wither, dragon or blast breaks it, so it can hold a Wither. A node is filled once with 10,000,000 FE, at most 2,000 FE a tick, and needs no power after. A right click or redstone switches a corner; a player shut in lets the wall down by clicking it with both hands empty. Only the Wrench's Recover mode takes a node up, its charge kept.
+
+### Fixed
+
+- The Block Placer no longer duplicates what a placing put in a block (a chest's contents) when a protection mod refuses that placing after it was made.
+- The Auto Brewer keeps an empty glass bottle until its tank has water for it; a hopper under it no longer takes the bottle out.
+- The upper parts of the Zipline Anchor, Ropeway Station and Large Battery have a block entity, so a structure that sets one logs no warning; a Large Battery's upper half answers claims as its owner's.
+- For 26.4: runs on NeoForge 26.4.0.16-beta and later betas, which took away what 1.2.0 used to open machine screens; and a long item name broken over two lines stays the tooltip's title in the creative inventory.
+
+## 1.2.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.12.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.0-beta or later (the 26.4 file a beta). JEI and Jade are optional.
+
+### Changed
+
+- The Large Quarry seals the cave mouths and liquids at its rim with the stone it digs: cobblestone, or stone when it digs with Silk Touch; netherrack in the Nether, end stone in the End, and another mod's dimension's own stone. The small Quarry walls its liquids the same way. A data pack can choose the block for a dimension type (data map nooktech:quarry_seals).
+- A "Seal with" button on the Large Quarry's settings tab switches its seal to Fine Glass, for its owner in creative mode.
+- For 26.4: Nookworks' Crusher grinds calcite pillars, polished calcite and polished calcite bricks into four Limestone Powder, as it does calcite.
+
+### Fixed
+
+- The Large Quarry no longer fills the air under trees, huge mushrooms, barrels, machines or a roof at its rim. Only natural ground over a cave's mouth is sealed (the tag nooktech:quarry_ground, which a data pack can add to).
+- A spawn egg clicked or shift-clicked toward a Mob Data Bank without power no longer blinks out of the inventory and back.
+- For 26.4: catwalks, H-beams, conveyor trestles, cables, utility poles and zipline anchors set down in flowing water no longer make a water source of it (in 1.1.0 for 26.4 this made endless water); the Mob Data Bank's book no longer has pages for boats and minecarts; the Storage Terminal's slots are where they are drawn while its crafting tab is open; the add-on's item tooltips stay right of the pointer near the screen's right edge; coal tar and creosote oil pour from Nookworks' Kitchen Tap with their lower sound again; Portuguese (Brazil) follows the game's new name for the jukebox.
+
 ## 1.1.0
 
 For Minecraft 26.3, and the first for 26.4. Needs Nookworks 1.12.0 or later: on NeoForge 26.3.0.76 or later, or on

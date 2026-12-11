@@ -55,7 +55,7 @@ public class EnchanterMenu extends TecMachineMenu {
 
     public static void open(Player player, EnchanterBlockEntity enchanter) {
         Component title = enchanter.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, enchanter), title),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, enchanter), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.ENCHANTER, enchanter.getBlockPos()));
     }
 

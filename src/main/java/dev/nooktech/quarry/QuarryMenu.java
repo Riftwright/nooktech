@@ -72,7 +72,7 @@ public class QuarryMenu extends TecMachineMenu {
         String name = player.level() instanceof ServerLevel level ? quarry.ownerName(level.getServer()) : "";
         boolean may = quarry.mayChange(player);
         BlockPos pos = quarry.getBlockPos();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, quarry, name, may), title), buf -> {
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, quarry, name, may), title), buf -> {
                     TecMachineMenu.write(buf, TecLayout.QUARRY, pos);
                     buf.writeUtf(name);
                     buf.writeBoolean(may);

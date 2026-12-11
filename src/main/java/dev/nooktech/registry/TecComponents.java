@@ -26,6 +26,13 @@ public final class TecComponents {
             b -> b.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
 
     /**
+     * The Coordinate Transporter a Wrench is setting coordinates for (TransporterLinking): where, and in which dimension,
+     * until that transporter is sneak-clicked again. Seen by the client, so its click on a block face is not taken for a turn.
+     */
+    public static final Supplier<DataComponentType<GlobalPos>> TRANSPORTER_LINK = COMPONENTS.registerComponentType("transporter_link",
+            b -> b.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
+
+    /**
      * Where a packed Storage Barrel was packed (and in which dimension), kept in its item and its block until it is opened:
      * opened somewhere else, it was moved - the quest book's "moving the storehouse" (Packing).
      */

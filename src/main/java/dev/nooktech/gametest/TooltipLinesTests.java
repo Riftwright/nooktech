@@ -32,6 +32,7 @@ final class TooltipLinesTests {
         test("tooltip_lines_break_a_long_word_and_measure_bold", 20, TooltipLinesTests::longAndBold);
         test("tooltip_lines_japanese_broken_before_the_games_170_px", 20, TooltipLinesTests::beforeTheGame);
         test("tooltip_lines_of_a_slot_broken_to_the_room_before_the_game", 20, TooltipLinesTests::forRoom);
+        test("tooltip_lines_an_items_name_stays_the_title", 20, TooltipLinesTests::forItem);
     }
 
     /** As the game's font: a kana or ideograph 9 px, anything else 6, a pixel more each in bold. */
@@ -148,6 +149,42 @@ final class TooltipLinesTests {
         check(helper, roomy != null && forGame != null && roomy.size() == forGame.size() && roomy.get(1) == english,
                 "with the game's room, only the Japanese broken, for the game");
         check(helper, TooltipLines.forRoom(List.of(name, english), TooltipLines.LEAST - 1, MEASURE) == null, "too little room: left to the game");
+        helper.succeed();
+    }
+
+    /**
+     * An item's name broken to the room stays the tooltip's first line, its pieces joined by line breaks that the game's
+     * own split keeps: since 26.4 the creative screen puts the tab's name second in the list and draws the first as the
+     * title, and a name broken into list lines had the tab's name drawn between its pieces (Nookworks' V2, 2026-12-10).
+     */
+    static void forItem(GameTestHelper helper) {
+        String japanese = "高精度分割トンネルと仕分けトンネルの組み合わせ";
+        Component english = Component.literal("Still hot: dip it in a brine cauldron to quench it").withStyle(ChatFormatting.GOLD);
+        int room = TooltipLines.room(427, 277);
+        check(helper, plain(japanese) > room, "the name is wider than the room");
+        List<Component> rest = TooltipLines.forRoom(List.of(english), room, MEASURE);
+        List<Component> lines = TooltipLines.forItem(List.of(Component.literal(japanese), english), room, MEASURE);
+        check(helper, lines != null && rest != null && lines.size() == 1 + rest.size(), "the name one line, the rest broken as forRoom: " + lines);
+        String name = lines.getFirst().getString(Integer.MAX_VALUE);
+        int pieces = name.split("\n", -1).length;
+        check(helper, pieces >= 2 && name.replace("\n", "").equals(japanese), "the name's pieces joined by line breaks: " + name);
+        for (String piece : name.split("\n", -1)) {
+            check(helper, plain(piece) <= room, "each piece fits the room: " + piece);
+        }
+        // the game splits the title at its 170 px with the font's splitter, which breaks at a line break
+        net.minecraft.client.StringSplitter splitter = new net.minecraft.client.StringSplitter((c, style) -> MEASURE.width(Character.toString(c), style));
+        check(helper, splitter.splitLines(lines.getFirst(), TooltipLines.VANILLA_WIDTH, Style.EMPTY).size() == pieces,
+                "the game's split breaks the name where it was joined, nowhere else");
+        // the creative screen's tab line, put second, comes after the whole name
+        List<Component> shown = new ArrayList<>(lines);
+        shown.add(1, Component.literal("nookTechnology").withStyle(ChatFormatting.BLUE));
+        check(helper, shown.getFirst().getString(Integer.MAX_VALUE).replace("\n", "").equals(japanese), "the tab's line after the name");
+
+        Component shortName = Component.literal("Magnet Chest");
+        List<Component> kept = TooltipLines.forItem(List.of(shortName, english), room, MEASURE);
+        check(helper, kept != null && kept.getFirst() == shortName && kept.size() == 1 + rest.size(), "a short name left as it was");
+        check(helper, TooltipLines.forItem(List.of(shortName), room, MEASURE) == null, "nothing to break: unchanged");
+        check(helper, TooltipLines.forItem(List.of(), room, MEASURE) == null, "no lines: unchanged");
         helper.succeed();
     }
 

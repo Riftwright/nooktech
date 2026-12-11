@@ -85,6 +85,10 @@ public final class TecGameTests {
         EnchanterTests.register();
         ExtractorTests.register();
         AutomationTests.register();
+        TransporterTests.register();
+        PlacingAuditTests.register();
+        WitherLineTests.register();
+        BulkheadTests.register();
         PowerMeterTests.register();
         PowerTests.register();
         RenewableTests.register();

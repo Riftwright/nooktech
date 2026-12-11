@@ -180,15 +180,13 @@ public final class FilledScreenTests {
     private static @Nullable Screens openTunnel(ServerLevel level, dev.nooktech.conveyor.SortingTunnelBlockEntity tunnel) {
         Opening opening = new Opening();
         Player player = opener(level, opening);
-        player.openMenu(tunnel, buf -> tunnel.writeClientSideData(null, buf));
+        player.openMenu(tunnel);
         if (opening.provider == null) {
             return null;
         }
         AbstractContainerMenu server = opening.provider.createMenu(1, player.getInventory(), player);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
-        if (opening.writer != null) {
-            opening.writer.accept(buf);
-        }
+        opening.provider.writeClientSideData(null, server, buf); // as ServerPlayer#openMenu has it written (no server player here)
         Player other = opener(level, new Opening());
         AbstractContainerMenu client = server.getType().create(1, other.getInventory(), buf);
         Sync sync = new Sync();
@@ -200,10 +198,9 @@ public final class FilledScreenTests {
         return new Screens(server, player, client, other);
     }
 
-    /** What an opening sent: its menu's maker and the writer of what the client's stand-in is made from. */
+    /** What an opening sent: its menu's maker, which also writes what the client's stand-in is made from. */
     private static final class Opening {
         @Nullable MenuProvider provider;
-        @Nullable Consumer<RegistryFriendlyByteBuf> writer;
     }
 
     /** A player whose openings are kept, not sent: the server's menu and the client's are both made from them here. */
@@ -220,9 +217,8 @@ public final class FilledScreenTests {
             }
 
             @Override
-            public OptionalInt openMenu(@Nullable MenuProvider provider, @Nullable Consumer<RegistryFriendlyByteBuf> writer) {
+            public OptionalInt openMenu(@Nullable MenuProvider provider) {
                 opening.provider = provider;
-                opening.writer = writer;
                 return OptionalInt.of(1);
             }
         };
@@ -405,9 +401,7 @@ public final class FilledScreenTests {
         }
         AbstractContainerMenu server = opening.provider.createMenu(1, player.getInventory(), player);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
-        if (opening.writer != null) {
-            opening.writer.accept(buf);
-        }
+        opening.provider.writeClientSideData(null, server, buf); // as ServerPlayer#openMenu has it written (no server player here)
         Player other = opener(level, new Opening());
         AbstractContainerMenu client = server.getType().create(1, other.getInventory(), buf);
         Sync sync = new Sync();

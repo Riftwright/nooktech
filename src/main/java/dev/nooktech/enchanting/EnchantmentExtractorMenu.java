@@ -41,8 +41,8 @@ public class EnchantmentExtractorMenu extends TecMachineMenu {
 
     public static void open(Player player, EnchantmentExtractorBlockEntity extractor) {
         Component title = extractor.getBlockState().getBlock().getName();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EnchantmentExtractorMenu(id, inventory, extractor, extractor.shownKind(),
-                TecMachineMenu.data(extractor), extractor, extractor.getBlockPos()), title),
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new EnchantmentExtractorMenu(id, inventory, extractor,
+                extractor.shownKind(), TecMachineMenu.data(extractor), extractor, extractor.getBlockPos()), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.ENCHANTMENT_EXTRACTOR, extractor.getBlockPos()));
     }
 

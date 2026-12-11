@@ -1,6 +1,9 @@
 package dev.nooktech.registry;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.NookTech;
 import dev.nooktech.brewing.AutoBrewerMenu;
@@ -12,6 +15,13 @@ import dev.nooktech.hopper.IntakeMenu;
 import dev.nooktech.hopper.OutletMenu;
 import dev.nooktech.machine.TecMachineMenu;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -63,6 +73,42 @@ public final class TecMenus {
             () -> IMenuTypeExtension.create(dev.nooktech.kinetic.MotorMenu::client));
     public static final Supplier<MenuType<dev.nooktech.pump.WaterPumpMenu>> WATER_PUMP = MENUS.register("water_pump",
             () -> IMenuTypeExtension.create(dev.nooktech.pump.WaterPumpMenu::client));
+
+    public static final Supplier<MenuType<dev.nooktech.transport.TransporterMenu>> COORDINATE_TRANSPORTER = MENUS.register("coordinate_transporter",
+            () -> IMenuTypeExtension.create(dev.nooktech.transport.TransporterMenu::client));
+
+    /**
+     * Opens {@code provider}'s screen for {@code player}, sending the client what {@code writer} writes after the provider's
+     * own data, for the menu type's {@code client} to read. Since NeoForge 26.4.0.16 Player#openMenu takes no writer: a
+     * provider writes it itself (IMenuProviderExtension#writeClientSideData), so the two go as one provider.
+     */
+    public static void open(Player player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> writer) {
+        player.openMenu(new Writing(provider, writer));
+    }
+
+    /** {@code provider}, its opening also sending what {@code writer} writes. */
+    private record Writing(MenuProvider provider, Consumer<RegistryFriendlyByteBuf> writer) implements MenuProvider {
+        @Override
+        public Component getDisplayName() {
+            return this.provider.getDisplayName();
+        }
+
+        @Override
+        public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+            return this.provider.createMenu(containerId, inventory, player);
+        }
+
+        @Override
+        public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+            return this.provider.shouldTriggerClientSideContainerClosingOnOpen();
+        }
+
+        @Override
+        public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+            this.provider.writeClientSideData(player, menu, buffer);
+            this.writer.accept(buffer);
+        }
+    }
 
     private TecMenus() {}
 }

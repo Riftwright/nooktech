@@ -3,6 +3,7 @@ package dev.nooktech.kinetic;
 import dev.nooktech.NookTech;
 import dev.nooktech.TecStartupConfig;
 import dev.nooktech.registry.TecItems;
+import dev.nooktech.registry.TecMenus;
 import dev.nooktech.upgrade.Upgrades;
 import dev.nookworks.block.MotorBlock;
 import dev.nookworks.machine.MotorBlockEntity;
@@ -59,8 +60,8 @@ public final class MotorScreens {
     public static void open(Player player, MotorBlockEntity motor) {
         Upgrades.handBack(motor, player);
         boolean geared = TecStartupConfig.machineUpgrades();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new MotorMenu(id, inventory, motor), motor.getBlockState().getBlock().getName()),
-                buf -> {
+        TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new MotorMenu(id, inventory, motor),
+                motor.getBlockState().getBlock().getName()), buf -> {
                     buf.writeBlockPos(motor.getBlockPos());
                     buf.writeBoolean(geared);
                 });

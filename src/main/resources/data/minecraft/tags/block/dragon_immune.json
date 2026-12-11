@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "nooktech:transporter_exit",
+    "nooktech:bulkhead_node",
+    "nooktech:plasma_bulkhead"
+  ]
+}

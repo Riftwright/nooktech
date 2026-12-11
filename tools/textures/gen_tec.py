@@ -30,6 +30,7 @@ from gen_machine_faces import (  # noqa: E402  (Nookworks' helpers and colours, 
 
 ASSETS = MOD / "src/main/resources/assets/nooktech/textures"
 BLOCK = ASSETS / "block"
+PARTICLE = ASSETS / "particle"
 ITEM = ASSETS / "item"
 GUI = ASSETS / "gui"
 
@@ -3423,6 +3424,349 @@ def extras(prefix, folder):
         module.main(me)
 
 
+# ---------------------------------------------------------------- the Coordinate Transporter (a prototype, 2026-12-09)
+# Its cabinet in Nookworks' machine grammar, the Item Warps' amethyst and ender violet in it; its exits a swirl of their
+# mode's colour, drawn here frame by frame (no texkit finish: light, not metal), a bright square rim so a cable or pipe
+# ending at one meets an edge, the face its mouth (its facing) a vortex into a dark eye.
+WARP = ((206, 172, 244), (160, 112, 222), (112, 70, 172), (66, 36, 112))
+WARP_EYE = (232, 220, 255)
+EXIT_FRAMES = 16
+EXIT_COLOURS = {"energy": (224, 83, 63), "liquid": (63, 143, 224), "block": (92, 196, 106), "dispenser": (232, 178, 58),
+                "dropper": (166, 107, 224)}
+
+
+def transporter_front():
+    """Its front: a round warp lens in the full-height cabinet, a brass ring round a violet that brightens into its eye;
+    the lamp under it at the right."""
+    img = blank()
+    cabinet_elev(img, 0, 15)
+    cx, cy = 7.5, 7.0
+    for y in range(1, 14):
+        for x in range(2, 14):
+            d = math.hypot(x - cx, y - cy)
+            if d > 5.0:
+                continue
+            if d > 4.0:
+                lit = (x - cx) + (y - cy)
+                put(img, x, y, BRASS_HI if lit < -2 else BRASS if lit < 2 else BRASS_DK)
+            elif d < 1.2:
+                put(img, x, y, WARP_EYE)
+            else:
+                put(img, x, y, WARP[min(3, int(d) - 1)] if d >= 2 else WARP[0])
+    lamp(img, 12, 13)
+    return img
+
+
+def transporter_side():
+    """Its side: two brass-banded copper coils either side of a violet sight glass - the warp's windings."""
+    img = blank()
+    cabinet_elev(img, 0, 15)
+    rect(img, 3, 3, 12, 12, DARK_DK)
+    hline(img, 3, 12, 3, BAR_SH)
+    hline(img, 3, 12, 12, DARK_HI)
+    for x0 in (4, 9):
+        for y in range(4, 12):
+            c = COPPER if y % 2 else COPPER_DK
+            put(img, x0, y, c)
+            put(img, x0 + 2, y, c)
+            put(img, x0 + 1, y, COPPER_HI if y % 2 else COPPER_LO)
+        hline(img, x0, x0 + 2, 4, BRASS_HI)
+        hline(img, x0, x0 + 2, 11, BRASS_DK)
+    for y, c in ((5, WARP[0]), (6, WARP[0]), (7, WARP[1]), (8, WARP[1]), (9, WARP[2]), (10, WARP[2])):
+        put(img, 7, y, c)
+        put(img, 8, y, c)
+    return img
+
+
+def transporter_top():
+    """Its lid: an amethyst-violet diamond in a brass mount, as the Item Warps' tops have theirs."""
+    img = blank()
+    plan_cabinet(img)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            d = abs(x - 7.5) + abs(y - 7.5)
+            if d <= 5.0:
+                put(img, x, y, BRASS_LO if d > 4.0 else WARP[0] if x + y < 14 else WARP[1] if d < 2.5 else WARP[2])
+    put(img, 7, 7, WARP_EYE)
+    return img
+
+
+def exit_frames(colour, mouth):
+    """
+    A transporter exit's outer veil, {@link EXIT_FRAMES} frames down one strip: a mist of {@code colour} wound into two
+    slow arms, its light a little stronger at the cell's edges (only a faint rim, the user's word 2026-12-09: a crisp
+    frame read as a glass box); its mouth (its facing) wound tight, bright, round a dark eye. Two arms, not three or four: a pinwheel of
+    three or four at this size reads as a sign.
+    """
+    strip = Image.new("RGBA", (16, 16 * EXIT_FRAMES))
+    r0, g0, b0 = colour
+    for f in range(EXIT_FRAMES):
+        turn = 2 * math.pi * f / EXIT_FRAMES
+        for y in range(16):
+            for x in range(16):
+                dx, dy = x - 7.5, y - 7.5
+                r = math.hypot(dx, dy) / 7.5
+                angle = math.atan2(dy, dx)
+                edge = min(x, 15 - x, y, 15 - y)
+                glow = max(0.0, 1.0 - edge / 2.5) ** 2
+                if mouth:
+                    arms = 0.5 + 0.5 * math.sin(2 * angle + 9.0 * math.log(0.2 + r) - turn)
+                    if r < 0.3:
+                        eye = r / 0.3
+                        pix = tuple(int(c * (0.05 + 0.3 * eye * eye)) for c in colour)
+                        strip.putpixel((x, 16 * f + y), pix + (250,))
+                        continue
+                    light = 0.6 + 0.8 * arms + 0.12 * glow
+                    alpha = 110 + 120 * arms * max(0.0, 1.2 - r) + 35 * glow
+                else:
+                    arms = 0.5 + 0.5 * math.sin(2 * angle + 4.0 * math.log(0.2 + r) + turn * 0.5)
+                    wisp = 0.5 + 0.5 * math.sin(3 * angle - 5.0 * r - turn + 0.7)
+                    mist = 0.65 * arms + 0.35 * wisp
+                    light = 0.65 + 0.55 * mist + 0.15 * glow
+                    alpha = 55 + 75 * mist + 40 * glow
+                pix = tuple(max(0, min(255, int(c * light + 15 * glow))) for c in colour)
+                strip.putpixel((x, 16 * f + y), pix + (max(0, min(255, int(alpha))),))
+    return strip
+
+
+def exit_swirl(colour):
+    """The swirl inside an exit's veil, turning the other way: two bright arms round a darkening middle, fading out
+    before its edges - seen through the veil from any side, the depth of the hole."""
+    strip = Image.new("RGBA", (16, 16 * EXIT_FRAMES))
+    for f in range(EXIT_FRAMES):
+        turn = 2 * math.pi * f / EXIT_FRAMES
+        for y in range(16):
+            for x in range(16):
+                r = math.hypot(x - 7.5, y - 7.5) / 7.5
+                if r > 1.0:
+                    strip.putpixel((x, 16 * f + y), (0, 0, 0, 0))
+                    continue
+                angle = math.atan2(y - 7.5, x - 7.5)
+                arms = 0.5 + 0.5 * math.sin(2 * angle - 7.0 * math.log(0.2 + r) + turn)
+                fade = 1.0 - r ** 3
+                light = (0.35 + 1.0 * arms) * (0.45 + 0.55 * r)
+                pix = tuple(max(0, min(255, int(c * light + 40 * arms * r))) for c in colour)
+                strip.putpixel((x, 16 * f + y), pix + (int((60 + 190 * arms) * fade),))
+    return strip
+
+
+def exit_core(colour):
+    """The dark core in an exit, seen through its swirl: a deep, mode-tinted dark disc, a hole in the air from any side."""
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5) / 7.5
+            if r > 1.0:
+                img.putpixel((x, y), (0, 0, 0, 0))
+                continue
+            pix = tuple(int(c * (0.04 + 0.16 * r * r)) for c in colour)
+            img.putpixel((x, y), pix + (int(250 * (1.0 - r ** 4)),))
+    return img
+
+
+def transporter_textures():
+    save(transporter_front(), BLOCK, "coordinate_transporter_front", 561, keep=FRONT_KEEP + WARP + (WARP_EYE,), tuning=FRONT_SOFT)
+    save(transporter_side(), BLOCK, "coordinate_transporter_side", 562, keep=WARP + (COPPER, COPPER_DK, COPPER_HI, COPPER_LO), tuning=FRONT_SOFT)
+    save(transporter_top(), BLOCK, "coordinate_transporter_top", 563, keep=WARP + (WARP_EYE,), tuning=FRONT_SOFT)
+    for mode, colour in EXIT_COLOURS.items():
+        for mouth in (False, True):
+            name = f"transporter_exit_{mode}" + ("_mouth" if mouth else "")
+            exit_frames(colour, mouth).save(BLOCK / f"{name}.png")
+            (BLOCK / f"{name}.png.mcmeta").write_bytes(b'{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+        exit_core(colour).save(BLOCK / f"transporter_exit_{mode}_core.png")
+        exit_swirl(colour).save(BLOCK / f"transporter_exit_{mode}_swirl.png")
+        (BLOCK / f"transporter_exit_{mode}_swirl.png.mcmeta").write_bytes(b'{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+
+
+# ---------------------------------------------------------------- the Bulkhead Node and Plasma Bulkhead (2026-12-10)
+# The node: its frame six pixels a side (the user, 2026-12-11: 「ノードはコンジットサイズにして」, then a prong along each way
+# added, tools/gen_models.py's node_parts: 「コレはbがカッコいいかな」), Hardened Steel round a window of Fine Glass on every face, a Diamond Electrode's core four pixels a side seen a pixel
+# behind it - dark while the node fills, dim once full, bright while it is on. Drawn in the middle of each sheet, where
+# the model takes them (uv 5..11 and 6..10), a pixel of the sheet a pixel of the block. The plasma: a membrane a pixel
+# thin through the nodes' middles (「バリアは薄く（1ピクセルとか）」), a wired glass of light (the user, 2026-12-10: 「光の壁
+# だけどなんか堅そうに見える工夫が欲しい」): wires every half block, so a face's edge - through its nodes' middles - is
+# always a wire, a faint fill between; a soft brightening sweeps across, slowly.
+HARDENED_FRAME = ((18, 20, 26), (34, 38, 48), (56, 62, 74), (80, 88, 102), (110, 118, 132), (144, 152, 166))
+# The membrane's colours: blue, as the user's picture (2026-12-11: 「試しにこんな感じで作ってみて」, then, shown it beside
+# a warm one: 「青のほうがバリアっぽいね」 - a clear amber over the sky read grey, its gold rim a wooden frame). The
+# membrane's fill, its streaks and its rim; the ripple a strike sends (its square rings, the bright point where it
+# struck, the haze it leaves - violet, a hue apart from the wall, as the picture's); the glints on the wall; and the
+# node's glow - a dark cell while it fills, brighter once full, brightest on.
+BULKHEAD = {
+    "fill": (92, 172, 255), "streak": (150, 232, 255), "rim": (112, 224, 255), "glint": (214, 250, 255),
+    "ring": (200, 162, 255), "point": (246, 240, 255), "haze": (112, 70, 236),
+    "cores": {"dark": ((18, 28, 38), (26, 40, 54), (34, 54, 72)),
+              "dim": ((30, 86, 124), (52, 136, 186), (104, 196, 238)),
+              "lit": ((64, 172, 232), (136, 226, 255), (228, 250, 255))},
+}
+NODE_CORES = BULKHEAD["cores"]
+# the membrane's six panel textures (tools/gen_models.py's PLASMA_TINTS: each panel, a quarter of a block, one of them,
+# chosen by its place): one colour, clear - the land behind it plain to see - each its own grain and its own breaks in
+# the streaks, so no two blocks repeat; the streaks the same in all, so they run on unbroken block to block
+PLASMA_TINTS = tuple(range(6))
+PLASMA_FILL = 56
+PLASMA_FRAMES = 16
+
+
+def node_frame():
+    """A face of the node, six pixels square in the middle of the sheet: a hardened steel rim a pixel wide - lit along
+    its top and left, in shadow along its bottom and right, studs at its corners - round fine glass, nearly clear, a
+    glint at its top left."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    h = HARDENED_FRAME
+    for y in range(5, 11):
+        for x in range(5, 11):
+            if x in (5, 10) and y in (5, 10):
+                c = STUD_HI if (x, y) == (5, 5) else h[4] if x == 5 or y == 5 else h[2]
+            elif y == 5 or x == 5:
+                c = h[4] if y == 5 else h[3]
+            elif y == 10 or x == 10:
+                c = h[1] if y == 10 else h[2]
+            else:
+                img.putpixel((x, y), (*GLASS_HI, 120) if (x, y) == (6, 6) else (*GLASS_HI, 30))
+                continue
+            img.putpixel((x, y), (*c, 255))
+    return img
+
+
+def node_core(tone):
+    """The electrode's core, four pixels square in the middle of the sheet: its middle two the brightest, its rim the
+    darkest, a facet's glint at the top left."""
+    edge, body, heart = NODE_CORES[tone]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(6, 10):
+        for x in range(6, 10):
+            inner = x in (7, 8) and y in (7, 8)
+            c = heart if inner else body if (x, y) == (6, 6) or (x + y) % 2 == 1 else edge
+            img.putpixel((x, y), (*c, 255))
+    return img
+
+
+def node_steel():
+    """The node's armour, for the shapes on trial (the user, 2026-12-11: 「ノードももう少し立体感的な形を足して…何通り
+    か試作を作って見せて」): Hardened Steel, dark, a fine grain of its shades and a rivet here and there - even, so any
+    part of it does for a face of any size the model takes it to."""
+    h = HARDENED_FRAME
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = _hash(x, y, 31) % 9
+            c = h[1] if k == 0 else h[3] if k in (1, 2) else h[2]
+            if (x % 8, y % 8) == (2, 2):
+                c = h[5]
+            elif (x % 8, y % 8) == (3, 3):
+                c = h[1]
+            img.putpixel((x, y), (*c, 255))
+    return img
+
+
+def node_glow(tone):
+    """The node's light for the shapes on trial, as its core's tone: brightest at the sheet's middle, where a seam or
+    a pip through the middle takes it, its body colour toward the edges."""
+    edge, body, heart = NODE_CORES[tone]
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            t = max(0.0, 1.0 - max(abs(x + 0.5 - 8), abs(y + 0.5 - 8)) / 8)
+            c = tuple(int(body[i] + (heart[i] - body[i]) * t * t) for i in range(3))
+            img.putpixel((x, y), (*c, 255))
+    return img
+
+
+def _hash(*values):
+    """A small, steady hash of whole numbers: the same pixel, the same answer, every run."""
+    h = 2166136261
+    for v in values:
+        h = ((h ^ (v & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
+    h ^= h >> 13
+    return (h * 1274126177) & 0xFFFFFFFF
+
+
+def plasma_frames(tint):
+    """One of the membrane's panel textures, {@link PLASMA_FRAMES} frames down a strip (the user's picture, 2026-12-11:
+    a clear wall of light, a fine grain to it, bright pixel streaks slanting across it; then 「斜めの線が流れているような
+    アニメーションか付いててもいいかもね」): a clear fill with a grain of its own and faint broad bands; across it, a pixel
+    stair two pixels wide every sixteen along the diagonal - here and there broken - and a fainter one between, moving
+    on a pixel each frame, light running along them as they go; now and then a pixel glinting. The streaks' places alike
+    in every panel texture and seamless block to block, so they run on across the whole wall."""
+    fill, streak = BULKHEAD["fill"], BULKHEAD["streak"]
+    flare = tuple(min(255, int(c + (255 - c) * 0.6)) for c in streak)
+    strip = Image.new("RGBA", (16, 16 * PLASMA_FRAMES))
+    for f in range(PLASMA_FRAMES):
+        for y in range(16):
+            for x in range(16):
+                d = (x + y + f) % 16
+                line = (x + y + f) // 16
+                grain = _hash(tint, x, y) % 13 - 6
+                band = 0.5 + 0.5 * math.cos(2 * math.pi * (d - 11) / 16)
+                # the light running along a streak: brightest where this wave's crest is, moving two pixels a frame
+                run = (0.5 + 0.5 * math.cos(2 * math.pi * (x - y - 2 * f) / 16)) ** 3
+                colour, alpha = fill, PLASMA_FILL + grain + 16 * band ** 4
+                if d in (0, 1) and _hash(tint, x - y + f, line, 1) % 7 != 0:
+                    colour = tuple(int(s + (l - s) * run) for s, l in zip(streak, flare))
+                    alpha = 132 + 80 * run + (_hash(tint, x, y, 2) % 20)
+                elif d == 7 and _hash(tint, x - y + f, line, 3) % 3 != 0:
+                    colour, alpha = streak, 84 + 50 * run
+                elif _hash(tint, x, y, f // 4, 4) % 151 == 0:
+                    colour, alpha = streak, 210
+                strip.putpixel((x, 16 * f + y), colour + (max(0, min(255, int(alpha))),))
+    return strip
+
+
+def plasma_rim():
+    """The edge of a membrane (the user's picture: the wall's edge drawn in light; then 「バリアの枠がくっきりしすぎてて
+    気になる…少し薄くするか、テクスチャを複雑にしてみてはどうか」 - of the edge): a pixel wide where the model takes
+    it, a faint line of the streaks' light, and along it short dashes of brighter light running on, two pixels a frame,
+    a grain of brighter and fainter pixels between - an edge the light runs along, not a frame drawn round it."""
+    strip = Image.new("RGBA", (16, 16 * 8))
+    base = tuple(int(c * 0.5 + s * 0.5) for c, s in zip(BULKHEAD["rim"], BULKHEAD["streak"]))
+    dash = tuple(min(255, int(c + (255 - c) * 0.45)) for c in BULKHEAD["rim"])
+    for f in range(8):
+        for y in range(16):
+            for x in range(16):
+                grain = _hash(x, y, 5) % 31 - 15
+                k = (x + y - 2 * f) % 8
+                if k in (0, 1):
+                    colour, alpha = dash, 196 - 30 * k + grain
+                elif k == 2:
+                    colour, alpha = base, 128 + grain
+                else:
+                    colour, alpha = base, 84 + grain
+                strip.putpixel((x, 16 * f + y), colour + (max(0, min(255, int(alpha))),))
+    return strip
+
+
+def ripple_textures():
+    """The ripple a strike sends across the membrane (client.BulkheadRippleParticle; the user's picture, 2026-12-11:
+    square rings a pixel thin spreading out from where it struck, a bright point there, a haze left behind, a hue apart
+    from the wall): the rings' pixels, the point's and the haze's, each one colour (the particle sets how strong, the
+    haze's grain with it)."""
+    ring = Image.new("RGBA", (4, 4), BULKHEAD["ring"] + (255,))
+    point = Image.new("RGBA", (4, 4), BULKHEAD["point"] + (255,))
+    haze = Image.new("RGBA", (2, 2), BULKHEAD["haze"] + (255,))
+    glint = Image.new("RGBA", (3, 3), (0, 0, 0, 0))
+    for x, y in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):
+        glint.putpixel((x, y), BULKHEAD["glint"] + (255 if (x, y) == (1, 1) else 150,))
+    return {"bulkhead_ripple_ring": ring, "bulkhead_ripple_point": point, "bulkhead_ripple_haze": haze, "bulkhead_glint": glint}
+
+
+def bulkhead_textures():
+    PARTICLE.mkdir(parents=True, exist_ok=True)
+    (PARTICLE / "bulkhead_ripple.png").unlink(missing_ok=True)
+    for name, img in ripple_textures().items():
+        img.save(PARTICLE / f"{name}.png")
+    save_exact(node_frame(), BLOCK, "bulkhead_node_frame")
+    for tone in NODE_CORES:
+        save_exact(node_core(tone), BLOCK, f"bulkhead_node_core_{tone}")
+        save_exact(node_glow(tone), BLOCK, f"bulkhead_node_glow_{tone}")
+    save_exact(node_steel(), BLOCK, "bulkhead_node_steel")
+    for tint in PLASMA_TINTS:
+        plasma_frames(tint).save(BLOCK / f"plasma_bulkhead_{tint}.png")
+        (BLOCK / f"plasma_bulkhead_{tint}.png.mcmeta").write_bytes(b'{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+    plasma_rim().save(BLOCK / "plasma_bulkhead_rim.png")
+    (BLOCK / "plasma_bulkhead_rim.png.mcmeta").write_bytes(b'{\n  "animation": {\n    "frametime": 2\n  }\n}\n')
+
+
 def main():
     save_exact(pipe(), BLOCK, "long_hopper_pipe")
     save_exact(fitting(), BLOCK, "long_hopper_fitting")
@@ -3658,6 +4002,8 @@ def main():
     save_exact(terminal(None), BLOCK, "battery_terminal_off")
 
 
+    transporter_textures()
+    bulkhead_textures()
     print("textures written to", ASSETS)
     extras("gen_tec_", Path(__file__).parent)
 

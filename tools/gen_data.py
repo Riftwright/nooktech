@@ -31,16 +31,17 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.12.0.jar"
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.13.0.jar"
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
                 "block_breaker", "block_placer", "power_meter", "battery", "sinter_machine", "lime_kiln", "converter", "arc_furnace",
-                "tar_still", "dye_works", "monitor_controller", "storage_terminal")
+                "tar_still", "dye_works", "monitor_controller", "storage_terminal", "coordinate_transporter", "bulkhead_node")
 # what keeps a liquid: the Coke Oven its tar (it drops itself, keeping it, though it holds no power); the Centrifuge its
 # vegetable oil; the Large Experience Tank its experience (so, as Nookworks' own tanks, it is no Recycler's: recycled
 # full, what it held was lost); the Dye Works its benzene
-KEEPS_FLUIDS = ("enchanter", "enchantment_extractor", "tar_still", "dye_works", "coke_oven", "centrifuge", "large_experience_tank")
+KEEPS_FLUIDS = ("enchanter", "enchantment_extractor", "tar_still", "dye_works", "coke_oven", "centrifuge", "large_experience_tank",
+                "coordinate_transporter")
 # what keeps its water in its item as those keep theirs, one to a stack while it holds some, but is no keeper and stays a
 # Recycler's: the Auto Brewer, whose water is to be had anywhere (the self-check of 2026-11-28: broken, it poured it away)
 KEEPS_WATER = ("auto_brewer",)
@@ -48,7 +49,10 @@ KEEPS_WATER = ("auto_brewer",)
 # explosion breaks them, so their loot has no explosion's chance in it either (Nookworks' retort.json, generator.json):
 # the machines keeping a liquid (Nookworks' rule), and the batteries, whose worth is the charge their item keeps; the
 # Large Quarry, whose item keeps what it dug and held for want of room (TecComponents.LARGE_QUARRY_HELD)
-KEEPERS = KEEPS_FLUIDS + ("battery", "large_battery", "mob_data_bank", "large_quarry")
+KEEPERS = KEEPS_FLUIDS + ("battery", "large_battery", "mob_data_bank", "large_quarry", "bulkhead_node")
+# what no tool mines: the Bulkhead Node, taken up by the Nookworks Wrench's Recover mode alone (the user, 2026-12-10:
+# 「レンチの回収モードじゃないと回収できないようにして」)
+UNMINED = ("bulkhead_node",)
 # what else a block's item keeps of it (its own components, written in its block entity's collectImplicitComponents): the
 # Enchanter's seed, so the level it shows is not drawn again by breaking it and setting it down
 KEEPS_OWN = {"enchanter": ("nooktech:enchantment_seed",), "blast_furnace": ("nooktech:flux_left",),
@@ -91,6 +95,8 @@ PARTS = {
     "large_quarry": ("large_quarry",),
     "block_breaker": ("block_breaker",),
     "block_placer": ("block_placer",),
+    "coordinate_transporter": ("coordinate_transporter",),
+    "bulkhead": ("bulkhead_node",),
     "power_meter": ("power_meter",),
     "conveyor": ("conveyor_belt", "loading_arm", "conveyor_trestle", "sorting_tunnel", "precision_sorting_tunnel", "splitter_tunnel",
                  "precision_splitter_tunnel"),
@@ -202,7 +208,7 @@ BOOK = {"long_hopper": "redstone", "sorting_tunnel": "redstone", "precision_sort
         "precision_splitter_tunnel": "redstone", "power_meter": "redstone", "stock_sensor": "redstone", "signal_display": "redstone",
         "utility_pole": "redstone", "wire_coil": "redstone", "zipline_handle": "equipment",
         "steel_block": "building", "h_beam": "building", "primed_h_beam": "building", "catwalk": "building",
-        "steel_stairs": "building", "steel_ladder": "building", "conveyor_trestle": "building", "tempered_velarium_block": "building", "heavy_hammer": "equipment"}
+        "steel_stairs": "building", "steel_ladder": "building", "conveyor_trestle": "building", "bulkhead_node": "building", "tempered_velarium_block": "building", "heavy_hammer": "equipment"}
 # the folder of a recipe's unlock under advancement/recipes, by its tab, as vanilla's and Nookworks' are
 FOLDER = {"building": "building_blocks", "equipment": "tools", "redstone": "redstone", "food": "food", "misc": "misc"}
 # the Long Hopper's three blocks - pipe, intake, outlet, one made of another by Nookworks' Wrench - each drop its one item
@@ -1061,6 +1067,17 @@ def recipes():
            unlock=[chassis, "minecraft:diamond_pickaxe"])
     shaped("block_placer", ["IDI", "IXI", "IRI"], {"I": iron, "D": "minecraft:dispenser", "X": chassis, "R": redstone},
            unlock=[chassis, "minecraft:dispenser"])
+    # the Coordinate Transporter (the user, 2026-12-09: 「アイテムワープ機とかを素材にすればいいかな」): a Block Placer between an
+    # Item Warp Sender over it and a Horizontal Item Warp Sender under it - what sets things down, sending up and across -
+    # in steel; shown with the Block Placer
+    shaped("coordinate_transporter", ["SWS", "SPS", "SHS"], {"S": "#c:ingots/steel", "W": "nookworks:item_warp_sender",
+                                                            "P": f"{NS}:block_placer", "H": "nookworks:horizontal_item_warp_sender"},
+           unlock=[f"{NS}:block_placer"])
+    # the Bulkhead Node (the user, 2026-12-10, as recommended): Hardened Steel at the corners - its frame, which nothing
+    # breaks - Fine Glass at the sides, its windows, and a Diamond Electrode in the middle, its core; made empty, filled
+    # with 10,000,000 FE before it switches on; shown once a Diamond Electrode is had
+    shaped("bulkhead_node", ["HGH", "GEG", "HGH"], {"H": f"{NS}:hardened_steel", "G": f"{NS}:fine_glass", "E": f"{NS}:diamond_electrode"},
+           unlock=[f"{NS}:diamond_electrode"])
     # the Power Meter: a comparator over brass between two lengths of Energy Cable - what it reads, set in what it reads -
     # shown with the cable
     shaped("power_meter", ["IQI", "EBE"], {"I": iron, "Q": "minecraft:comparator", "E": cable, "B": brass}, unlock=[cable])
@@ -1655,7 +1672,7 @@ BELT_MACHINES = tuple(f"nookworks:{name}" for name in (
 WRENCH_PICKUP = (
     "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "feeder", "wire_drawer",
     "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "mob_data_bank", "chunk_loader", "quarry", "large_quarry", "block_breaker", "block_placer",
-    "power_meter", "battery", "large_battery", "coke_pusher", "sinter_machine", "lime_kiln", "converter", "arc_furnace", "tar_still", "dye_works",
+    "coordinate_transporter", "bulkhead_node", "power_meter", "battery", "large_battery", "coke_pusher", "sinter_machine", "lime_kiln", "converter", "arc_furnace", "tar_still", "dye_works",
     "desulfurizer", "large_experience_tank", "solar_trough", "reinforced_machine_chassis",
     "monitor_screen", "monitor_controller", "audio_cable", "storage_terminal", "stock_sensor", "signal_display", "storage_cable", "loading_arm",
     "long_hopper_intake", "long_hopper_pipe", "long_hopper_outlet", "conveyor_belt", "sorting_tunnel", "precision_sorting_tunnel", "splitter_tunnel",
@@ -1699,9 +1716,15 @@ def tags():
     wooden = ("feeder", "utility_pole", "packed_storage_barrel")
     every = ("packed_storage_barrel",) + PLAIN + LONG_HOPPER_BLOCKS + KEEPS_ENERGY + ("large_battery", "zipline_anchor", "ropeway_station", "ropeway_pier", "ropeway_tower", "coke_oven",
                                                           "furnace_works", "brine_cauldron", "liquid_cauldron", "large_experience_tank") + OWN_CAULDRONS
-    blocks = [f"{NS}:{name}" for name in every if name not in wooden]
+    blocks = [f"{NS}:{name}" for name in every if name not in wooden and name not in UNMINED]
     write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": sorted(blocks)})
     write(DATA / "minecraft/tags/block/mineable/axe.json", {"values": sorted(f"{NS}:{name}" for name in wooden)})
+    # a Coordinate Transporter's exit stands as an End portal does: no Wither and no dragon breaks one (it lives in a
+    # Wither's sealed cage), and no mod's carrying takes one away
+    # and so do the Bulkhead Node and its Plasma Bulkhead (the user, 2026-12-10: the wall a Wither cannot break)
+    for immune in ("wither_immune", "dragon_immune"):
+        write(DATA / f"minecraft/tags/block/{immune}.json", {"replace": False, "values": [f"{NS}:{name}" for name in (
+            "transporter_exit", "bulkhead_node", "plasma_bulkhead")]})
     # Fine Glass is glass and its pane a pane, to other mods; neither lets rain or snow through, as vanilla's glass
     write(DATA / "c/tags/item/glass_blocks.json", {"replace": False, "values": [f"{NS}:fine_glass"]})
     write(DATA / "c/tags/block/glass_blocks.json", {"replace": False, "values": [f"{NS}:fine_glass"]})
@@ -1792,7 +1815,8 @@ def tags():
     # given back and a Chunk Loader's chunks stayed loaded)
     write(DATA / "c/tags/block/relocation_not_supported.json", {"replace": False, "values": [f"{NS}:{name}" for name in (
         "utility_pole", "zipline_anchor", "ropeway_station", "ropeway_pier", "ropeway_tower", "chunk_loader", "long_hopper_intake",
-        "long_hopper_outlet", "large_battery", "mob_data_bank")]})
+        "long_hopper_outlet", "large_battery", "mob_data_bank", "coordinate_transporter", "transporter_exit", "bulkhead_node",
+        "plasma_bulkhead")]})
     # Nookworks' carried blocks (its rope's Tied Load, the add-on's Hand Truck): the linked blocks stay where they stand,
     # named here as well as by Create's tag above, which keeps a block off unless #nookworks:carriable names it too; and in,
     # besides the full blocks Nookworks takes by their shape, the Feeder (a trough with its feed, as Nookworks' Iron Pot is
@@ -1862,7 +1886,8 @@ def tags():
     # undone with its heart rather than killed - the book could never be whole with it (r21 round 3, T2-4)
     write(DATA / NS / "tags/entity_type/data_bank_unlisted.json", {"values": ["minecraft:creaking"]})
     write(DATA / "c/tags/entity_type/bosses.json", {"replace": False, "values": [{"id": boss, "required": False} for boss in BOSSES]})
-    write(DATA / "minecraft/tags/block/blocks_motion_no_leaves.json", {"replace": False, "values": sorted(f"{NS}:{name}" for name in every)})
+    write(DATA / "minecraft/tags/block/blocks_motion_no_leaves.json", {"replace": False, "values": sorted(f"{NS}:{name}" for name in every
+                                                                                                    + ("plasma_bulkhead",))})
 
 
 

@@ -428,12 +428,12 @@ public class UtilityPoleBlock extends BaseEntityBlock implements SimpleWaterlogg
      * {@link #affectNeighborsAfterRemoval}), their Wire Coils let fall where its top stood.
      */
     @Override
-    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(WATERLOGGED) ? 0 : BURN_ODDS;
     }
 
     @Override
-    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(WATERLOGGED) ? 0 : IGNITE_ODDS;
     }
 

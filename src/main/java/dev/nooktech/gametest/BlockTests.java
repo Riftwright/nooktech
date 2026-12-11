@@ -78,6 +78,7 @@ final class BlockTests {
         test("the_add_on_sounds_are_whole_and_subtitled", BlockTests::soundsAreWhole);
         test("machines_sound_only_while_they_work", BlockTests::soundWhileWorking);
         test("every_block_keeps_its_solidity_under_the_motion_tags", BlockTests::solidity);
+        test("every_block_entity_block_has_one_in_every_state", BlockTests::blockEntityInEveryState);
         test("pipes_posts_and_machines_are_no_way_through", BlockTests::noWayThrough);
         test("a_large_batterys_upper_half_answers_as_its_lower", BlockTests::largeBatteryPart);
         test("belts_and_poles_follow_a_mirror", BlockTests::mirrored);
@@ -311,6 +312,8 @@ final class BlockTests {
                     wrong.add(id + " is solid, but not in #minecraft:blocks_motion");
                 }
             } else if (!(block instanceof LiquidBlockContainer) && !(block instanceof net.minecraft.world.level.block.LiquidBlock)
+                    // a Coordinate Transporter's exit stands as an End portal does, which no flow washes away either
+                    && !(block instanceof dev.nooktech.transport.TransporterExitBlock)
                     && !state.is(BlockTags.WASHED_AWAY_BY_FLUIDS)) {
                 wrong.add(id + " is not solid, but not in #minecraft:washed_away_by_fluids");
             }
@@ -353,7 +356,12 @@ final class BlockTests {
         helper.succeed();
     }
 
-    /** Power drawn from a Large Battery's upper half is asked of claims as its lower half's owner's (Nookworks' MachineIO.Part). */
+    /**
+     * Power drawn from a Large Battery's upper half is asked of claims as its lower half's owner's (Nookworks' MachineIO.Part).
+     * Its upper half's empty block entity (since 2026-12-10) answers as owned by the lower half's owner: Nookworks 1.12.0
+     * asks a part with a block entity of its own as that one, which owning nobody would have let a stranger's battery draw
+     * from a claimed cable.
+     */
     static void largeBatteryPart(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 1, 3);
         LargeBatteryBlock battery = TecBlocks.LARGE_BATTERY.get();
@@ -361,6 +369,17 @@ final class BlockTests {
         check(helper, battery instanceof MachineIO.Part, "the Large Battery should be one machine with its upper half");
         check(helper, ((MachineIO.Part) battery).body(upper, pos.above()).equals(pos), "the upper half's body is the lower half");
         check(helper, ((MachineIO.Part) battery).body(battery.defaultBlockState(), pos).equals(pos), "the lower half is its own");
+        helper.setBlock(pos, battery.defaultBlockState());
+        helper.setBlock(pos.above(), upper);
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        ((dev.nookworks.feature.DrawRights.Owned) helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class)).setOwner(owner);
+        var top = helper.getBlockEntity(pos.above(), net.minecraft.world.level.block.entity.BlockEntity.class);
+        check(helper, top instanceof dev.nooktech.machine.UpperPartBlockEntity && top instanceof dev.nookworks.feature.DrawRights.Owned owned
+                && owner.equals(owned.owner()), "the upper half's block entity answers claims as owned by the lower half's owner: " + top);
+        var anchor = TecBlocks.ZIPLINE_ANCHOR.get().newBlockEntity(BlockPos.ZERO,
+                TecBlocks.ZIPLINE_ANCHOR.get().defaultBlockState().setValue(dev.nooktech.zipline.ZiplineAnchorBlock.PART, 1));
+        check(helper, anchor instanceof dev.nooktech.machine.UpperPartBlockEntity && !(anchor instanceof dev.nookworks.feature.DrawRights.Owned),
+                "a part of no machine (a Zipline Anchor's) owns nothing: " + anchor);
         helper.succeed();
     }
 
@@ -874,6 +893,36 @@ final class BlockTests {
     /** Whether a point, in pixels, is in the shape. */
     private static boolean inside(VoxelShape shape, double x, double y, double z) {
         return shape.toAabbs().stream().anyMatch(box -> box.contains(x / 16, y / 16, z / 16));
+    }
+
+    /**
+     * Every block of the add-on's with block entities gives one in each of its states (Nookworks' rule of 2026-12-09, its
+     * 2f930516): world generation sets a placeholder at every such block, and the chunk then asks the block for its
+     * entity, logging a warning where it gives none - a structure that sets a two-block block's upper half did. The
+     * Zipline Anchor's and Ropeway Station's upper parts and the Large Battery's upper half gave none until 2026-12-10;
+     * they give UpperPartBlockEntity now.
+     */
+    static void blockEntityInEveryState(GameTestHelper helper) {
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+            if (!dev.nooktech.NookTech.MODID.equals(id.getNamespace()) || !(block instanceof net.minecraft.world.level.block.EntityBlock entityBlock)) {
+                continue;
+            }
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                try {
+                    if (entityBlock.newBlockEntity(BlockPos.ZERO, state) == null) {
+                        missing.add(state.toString());
+                        break;
+                    }
+                } catch (RuntimeException e) {
+                    missing.add(state + " (" + e + ")");
+                    break;
+                }
+            }
+        }
+        check(helper, missing.isEmpty(), "no block entity for " + missing);
+        helper.succeed();
     }
 
     private BlockTests() {}

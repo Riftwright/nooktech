@@ -34,7 +34,7 @@ public final class TooltipRoom {
     /**
      * Last of the tooltip's handlers, after every line of ours is in; on the render thread over an open inventory only, as
      * the creative search reads tooltips too, off that thread (as Nookworks' TooltipRoom#onItemTooltip): our lines broken
-     * to the room right of the pointer over the panel ({@link TooltipLines#forRoom}), else for the game's 170 px.
+     * to the room right of the pointer over the panel ({@link TooltipLines#forItem}), else for the game's 170 px.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onItemTooltip(ItemTooltipEvent event) {
@@ -48,7 +48,9 @@ public final class TooltipRoom {
         int mouseX = (int) Math.floor(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()));
         int room = mouseX >= screen.getLeftPos() && mouseX < screen.getLeftPos() + screen.getImageWidth()
                 ? TooltipLines.room(minecraft.getWindow().getGuiScaledWidth(), mouseX) : TooltipLines.VANILLA_WIDTH;
-        List<Component> broken = TooltipLines.forRoom(event.getToolTip(), room, (text, style) -> minecraft.font.width(FormattedText.of(text, style)));
+        // the name kept the first line, its pieces joined by line breaks (TooltipLines#forItem): the creative screen puts the
+        // tab's name second and draws the first as the title
+        List<Component> broken = TooltipLines.forItem(event.getToolTip(), room, (text, style) -> minecraft.font.width(FormattedText.of(text, style)));
         if (broken != null) {
             event.getToolTip().clear();
             event.getToolTip().addAll(broken);

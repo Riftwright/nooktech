@@ -73,6 +73,7 @@ final class BrewerTests {
         test("a_brewers_closed_place_ends_the_chain_and_an_open_empty_one_is_waited_for", 300, BrewerTests::closedPlaces);
         test("a_brewer_refilled_by_hand_keeps_each_place_for_its_kind", BrewerTests::refilledByHand);
         test("a_brewer_fills_empty_glass_bottles_from_its_water_tank_and_brews_them", 200, BrewerTests::fillsBottles);
+        test("a_brewers_empty_glass_bottles_wait_for_water_and_are_never_drawn_out_below", 600, BrewerTests::glassWaits);
         test("a_brewer_does_not_hand_down_a_bottle_swapped_in_mid_batch", 300, BrewerTests::swappedMidBatch);
         test("a_brewer_brews_water_bottles_put_in_with_its_tank_empty", 200, BrewerTests::noTankNeeded);
         test("a_brewer_tells_clients_the_colour_of_each_bottles_brew", BrewerTests::bottleColours);
@@ -608,6 +609,61 @@ final class BrewerTests {
             check(helper, empty.getItem(0).is(Items.GLASS_BOTTLE) && empty.machineStatus() == dev.nooktech.machine.TecStatus.LOW_WATER,
                     "with no water the empty bottle waits, saying so: " + empty.machineStatus());
         });
+    }
+
+    /**
+     * An empty glass bottle waits in its bottle place for water, never drawn out below: no recipe brews the glass itself,
+     * so a hopper under it took one as a bottle no batch would brew, before the tank had filled it (the trial Wither line
+     * of 2026-12-10 threw four to twelve a Wither). Three over a hopper with its tank dry stay there, saying so; then a
+     * hopper at its side feeds five more as water comes in, and all eight go down brewed - awkward, no glass among them.
+     */
+    static void glassWaits(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 3, 1);
+        helper.setBlock(pos.below(2), Blocks.CHEST);
+        helper.setBlock(pos.below(), Blocks.HOPPER); // facing down, into the chest
+        AutoBrewerBlockEntity brewer = brewer(helper, pos);
+        for (int i = 0; i < AutoBrewerBlockEntity.BOTTLES; i++) {
+            brewer.setItem(i, new ItemStack(Items.GLASS_BOTTLE));
+        }
+        brewer.setItem(AutoBrewerBlockEntity.INGREDIENT, new ItemStack(Items.NETHER_WART, 16));
+        closeFrom(brewer, 1);
+        check(helper, !brewer.canTakeItemThroughFace(0, new ItemStack(Items.GLASS_BOTTLE), Direction.DOWN), "an empty glass bottle is not let out below");
+        var hopper = helper.getBlockEntity(pos.below(), net.minecraft.world.level.block.entity.HopperBlockEntity.class);
+        ChestBlockEntity chest = helper.getBlockEntity(pos.below(2), ChestBlockEntity.class);
+        helper.startSequence()
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    for (int i = 0; i < AutoBrewerBlockEntity.BOTTLES; i++) {
+                        check(helper, brewer.getItem(i).is(Items.GLASS_BOTTLE), "with its tank dry, bottle " + i + " waits in its place: " + brewer.getItem(i));
+                    }
+                    check(helper, hopper.isEmpty() && chest.isEmpty(), "and none went down");
+                    check(helper, brewer.machineStatus() == TecStatus.LOW_WATER, "saying it wants water: " + brewer.machineStatus());
+                    BlockPos side = pos.east();
+                    helper.setBlock(side, Blocks.HOPPER.defaultBlockState().setValue(net.minecraft.world.level.block.HopperBlock.FACING, Direction.WEST));
+                    helper.getBlockEntity(side, net.minecraft.world.level.block.entity.HopperBlockEntity.class)
+                            .setItem(0, new ItemStack(Items.GLASS_BOTTLE, 5));
+                })
+                .thenExecuteFor(400, () -> {
+                    // water a little at a time, as a pump's: the bottles come in while the tank is low as well as full
+                    var pipe = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(pos), Direction.NORTH);
+                    check(helper, pipe != null, "its tank takes water piped in");
+                    try (Transaction transaction = Transaction.openRoot()) {
+                        pipe.insert(net.neoforged.neoforge.transfer.fluid.FluidResource.of(net.minecraft.world.level.material.Fluids.WATER), 25, transaction);
+                        transaction.commit();
+                    }
+                    brewer.energy().set((int) brewer.energy().getCapacityAsLong()); // a brew at x16 takes most of its store
+                })
+                .thenWaitUntil(() -> {
+                    check(helper, TecGameTests.countIn(hopper, Items.GLASS_BOTTLE) + TecGameTests.countIn(chest, Items.GLASS_BOTTLE) == 0,
+                            "no empty glass bottle went down");
+                    check(helper, TecGameTests.countIn(chest, Items.POTION) == 8, "all eight brewed into the chest: "
+                            + TecGameTests.countIn(chest, Items.POTION) + ", " + brewer.machineStatus());
+                    for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                        PotionContents contents = chest.getItem(slot).get(DataComponents.POTION_CONTENTS);
+                        check(helper, chest.getItem(slot).isEmpty() || contents != null && contents.is(Potions.AWKWARD), "awkward: " + chest.getItem(slot));
+                    }
+                })
+                .thenSucceed();
     }
 
     /**
