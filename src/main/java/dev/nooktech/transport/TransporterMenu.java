@@ -7,6 +7,9 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.registry.TecMenus;
 import dev.nookworks.machine.RedstoneMode;
+import dev.nookworks.menu.tab.MachineTab;
+import dev.nookworks.menu.tab.MenuTabs;
+import dev.nookworks.menu.tab.TabbedMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,18 +36,26 @@ import net.minecraft.world.level.material.Fluids;
  * comes as numbers ({@link #DATA}): each its offset's three axes and its facing and status, four to a coordinate (a data
  * slot goes as a short: a 64-block reach packed whole would not fit one).
  * <p>
- * Buttons: {@link #REDSTONE}; {@link #MODE} + a mode; {@link #DELETE} + a coordinate; {@link #TURN} + a coordinate;
- * {@link #ADD} + an offset packed times six + a facing.
+ * Its redstone mode and its filters' switch are in Nookworks' Settings tab, as every machine's settings are (the user,
+ * 2026-12-11: 「他の機械と揃えて、調整タブつけて」).
+ * <p>
+ * Buttons: {@link #REDSTONE}; {@link #EXACT}; {@link #MODE} + a mode; {@link #DELETE} + a coordinate; {@link #TURN} + a
+ * coordinate; {@link #ADD} + an offset packed times six + a facing; {@link #MOVE} + (a coordinate times every offset
+ * there is + its new offset packed) times six + a facing. The tabs' own (Nookworks' MenuTabs: 20 to 23, 30 on) are kept
+ * clear of.
  */
-public class TransporterMenu extends AbstractContainerMenu {
+public class TransporterMenu extends AbstractContainerMenu implements TabbedMenu {
     public static final int REDSTONE = 0;
     /** Its filters switched between the item alone and exactly (CoordinateTransporterBlockEntity#exactFilters). */
     public static final int EXACT = 1;
     public static final int MODE = 10;
-    public static final int DELETE = 20;
-    public static final int TURN = 30;
+    public static final int DELETE = 40;
+    public static final int TURN = 50;
     public static final int ADD = 1000;
     private static final int SIDE = 2 * CoordinateTransporterBlockEntity.RANGE + 1;
+    private static final int OFFSETS = SIDE * SIDE * SIDE;
+    public static final int MOVE = ADD + OFFSETS * 6;
+    public static final int WIDTH = 176;
     /** Energy (in two halves of fifteen bits: a data slot is sent as a short), liquid, its id, mode, redstone mode, status, the count of coordinates, then four a coordinate. */
     public static final int HEAD = 9;
     private static final int PER = 4;
@@ -64,6 +75,7 @@ public class TransporterMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Container filters;
     private final ContainerData data;
+    private final MenuTabs tabs = new MenuTabs(WIDTH);
     /** The page of coordinates the screen shows (client only): which ghost slots are there to click. */
     public int page;
 
@@ -158,6 +170,17 @@ public class TransporterMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_Y + 58));
         }
         this.addDataSlots(data);
+        this.tabs.enable(MachineTab.SETTINGS);
+    }
+
+    @Override
+    public MenuTabs tabs() {
+        return this.tabs;
+    }
+
+    /** The button that moves coordinate {@code index} to {@code offset}, its exit facing {@code facing}. */
+    public static int moveButton(int index, BlockPos offset, Direction facing) {
+        return MOVE + (index * OFFSETS + pack(offset)) * 6 + facing.get3DDataValue();
     }
 
     /** Where coordinate {@code i}'s row begins: four rows down the screen, a page of them ({@link #PAGE}) at a time. */
@@ -239,6 +262,9 @@ public class TransporterMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (this.tabs.clickMenuButton(player, id)) {
+            return true; // a tab opened or shut: anyone's, as it changes nothing
+        }
         CoordinateTransporterBlockEntity t = this.transporter;
         if (t == null) {
             return false;
@@ -267,17 +293,26 @@ public class TransporterMenu extends AbstractContainerMenu {
             t.turn(id - TURN);
             return true;
         }
-        if (id >= ADD && id < ADD + SIDE * SIDE * SIDE * 6) {
+        if (id >= ADD && id < MOVE) {
             int value = id - ADD;
-            BlockPos offset = unpack(value / 6);
-            CoordinateTransporterBlockEntity.Refusal refusal = t.add(offset, Direction.from3DDataValue(value % 6));
-            if (refusal != CoordinateTransporterBlockEntity.Refusal.NONE) {
-                player.sendOverlayMessage(Component.translatable("message.nooktech.transporter.refused." + refusal.name().toLowerCase(java.util.Locale.ROOT),
-                        CoordinateTransporterBlockEntity.RANGE).withStyle(net.minecraft.ChatFormatting.RED));
-            }
+            refused(player, t.add(unpack(value / 6), Direction.from3DDataValue(value % 6)));
+            return true;
+        }
+        if (id >= MOVE && id < MOVE + CoordinateTransporterBlockEntity.TARGETS * OFFSETS * 6) {
+            int value = id - MOVE;
+            int at = value / 6;
+            refused(player, t.move(at / OFFSETS, unpack(at % OFFSETS), Direction.from3DDataValue(value % 6)));
             return true;
         }
         return false;
+    }
+
+    /** Tells {@code player} why a coordinate was not set there, if it was not. */
+    private static void refused(Player player, CoordinateTransporterBlockEntity.Refusal refusal) {
+        if (refusal != CoordinateTransporterBlockEntity.Refusal.NONE) {
+            player.sendOverlayMessage(Component.translatable("message.nooktech.transporter.refused." + refusal.name().toLowerCase(java.util.Locale.ROOT),
+                    CoordinateTransporterBlockEntity.RANGE).withStyle(net.minecraft.ChatFormatting.RED));
+        }
     }
 
     @Override
