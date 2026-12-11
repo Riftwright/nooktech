@@ -65,6 +65,99 @@ final class TransporterTests {
         test("a_coordinate_transporter_sends_nothing_through_an_exit_gone_since_its_last_look", 60, TransporterTests::exitGone);
         test("a_coordinate_transporter_in_dropper_mode_waits_while_full_and_sends_once_there_is_room", 100, TransporterTests::dropperWaits);
         test("a_coordinate_transporters_filters_match_the_item_alone_or_exactly", 20, TransporterTests::exactFilters);
+        test("a_coordinate_transporter_set_down_faces_away_with_its_first_exit_just_before_it", 60, TransporterTests::setDown);
+        test("a_coordinate_transporters_coordinate_is_moved_from_its_screen", 60, TransporterTests::moved);
+        test("a_coordinate_transporters_settings_tab_buttons_change_no_coordinate", 20, TransporterTests::tabButtons);
+    }
+
+    /**
+     * Set down by a player, it faces the way they look, not back at them, and its first coordinate is the cell just before
+     * its front, its exit facing on: open there within a look's ticks, its owner theirs (the user, 2026-12-11:
+     * 「普通前側に転送したいと思うから、前向いてほしい」「置いた段階で、デフォルトで機械の直前（+1、0、0）に設定されていて」).
+     */
+    static void setDown(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = TecGameTests.serverPlayer(helper);
+        player.setYRot(180.0F); // looking north
+        player.setXRot(0.0F);
+        BlockPos floor = new BlockPos(2, 0, 3);
+        setAgainst(helper, player, floor, Direction.UP, new ItemStack(TecBlocks.COORDINATE_TRANSPORTER.get()));
+        BlockPos at = floor.above();
+        check(helper, dev.nooktech.machine.TecMachineBlock.front(helper.getBlockState(at)) == Direction.NORTH,
+                "set down by one looking north, it faces north: " + helper.getBlockState(at));
+        CoordinateTransporterBlockEntity t = helper.getBlockEntity(at, CoordinateTransporterBlockEntity.class);
+        check(helper, t.targets().size() == 1 && t.targets().getFirst().offset().equals(new BlockPos(0, 0, -1))
+                && t.targets().getFirst().facing() == Direction.NORTH, "its first coordinate just before its front, facing on: "
+                + (t.targets().isEmpty() ? "none" : t.targets().getFirst().offset() + " " + t.targets().getFirst().facing()));
+        check(helper, player.getUUID().equals(t.owner()), "its owner the one who set it down");
+        BlockPos before = at.north();
+        helper.succeedWhen(() -> {
+            check(helper, helper.getBlockState(before).is(TecBlocks.TRANSPORTER_EXIT.get()), "its exit open just before it");
+            check(helper, t.targets().getFirst().status() == Status.OPEN, "and told open: " + t.targets().getFirst().status());
+        });
+    }
+
+    /**
+     * A coordinate is moved from the screen's button: its exit closes where it was and opens at the new place, facing the
+     * new way, its filter kept; onto another coordinate's place, onto the transporter or out of reach it is refused, and a
+     * move to where it is only turns its exit (the user, 2026-12-11: 「一度設定した座標の位置を変更できないのもおかしい」).
+     */
+    static void moved(GameTestHelper helper) {
+        CoordinateTransporterBlockEntity t = transporter(helper, new BlockPos(1, 1, 1), TransporterMode.ENERGY);
+        BlockPos first = new BlockPos(4, 1, 1);
+        BlockPos second = new BlockPos(4, 1, 3);
+        BlockPos to = new BlockPos(1, 3, 4);
+        add(helper, t, first, Direction.DOWN);
+        add(helper, t, second, Direction.DOWN);
+        t.filters().setItem(0, new ItemStack(Items.COBBLESTONE));
+        net.minecraft.server.level.ServerPlayer player = TecGameTests.serverPlayer(helper);
+        t.setOwner(player.getUUID());
+        var menu = dev.nooktech.transport.TransporterMenu.server(0, player.getInventory(), t);
+        BlockPos offset = helper.absolutePos(to).subtract(t.getBlockPos());
+        check(helper, menu.clickMenuButton(player, dev.nooktech.transport.TransporterMenu.moveButton(0, offset, Direction.UP)), "its move button taken");
+        check(helper, t.targets().size() == 2 && t.targets().get(0).offset().equals(offset) && t.targets().get(0).facing() == Direction.UP,
+                "the first coordinate moved, facing up: " + t.targets().get(0).offset() + " " + t.targets().get(0).facing());
+        check(helper, t.filters().getItem(0).is(Items.COBBLESTONE), "its filter kept");
+        check(helper, helper.getBlockState(first).is(TecBlocks.TRANSPORTER_EXIT.get()) && helper.getBlockState(first).getValue(TransporterExitBlock.CLOSING),
+                "its old exit closing: " + helper.getBlockState(first));
+        check(helper, helper.getBlockState(to).is(TecBlocks.TRANSPORTER_EXIT.get()) && helper.getBlockState(to).getValue(TransporterExitBlock.FACING) == Direction.UP,
+                "its exit open at the new place, facing up: " + helper.getBlockState(to));
+        BlockPos secondOffset = helper.absolutePos(second).subtract(t.getBlockPos());
+        check(helper, t.move(0, secondOffset, Direction.DOWN) == CoordinateTransporterBlockEntity.Refusal.TWICE, "not onto the other's place");
+        check(helper, t.move(0, BlockPos.ZERO, Direction.DOWN) == CoordinateTransporterBlockEntity.Refusal.SELF, "not onto the transporter");
+        check(helper, t.move(0, new BlockPos(0, 65, 0), Direction.DOWN) == CoordinateTransporterBlockEntity.Refusal.TOO_FAR, "not out of reach");
+        check(helper, t.targets().get(0).offset().equals(offset), "refused, it stays: " + t.targets().get(0).offset());
+        check(helper, t.move(0, offset, Direction.NORTH) == CoordinateTransporterBlockEntity.Refusal.NONE
+                && helper.getBlockState(to).is(TecBlocks.TRANSPORTER_EXIT.get()) && !helper.getBlockState(to).getValue(TransporterExitBlock.CLOSING)
+                && helper.getBlockState(to).getValue(TransporterExitBlock.FACING) == Direction.NORTH, "moved where it is, only turned, its exit left open");
+        t.setOwner(java.util.UUID.randomUUID());
+        check(helper, !menu.clickMenuButton(player, dev.nooktech.transport.TransporterMenu.moveButton(1, offset.above(), Direction.UP))
+                && t.targets().get(1).offset().equals(secondOffset), "another's move button changes nothing");
+        helper.succeedWhen(() -> check(helper, helper.getBlockState(first).isAir(), "the old exit gone"));
+    }
+
+    /**
+     * Its screen has Nookworks' Settings tab (the user, 2026-12-11: 「他の機械と揃えて、調整タブつけて」): the tabs' buttons
+     * (20 to 23, 30 on) open and shut it, for anyone, and delete or turn no coordinate; its redstone and filters' buttons are
+     * its owner's still.
+     */
+    static void tabButtons(GameTestHelper helper) {
+        CoordinateTransporterBlockEntity t = transporter(helper, new BlockPos(1, 1, 1), TransporterMode.ENERGY);
+        add(helper, t, new BlockPos(4, 1, 1), Direction.DOWN);
+        add(helper, t, new BlockPos(4, 1, 3), Direction.DOWN);
+        net.minecraft.server.level.ServerPlayer player = TecGameTests.serverPlayer(helper);
+        var menu = dev.nooktech.transport.TransporterMenu.server(0, player.getInventory(), t);
+        check(helper, menu.tabs().has(dev.nookworks.menu.tab.MachineTab.SETTINGS), "it has the Settings tab");
+        int open = dev.nookworks.menu.tab.MenuTabs.button(dev.nookworks.menu.tab.MachineTab.SETTINGS);
+        check(helper, menu.clickMenuButton(player, open) && menu.tabs().isOpen(dev.nookworks.menu.tab.MachineTab.SETTINGS), "its tab button opens it");
+        check(helper, menu.clickMenuButton(player, dev.nookworks.menu.tab.MenuTabs.button(null)) && menu.tabs().open() == null, "and shuts it");
+        for (int id = dev.nookworks.menu.tab.MenuTabs.BUTTON_TABS; id < dev.nookworks.menu.tab.MenuTabs.BUTTON_LIQUID_CHOICE + 8; id++) {
+            menu.clickMenuButton(player, id);
+        }
+        check(helper, t.targets().size() == 2 && t.targets().get(0).facing() == Direction.DOWN && t.targets().get(1).facing() == Direction.DOWN,
+                "no coordinate deleted or turned by the tabs' buttons");
+        check(helper, menu.clickMenuButton(player, dev.nooktech.transport.TransporterMenu.REDSTONE) && t.redstoneMode() != dev.nookworks.machine.RedstoneMode.ALWAYS,
+                "its redstone button still sets its mode: " + t.redstoneMode());
+        helper.succeed();
     }
 
     static CoordinateTransporterBlockEntity transporter(GameTestHelper helper, BlockPos pos, TransporterMode mode) {

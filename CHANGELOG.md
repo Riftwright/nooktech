@@ -4,6 +4,19 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.3.1
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later (the 26.4 file a beta). JEI and Jade are optional.
+
+### Changed
+
+- The Coordinate Transporter is set down facing away from you, and starts with one coordinate: the space just in front of it, whose exit opens at once.
+- A coordinate already set can be moved: click its row on the transporter's screen, set the sliders and press Change. Its exit moves with it, and its filter stays.
+- The mouse wheel over a number on the transporter's screen moves it by one, as over its slider.
+- The transporter's redstone setting and its filters' switch are in the Settings tab, as on other machines; the switch is named Exact, as on Nookworks' Precision Sorter.
+- The transporter's screen no longer explains its buttons and sliders in tooltips.
+
 ## 1.3.0
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

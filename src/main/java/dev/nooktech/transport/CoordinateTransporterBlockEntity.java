@@ -266,6 +266,59 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
         return Refusal.NONE;
     }
 
+    /**
+     * Moves coordinate {@code index} to {@code offset}, its exit facing {@code facing}: the exit closes where it was and opens
+     * there, its filter kept (the user, 2026-12-11: 「一度設定した座標の位置を変更できないのもおかしい」). Refused as an added one
+     * is: too far, the transporter itself, or where another of its coordinates is.
+     */
+    public Refusal move(int index, BlockPos offset, Direction facing) {
+        if (index < 0 || index >= this.targets.size()) {
+            return Refusal.NONE;
+        }
+        if (Math.abs(offset.getX()) > RANGE || Math.abs(offset.getY()) > RANGE || Math.abs(offset.getZ()) > RANGE) {
+            return Refusal.TOO_FAR;
+        }
+        if (offset.equals(BlockPos.ZERO)) {
+            return Refusal.SELF;
+        }
+        for (int i = 0; i < this.targets.size(); i++) {
+            if (i != index && this.targets.get(i).offset.equals(offset)) {
+                return Refusal.TWICE;
+            }
+        }
+        Target was = this.targets.get(index);
+        Target moved;
+        if (was.offset.equals(offset)) {
+            was.facing = facing; // only turned
+            moved = was;
+        } else {
+            if (this.level != null) {
+                this.closeOwn(this.level, this.cell(was));
+            }
+            moved = new Target(offset, facing);
+            this.targets.set(index, moved);
+        }
+        this.setChanged();
+        if (this.level instanceof ServerLevel level) {
+            this.look(level, moved);
+        }
+        return Refusal.NONE;
+    }
+
+    /**
+     * A new one's first coordinate, set as it is placed: the cell just before its front, its exit facing on the same way, so
+     * its exit is there to see at once (the user, 2026-12-11: 「置いた段階で、デフォルトで機械の直前（+1、0、0）に設定されていて
+     * …初めての人も使いやすい」). Not looked at here - its owner is told after its placing - but at its next look, within
+     * {@link #RECHECK} ticks.
+     */
+    public void setFirstCoordinate() {
+        if (this.targets.isEmpty()) {
+            Direction front = this.front();
+            this.targets.add(new Target(BlockPos.ZERO.relative(front), front));
+            this.setChanged();
+        }
+    }
+
     /** Deletes coordinate {@code index}: its exit closes, and the filters after it move up with their coordinates. */
     public void remove(int index) {
         if (index < 0 || index >= this.targets.size()) {

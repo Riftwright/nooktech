@@ -2,6 +2,8 @@ package dev.nooktech.client;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.nooktech.machine.TecMachineBlock;
@@ -12,7 +14,10 @@ import dev.nooktech.transport.TransporterMenu;
 import dev.nooktech.transport.TransporterMode;
 import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
+import dev.nookworks.client.gui.SteelButton;
 import dev.nookworks.client.gui.StepSlider;
+import dev.nookworks.client.gui.tab.ScreenTabs;
+import dev.nookworks.client.gui.tab.TabbedScreen;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.machine.RedstoneMode;
 import net.minecraft.ChatFormatting;
@@ -41,11 +46,17 @@ import net.minecraft.world.level.material.Fluids;
  * 「機械から見て前とか右とか書いてあげたほうが親切かも」, 「前後 左右 上下 にして、それぞれにスライドバーつければ？ もちろん数字も
  * 打てるようにしたほうがいいけど」); the compass beside a way round where there is room (「前（西）」).
  * <p>
+ * A click on a coordinate's row opens it on the same sliders to be moved, the button under them "Change" then, and the
+ * page it is on framed (「一度設定した座標の位置を変更できないのもおかしい」); a page button leaves it as it was. The wheel over a
+ * number moves it one, as over its slider (「数字を直接入れる欄は、ホイール操作で増減させることもできてほしい」); the sliders
+ * say nothing when pointed at (「スライダー周りの説明が邪魔。こんなのなくても分かる」). Its redstone mode and its filters' switch
+ * are in Nookworks' Settings tab, as every machine's settings (「他の機械と揃えて、調整タブつけて」) - all the user, 2026-12-11.
+ * <p>
  * (Its three rows of sliders did not fit under the coordinates' four: the screen, 264 high with one line to type in,
  * filled a 1080-line display at the GUI scale "auto" sets there.)
  */
-public class TransporterScreen extends TecScreen<TransporterMenu> {
-    private static final int WIDTH = 176;
+public class TransporterScreen extends TecScreen<TransporterMenu> implements TabbedScreen {
+    private static final int WIDTH = TransporterMenu.WIDTH;
     private static final int HEIGHT = TransporterMenu.INVENTORY_Y + 82;
     private static final int BAY_BOTTOM = 141;
     private static final int STATUS_Y = 144;
@@ -58,12 +69,15 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
     private static final int ENERGY_Y = 20;
     private static final int LIQUID_Y = 29;
     private static final int BAR_H = 7;
-    /** The filters' switch (item alone or exactly), in the title bar beside the redstone button. */
-    private static final int EXACT_X = REDSTONE_X - dev.nookworks.client.gui.RedstoneButton.SIZE - 2;
-    private static final int EXACT_S = dev.nookworks.client.gui.RedstoneButton.SIZE;
+    /** The filters' switch (Exact, on or off), in the Settings tab: as wide as the Large Quarry's there. */
+    private static final int EXACT_W = 70;
+    private static final int EXACT_H = 14;
     /** A row's parts, from its ghost slot's left. */
     private static final int TEXT_DX = 24;
     private static final int LAMP_DX = 19;
+    /** What of a row a click opens to be moved: from past its ghost slot to its turn button. */
+    private static final int EDIT_DX = 18;
+    private static final int EDIT_W = 120 - 1 - EDIT_DX;
     private static final int TURN_DX = 120;
     private static final int DELETE_DX = 133;
     private static final int BUTTON_S = 10;
@@ -100,6 +114,12 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
     /** A box's text being set from its slider (or put back within reach), not typed. */
     private boolean echoing;
     private Direction addFacing = Direction.DOWN;
+    /** The coordinate the sliders are moving, or -1 while they set a new one. */
+    private int editing = -1;
+    /** The new one's sliders and way, kept while another coordinate is on them. */
+    private final int[] draft = new int[3];
+    private Direction draftFacing = Direction.DOWN;
+    private @Nullable SteelButton exact;
 
     public TransporterScreen(TransporterMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT, BAY_BOTTOM, STATUS_Y, TransporterMenu.INVENTORY_Y);
@@ -119,7 +139,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
             box.setMaxLength(3);
             box.setTextColor(MachineStyle.TEXT);
             box.setTextShadow(false);
-            box.setValue("0");
+            box.setValue(String.valueOf(this.wanted[i])); // laid out again (the window resized), as it was
             box.setResponder(text -> {
                 if (this.echoing) {
                     return;
@@ -141,7 +161,36 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
             });
             this.boxes[i] = this.addRenderableWidget(box);
         }
-        this.showPage(this.menu.page);
+        // its filters' switch, in the Settings tab under its redstone mode: the button names the way they match now
+        this.exact = this.screenTabs().addSetting(this.addRenderableWidget(new SteelButton(0, 0, EXACT_W, EXACT_H, this.exactLabel(),
+                () -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, TransporterMenu.EXACT)) {
+            @Override
+            protected void extractContents(GuiGraphicsExtractor g) {
+                this.setMessage(TransporterScreen.this.exactLabel());
+                super.extractContents(g);
+            }
+        }), () -> Component.translatable("gui.nooktech.transporter.filters"));
+        this.showControls(); // a coordinate being moved stays on the sliders
+    }
+
+    @Override
+    protected ScreenTabs makeTabs() {
+        return new ScreenTabs(this, this.menu.tabs());
+    }
+
+    @Override
+    public ScreenTabs tabs() {
+        return this.screenTabs();
+    }
+
+    /**
+     * The filters' switch as a Nookworks sorter's: its lamp and its word, Nookworks' own "Exact" (the user, 2026-12-11:
+     * 「タブのところは、精密仕分け機とかと用語をそろえてほしい」), lit while on.
+     */
+    private Component exactLabel() {
+        boolean on = this.menu.exact();
+        return Component.literal("● ").withColor(on ? 0x7EDC7E : 0x3A3F46)
+                .append(Component.translatable("gui.nookworks.sorter.components.name").withColor(on ? 0xE6E0CE : 0xA3A9B2));
     }
 
     /** Sets the new coordinate's {@code axis} to {@code value}, its box's number written again if {@code echo}. */
@@ -154,16 +203,46 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         }
     }
 
-    /** Shows page {@code page}: a page of coordinates, or the "+" page's sliders. */
+    /** Shows page {@code page}: a page of coordinates, or the "+" page's sliders; one being moved is left as it was. */
     private void showPage(int page) {
+        this.stopEditing();
         this.menu.page = page;
-        boolean adding = page == TransporterMenu.ADD_PAGE;
+        this.showControls();
+    }
+
+    /** The sliders and their numbers shown on the "+" page alone. */
+    private void showControls() {
+        boolean adding = this.adding();
         for (int i = 0; i < 3; i++) {
             this.sliders[i].setVisible(adding);
             this.boxes[i].setVisible(adding);
             if (!adding) {
                 this.boxes[i].setFocused(false);
             }
+        }
+    }
+
+    /** Opens coordinate {@code i} on the sliders, to be moved: its place told from the machine, its exit's way. */
+    private void edit(int i) {
+        this.showPage(TransporterMenu.ADD_PAGE);
+        System.arraycopy(this.wanted, 0, this.draft, 0, 3);
+        this.draftFacing = this.addFacing;
+        int[] at = MachineFrame.toFrame(this.front(), this.menu.offset(i));
+        for (int axis = 0; axis < 3; axis++) {
+            this.set(axis, at[axis], true);
+        }
+        this.addFacing = this.menu.facing(i);
+        this.editing = i;
+    }
+
+    /** Puts the new one's sliders back, if another coordinate was on them. */
+    private void stopEditing() {
+        if (this.editing >= 0) {
+            this.editing = -1;
+            for (int axis = 0; axis < 3; axis++) {
+                this.set(axis, this.draft[axis], true);
+            }
+            this.addFacing = this.draftFacing;
         }
     }
 
@@ -185,11 +264,6 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
     @Override
     protected int redstoneButton() {
         return TransporterMenu.REDSTONE;
-    }
-
-    @Override
-    protected int titleEnd() {
-        return EXACT_X;
     }
 
     // ---- what it says
@@ -260,10 +334,6 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
 
     @Override
     protected void extractBay(GuiGraphicsExtractor g, int x, int y) {
-        MachineStyle.button(g, x + EXACT_X, y + REDSTONE_Y, EXACT_S, EXACT_S, this.isHovering(EXACT_X, REDSTONE_Y, EXACT_S, EXACT_S, this.mouseX, this.mouseY), true);
-        if (this.menu.exact()) {
-            MachineStyle.chosen(g, x + EXACT_X - 1, y + REDSTONE_Y - 1, EXACT_S + 2, EXACT_S + 2);
-        }
         TransporterMode chosen = this.menu.mode();
         for (TransporterMode mode : TransporterMode.values()) {
             int bx = x + MODE_X + mode.ordinal() * MODE_PITCH;
@@ -289,6 +359,9 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
             int ry = y + TransporterMenu.rowY(i);
             boolean hoverTurn = this.isHovering(TransporterMenu.rowX(i) + TURN_DX, TransporterMenu.rowY(i) + 3, BUTTON_S, BUTTON_S, this.mouseX, this.mouseY);
             boolean hoverDelete = this.isHovering(TransporterMenu.rowX(i) + DELETE_DX, TransporterMenu.rowY(i) + 3, BUTTON_S, BUTTON_S, this.mouseX, this.mouseY);
+            if (this.isHovering(TransporterMenu.rowX(i) + EDIT_DX, TransporterMenu.rowY(i) - 1, EDIT_W, 18, this.mouseX, this.mouseY)) {
+                g.fill(rx + EDIT_DX, ry - 1, rx + EDIT_DX + EDIT_W, ry + 17, 0x18FFFFFF); // a click opens it to be moved
+            }
             MachineStyle.button(g, rx + TURN_DX, ry + 3, BUTTON_S, BUTTON_S, hoverTurn, true);
             MachineStyle.button(g, rx + DELETE_DX, ry + 3, BUTTON_S, BUTTON_S, hoverDelete, true);
             g.fill(rx + LAMP_DX, ry + 11, rx + LAMP_DX + 3, ry + 14, lamp(this.menu.targetStatus(i), chosen));
@@ -301,7 +374,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         for (int page = 0; page <= PAGES; page++) {
             int py = TransporterMenu.ROWS_Y + 1 + page * PAGE_PITCH;
             MachineStyle.button(g, x + PAGE_X, y + py, PAGE_S, PAGE_S, this.isHovering(PAGE_X, py, PAGE_S, PAGE_S, this.mouseX, this.mouseY), true);
-            if (page == this.menu.page) {
+            if (page == this.chosenPage()) {
                 MachineStyle.chosen(g, x + PAGE_X - 1, y + py - 1, PAGE_S + 2, PAGE_S + 2);
             }
         }
@@ -317,8 +390,14 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         }
     }
 
+    /** Whether the button under the sliders may be pressed: a coordinate is being moved, or there is room for a new one. */
     private boolean mayAdd() {
-        return this.menu.count() < CoordinateTransporterBlockEntity.TARGETS;
+        return this.editing >= 0 || this.menu.count() < CoordinateTransporterBlockEntity.TARGETS;
+    }
+
+    /** The page button framed: the page shown, or the one of the coordinate being moved. */
+    private int chosenPage() {
+        return this.editing >= 0 ? this.editing / TransporterMenu.PAGE : this.menu.page;
     }
 
     private int mouseX;
@@ -355,10 +434,6 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
         super.extractLabels(g);
-        // "=" exactly, "≈" the item alone
-        String match = this.menu.exact() ? "=" : "≈";
-        g.text(this.font, match, EXACT_X + (EXACT_S - this.font.width(match)) / 2 + 1, REDSTONE_Y + 3,
-                this.menu.exact() ? MachineStyle.TEXT : MachineStyle.DIM, false);
         for (TransporterMode mode : TransporterMode.values()) {
             g.fakeItem(new ItemStack(mode.icon()), MODE_X + 1 + mode.ordinal() * MODE_PITCH, MODE_Y + 0);
         }
@@ -385,7 +460,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         for (int page = 0; page <= PAGES; page++) {
             String number = page == TransporterMenu.ADD_PAGE ? "+" : String.valueOf(page + 1);
             g.text(this.font, number, PAGE_X + (PAGE_S - this.font.width(number)) / 2 + 1, TransporterMenu.ROWS_Y + 3 + page * PAGE_PITCH,
-                    page == this.menu.page ? MachineStyle.TEXT : MachineStyle.DIM, false);
+                    page == this.chosenPage() ? MachineStyle.TEXT : MachineStyle.DIM, false);
         }
         if (this.adding()) {
             for (int axis = 0; axis < 3; axis++) {
@@ -404,7 +479,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
             Component face = MachineFrame.describe(front, this.addFacing);
             MachineStyle.fitText(g, this.font, face, ADD_FACING_X + Math.max(3, (ADD_FACING_W - this.font.width(face)) / 2), ADD_Y + 3, ADD_FACING_W - 6,
                     MachineStyle.TEXT, false);
-            Component add = Component.translatable("gui.nooktech.transporter.add");
+            Component add = Component.translatable(this.editing >= 0 ? "gui.nooktech.transporter.change" : "gui.nooktech.transporter.add");
             MachineStyle.fitText(g, this.font, add, ADD_BUTTON_X + Math.max(3, (ADD_BUTTON_W - this.font.width(add)) / 2), ADD_Y + 3, ADD_BUTTON_W - 6,
                     this.mayAdd() ? MachineStyle.TEXT : MachineStyle.DIM, false);
         }
@@ -429,15 +504,12 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
 
     @Override
     protected void tooltip(List<Component> lines, int mouseX, int mouseY) {
-        if (this.isHovering(EXACT_X, REDSTONE_Y, EXACT_S, EXACT_S, mouseX, mouseY)) {
-            lines.add(Component.translatable(this.menu.exact() ? "gui.nooktech.transporter.exact.on" : "gui.nooktech.transporter.exact.off"));
-            lines.add(Component.translatable("gui.nooktech.transporter.exact.click").withStyle(ChatFormatting.GRAY));
-            return;
-        }
+        // only what the screen does not show: a mode's name (its icon alone), its power and liquid, and a coordinate's
+        // state and place in the world - no button explained (the user, 2026-12-11: 「おまえ、すべてのボタンに説明出す
+        // つもりなのか？全部文字で書くんなら、アイコンとかスライダーとかGUIとかいらないだろ」)
         for (TransporterMode mode : TransporterMode.values()) {
             if (this.isHovering(MODE_X + mode.ordinal() * MODE_PITCH, MODE_Y, MODE_W, MODE_W, mouseX, mouseY)) {
                 lines.add(Component.translatable("gui.nooktech.transporter.mode." + mode.getSerializedName()));
-                lines.add(Component.translatable("gui.nooktech.transporter.mode." + mode.getSerializedName() + ".hint").withStyle(ChatFormatting.GRAY));
                 return;
             }
         }
@@ -451,59 +523,14 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
             lines.add(Component.translatable("gui.nooktech.transporter.liquid", name, this.menu.liquid(), CoordinateTransporterBlockEntity.TANK));
             return;
         }
-        for (int page = 0; page <= PAGES; page++) {
-            if (this.isHovering(PAGE_X, TransporterMenu.ROWS_Y + 1 + page * PAGE_PITCH, PAGE_S, PAGE_S, mouseX, mouseY)) {
-                lines.add(page == TransporterMenu.ADD_PAGE ? Component.translatable("gui.nooktech.transporter.page.add")
-                        : Component.translatable("gui.nooktech.transporter.page", page * TransporterMenu.PAGE + 1, (page + 1) * TransporterMenu.PAGE));
-                return;
-            }
-        }
-        Direction front = this.front();
-        Component frontIs = Component.translatable("gui.nooktech.transporter.front_is",
-                Component.translatable("gui.nooktech.transporter.facing." + front.getSerializedName())).withStyle(ChatFormatting.GRAY);
         for (int i = this.first(); i < this.last(); i++) {
             int rx = TransporterMenu.rowX(i);
             int ry = TransporterMenu.rowY(i);
-            if (this.isHovering(rx + TURN_DX, ry + 3, BUTTON_S, BUTTON_S, mouseX, mouseY)) {
-                lines.add(Component.translatable("gui.nooktech.transporter.turn", MachineFrame.describe(front, this.menu.facing(i))));
-                return;
-            }
-            if (this.isHovering(rx + DELETE_DX, ry + 3, BUTTON_S, BUTTON_S, mouseX, mouseY)) {
-                lines.add(Component.translatable("gui.nooktech.transporter.delete"));
-                return;
-            }
-            if (this.isHovering(rx - 1, ry - 1, DELETE_DX, 18, mouseX, mouseY)) {
+            // its words and lamp (its ghost slot shows the item in it, as a slot does)
+            if (this.isHovering(rx + EDIT_DX, ry - 1, EDIT_W, 18, mouseX, mouseY)) {
                 BlockPos at = this.menu.pos().offset(this.menu.offset(i));
-                lines.add(Component.translatable("gui.nooktech.transporter.target", i + 1, MachineFrame.describeOffset(front, this.menu.offset(i))));
+                lines.add(Component.translatable("gui.nooktech.transporter.target.status." + this.menu.targetStatus(i).key()));
                 lines.add(Component.translatable("gui.nooktech.transporter.target.at", at.getX(), at.getY(), at.getZ()).withStyle(ChatFormatting.GRAY));
-                lines.add(Component.translatable("gui.nooktech.transporter.target.status." + this.menu.targetStatus(i).key())
-                        .withStyle(ChatFormatting.GRAY));
-                lines.add(Component.translatable("gui.nooktech.transporter.target.facing", MachineFrame.describe(front, this.menu.facing(i)))
-                        .withStyle(ChatFormatting.GRAY));
-                ItemStack filter = this.menu.filter(i);
-                lines.add((filter.isEmpty() ? Component.translatable("gui.nooktech.transporter.target.any")
-                        : Component.translatable(this.menu.exact() ? "gui.nooktech.transporter.target.only_exact" : "gui.nooktech.transporter.target.only",
-                        filter.getHoverName())).withStyle(ChatFormatting.GRAY));
-                return;
-            }
-        }
-        if (this.adding()) {
-            for (int axis = 0; axis < 3; axis++) {
-                if (this.isHovering(LOW_X, AXIS_Y + axis * AXIS_PITCH, BOX_X + BOX_W - LOW_X, 12, mouseX, mouseY)) {
-                    lines.add(Component.translatable("gui.nooktech.transporter.axis." + AXIS_KEYS[axis]));
-                    lines.add(Component.translatable("gui.nooktech.transporter.axis.hint", -CoordinateTransporterBlockEntity.RANGE,
-                            CoordinateTransporterBlockEntity.RANGE).withStyle(ChatFormatting.GRAY));
-                    lines.add(frontIs);
-                    return;
-                }
-            }
-            if (this.isHovering(LOW_X, ADD_Y, ADD_FACING_X + ADD_FACING_W - LOW_X, ADD_H, mouseX, mouseY)) {
-                lines.add(Component.translatable("gui.nooktech.transporter.add.facing", MachineFrame.describe(front, this.addFacing)));
-                lines.add(frontIs);
-                return;
-            }
-            if (this.isHovering(ADD_BUTTON_X, ADD_Y, ADD_BUTTON_W, ADD_H, mouseX, mouseY)) {
-                lines.add(Component.translatable("gui.nooktech.transporter.add.hint", CoordinateTransporterBlockEntity.RANGE));
                 return;
             }
         }
@@ -522,10 +549,6 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double mx = event.x();
             double my = event.y();
-            if (this.isHovering(EXACT_X, REDSTONE_Y, EXACT_S, EXACT_S, mx, my)) {
-                this.press(TransporterMenu.EXACT);
-                return true;
-            }
             for (TransporterMode mode : TransporterMode.values()) {
                 if (this.isHovering(MODE_X + mode.ordinal() * MODE_PITCH, MODE_Y, MODE_W, MODE_W, mx, my)) {
                     this.press(TransporterMenu.MODE + mode.ordinal());
@@ -550,6 +573,11 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
                     this.press(TransporterMenu.DELETE + i);
                     return true;
                 }
+                if (this.isHovering(rx + EDIT_DX, ry - 1, EDIT_W, 18, mx, my)) {
+                    this.edit(i);
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+                    return true;
+                }
             }
             if (this.adding() && this.isHovering(ADD_FACING_X, ADD_Y, ADD_FACING_W, ADD_H, mx, my)) {
                 this.addFacing = MachineFrame.turned(this.front(), this.addFacing);
@@ -557,7 +585,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
                 return true;
             }
             if (this.adding() && this.isHovering(ADD_BUTTON_X, ADD_Y, ADD_BUTTON_W, ADD_H, mx, my)) {
-                this.add();
+                this.confirm();
                 return true;
             }
         }
@@ -565,20 +593,41 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
     }
 
     /**
-     * Adds the coordinate the sliders are set to (each within reach: the boxes keep to it), told to the server as it lies in
-     * the world; then shows the page it is on, the sliders back at nought.
+     * Adds the coordinate the sliders are set to (each within reach: the boxes keep to it), or moves the one on them there,
+     * told to the server as it lies in the world; then shows the page it is on, a new one's sliders back at nought.
      */
-    private void add() {
+    private void confirm() {
         if (!this.mayAdd()) {
             return;
         }
         BlockPos offset = MachineFrame.toWorld(this.front(), this.wanted[0], this.wanted[1], this.wanted[2]);
+        if (this.editing >= 0) {
+            int moved = this.editing;
+            this.press(TransporterMenu.moveButton(moved, offset, this.addFacing));
+            this.showPage(moved / TransporterMenu.PAGE);
+            return;
+        }
         int page = this.menu.count() / TransporterMenu.PAGE; // the page the new one will be on
         this.press(TransporterMenu.ADD + TransporterMenu.pack(offset) * 6 + this.addFacing.get3DDataValue());
         for (int i = 0; i < 3; i++) {
             this.set(i, 0, true);
         }
         this.showPage(page);
+    }
+
+    /** The wheel over a number moves it one, as over its slider. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.adding() && scrollY != 0) {
+            for (int axis = 0; axis < 3; axis++) {
+                if (this.isHovering(BOX_X, AXIS_Y + axis * AXIS_PITCH, BOX_W, 12, mouseX, mouseY)) {
+                    int r = CoordinateTransporterBlockEntity.RANGE;
+                    this.set(axis, Math.max(-r, Math.min(r, this.wanted[axis] + (scrollY > 0 ? 1 : -1))), true);
+                    return true;
+                }
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     /**
@@ -648,7 +697,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> {
         for (EditBox box : this.boxes) {
             if (box.isVisible() && box.isFocused()) {
                 if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
-                    this.add();
+                    this.confirm();
                     return true;
                 }
                 return box.keyPressed(event) || box.canConsumeInput() || super.keyPressed(event);
