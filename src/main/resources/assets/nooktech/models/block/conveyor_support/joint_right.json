@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "box": "nooktech:block/conveyor_drive_box",
+    "brass": "nookworks:block/brass_fitting",
+    "particle": "nooktech:block/conveyor_gearbox"
+  },
+  "elements": [
+    {
+      "from": [
+        13.45,
+        3.6,
+        -2.05
+      ],
+      "to": [
+        16.3,
+        12.7,
+        5.05
+      ],
+      "name": "joint housing",
+      "faces": {
+        "east": {
+          "texture": "#box",
+          "uv": [
+            0,
+            0,
+            7,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#box",
+          "uv": [
+            7,
+            0,
+            13,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#box",
+          "uv": [
+            0,
+            10,
+            7,
+            13
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#box",
+          "uv": [
+            0,
+            10,
+            7,
+            13
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#box",
+          "uv": [
+            13,
+            0,
+            16,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#box",
+          "uv": [
+            13,
+            0,
+            16,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16.3,
+        5,
+        -1
+      ],
+      "to": [
+        16.55,
+        11,
+        5
+      ],
+      "name": "joint ring",
+      "faces": {
+        "east": {
+          "texture": "#box",
+          "uv": [
+            8,
+            10,
+            14,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            6,
+            0.25
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            5,
+            6,
+            5.25
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            0.25,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            0,
+            0,
+            0.25,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

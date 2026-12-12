@@ -128,7 +128,11 @@ def main():
         for quarter in ("nn", "np", "pn", "pp"):
             for edge in ("un", "up", "vn", "vp"):
                 check_model(f"nooktech:block/plasma_bulkhead_rim_{normal}_{quarter}_{edge}")
-    found_otherwise = {"BrickFurnaceRenderer", "ConveyorSupportModel", "ElectricSifterRenderer", "BulkheadNodeModel", "PlasmaBulkheadModel"}
+    # the Energy Cable's side drawn into a machine's block, a model for each pixel (power.CableReach names them)
+    deepest = re.search(r"DEEPEST = (\d+);", (MOD / "src/main/java/dev/nooktech/power/CableReach.java").read_text(encoding="utf-8"))
+    for pixels in range(1, int(deepest[1]) + 1):
+        check_model("nooktech:block/energy_cable_side_sunk" + ("" if pixels == 1 else f"_{pixels}"))
+    found_otherwise = {"EnergyCablePlugModel", "BrickFurnaceRenderer", "ConveyorSupportModel", "ElectricSifterRenderer", "BulkheadNodeModel", "PlasmaBulkheadModel"}
     for java_file in sorted((MOD / "src/main/java/dev/nooktech/client").rglob("*.java")):
         java_text = java_file.read_text(encoding="utf-8")
         if "StandaloneModelKey" in java_text:

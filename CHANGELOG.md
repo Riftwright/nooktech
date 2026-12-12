@@ -4,6 +4,21 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.3.2
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later (the 26.4 file a beta). JEI and Jade are optional.
+
+### Changed
+
+- Nookworks' Wrench, used while sneaking on a Power Meter, sets the face you click: in, then out, as on a battery. The opposite face becomes the other end, and the meter says which it set. Used without sneaking it still turns the meter.
+- An unfinished Coke Oven or Blast Furnace shows every brick it still needs at once when you use its door, in the same frames as the building wands, with whatever is in the way in red. Each frame goes as you lay its brick. This replaces the red particles.
+- Where a Conveyor Belt carries onto another belt's side, a gearbox now shows that the two are driven together.
+
+### Fixed
+
+- The Energy Cable reaches the machine it joins where that side stands back from its block, as on the Solar Trough: the gap between them is gone.
+
 ## 1.3.1
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

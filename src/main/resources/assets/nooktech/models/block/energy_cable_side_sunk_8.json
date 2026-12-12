@@ -1,0 +1,251 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "nookworks:block/energy_cable",
+    "cable": "nookworks:block/energy_cable"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        6
+      ],
+      "name": "run",
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            2,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            0,
+            2,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            0,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            2,
+            0,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.7,
+        5.7,
+        2
+      ],
+      "to": [
+        10.3,
+        10.3,
+        3
+      ],
+      "name": "collar",
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            2,
+            13.6
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            2,
+            13.6
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            5.6,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            5.6,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            5.6,
+            13.6
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            1,
+            9,
+            5.6,
+            13.6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        -7
+      ],
+      "to": [
+        10,
+        10,
+        0
+      ],
+      "name": "run on",
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            2,
+            13,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            2,
+            13,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            2,
+            13,
+            6
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            6,
+            2,
+            13,
+            6
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5.5,
+        -8
+      ],
+      "to": [
+        10.5,
+        10.5,
+        -7
+      ],
+      "name": "flange",
+      "faces": {
+        "east": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            10,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            10,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            14,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            14,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            14,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#cable",
+          "uv": [
+            9,
+            9,
+            14,
+            14
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.mojang.math.Quadrant;
 
 import dev.nooktech.NookTech;
+import dev.nooktech.conveyor.BeltJoints;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorSupports;
 import dev.nooktech.kinetic.Spin;
@@ -36,9 +37,10 @@ import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneMod
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 /**
- * A Conveyor Belt's model with its supports ({@link ConveyorSupports}): its block state's own model, and the legs,
- * braces, brackets and hangers what is round it calls for, each a model of its own turned to the belt's facing - drawn
- * as the chunk is meshed, so they change as the ground, a wall or a ceiling beside it does.
+ * A Conveyor Belt's model with its supports ({@link ConveyorSupports}) and its gearboxes onto a belt it carries onto
+ * from the side ({@link BeltJoints}): its block state's own model, and the legs, braces, brackets, hangers and gearboxes
+ * what is round it calls for, each a model of its own turned to the belt's facing - drawn as the chunk is meshed, so they
+ * change as the ground, a wall, a ceiling or a belt beside it does.
  * <p>
  * And its moving belt as fast as its run goes, and the way ({@link ConveyorBeltBlockEntity#MOTION}, its model data): a
  * running belt's model has the belt, its corner and its drums' lagging slid a bare Motor's pace the way it was laid; at
@@ -48,13 +50,16 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
  */
 @EventBusSubscriber(modid = NookTech.MODID, value = Dist.CLIENT)
 public final class ConveyorSupportModel extends DelegateBlockStateModel {
-    /** Each support model, by its name, for each facing (north, east, south, west: the models' turns). */
+    /** Each support and gearbox model, by its name, for each facing (north, east, south, west: the models' turns). */
     private static final Map<Direction, Map<String, StandaloneModelKey<BlockStateModelPart>>> KEYS = new HashMap<>();
 
     static {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             Map<String, StandaloneModelKey<BlockStateModelPart>> keys = new HashMap<>();
-            for (String name : ConveyorSupports.allModels()) {
+            List<String> names = new ArrayList<>(ConveyorSupports.allModels());
+            names.add(BeltJoints.LEFT);
+            names.add(BeltJoints.RIGHT);
+            for (String name : names) {
                 keys.put(name, new StandaloneModelKey<>(() -> NookTech.MODID + ":conveyor_support/" + name + "/" + facing.getName()));
             }
             KEYS.put(facing, keys);
@@ -186,7 +191,9 @@ public final class ConveyorSupportModel extends DelegateBlockStateModel {
             }
         }
         Map<String, BlockStateModelPart> facing = parts.get(state.getValue(ConveyorBeltBlock.FACING));
-        for (String name : ConveyorSupports.of(level, pos, state)) {
+        List<String> round = ConveyorSupports.of(level, pos, state);
+        round.addAll(BeltJoints.of(level, pos, state));
+        for (String name : round) {
             BlockStateModelPart part = facing.get(name);
             if (part != null) {
                 out.add(part);

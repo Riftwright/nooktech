@@ -1,8 +1,10 @@
 package dev.nooktech.steel;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import org.jspecify.annotations.Nullable;
@@ -146,6 +148,40 @@ public enum BrickStructure {
             }
         }
         return null;
+    }
+
+    /**
+     * Everything {@link #wrong} would come to, one after the other, for the controller at {@code controller} facing
+     * {@code front}: the places still {@code missing} their brick, with nothing there a brick set would not replace; and
+     * those {@code blocked} - a brick's place taken by something else, and whatever fills its hollow. Places not loaded
+     * are left out. Safe on either side: a client shows them of its own world (FurnaceGuide).
+     */
+    public Shortfall shortOf(Level level, BlockPos controller, Direction front) {
+        Set<BlockPos> missing = new HashSet<>();
+        Set<BlockPos> blocked = new HashSet<>();
+        for (BlockPos pos : this.bricks(controller, front)) {
+            BlockState state = level.getBlockState(pos);
+            if (level.isLoaded(pos) && !this.laid(state, controller, front, pos)) {
+                (state.canBeReplaced() ? missing : blocked).add(pos);
+            }
+        }
+        for (BlockPos pos : this.inside(controller, front)) {
+            BlockState state = level.getBlockState(pos);
+            if (level.isLoaded(pos) && !state.isAir() && !FurnaceWorks.isWorks(state)) {
+                blocked.add(pos);
+            }
+        }
+        return new Shortfall(missing, blocked);
+    }
+
+    /** Where a furnace falls short of standing whole ({@link #shortOf}). */
+    public record Shortfall(Set<BlockPos> missing, Set<BlockPos> blocked) {
+        public static final Shortfall NONE = new Shortfall(Set.of(), Set.of());
+
+        /** Nothing is missing or in the way: it stands whole. */
+        public boolean none() {
+            return this.missing.isEmpty() && this.blocked.isEmpty();
+        }
     }
 
     /**

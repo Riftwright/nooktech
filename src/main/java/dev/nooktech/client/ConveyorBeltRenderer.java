@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import dev.nooktech.NookTech;
+import dev.nooktech.conveyor.BeltJoints;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.registry.TecBlockEntities;
@@ -22,6 +23,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +39,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * A Conveyor Belt's drum hubs, turning with its drums as it runs ({@link ConveyorBeltBlockEntity#drumDegrees}) - the
  * belt's top going the way it carries - and standing where they stopped while it does not. The hub is one model on the
  * right rail about its axle (tools/gen_models.py's conveyor_hub), set at each of {@link ConveyorBeltBlock#hubs} and
- * turned half round for the left rail; the rest of the belt is in its block model.
+ * turned half round for the left rail, out in the ring of a gearbox where one stands there ({@link BeltJoints}); the rest
+ * of the belt is in its block model.
  */
 @EventBusSubscriber(modid = NookTech.MODID, value = Dist.CLIENT)
 public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorBeltBlockEntity, ConveyorBeltRenderer.State> {
@@ -63,6 +66,8 @@ public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorB
         List<ConveyorBeltBlock.Hub> hubs = List.of();
         Direction facing = Direction.NORTH;
         float degrees;
+        /** Whether a gearbox stands at its front end, on its left rail and its right. */
+        boolean jointLeft, jointRight;
     }
 
     ConveyorBeltRenderer(BlockEntityRendererProvider.Context context) {}
@@ -80,6 +85,10 @@ public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorB
         state.hubs = ConveyorBeltBlock.hubs(block);
         state.facing = block.getValue(ConveyorBeltBlock.FACING);
         state.degrees = state.hubs.isEmpty() ? 0 : belt.drumDegrees(partialTicks);
+        Level level = belt.getLevel();
+        boolean ends = level != null && block.getValue(ConveyorBeltBlock.HEAD);
+        state.jointLeft = ends && BeltJoints.at(level, belt.getBlockPos(), block, false);
+        state.jointRight = ends && BeltJoints.at(level, belt.getBlockPos(), block, true);
     }
 
     @Override
@@ -99,7 +108,8 @@ public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorB
             }
             // out past a flat end's place where it stands so (a slope's high end): turned half round for the left, +x is
             // outward either side
-            pose.translate((float) at.out() / 16.0F, 0.0F, 0.0F);
+            boolean joint = at.along() < 8 && (at.right() ? state.jointRight : state.jointLeft);
+            pose.translate((float) (at.out() + (joint ? BeltJoints.HUB_OUT : 0)) / 16.0F, 0.0F, 0.0F);
             // carrying north, the drum's top goes north: round the east-pointing axle backwards (on the left, turned half
             // round, the axle points west and the same way round is forwards)
             pose.rotate(Axis.XP.rotationDegrees(at.right() ? -state.degrees : state.degrees));
