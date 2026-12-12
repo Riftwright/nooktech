@@ -1,8 +1,5 @@
 package dev.nooktech.steel;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.advancement.TecTriggers;
@@ -13,12 +10,9 @@ import dev.nooktech.machine.TecStatus;
 import dev.nooktech.registry.TecSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -34,31 +28,15 @@ import net.neoforged.neoforge.capabilities.Capabilities;
  * ({@link BrickFurnaceBlock#FORMED}). Its results wait in its result slots, drawn out at any brick by a hopper or at its
  * own face, or go into a container set under its door; it burns no power, its fire its own (the coke oven its gas, the
  * blast furnace its coke). Built whole it says so - a heavy thud, smoke off its roof's edge and a puff at its door - and
- * falling short of whole, a thud of its own; not built, its door or screen used shows that player where it falls short
- * ({@link #pointOut}).
+ * falling short of whole, a thud of its own; not built, its door used shows that player where it falls short
+ * ({@link FurnaceGuide}).
  */
 public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity implements dev.nookworks.carry.CarryAware {
     /** How often it looks its brickwork over, in ticks. */
     public static final int CHECK_EVERY = 20;
-    /**
-     * How many times the outline of where it falls short is sent, and how far apart, in ticks: kept up five seconds, each
-     * sent again before the last one's dust (eight ticks at the least) has faded.
-     */
-    public static final int MARKS = 20;
-    public static final int MARK_EVERY = 5;
-    /** The outline's points along each edge of the cell, counted in steps from corner to corner: a third of a block apart. */
-    public static final int MARK_STEPS = 3;
-    /** How far out of the cell the outline stands, so its dust shows in front of the faces round a missing brick. */
-    public static final double MARK_OUT = 0.05;
-    /** The outline's red, and its dust's size. */
-    private static final DustParticleOptions MARK = new DustParticleOptions(0xE04030, 1.0F);
     private boolean formed;
     private long checkAt;
     protected final OutputBuffer output;
-    /** Who is being shown where it falls short, how many marks are left, and when the next is due. Not saved. */
-    private @org.jspecify.annotations.Nullable ServerPlayer markFor;
-    private int marksLeft;
-    private long markAt;
     /** The game times it was last heard built and heard falling short, or -1 for none since it was loaded. Not saved. */
     private long formedAt = -1;
     private long unformedAt = -1;
@@ -123,7 +101,6 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
                 this.setChanged();
                 if (now) {
                     TecTriggers.built(level, pos, this.structure().name().toLowerCase(java.util.Locale.ROOT));
-                    this.marksLeft = 0;
                     this.toldBuilt(level, pos, front);
                 } else {
                     this.unformedAt = level.getGameTime();
@@ -131,7 +108,6 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
                 }
             }
         }
-        this.mark(level, pos);
         if (!this.formed) {
             this.setStatus(TecStatus.NOT_FORMED);
             return false;
@@ -187,20 +163,6 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
         level.sendParticles(ParticleTypes.CLOUD, door.x, door.y, door.z, 6, 0.2, 0.25, 0.2, 0.01);
     }
 
-    /**
-     * Shows {@code player} where it falls short of standing whole - the first brick missing, or what fills its hollow - that
-     * cell outlined in red dust ({@link #outline}), sent {@link #MARKS} times {@link #MARK_EVERY} ticks apart, following
-     * the next one as each is put right; nothing if it stands built. Its door used or its screen opened while it is not
-     * built. (A cloud of dust spread over the cell read as a puff of something, not as a place.)
-     */
-    public void pointOut(ServerPlayer player) {
-        if (!this.formed) {
-            this.markFor = player;
-            this.marksLeft = MARKS;
-            this.markAt = 0;
-        }
-    }
-
     /** The game time it was last heard built, or -1 for none since it was loaded (for tests). */
     public long formedAt() {
         return this.formedAt;
@@ -209,66 +171,6 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
     /** The game time it was last heard falling short of built, or -1 for none since it was loaded (for tests). */
     public long unformedAt() {
         return this.unformedAt;
-    }
-
-    /** How many marks are left to show (for tests). */
-    public int marksLeft() {
-        return this.marksLeft;
-    }
-
-    private void mark(ServerLevel level, BlockPos pos) {
-        if (this.marksLeft <= 0 || level.getGameTime() < this.markAt) {
-            return;
-        }
-        ServerPlayer player = this.markFor;
-        BlockPos wrong = this.structure().wrong(level, pos, TecMachineBlock.front(this.getBlockState()));
-        if (player == null || player.isRemoved() || player.level() != level || wrong == null) {
-            this.marksLeft = 0;
-            this.markFor = null;
-            return;
-        }
-        for (Vec3 at : outline(wrong)) {
-            // one each, no spread: a count of 0 sets its dust exactly there
-            level.sendParticles(player, MARK, true, false, at.x, at.y, at.z, 0, 0, 0, 0, 0);
-        }
-        this.markAt = level.getGameTime() + MARK_EVERY;
-        if (--this.marksLeft <= 0) {
-            this.markFor = null;
-        }
-    }
-
-    /**
-     * The outline of the cell at {@code cell}: points along each of its twelve edges, {@link #MARK_STEPS} steps from corner
-     * to corner (each corner once, shared by its three edges), standing {@link #MARK_OUT} out from the cell all round.
-     */
-    public static List<Vec3> outline(BlockPos cell) {
-        List<Vec3> points = new ArrayList<>();
-        for (int i = 0; i <= MARK_STEPS; i++) {
-            for (int j = 0; j <= MARK_STEPS; j++) {
-                for (int k = 0; k <= MARK_STEPS; k++) {
-                    // on an edge: at a face's limit on two axes at least (on all three, a corner)
-                    int limits = (i % MARK_STEPS == 0 ? 1 : 0) + (j % MARK_STEPS == 0 ? 1 : 0) + (k % MARK_STEPS == 0 ? 1 : 0);
-                    if (limits >= 2) {
-                        points.add(new Vec3(cell.getX() + along(i), cell.getY() + along(j), cell.getZ() + along(k)));
-                    }
-                }
-            }
-        }
-        return points;
-    }
-
-    /** How far along an edge of the outline step {@code step} is, from the cell's corner. */
-    private static double along(int step) {
-        return -MARK_OUT + (1 + 2 * MARK_OUT) * step / MARK_STEPS;
-    }
-
-    /** Its screen, and while it is not built, where it falls short shown to whoever opened it. */
-    @Override
-    public void openScreen(Player player) {
-        if (player instanceof ServerPlayer server) {
-            this.pointOut(server);
-        }
-        super.openScreen(player);
     }
 
     /**

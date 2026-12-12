@@ -1276,6 +1276,16 @@ def conveyor_belt():
             "gearbox": f"{NS}:block/conveyor_gearbox", "box": f"{NS}:block/conveyor_drive_box",
             "brass": "nookworks:block/brass_fitting", "shaft": "nookworks:block/black_iron",
             "particle": f"{NS}:block/conveyor_gearbox"}, "elements": elements})
+    # where it carries onto another belt's side (conveyor.BeltJoints): the same housing at the end of its own rail and
+    # over the other's, its ring round the drum's axle (2 from the end), the drum's hub turning in it. A twentieth of a
+    # pixel out of the planes of the drive's housing and the rails it overlaps, so no two faces share one
+    joint = [
+        {"from": [13.45, 3.6, -2.05], "to": [16.3, 12.7, 5.05], "name": "joint housing", "faces": dict(right_gearbox[0]["faces"])},
+        {"from": [16.3, AXLE - 3, -1], "to": [16.55, AXLE + 3, 5], "name": "joint ring", "faces": dict(right_gearbox[1]["faces"])}]
+    for name, elements in (("right", joint), ("left", mirrored_x(joint))):
+        block_model(f"conveyor_support/joint_{name}", {"parent": "minecraft:block/block", "textures": {
+            "box": f"{NS}:block/conveyor_drive_box", "brass": "nookworks:block/brass_fitting",
+            "particle": f"{NS}:block/conveyor_gearbox"}, "elements": elements})
     conveyor_slopes(textures)
     conveyor_supports()
     conveyor_motions()

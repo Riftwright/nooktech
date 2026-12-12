@@ -18,6 +18,7 @@ import com.mojang.authlib.GameProfile;
 
 import dev.nooktech.advancement.TecStats;
 import dev.nooktech.advancement.TecTriggers;
+import dev.nooktech.conveyor.BeltJoints;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.conveyor.LoadingArmBlockEntity;
@@ -95,6 +96,7 @@ final class ConveyorTests {
         test("conveyor_belt_idle_costs_its_motor_nothing", 120, ConveyorTests::idleCostsNothing);
         test("conveyor_belt_shows_its_drums_and_gearboxes", ConveyorTests::drumsAndGearboxes);
         test("conveyor_belt_stands_on_legs_to_the_ground_else_a_wall_or_a_ceiling", ConveyorTests::supports);
+        test("conveyor_belt_has_a_gearbox_where_it_carries_onto_anothers_side", ConveyorTests::joints);
         test("conveyor_belt_drums_turn_while_it_runs_and_stand_where_they_stopped", 300, ConveyorTests::drumsTurn);
         test("conveyor_belt_runs_empty_while_its_motor_turns", 200, ConveyorTests::runsEmpty);
         test("conveyor_belt_carries_from_a_long_hopper_outlet_into_a_chest", 160, ConveyorTests::fromOutlet);
@@ -1180,6 +1182,57 @@ final class ConveyorTests {
         List<String> stair = of.apply(onStair);
         check(helper, stair.contains("body_left_leg0") && stair.contains("body_right_leg8") && stair.contains("body_brace0"),
                 "over a stair, each side to what is under it, turned with the belt: " + stair);
+        helper.succeed();
+    }
+
+    /**
+     * A belt that carries onto another's side turns with it, and a gearbox on each of its rails there shows it (the user,
+     * 2026-12-12: 「なぜか動くんだ。どこにもつながってないのに」): where it is of the other's run, by a drummed end - a
+     * Sorting Tunnel's too, a corner's on its outer rail only, one gearbox between two belts side by side. None where its
+     * belt runs on into the next, in line or round a corner, nor where nothing carries on.
+     */
+    static void joints(GameTestHelper helper) {
+        java.util.function.Function<BlockPos, List<String>> of = pos ->
+                BeltJoints.of(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos));
+        List<String> both = List.of(BeltJoints.LEFT, BeltJoints.RIGHT);
+        // a line north along x 4, and a belt carrying east onto its side
+        BlockPos line = new BlockPos(4, 2, 3);
+        for (int z = 1; z <= 5; z++) {
+            place(helper, line.atY(2).north(line.getZ() - z), belt(Direction.NORTH));
+        }
+        BlockPos onto = line.west();
+        place(helper, onto, belt(Direction.EAST));
+        check(helper, of.apply(onto).equals(both), "onto a belt's side: a gearbox on each rail: " + of.apply(onto));
+        check(helper, helper.getBlockEntity(line, ConveyorBeltBlockEntity.class).runPositions(helper.getLevel()).contains(helper.absolutePos(onto)),
+                "the belt with the gearboxes is of the run it carries onto");
+        for (int z = 1; z <= 5; z++) {
+            check(helper, of.apply(new BlockPos(4, 2, z)).isEmpty(), "the line itself, in line and at its end, has none");
+        }
+        // a second beside it, at its left (north): between them the left one's alone
+        place(helper, onto.north(), belt(Direction.EAST));
+        check(helper, of.apply(onto.north()).equals(both) && of.apply(onto).equals(List.of(BeltJoints.RIGHT)),
+                "two side by side: one gearbox between them: " + of.apply(onto.north()) + ", " + of.apply(onto));
+        helper.setBlock(onto.north(), Blocks.AIR);
+        // carrying the other way, away from the line: none, nor is it of its run
+        place(helper, onto, belt(Direction.WEST));
+        check(helper, of.apply(onto).isEmpty(), "carrying away from it: none");
+        // a Sorting Tunnel at the end of a line carrying onto it
+        place(helper, onto, TecBlocks.SORTING_TUNNEL.get().defaultBlockState().setValue(ConveyorBeltBlock.FACING, Direction.EAST));
+        check(helper, of.apply(onto).equals(both), "a tunnel carrying onto it: " + of.apply(onto));
+        // a corner carrying onto it, fed from its right (south): its outer rail, the left, only
+        place(helper, onto, belt(Direction.EAST));
+        place(helper, onto.south(), belt(Direction.NORTH));
+        check(helper, helper.getBlockState(onto).getValue(ConveyorBeltBlock.CORNER) == ConveyorBeltBlock.Corner.RIGHT
+                && of.apply(onto).equals(List.of(BeltJoints.LEFT)), "a corner: its outer rail: " + of.apply(onto));
+        check(helper, of.apply(onto.south()).isEmpty(), "a belt running on round a corner has none: " + of.apply(onto.south()));
+        // head-on, and into a chest
+        BlockPos alone = new BlockPos(1, 2, 1);
+        place(helper, alone, belt(Direction.NORTH));
+        check(helper, of.apply(alone).isEmpty(), "a lone belt has none");
+        place(helper, alone.north(), belt(Direction.SOUTH));
+        check(helper, of.apply(alone).isEmpty(), "two head-on have none");
+        helper.setBlock(alone.north(), Blocks.CHEST);
+        check(helper, of.apply(alone).isEmpty(), "into a chest has none");
         helper.succeed();
     }
 

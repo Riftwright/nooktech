@@ -118,14 +118,14 @@ public class BrickFurnaceBlock extends TecMachineBlock {
     /**
      * A full bucket or bottle on the Coke Oven's door is turned away, said why (it takes no liquid in); an empty one opens
      * its screen as anything else does - its tar is drawn off by a pipe, or at its gauge (the rule of 2026-11-08: nothing
-     * drawn by a click on a machine). Not built, the door used shows where it falls short
-     * (BrickFurnaceBlockEntity#pointOut), as its screen opened does.
+     * drawn by a click on a machine). Not built, the door used shows its user where it falls short, on their own client
+     * ({@link FurnaceGuide}).
      */
     @Override
     protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        if (player instanceof net.minecraft.server.level.ServerPlayer server && level.getBlockEntity(pos) instanceof BrickFurnaceBlockEntity furnace) {
-            furnace.pointOut(server);
+        if (level.isClientSide()) {
+            FurnaceGuide.show(level, pos);
         }
         if (level.getBlockEntity(pos) instanceof CokeOvenBlockEntity oven && Liquids.poursLiquid(stack)) {
             return Liquids.click(level, pos, player, hand, oven.fluids());

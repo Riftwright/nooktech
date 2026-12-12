@@ -34,11 +34,11 @@ import dev.nooktech.registry.TecSounds;
 import dev.nooktech.steel.ArcFurnaceBlockEntity;
 import dev.nooktech.steel.BlastFurnaceBlockEntity;
 import dev.nooktech.steel.BrickFurnaceBlock;
-import dev.nooktech.steel.BrickFurnaceBlockEntity;
 import dev.nooktech.steel.BrickStructure;
 import dev.nooktech.steel.CokeOvenBlockEntity;
 import dev.nooktech.steel.ConverterBlockEntity;
 import dev.nooktech.steel.DesulfurizerBlockEntity;
+import dev.nooktech.steel.FurnaceGuide;
 import dev.nooktech.steel.FurnaceWorks;
 import dev.nooktech.steel.SinterMachineBlockEntity;
 import dev.nooktech.tar.TarStillBlockEntity;
@@ -52,6 +52,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityTypes;
@@ -114,7 +115,9 @@ final class SteelTests {
         test("blast_furnace_charged_through_its_throat", 200, SteelTests::blastFurnaceThroat);
         test("blast_furnace_icon_runs_its_iron_down_the_whole_runner", SteelTests::blastFurnaceRunner);
         test("blast_furnace_reads_what_its_lump_still_serves", SteelTests::blastFurnaceLumpLine);
-        test("structure_an_unbuilt_furnace_points_at_its_missing_brick", 200, SteelTests::pointsOut);
+        test("structure_an_unbuilt_furnace_shows_every_brick_it_wants_at_once", SteelTests::guide);
+        test("structure_a_furnaces_guide_stays_while_it_is_being_built", SteelTests::guideStays);
+        test("structure_a_built_blast_furnace_wants_nothing_its_works_in_its_shaft", 200, SteelTests::guideOver);
         test("structure_two_furnaces_side_by_side_know_each_others_bricks", 100, SteelTests::sideBySide);
         test("the_sinter_machine_waits_for_a_whole_batch_and_says_so", SteelTests::sinterShort);
         test("the_arc_furnaces_arms_meet_their_clamps_face_to_face", SteelTests::arcArms);
@@ -1330,73 +1333,102 @@ final class SteelTests {
     }
 
     /**
-     * A Coke Oven a brick short: its brickwork's check names that brick; its door's user is shown its cell outlined in red
-     * dust - points along each of the cell's twelve edges, corner to corner a third of a block apart, a hair out from the
-     * cell so they show in front of the bricks round it - sent again and again for about five seconds, each time before
-     * the last one's dust has faded; the outline stops when the brick is laid and the oven stands built - as a built one
-     * shows none.
+     * What an unbuilt furnace's user is shown (FurnaceGuide): with only its door, every brick of it and nothing in the way;
+     * part built, the places still without a brick - one holding what a brick set there would replace among them - and,
+     * apart from them, a brick's place taken by another block and the block in its hollow. An Iron Tap where no outlet may
+     * be is in the way too.
      */
-    static void pointsOut(GameTestHelper helper) {
+    static void guide(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos door = helper.absolutePos(FRONT);
+        Direction north = Direction.NORTH;
+        for (BrickStructure structure : BrickStructure.values()) {
+            BlockPos open = door.above(40);
+            BrickStructure.Shortfall all = structure.shortOf(level, open, north);
+            check(helper, all.missing().equals(Set.copyOf(structure.bricks(open, north))) && all.missing().size() == structure.brickCount()
+                    && all.blocked().isEmpty(), structure + " with only its door wants every brick at once: " + all);
+        }
         build(helper, BrickStructure.COKE_OVEN, FRONT, TecBlocks.COKE_OVEN.get());
-        CokeOvenBlockEntity oven = helper.getBlockEntity(FRONT, CokeOvenBlockEntity.class);
-        BlockPos missing = helper.absolutePos(FRONT).east().above();
-        helper.getLevel().setBlockAndUpdate(missing, Blocks.AIR.defaultBlockState());
-        check(helper, missing.equals(BrickStructure.COKE_OVEN.wrong(helper.getLevel(), helper.absolutePos(FRONT), Direction.NORTH)),
-                "its check names the missing brick");
-        int shown = CokeOvenBlockEntity.MARKS * CokeOvenBlockEntity.MARK_EVERY;
-        check(helper, shown >= 90 && shown <= 110 && CokeOvenBlockEntity.MARK_EVERY <= 8,
-                "kept up about five seconds, sent again within a dust's shortest life: " + shown + " ticks, every " + CokeOvenBlockEntity.MARK_EVERY);
-        List<Vec3> outline = BrickFurnaceBlockEntity.outline(missing);
-        double lo = -BrickFurnaceBlockEntity.MARK_OUT;
-        double hi = 1 + BrickFurnaceBlockEntity.MARK_OUT;
-        check(helper, BrickFurnaceBlockEntity.MARK_OUT > 0 && BrickFurnaceBlockEntity.MARK_OUT <= 0.1, "a hair out from the cell");
-        java.util.Set<Vec3> distinct = new java.util.HashSet<>(outline);
-        check(helper, distinct.size() == outline.size(), "no point sent twice over");
-        int[][][] perEdge = new int[3][2][2];
-        for (Vec3 at : outline) {
-            double[] local = {at.x - missing.getX(), at.y - missing.getY(), at.z - missing.getZ()};
-            int limits = 0;
-            for (double c : local) {
-                check(helper, c >= lo - 1e-6 && c <= hi + 1e-6, "inside the outline's box: " + at);
-                limits += Math.abs(c - lo) < 1e-6 || Math.abs(c - hi) < 1e-6 ? 1 : 0;
-            }
-            check(helper, limits >= 2, "on one of the cell's edges, not on a face or inside it: " + at);
-            for (int free = 0; free < 3; free++) {
-                int a = (free + 1) % 3;
-                int b = (free + 2) % 3;
-                boolean onA = Math.abs(local[a] - lo) < 1e-6 || Math.abs(local[a] - hi) < 1e-6;
-                boolean onB = Math.abs(local[b] - lo) < 1e-6 || Math.abs(local[b] - hi) < 1e-6;
-                if (onA && onB) {
-                    perEdge[free][local[a] > 0.5 ? 1 : 0][local[b] > 0.5 ? 1 : 0]++;
-                }
-            }
+        check(helper, BrickStructure.COKE_OVEN.shortOf(level, door, north).none(), "a whole one wants nothing");
+        BlockPos side = BrickStructure.at(door, north, -1, 1, 0);
+        BlockPos replaced = BrickStructure.at(door, north, 0, 2, 1);
+        BlockPos taken = BrickStructure.at(door, north, 1, 1, 1);
+        BlockPos hollow = BrickStructure.at(door, north, 0, 1, 1);
+        level.setBlockAndUpdate(side, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(replaced, Blocks.LIGHT.defaultBlockState());
+        level.setBlockAndUpdate(taken, Blocks.COBBLESTONE.defaultBlockState());
+        level.setBlockAndUpdate(hollow, Blocks.DIRT.defaultBlockState());
+        BrickStructure.Shortfall left = BrickStructure.COKE_OVEN.shortOf(level, door, north);
+        check(helper, left.missing().equals(Set.of(side, replaced)), "the two places wanting a brick: " + left.missing());
+        check(helper, left.blocked().equals(Set.of(taken, hollow)), "cobblestone in a brick's place and dirt in the hollow, in the way: " + left.blocked());
+        build(helper, BrickStructure.BLAST_FURNACE, FRONT, TecBlocks.BLAST_FURNACE.get());
+        BlockPos tap = BrickStructure.at(door, north, 1, 1, 1);
+        level.setBlockAndUpdate(tap, TecBlocks.IRON_TAP.get().defaultBlockState());
+        BrickStructure.Shortfall tapped = BrickStructure.BLAST_FURNACE.shortOf(level, door, north);
+        check(helper, tapped.missing().isEmpty() && tapped.blocked().equals(Set.of(tap)), "an Iron Tap in the hearth's course is in the way: " + tapped);
+        helper.succeed();
+    }
+
+    /**
+     * How long it is shown: half a minute from the last change to the brickwork, a screen open over the view holding its
+     * time, following the bricks as they are laid; turned by a Wrench, its door wants the bricks of its new front. Over
+     * when the furnace stands whole, its door is gone or the player has gone off.
+     */
+    static void guideStays(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos door = helper.absolutePos(FRONT);
+        build(helper, BrickStructure.COKE_OVEN, FRONT, TecBlocks.COKE_OVEN.get());
+        BlockPos first = BrickStructure.at(door, Direction.NORTH, -1, 1, 0);
+        BlockPos second = BrickStructure.at(door, Direction.NORTH, 1, 2, 2);
+        level.setBlockAndUpdate(first, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+        Vec3 eye = Vec3.atCenterOf(door).add(0, 1, -4);
+        FurnaceGuide guide = new FurnaceGuide(door);
+        check(helper, FurnaceGuide.LIFE == 600 && guide.tick(level, eye, false) && guide.life() == FurnaceGuide.LIFE, "shown, half a minute left: " + guide.life());
+        for (int i = 0; i < 100; i++) {
+            guide.tick(level, eye, false);
         }
-        for (int free = 0; free < 3; free++) {
-            for (int a = 0; a < 2; a++) {
-                for (int b = 0; b < 2; b++) {
-                    check(helper, perEdge[free][a][b] == BrickFurnaceBlockEntity.MARK_STEPS + 1,
-                            "each of the twelve edges dotted corner to corner, about three steps: " + perEdge[free][a][b]);
-                }
-            }
+        check(helper, guide.life() == FurnaceGuide.LIFE - 100, "a hundred ticks on, a hundred less: " + guide.life());
+        for (int i = 0; i < 1000; i++) {
+            check(helper, guide.tick(level, eye, true), "kept behind a screen, however long it is open");
         }
-        check(helper, outline.size() == 8 + 12 * (BrickFurnaceBlockEntity.MARK_STEPS - 1), "each corner once: " + outline.size());
-        net.minecraft.server.level.ServerPlayer player = TecGameTests.serverPlayer(helper);
-        helper.startSequence()
-                .thenExecuteAfter(25, () -> {
-                    check(helper, !oven.formed(), "not built");
-                    oven.pointOut(player);
-                    check(helper, oven.marksLeft() == CokeOvenBlockEntity.MARKS, "its user is to be shown the brick");
-                })
-                .thenExecuteAfter(2 * CokeOvenBlockEntity.MARK_EVERY + 2, () -> {
-                    check(helper, oven.marksLeft() < CokeOvenBlockEntity.MARKS && oven.marksLeft() > 0, "shown, a few times: " + oven.marksLeft());
-                    helper.getLevel().setBlockAndUpdate(missing, Blocks.NETHER_BRICKS.defaultBlockState());
-                })
-                .thenWaitUntil(() -> check(helper, oven.formed() && oven.marksLeft() == 0, "laid, built, and the mark stops"))
-                .thenExecute(() -> {
-                    oven.pointOut(player);
-                    check(helper, oven.marksLeft() == 0, "a built one shows no mark");
-                })
-                .thenSucceed();
+        check(helper, guide.life() == FurnaceGuide.LIFE - 100, "a screen open holds its time: " + guide.life());
+        level.setBlockAndUpdate(first, Blocks.NETHER_BRICKS.defaultBlockState());
+        check(helper, guide.tick(level, eye, false) && guide.left().missing().equals(Set.of(second)) && guide.life() == FurnaceGuide.LIFE,
+                "a brick laid is wanted no more, and its time starts again: " + guide.left() + ", " + guide.life());
+        for (int i = 1; i < FurnaceGuide.LIFE; i++) {
+            check(helper, guide.tick(level, eye, false), "still shown " + i + " ticks after");
+        }
+        check(helper, !guide.tick(level, eye, false), "gone half a minute after the last brick");
+        check(helper, !new FurnaceGuide(door).tick(level, eye.add(0, 0, -FurnaceGuide.REACH), false), "gone with its player gone off");
+        FurnaceGuide turned = new FurnaceGuide(door);
+        turned.tick(level, eye, false);
+        level.setBlockAndUpdate(door, level.getBlockState(door).setValue(TecMachineBlock.FACING, Direction.EAST));
+        check(helper, turned.tick(level, eye, false) && turned.left().equals(BrickStructure.COKE_OVEN.shortOf(level, door, Direction.EAST))
+                && turned.left().missing().size() > 1, "its door turned, the bricks of its new front: " + turned.left());
+        level.setBlockAndUpdate(door, level.getBlockState(door).setValue(TecMachineBlock.FACING, Direction.NORTH));
+        check(helper, turned.tick(level, eye, false), "and back");
+        level.setBlockAndUpdate(second, Blocks.RED_NETHER_BRICKS.defaultBlockState());
+        check(helper, !turned.tick(level, eye, false), "over once it stands whole");
+        level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+        FurnaceGuide gone = new FurnaceGuide(door);
+        check(helper, gone.tick(level, eye, false), "a brick taken out, shown again");
+        level.setBlockAndUpdate(door, Blocks.AIR.defaultBlockState());
+        check(helper, !gone.tick(level, eye, false), "over with its door gone");
+        helper.succeed();
+    }
+
+    /** A Blast Furnace standing built, its works in its shaft: they are not in its way, and its door shows nothing. */
+    static void guideOver(GameTestHelper helper) {
+        build(helper, BrickStructure.BLAST_FURNACE, FRONT, TecBlocks.BLAST_FURNACE.get());
+        BlockPos door = helper.absolutePos(FRONT);
+        helper.succeedWhen(() -> {
+            check(helper, helper.getBlockState(FRONT).getValue(BrickFurnaceBlock.FORMED), "built");
+            check(helper, BrickStructure.BLAST_FURNACE.inside(door, Direction.NORTH).stream().anyMatch(pos -> FurnaceWorks.isWorks(helper.getLevel().getBlockState(pos))),
+                    "its works in its shaft");
+            check(helper, BrickStructure.BLAST_FURNACE.shortOf(helper.getLevel(), door, Direction.NORTH).none()
+                    && !new FurnaceGuide(door).tick(helper.getLevel(), Vec3.atCenterOf(door), false), "nothing wanted, nothing shown");
+        });
     }
 
     /**

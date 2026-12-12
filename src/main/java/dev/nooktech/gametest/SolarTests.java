@@ -3,12 +3,24 @@ package dev.nooktech.gametest;
 import static dev.nooktech.gametest.TecGameTests.check;
 import static dev.nooktech.gametest.TecGameTests.test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import dev.nooktech.NookTech;
+import dev.nooktech.power.CableReach;
 import dev.nooktech.power.SolarTroughBlock;
 import dev.nooktech.power.SolarTroughBlockEntity;
 import dev.nooktech.power.SolarTroughBlockEntity.Sky;
@@ -20,6 +32,7 @@ import dev.nookworks.machine.MachineBlockEntity;
 import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
@@ -29,7 +42,9 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -58,6 +73,83 @@ final class SolarTests {
         test("a_solar_troughs_trough_is_solid_as_it_stands", 40, SolarTests::solid);
         test("a_broken_solar_trough_keeps_its_power_in_its_item", SolarTests::keeps);
         test("a_row_of_solar_troughs_gives_its_power_through_any_trough_of_it", 40, SolarTests::row);
+        test("an_energy_cable_is_drawn_up_to_a_solar_troughs_pedestal", SolarTests::cableReaches);
+    }
+
+    /**
+     * The gap between a Solar Trough and its cable (the user, 2026-12-12: 「発電機とケーブルの間に隙間ができるのが気になる
+     * な」): a cable beside it joins it, its pedestal stands six pixels back on each of its four sides (the add-on's own
+     * model, as the client reads it: client.EnergyCablePlugModel), and the cable's side is drawn just so far in. And the
+     * cable drawn to each depth there is has its flange ending there, its run unbroken from its middle to the flange.
+     */
+    static void cableReaches(GameTestHelper helper) {
+        BlockPos at = new BlockPos(3, 2, 3);
+        helper.setBlock(at, TecBlocks.SOLAR_TROUGH.get());
+        JsonObject trough = blockModel(helper, "block/solar_trough");
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            // set as a player sets it down: joined to what it finds there
+            BlockPos beside = at.relative(side);
+            helper.setBlock(beside, Block.updateFromNeighbourShapes(ModBlocks.ENERGY_CABLE.get().defaultBlockState(), helper.getLevel(),
+                    helper.absolutePos(beside)));
+            check(helper, helper.getBlockState(beside).getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side.getOpposite())),
+                    "a cable " + side + " of a Solar Trough does not join it");
+            check(helper, CableReach.pixels(side, standsBack(trough, side)) == 6,
+                    "a Solar Trough's pedestal stands back " + standsBack(trough, side) * 16 + " pixels on its " + side + " side, not six");
+        }
+        for (int pixels = 1; pixels <= CableReach.DEEPEST; pixels++) {
+            JsonObject cable = blockModel(helper, CableReach.model(pixels));
+            float runOn = 6, flange = 16;
+            for (JsonElement element : cable.getAsJsonArray("elements")) {
+                JsonObject box = element.getAsJsonObject();
+                float from = box.getAsJsonArray("from").get(2).getAsFloat(), to = box.getAsJsonArray("to").get(2).getAsFloat();
+                if (box.get("name").getAsString().startsWith("run")) {
+                    check(helper, to == runOn, "the cable drawn " + pixels + " in has a gap in its run");
+                    runOn = from;
+                } else if (box.get("name").getAsString().equals("flange")) {
+                    check(helper, to == runOn, "the cable drawn " + pixels + " in has its flange off its run");
+                    flange = from;
+                }
+            }
+            check(helper, flange == -pixels, "the cable drawn " + pixels + " in ends at " + flange);
+        }
+        // a side at the block's face is met there; a half pixel back, or a lamp's glass proud of a pixel, at the next whole one
+        float[][] depths = {{0, 0}, {0.05F, 0}, {0.5F, 1}, {0.95F, 1}, {1, 1}, {5.5F, 6}, {CableReach.DEEPEST, CableReach.DEEPEST}, {CableReach.DEEPEST + 1, 0}};
+        for (float[] depth : depths) {
+            int met = CableReach.pixels(Direction.EAST, depth[0] / 16);
+            check(helper, met == (int) depth[1], "a side " + depth[0] + " pixels back is met " + met + " in, not " + depth[1]);
+        }
+        // nothing is run down through what moves on a machine's top: a pixel there, no deeper
+        check(helper, CableReach.pixels(Direction.UP, 1 / 16F) == 1 && CableReach.pixels(Direction.UP, 4 / 16F) == 0,
+                "a cable is drawn down into a machine's works");
+        helper.succeed();
+    }
+
+    /** How far, in blocks, a model's outermost box over the middle of {@code side} stands back from it. */
+    private static float standsBack(JsonObject model, Direction side) {
+        float nearest = Float.MAX_VALUE;
+        int axis = side.getAxis().ordinal();
+        for (JsonElement element : model.getAsJsonArray("elements")) {
+            JsonArray from = element.getAsJsonObject().getAsJsonArray("from"), to = element.getAsJsonObject().getAsJsonArray("to");
+            boolean overMiddle = true;
+            for (int other = 0; other < 3; other++) {
+                overMiddle &= other == axis || from.get(other).getAsFloat() <= 8 && to.get(other).getAsFloat() >= 8;
+            }
+            if (overMiddle) {
+                nearest = Math.min(nearest, side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                        ? 16 - to.get(axis).getAsFloat() : from.get(axis).getAsFloat());
+            }
+        }
+        return nearest / 16;
+    }
+
+    /** One of the add-on's models, read from its assets. */
+    private static JsonObject blockModel(GameTestHelper helper, String name) {
+        try (InputStream in = SolarTests.class.getResourceAsStream("/assets/" + NookTech.MODID + "/models/" + name + ".json")) {
+            check(helper, in != null, "no model " + name);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**

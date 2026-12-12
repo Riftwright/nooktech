@@ -143,14 +143,32 @@ def cable(g):
 
 def energy_cable_sunk(g):
     """
-    Nookworks' Energy Cable's side, toward the north, sunk a pixel past the cable's face (client.EnergyCablePlugModel):
-    drawn against a machine whose side stands a pixel back from its block between its corner posts (the add-on's framed
-    machines), its flange meets that side, where at the face it left a pixel's gap (the user, 2026-11-25, of the
-    Powered Smithing Table: 「ケーブルをつなぐと、微妙に隙間ができるのが気になる」). Its shape is Nookworks' own side's
-    (energy_cable_side), each part a pixel out, the run lengthened by one to meet it; its texture Nookworks' own.
+    Nookworks' Energy Cable's side, toward the north, sunk one to CABLE_DEEPEST pixels past the cable's face
+    (client.EnergyCablePlugModel): drawn against a machine whose side stands that far back from its block - a pixel
+    between the framed machines' corner posts, six at a Solar Trough's pedestal - its flange meets that side, where at
+    the face it left a gap (the user, 2026-11-25, of the Powered Smithing Table: 「ケーブルをつなぐと、微妙に隙間ができる
+    のが気になる」; 2026-12-12, of the Solar Trough: 「発電機とケーブルの間に隙間ができるのが気になるな」). Its shape is
+    Nookworks' own side's (energy_cable_side): its flange moved out, the run lengthened to meet it, its collar a pixel out;
+    its texture Nookworks' own.
     """
+    for pixels in range(1, CABLE_DEEPEST + 1):
+        energy_cable_sunk_by(g, pixels)
+
+
+# the deepest side the Energy Cable is drawn to: power.CableReach.DEEPEST
+CABLE_DEEPEST = 10
+
+
+def energy_cable_sunk_by(g, pixels):
     cable = "nookworks:block/energy_cable"
-    g.block_model("energy_cable_side_sunk", {"parent": "minecraft:block/block", "textures": {"particle": cable, "cable": cable},
+    out = 1 - pixels  # the flange's back, the run's end
+    # the run past the cable's own block, the same braid on from its own (u 6 on; its top and bottom turned to run along it)
+    further = [] if pixels == 1 else [
+            {"from": [6, 6, out], "to": [10, 10, 0], "name": "run on", "faces": {
+                **{d: {"texture": "#cable", "uv": [6, 2, 6 - out, 6]} for d in ("east", "west")},
+                **{d: {"texture": "#cable", "uv": [6, 2, 6 - out, 6], "rotation": 90} for d in ("up", "down")}}}]
+    g.block_model("energy_cable_side_sunk" + ("" if pixels == 1 else f"_{pixels}"), {
+        "parent": "minecraft:block/block", "textures": {"particle": cable, "cable": cable},
         "elements": [
             {"from": [6, 6, 0], "to": [10, 10, 6], "name": "run", "faces": {
                 "east": {"texture": "#cable", "uv": [0, 2, 6, 6]}, "west": {"texture": "#cable", "uv": [0, 2, 6, 6]},
@@ -159,8 +177,9 @@ def energy_cable_sunk(g):
                 "east": {"texture": "#cable", "uv": [1, 9, 2, 13.6]}, "west": {"texture": "#cable", "uv": [1, 9, 2, 13.6]},
                 "up": {"texture": "#cable", "uv": [1, 9, 5.6, 10]}, "down": {"texture": "#cable", "uv": [1, 9, 5.6, 10]},
                 "north": {"texture": "#cable", "uv": [1, 9, 5.6, 13.6]}, "south": {"texture": "#cable", "uv": [1, 9, 5.6, 13.6]}}},
+            *further,
             # out in the machine's block, so never culled by it
-            {"from": [5.5, 5.5, -1], "to": [10.5, 10.5, 0], "name": "flange", "faces": {
+            {"from": [5.5, 5.5, -pixels], "to": [10.5, 10.5, out], "name": "flange", "faces": {
                 "east": {"texture": "#cable", "uv": [9, 9, 10, 14]}, "west": {"texture": "#cable", "uv": [9, 9, 10, 14]},
                 "up": {"texture": "#cable", "uv": [9, 9, 14, 10]}, "down": {"texture": "#cable", "uv": [9, 9, 14, 10]},
                 "north": {"texture": "#cable", "uv": [9, 9, 14, 14]}, "south": {"texture": "#cable", "uv": [9, 9, 14, 14]}}}]})

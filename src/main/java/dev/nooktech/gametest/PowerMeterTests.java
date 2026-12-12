@@ -17,10 +17,21 @@ import dev.nooktech.power.PowerMeterBlock;
 import dev.nooktech.power.PowerMeterBlockEntity;
 import dev.nooktech.registry.TecBlocks;
 import dev.nookworks.machine.RedstoneMode;
+import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -34,6 +45,7 @@ final class PowerMeterTests {
     static void register() {
         test("a_power_meter_turns_its_top_reading_to_the_eye", PowerMeterTests::topTurn);
         test("a_power_meter_counts_what_passes_through_to_its_owner", 100, PowerMeterTests::counted);
+        test("a_sneaked_wrench_sets_a_power_meters_face_in_then_out", PowerMeterTests::faces);
         test("power_through_meters_is_counted_in_mfe_with_the_rest_kept_exact", PowerMeterTests::inMfe);
     }
 
@@ -67,6 +79,59 @@ final class PowerMeterTests {
             int counted = TecStats.value(owner, TecStats.FE_METERED);
             check(helper, kept == total && counted == 0, "what passed kept for its owner, under an MFE: " + kept + " of " + total + ", " + counted + " MFE");
         });
+    }
+
+    /**
+     * Nookworks' Wrench, sneaking, sets the face it is used on as it sets a battery's: in, and used again, out - from each
+     * of the six, the two that are its ends already going on from what they are - the face across from it the other end,
+     * each use worn and said by the way the face looks. Power goes in at the in side and not at the out. Not sneaking, the
+     * Wrench turns it as before.
+     */
+    static void faces(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack wrench = new ItemStack(ModItems.WRENCH.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        BlockPos pos = new BlockPos(2, 2, 2);
+        BlockPos at = helper.absolutePos(pos);
+        int worn = 0;
+        for (Direction face : Direction.values()) {
+            meter(helper, pos); // in at the west, out at the east
+            player.setShiftKeyDown(true);
+            boolean in = face != Direction.WEST;
+            for (int use = 0; use < 3; use++, in = !in) {
+                InteractionResult set = wrench.getItem().onItemUseFirst(wrench, click(player, at, face));
+                BlockState now = helper.getBlockState(pos);
+                check(helper, set.consumesAction() && now.getValue(PowerMeterBlock.FACING) == (in ? face.getOpposite() : face),
+                        face + ", use " + (use + 1) + ": it is the " + (in ? "in" : "out") + " side: " + now);
+                check(helper, wrench.getDamageValue() == ++worn, "each use wears the Wrench a point: " + wrench.getDamageValue());
+                check(helper, takes(helper, at, face) == in && takes(helper, at, face.getOpposite()) != in, "power goes in at its in side alone");
+                check(helper, PowerMeterBlock.said(now, face).getContents() instanceof TranslatableContents said
+                        && said.getKey().equals("message.nooktech.power_meter." + (in ? "input" : "output")), "and is said: " + PowerMeterBlock.said(now, face));
+            }
+        }
+        meter(helper, pos);
+        player.setShiftKeyDown(false);
+        InteractionResult own = helper.getBlockState(pos).useItemOn(wrench, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+        check(helper, own == InteractionResult.PASS, "not sneaking, let by: " + own);
+        check(helper, wrench.getItem().useOn(click(player, at, Direction.UP)).consumesAction()
+                && helper.getBlockState(pos).getValue(PowerMeterBlock.FACING) != Direction.EAST, "for the Wrench to turn it: " + helper.getBlockState(pos));
+        helper.succeed();
+    }
+
+    private static UseOnContext click(Player player, BlockPos at, Direction face) {
+        return new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).relative(face, 0.5), face, at, false));
+    }
+
+    /** Whether the meter at {@code at} takes power through {@code side} (none is put in). */
+    private static boolean takes(GameTestHelper helper, BlockPos at, Direction side) {
+        EnergyHandler handler = helper.getLevel().getCapability(Capabilities.Energy.BLOCK, at, side);
+        if (handler == null) {
+            return false;
+        }
+        try (Transaction tx = Transaction.openRoot()) {
+            return handler.insert(100, tx) > 0;
+        }
     }
 
     /**
