@@ -138,7 +138,7 @@ public final class LiquidCauldrons {
      * asks too ({@link Dispense}).
      */
     static boolean cauldronless(BucketItem bucket) {
-        Fluid fluid = source(bucket.content);
+        Fluid fluid = source(bucket.getContent());
         if (fluid == Fluids.EMPTY || BuiltInRegistries.ITEM.getValue(fluid.getBucket()) != bucket) {
             return false;
         }
@@ -158,11 +158,11 @@ public final class LiquidCauldrons {
 
     /** A bucket of a liquid it takes poured over a cauldron: a full liquid cauldron of it, the empty bucket handed back. */
     private static InteractionResult pour(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack held) {
-        if (!(held.getItem() instanceof BucketItem bucket) || !takes(bucket.content)) {
+        if (!(held.getItem() instanceof BucketItem bucket) || !takes(bucket.getContent())) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!level.isClientSide()) {
-            Fluid fluid = source(bucket.content);
+            Fluid fluid = source(bucket.getContent());
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
             player.awardStat(Stats.FILL_CAULDRON);
             player.awardStat(Stats.ITEM_USED.get(held.getItem()));
@@ -246,10 +246,10 @@ public final class LiquidCauldrons {
         public DispenseResult execute(BlockSource source, ItemStack stack) {
             ServerLevel level = source.level();
             BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-            if (stack.getItem() instanceof BucketItem bucket && takes(bucket.content) && level.isLoaded(front)
+            if (stack.getItem() instanceof BucketItem bucket && takes(bucket.getContent()) && level.isLoaded(front)
                     && level.getBlockState(front).is(Blocks.CAULDRON) && CauldronInteractions.EMPTY.get(stack) == POUR
                     && DrawRights.mayMove(level, source.pos(), source.blockEntity(), front, null)) {
-                Fluid fluid = source(bucket.content);
+                Fluid fluid = source(bucket.getContent());
                 fill(level, front, fluid);
                 level.playSound(null, front, sound(fluid, true), SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent(null, GameEvent.FLUID_PLACE, front);

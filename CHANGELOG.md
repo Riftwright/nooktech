@@ -4,6 +4,15 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.3.2.1
+
+A fix for Minecraft 26.4 only; the 26.3 file stays at 1.3.2. Needs Nookworks 1.13.0 or later on NeoForge 26.4.0.16-beta
+or later, and Nookworks 1.13.0.1 or later on NeoForge 26.4.0.25-beta. JEI and Jade are optional.
+
+### Fixed
+
+- The game did not start on NeoForge 26.4.0.25-beta. It starts again, and still does on 26.4.0.16-beta to 26.4.0.24-beta.
+
 ## 1.3.2
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
