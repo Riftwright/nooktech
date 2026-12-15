@@ -16,7 +16,6 @@ public final class TillButton extends SteelButton {
     public static final String NAME = "gui.nooktech.planter.till";
     public static final String ON = "gui.nooktech.planter.till.on";
     public static final String OFF = "gui.nooktech.planter.till.off";
-    public static final String TOOLTIP = "gui.nooktech.planter.till.tooltip";
     /** Its side, as the redstone button's. */
     public static final int SIZE = 14;
     private static final int EARTH = 0xFF9A6A3C;

@@ -81,6 +81,13 @@ public class MobDataBankBlockEntity extends BlockEntity implements Readout, Draw
     public static final int PERIOD = 10;
     /** Ticks of game time without power after which its data is lost: ten hours. */
     public static final long DATA_LIFE = 720_000L;
+    /**
+     * How lately it must have had power, in ticks, for its chunk to be saved as one that went while it had it: five
+     * minutes. Its power's source is often further off and stops ticking first, its own chunk a few seconds after - an
+     * Enchanter's store lasts it ten: saved as without power then, ten hours somewhere else took a whole collection whose
+     * power was never cut (the review of 2026-12-14).
+     */
+    static final long LATELY = 6_000L;
     /** Ticks at least between two switches: five seconds. */
     public static final int COOLDOWN = 100;
     /** Strengths of redstone it maps to mobs: 0 to 15. */
@@ -334,8 +341,13 @@ public class MobDataBankBlockEntity extends BlockEntity implements Readout, Draw
         return this.lastMob;
     }
 
+    /**
+     * Whether it has power: as its last period found, and, loaded again, as it had when its chunk went, till its first
+     * period decides - read as without power for those few ticks, a Tape Deck beside it playing one of its discs found
+     * its track gone and stopped for good (2026-12-14).
+     */
     public boolean powered() {
-        return this.powered;
+        return this.powered || this.resumePowered;
     }
 
     public int linked() {
@@ -468,6 +480,7 @@ public class MobDataBankBlockEntity extends BlockEntity implements Readout, Draw
         }
         if (this.resumePowered) {
             this.resumePowered = false;
+            this.powered = true; // as it had it; its first period says whether it has it still
             this.lastPowered = Math.max(this.lastPowered, now); // it had power when its chunk went: that time is not lost
             this.setChanged();
         }
@@ -947,7 +960,8 @@ public class MobDataBankBlockEntity extends BlockEntity implements Readout, Draw
         output.store("mob_data", MobData.CODEC, this.data());
         output.putLong("last_switch", this.lastSwitch);
         output.putInt("redstone_signal", this.redstoneSignal);
-        output.putBoolean("powered", this.powered || this.resumePowered); // saved again before its first tick, still so
+        boolean lately = this.level != null && this.lastPowered != Long.MIN_VALUE && this.level.getGameTime() - this.lastPowered < LATELY;
+        output.putBoolean("powered", this.powered || this.resumePowered || lately); // saved again before its first tick, still so
         output.storeNullable("pending_mob", Identifier.CODEC, this.pending);
         ContainerHelper.saveAllItems(output.child("eggs"), this.eggs.getItems());
         ContainerHelper.saveAllItems(output.child("books"), this.books.getItems());

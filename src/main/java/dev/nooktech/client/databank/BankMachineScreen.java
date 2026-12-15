@@ -57,6 +57,11 @@ public abstract class BankMachineScreen<M extends BankMachineMenu> extends TecMa
         super(menu, inventory, title);
     }
 
+    @Override
+    protected int over() {
+        return TAB_H;
+    }
+
     protected boolean hasBank() {
         return this.menu.bankState() != 0;
     }

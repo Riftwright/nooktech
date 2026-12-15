@@ -13,7 +13,6 @@ import dev.nooktech.conveyor.BeltJoints;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorSupports;
 import dev.nooktech.kinetic.Spin;
-import dev.nooktech.registry.TecBlocks;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;

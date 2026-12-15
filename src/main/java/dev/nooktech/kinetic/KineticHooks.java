@@ -8,9 +8,11 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.mixin.MachineBlockEntityAccess;
 import dev.nooktech.registry.TecAttachments;
 import dev.nookworks.block.MotorBlock;
+import dev.nookworks.cooking.HandQuernBlock;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.machine.MotorBlockEntity;
 import dev.nookworks.drive.DriveWheelBlockEntity;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
@@ -85,9 +87,9 @@ public final class KineticHooks {
     }
 
     /**
-     * A Motor's Jade lines: what it is doing - stalled against another Motor, or running with others sharing a run's load,
-     * where Nookworks' own word would say only "stopped", or flick between running and idling as they take turns - and
-     * then its way and speed. Returns whether it said them all (Nookworks' own line left out).
+     * What a Motor is doing, to Jade, where Nookworks' own words would say only "stopped", or flick between running and
+     * idling as Motors take turns: stalled against another Motor, or running with others sharing a run's load. Returns
+     * whether it said so; if not, Nookworks' own line stands, whole ("a Hand Quern is turned from above or below").
      */
     public static boolean jade(MotorBlockEntity motor, Consumer<Component> lines) {
         if (!(motor.getLevel() instanceof ServerLevel level)) {
@@ -100,10 +102,26 @@ public final class KineticHooks {
         } else if (net != null && net.motors() > 1 && net.drivesRun() && status != MachineStatus.STOPPED && status != MachineStatus.NO_POWER) {
             lines.accept(Component.translatable("gui.nooktech.motor.sharing", net.motors()).withColor(TecText.GOOD));
         } else {
-            lines.accept(Component.translatable(status.translationKey()));
+            return false;
         }
-        lines.accept(turnLine(motor).copy().withColor(TecText.QUIET));
         return true;
+    }
+
+    /** Under it, its way and speed ({@link #turnLine}). */
+    public static void jadeTurn(MotorBlockEntity motor, Consumer<Component> lines) {
+        if (motor.getLevel() instanceof ServerLevel) {
+            lines.accept(turnLine(motor).copy().withColor(TecText.QUIET));
+        }
+    }
+
+    /**
+     * Whether {@code motor} turns nothing because a Hand Quern stands before its level shaft, which is turned from above or
+     * below: Nookworks' own line says so (MotorBlockEntity#doing), which the screen the add-on opens in its place does too.
+     */
+    public static boolean quernFromSide(MotorBlockEntity motor) {
+        Direction shaft = motor.getBlockState().getValue(MotorBlock.FACING);
+        return ((MachineBlockEntityAccess) motor).nooktech$status() == MachineStatus.NOTHING_ON_SHAFT && shaft.getAxis().isHorizontal()
+                && motor.getLevel() != null && motor.getLevel().getBlockState(motor.getBlockPos().relative(shaft)).getBlock() instanceof HandQuernBlock;
     }
 
     /**

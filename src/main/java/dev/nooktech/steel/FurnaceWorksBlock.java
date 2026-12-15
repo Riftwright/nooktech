@@ -106,6 +106,24 @@ public class FurnaceWorksBlock extends Block {
         return pos.subtract(offset(state));
     }
 
+    /**
+     * The throat takes a charge for its furnace and has no block entity: set - which may be long after the furnace stands
+     * built, once whoever stood in its way steps out - or gone, it says so itself.
+     */
+    @Override
+    protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            level.invalidateCapabilities(pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.invalidateCapabilities(pos);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.computeIfAbsent(state, s -> FurnaceWorks.cells(s.getValue(KIND).structure(), BlockPos.ZERO, s.getValue(FACING))

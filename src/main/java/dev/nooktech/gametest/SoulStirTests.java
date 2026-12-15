@@ -21,7 +21,6 @@ import dev.nookworks.experience.Move;
 import dev.nookworks.machine.MachineLayout;
 import dev.nookworks.machine.MachineMenu;
 import dev.nookworks.machine.MachineStatus;
-import dev.nookworks.menu.tab.LiquidTab;
 import dev.nookworks.mercury.StirringTankBlockEntity;
 import dev.nookworks.registry.ModBlocks;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -210,6 +209,12 @@ final class SoulStirTests {
         int own = MachineLayout.STIRRING_TANK.tanks().size();
         check(helper, liquids.count() == own + 2 && liquids.which(own) == SoulStirring.CREOSOTE && liquids.which(own + 1) == SoulStirring.EXPERIENCE
                 && liquids.which(0) < 0, "seven tanks in its Liquid tab, ours last");
+        // what it makes is drawn first, as Nookworks' own tab has it (LiquidTab.Tanks#makes): its biodiesel, none of ours
+        dev.nookworks.machine.MachineLiquids nookworks = new dev.nookworks.machine.MachineLiquids(menu);
+        for (int i = 0; i < liquids.count(); i++) {
+            check(helper, liquids.makes(i) == (i < own && nookworks.makes(i)), "tank " + i + " holds what it makes: " + liquids.makes(i));
+        }
+        check(helper, java.util.stream.IntStream.range(0, own).anyMatch(liquids::makes), "one of its own does");
         ItemStack bucket = new ItemStack(TecFluids.CREOSOTE_OIL_BUCKET.get());
         check(helper, liquids.takes(bucket) && liquids.takes(new ItemStack(Items.WATER_BUCKET)) && !liquids.takes(new ItemStack(Items.LAVA_BUCKET)),
                 "its bottom slot takes a creosote oil bucket, and water as before");

@@ -35,7 +35,8 @@ public final class TransporterLinking {
     @SubscribeEvent
     static void clickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!stack.is(ModItems.WRENCH.get()) || WrenchItem.mode(stack) != WrenchMode.ADJUST) {
+        // a spectator's click comes here too: the game asks whether they are one after this (the review of 2026-12-14)
+        if (!stack.is(ModItems.WRENCH.get()) || WrenchItem.mode(stack) != WrenchMode.ADJUST || event.getEntity().isSpectator()) {
             return;
         }
         Player player = event.getEntity();

@@ -106,4 +106,10 @@ public final class LiquidCauldronRenderer implements BlockEntityRenderer<LiquidC
         buffer.addVertex(pose, x / 16, y, z / 16).setColor(colour).setUv(sprite.getU(x / 16), sprite.getV(z / 16))
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
     }
+
+    /** The liquid is drawn here alone: from as far as a block is seen, as the other machines' parts (at the default 64 it went out; the review of 2026-12-14). */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

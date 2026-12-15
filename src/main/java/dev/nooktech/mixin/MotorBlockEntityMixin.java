@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -93,12 +94,16 @@ abstract class MotorBlockEntityMixin {
         return degrees * KineticHooks.drawnSign((MotorBlockEntity) (Object) this);
     }
 
-    /** Jade's line: one Motor of several sharing a run's load says so, rather than flicking between running and idling. */
-    @Inject(method = "jade(Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
-    private void nooktech$sharing(Consumer<Component> lines, CallbackInfo ci) {
+    /**
+     * Jade's lines: one Motor of several sharing a run's load says so, rather than flicking between running and idling; any
+     * other says what Nookworks has it say; and under either its way and speed.
+     */
+    @WrapMethod(method = "jade(Ljava/util/function/Consumer;)V")
+    private void nooktech$sharing(Consumer<Component> lines, Operation<Void> original) {
         KineticHooks.hit(KineticHooks.MOTOR_JADE);
-        if (KineticHooks.jade((MotorBlockEntity) (Object) this, lines)) {
-            ci.cancel();
+        if (!KineticHooks.jade((MotorBlockEntity) (Object) this, lines)) {
+            original.call(lines);
         }
+        KineticHooks.jadeTurn((MotorBlockEntity) (Object) this, lines);
     }
 }

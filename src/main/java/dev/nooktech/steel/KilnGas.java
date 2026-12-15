@@ -38,6 +38,15 @@ public final class KilnGas {
     static final int DUCT_LIMIT = 96;
     /** The most gas a tank holds, in quicklimes' worth: what a kiln at its fastest gives in a tick, and a little over. */
     public static final double HELD = 0.25;
+    /**
+     * The most a tank holds now: {@link #HELD}, or where Nookworks' workTime makes every job shorter, a whole calcite's
+     * worth - a tank with a fast gear spends up to that in a tick there, could hold a quarter of it, and never stirred
+     * (the review of 2026-12-14).
+     */
+    static double held() {
+        return dev.nookworks.machine.MachineTuning.factor(dev.nookworks.NookworksConfig.MACHINE_TIME) < 1 ? 1.0 : HELD;
+    }
+
     /** How long a kiln keeps the tanks it found on its ducts before it looks again (ticks), as Nookworks keeps a way out. */
     static final int MEMORY = 40;
     /** What is too little to count, of a gas worked out in fractions. */
@@ -103,7 +112,7 @@ public final class KilnGas {
 
     /**
      * {@code gas} (quicklimes' worth) given to the tanks at calcite among {@code tanks}, the {@code first}th first and on
-     * round, each up to what it holds ({@link #HELD}); returns what none took, let out of the ducts.
+     * round, each up to what it holds ({@link #held}); returns what none took, let out of the ducts.
      */
     public static double give(Level level, List<BlockPos> tanks, int first, double gas) {
         double left = gas;
@@ -113,7 +122,7 @@ public final class KilnGas {
                 continue;
             }
             double held = tank.getData(TecAttachments.KILN_GAS.get());
-            double taken = Math.min(left, HELD - held);
+            double taken = Math.min(left, held() - held);
             if (taken > EPSILON) {
                 tank.setData(TecAttachments.KILN_GAS.get(), held + taken);
                 left -= taken;

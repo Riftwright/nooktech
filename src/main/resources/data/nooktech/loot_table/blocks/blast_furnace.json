@@ -14,7 +14,8 @@
             "type": "minecraft:copy_components",
             "source": "block_entity",
             "include": [
-              "nooktech:flux_left"
+              "nooktech:flux_left",
+              "minecraft:custom_name"
             ]
           }
         }

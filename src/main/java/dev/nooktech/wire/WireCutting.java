@@ -81,10 +81,14 @@ public final class WireCutting {
 
     /** {@code player}'s strike, sent by their client: the line they look at taken down, as shears would, the shears not worn. */
     public static void strike(ServerLevel level, Player player) {
-        if (player.isAlive() && !player.isSpectator()) {
+        Integer now = level.getServer().getTickCount();
+        if (player.isAlive() && !player.isSpectator() && !now.equals(STRUCK.put(player, now))) {
             cut(level, player, null, InteractionHand.MAIN_HAND);
         }
     }
+
+    /** The server's tick each player last struck a line in: one strike a tick is looked into, however many a client sends. */
+    private static final java.util.Map<Player, Integer> STRUCK = new java.util.WeakHashMap<>();
 
     private static boolean mayCut(Player player) {
         return player.mayBuild() && !(player.getVehicle() instanceof ZiplineTrolley) && !(player.getVehicle() instanceof Gondola);

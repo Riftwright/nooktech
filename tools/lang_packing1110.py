@@ -99,12 +99,13 @@ T = {
     # ---- the setting
     "nooktech.configuration.packing": ("Packing", "梱包", "打包", "打包", "포장", "Embalaje", "Упаковка", "Embalagem"),
     "nooktech.configuration.packing.tooltip": (
-        "Packing: the Packing Wrap that packs a Nookworks Storage Barrel whole, everything in it, into one item, and Cargo Bales a Ropeway Station makes of its cargo with a Nookworks Baler beside it.",
-        "梱包。Nookworks の大容量樽を中身ごと1つのアイテムにする梱包材と、Nookworks のベーラーを隣に置いたロープウェイ駅が積み荷をまとめる貨物ベール。",
-        "打包：把 Nookworks 的大容量桶连同里面的一切打包成一个物品的打包材料，以及旁边放着 Nookworks 打包机的索道站把货物打成的货物捆。",
-        "打包：把 Nookworks 的大容量桶連同裡面的一切打包成一個物品的打包材料，以及旁邊放著 Nookworks 打包機的索道站把貨物打成的貨物捆。",
-        "포장. Nookworks의 저장통을 내용물째 아이템 하나로 만드는 포장재와, 옆에 Nookworks의 베일러를 둔 로프웨이 역이 짐을 묶는 화물 뭉치.",
-        "Embalaje: el material de embalaje que embala un barril de Nookworks entero, con todo su contenido, en un solo objeto, y las balas de carga que hace con su carga una estación de teleférico con una empacadora de Nookworks al lado.",
-        "Упаковка: упаковочный материал, который упаковывает бочку Nookworks целиком, со всем содержимым, в один предмет, и грузовые тюки, которые станция канатной дороги с пакетировочным прессом Nookworks рядом делает из своего груза.",
-        "Embalagem: o Material de Embalagem que embala um barril do Nookworks inteiro, com tudo o que tem dentro, em um só item, e os Fardos de Carga que uma Estação de Teleférico com uma Enfardadeira do Nookworks ao lado faz com sua carga."),
+        "Packing Wrap packs a Storage Barrel, contents and all, into one item. A Ropeway Station with a Baler beside it packs its cargo into Cargo Bales.",
+        "梱包材は、大容量樽を中身ごと1つのアイテムにします。ベーラーを隣に置いたロープウェイ駅は、積み荷を貨物ベールにまとめます。",
+        "打包材料把大容量桶连同里面的一切打包成一个物品；旁边放着打包机的索道站把货物打成货物捆。",
+        "打包材料把大容量桶連同裡面的一切打包成一個物品；旁邊放著打包機的索道站把貨物打成貨物捆。",
+        "포장재는 저장통을 내용물째 아이템 하나로 만듭니다. 옆에 베일러를 둔 로프웨이 역은 짐을 화물 뭉치로 묶습니다.",
+        "El material de embalaje mete un barril de Nookworks con todo su contenido en un solo objeto. Una estación de teleférico con una empacadora al lado hace balas de su carga.",
+        "Упаковочный материал превращает бочку Nookworks с содержимым в один предмет. Станция канатной дороги с пакетировочным прессом рядом пакует груз в тюки.",
+        "O Material de Embalagem põe um barril do Nookworks com tudo dentro em um só item. Uma Estação de Teleférico com uma Enfardadeira ao lado faz fardos da carga.",
+    ),
 }

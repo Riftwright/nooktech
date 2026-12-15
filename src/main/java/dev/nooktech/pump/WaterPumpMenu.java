@@ -55,6 +55,6 @@ public class WaterPumpMenu extends TecMachineMenu {
     public static void open(Player player, WaterPumpBlockEntity pump) {
         PumpInfo info = new PumpInfo(pump);
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new WaterPumpMenu(id, inventory, info),
-                pump.getBlockState().getBlock().getName()), buf -> buf.writeBlockPos(pump.getBlockPos()));
+                pump.getName()), buf -> buf.writeBlockPos(pump.getBlockPos()));
     }
 }

@@ -130,7 +130,7 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
             this.allTip = theirs;
             this.allOn.setTooltip(theirs != null ? this.wrappedTip(theirs) : null);
             this.allOff.setTooltip(theirs != null ? this.wrappedTip(theirs) : null);
-            this.machines.setTooltip(this.wrappedTip(theirs != null ? theirs : Component.translatable(MACHINES + ".hint")));
+            this.machines.setTooltip(theirs != null ? this.wrappedTip(theirs) : null);
         }
     }
 
@@ -261,13 +261,10 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
             int row = (mouseY - this.topPos - ROW_Y) / ROW_H;
             String k = "gui.nooktech.chunk_loader.";
             switch (row) {
-                case 0 -> {
-                    lines.add(Component.translatable(k + "kept.tooltip", this.menu.keptCount(), this.menu.chosenCount()));
-                    lines.add(this.reachLine().withStyle(ChatFormatting.GRAY));
-                }
+                case 0 -> lines.add(this.reachLine());
                 case 1 -> lines.add(Component.translatable(k + "power.tooltip", number(ChunkLoaderBlockEntity.cost(1))));
                 case 2 -> lines.add(Component.translatable(k + "allowance.tooltip", this.menu.allowance()));
-                default -> lines.add(Component.translatable(k + "owner.tooltip"));
+                default -> {}
             }
             return;
         }

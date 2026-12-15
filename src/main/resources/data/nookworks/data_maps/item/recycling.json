@@ -139,6 +139,9 @@
     "nooktech:splitter_tunnel": {
       "metal": 17.5
     },
+    "nooktech:steel_brace": {
+      "metal": 0.5
+    },
     "nooktech:steel_ladder": {
       "metal": 0.26
     },

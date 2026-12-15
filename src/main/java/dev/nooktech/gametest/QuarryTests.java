@@ -104,6 +104,7 @@ final class QuarryTests {
         TecGameTests.test("quarry_keeps_what_it_digs_with_nowhere_to_put_it", 60, QuarryTests::nowhere);
         TecGameTests.test("quarry_takes_in_a_door_whose_lower_half_breaks_for_want_of_its_upper", 60, QuarryTests::door);
         TecGameTests.test("quarry_skips_a_cell_its_owner_may_not_break", 60, QuarryTests::claims);
+        TecGameTests.test("quarry_leaves_a_station_whole_when_a_claim_holds_part_of_it", 60, QuarryTests::stationClaimed);
         TecGameTests.test("quarry_digs_only_once_started_with_power_and_holds_its_map_while_it_digs", 60, QuarryTests::startStop);
         TecGameTests.test("quarry_saved_halfway_through_a_layer_finishes_it_before_going_deeper", 60, QuarryTests::reopened);
         TecGameTests.test("quarry_stopped_and_reopened_digs_a_chunk_chosen_since_from_its_top", 60, QuarryTests::reopenedAndChosen);
@@ -835,6 +836,36 @@ final class QuarryTests {
             QuarryBlockEntity.serverTick(level, reopened.getBlockPos(), reopened.getBlockState(), reopened);
         }
         check(helper, emptied(helper, 4) && emptied(helper, 0), "both cleared, the east cell from its top: " + dugAt(helper, 4, 3) + " dug at its top");
+        helper.succeed();
+    }
+
+    /**
+     * A Ropeway Station with its foot alone in a claim: left whole, its frame not dug with the foot coming down after it, as
+     * the Large Quarry leaves one (the review of 2026-12-14; LargeQuarryTests#stationClaimed).
+     */
+    static void stationClaimed(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos foot = new BlockPos(0, 1, 2);
+        RopewayTests.station(helper, foot);
+        BlockPos claimed = helper.absolutePos(foot);
+        Consumer<BreakBlockEvent> claim = event -> {
+            if (event.getPos().equals(claimed)) {
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(BreakBlockEvent.class, claim);
+        try {
+            quarry.choose(WEST, true);
+            run(helper, quarry, 60);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(claim);
+        }
+        for (int part = 0; part < dev.nooktech.ropeway.RopewayStationBlock.HEIGHT; part++) {
+            BlockState state = helper.getBlockState(foot.above(part));
+            check(helper, state.is(TecBlocks.ROPEWAY_STATION.get()) && state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART) == part,
+                    "the station left whole: " + part + " " + state);
+        }
         helper.succeed();
     }
 

@@ -159,7 +159,7 @@ public class AutoCrafterBlockEntity extends TecMachineBlockEntity {
         this.pattern.quiet = true;
         for (int i = 0; i < STOCK; i++) {
             ItemStack cell = i < cells.size() ? cells.get(i) : ItemStack.EMPTY;
-            this.pattern.setItem(i, cell.isEmpty() ? ItemStack.EMPTY : cell.copyWithCount(1));
+            this.pattern.setItem(i, this.level == null ? cell.copyWithCount(1) : dev.nooktech.GhostSlots.of(cell, this.level.registryAccess()));
         }
         this.pattern.quiet = false;
         this.patternChanged();

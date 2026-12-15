@@ -99,6 +99,7 @@ public final class TecGameTests {
         DyeWorksTests.register();
         TarOutletTests.register();
         DecoTests.register();
+        BraceTests.register();
         MagnetTests.register();
         TankTests.register();
         LargeExperienceTankTests.register();
@@ -138,6 +139,9 @@ public final class TecGameTests {
         PackingTests.register();
         BalerTests.register();
         R24FixTests.register();
+        NightTests.register();
+        ReviewR3Tests.register();
+        NamedTests.register();
         SelfCheckTests.register();
         SelfCheckMachineTests.register();
         SelfCheckRuleTests.register();

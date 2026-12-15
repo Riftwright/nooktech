@@ -163,7 +163,7 @@ public class StorageMenu extends AbstractContainerMenu {
 
     /** Opens the screen of {@code terminal} for {@code player}. */
     public static void open(Player player, StorageTerminalBlockEntity terminal) {
-        Component title = terminal.getBlockState().getBlock().getName();
+        Component title = terminal.getName();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new StorageMenu(id, inventory, terminal, terminal.getBlockPos()), title),
                 buf -> buf.writeBlockPos(terminal.getBlockPos()));
     }
@@ -405,7 +405,7 @@ public class StorageMenu extends AbstractContainerMenu {
                 full = false;
             }
             if (held.size() < StorageTile.MOST_KINDS || held.containsKey(resource)) {
-                held.merge(resource, amount, Long::sum);
+                held.merge(resource, amount, StorageNetwork::plus);
             }
         }
         BlockState state = level.getBlockState(member.pos());

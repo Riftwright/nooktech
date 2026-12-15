@@ -365,7 +365,7 @@ public class EnchanterBlockEntity extends TecMachineBlockEntity {
             return true;
         }
         ItemEnchantments on = EnchantmentHelper.getEnchantmentsForCrafting(stack);
-        if (on.getLevel(enchantment) >= level || !stack.is(Items.ENCHANTED_BOOK) && !enchantment.value().canEnchant(stack)) {
+        if (on.getLevel(enchantment) >= level || !stack.is(Items.ENCHANTED_BOOK) && !stack.supportsEnchantment(enchantment)) {
             return false;
         }
         for (Holder<Enchantment> other : on.keySet()) {
@@ -392,12 +392,7 @@ public class EnchanterBlockEntity extends TecMachineBlockEntity {
 
     /** Takes {@code fe} from its store for the Data Bank beside it (one that serves no receiver): whether it held it. */
     public boolean drawForBank(long fe) {
-        if (this.energyStored() < fe) {
-            return false;
-        }
-        this.addEnergy((int) -fe);
-        this.setChanged();
-        return true;
+        return this.payBank(fe);
     }
 
     /** A tick working the bank's choice, in place of the table's (see the class notes). */

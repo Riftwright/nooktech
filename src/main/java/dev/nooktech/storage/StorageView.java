@@ -213,9 +213,9 @@ public final class StorageView {
                 boolean takeable = routable(tile, chosenTiles.size());
                 for (int i = 0; i < tile.items().size(); i++) {
                     long[] sum = sums.computeIfAbsent(tile.items().get(i), r -> new long[2]);
-                    sum[0] += tile.counts().get(i);
+                    sum[0] = StorageNetwork.plus(sum[0], tile.counts().get(i));
                     if (takeable) {
-                        sum[1] += tile.counts().get(i);
+                        sum[1] = StorageNetwork.plus(sum[1], tile.counts().get(i));
                     }
                 }
             }

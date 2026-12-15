@@ -621,7 +621,9 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements Crankable, R
         if (running) {
             List<Entity> on = riding(level, pos, state);
             carry(level, pos, state, belt, on);
-            boolean handed = belt.handIn(server, on);
+            // what lies still at its end, the container past it full, is offered again only as it looks (every fourth tick, as
+            // a still belt's is): eight stacks tried against a full chest every tick cost a hundred belts' running (05-2)
+            boolean handed = (!belt.jammed || looks) && belt.handIn(server, on);
             belt.look(on, true, handed, now);
             belt.tell(level, pos, signal(on, pos));
             for (Entity entity : on) {

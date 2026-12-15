@@ -3,11 +3,13 @@ package dev.nooktech.storage;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.block.entity.Named;
 import dev.nookworks.feature.DrawRights;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.machine.Readout;
@@ -40,7 +42,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * It keeps who set it down (Nookworks' DrawRights.Owned, filled in by Nookworks as for its own blocks), so a stranger's
  * sensor on a cable reaching into a claim counts nothing of the containers there, as a terminal shows nothing of them.
  */
-public class StockSensorBlockEntity extends BlockEntity implements MenuProvider, Readout, DrawRights.Owned {
+public class StockSensorBlockEntity extends BlockEntity implements MenuProvider, Named, Readout, DrawRights.Owned {
     public static final int DEFAULT_COUNT = 64;
     /** The largest count it takes: a million, more than 128 large chests hold of anything stackable. */
     public static final int MOST = 1_000_000;
@@ -66,7 +68,9 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
         /** Fewer than the count on the network. */
         BELOW,
         /** The count or more. */
-        ENOUGH;
+        ENOUGH,
+        /** Fewer than the count in the part of its network that is loaded: its signal stays as it was. */
+        PART_AWAY;
 
         public static State byId(int id) {
             return id >= 0 && id < values().length ? values()[id] : NOT_JOINED;
@@ -74,7 +78,7 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
 
         public MachineStatus.Tone tone() {
             return switch (this) {
-                case NOT_JOINED -> MachineStatus.Tone.WARN;
+                case NOT_JOINED, PART_AWAY -> MachineStatus.Tone.WARN;
                 case NO_FILTER -> MachineStatus.Tone.QUIET;
                 case BELOW -> MachineStatus.Tone.BAD;
                 case ENOUGH -> MachineStatus.Tone.GOOD;
@@ -180,6 +184,12 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
         return this.reader.containers();
     }
 
+    /** For tests: the containers it is to take for out of the loaded world (null: none). */
+    public void useTestAway(@Nullable Predicate<BlockPos> away) {
+        this.reader.useTestAway(away);
+        this.soon = true;
+    }
+
     private void settingsChanged() {
         this.soon = true;
         this.setChanged();
@@ -242,6 +252,11 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
             this.state = State.NOT_JOINED;
         } else if (item.isEmpty()) {
             this.state = State.NO_FILTER;
+        } else if (this.held < this.count && !this.reader.whole()) {
+            // part of its network out of the loaded world: what is there is not known, and a store left behind is not an
+            // empty one. Its signal stays as it was till it is all seen again (the review of 2026-12-14, 03-6)
+            this.state = State.PART_AWAY;
+            return;
         } else {
             this.state = this.held < this.count ? State.BELOW : State.ENOUGH;
         }
@@ -293,6 +308,7 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
         return switch (state) {
             case NOT_JOINED -> Component.translatable("gui.nooktech.stock_sensor.status.not_joined");
             case NO_FILTER -> Component.translatable("gui.nooktech.stock_sensor.status.no_filter");
+            case PART_AWAY -> Component.translatable("gui.nooktech.stock_sensor.status.part_away");
             case BELOW, ENOUGH -> Component.translatable(state == State.BELOW ? "gui.nooktech.stock_sensor.status.below"
                     : "gui.nooktech.stock_sensor.status.enough", item.getHoverName(), TecText.number(held), TecText.number(count));
         };
@@ -308,7 +324,7 @@ public class StockSensorBlockEntity extends BlockEntity implements MenuProvider,
 
     @Override
     public Component getDisplayName() {
-        return this.getBlockState().getBlock().getName();
+        return this.getName();
     }
 
     /**

@@ -72,6 +72,8 @@ public class SortingTunnelItem extends ConveyorBeltItem {
             // after puts the belt back and this block entity with it)
             if (level.getBlockEntity(pos) instanceof SortingTunnelBlockEntity tunnel) {
                 tunnel.setOverBelt(true);
+                tunnel.applyComponentsFromItemStack(stack); // the name it was given at an anvil, as a block set down has it
+                tunnel.setChanged();
             }
             SoundType sound = state.getSoundType(level, pos, player);
             level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);

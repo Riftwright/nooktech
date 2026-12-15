@@ -238,9 +238,6 @@ public class TapeDeckScreen extends BankMachineScreen<TapeDeckMenu> {
         if (key >= 0) {
             lines.add(Component.translatable("gui.nooktech.tape_deck.key." + (key == 0 ? "previous" : key == 2 ? "next" : key == 3 ? "mode"
                     : this.menu.playing() ? "stop" : "play")));
-            if (key == 3) {
-                lines.add(Component.translatable("gui.nooktech.tape_deck.mode." + this.menu.mode().key() + ".hint").withStyle(ChatFormatting.GRAY));
-            }
             return;
         }
         int at = this.listAt(mouseX, mouseY);

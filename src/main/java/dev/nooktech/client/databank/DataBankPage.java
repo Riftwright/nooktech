@@ -838,9 +838,7 @@ public final class DataBankPage implements SpawnerControllerPages.Page {
             g.item(new ItemStack(toMap ? Items.REDSTONE : Items.BOOK), this.getX() + 1, this.getY() + 1);
             if (this.isHovered()) {
                 DataBankPage.tooltip(g, Minecraft.getInstance().font, List.of(
-                        Component.translatable(toMap ? "gui.nooktech.mob_data_bank.map.button" : "gui.nooktech.mob_data_bank.book.button"),
-                        Component.translatable(toMap ? "gui.nooktech.mob_data_bank.map.button.tooltip" : "gui.nooktech.mob_data_bank.book.button.tooltip")
-                                .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+                        Component.translatable(toMap ? "gui.nooktech.mob_data_bank.map.button" : "gui.nooktech.mob_data_bank.book.button")), mouseX, mouseY);
             }
         }
 

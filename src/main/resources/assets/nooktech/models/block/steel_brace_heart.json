@@ -1,0 +1,226 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bar": "nooktech:block/steel_brace",
+    "plate": "nooktech:block/steel_brace_plate",
+    "particle": "nooktech:block/steel_brace"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        7.5
+      ],
+      "to": [
+        9.5,
+        9.5,
+        8.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "packing",
+      "faces": {
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            6,
+            16,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            6,
+            16,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            6,
+            15,
+            9,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            6,
+            15,
+            9,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7.25,
+        9.5
+      ],
+      "to": [
+        8.5,
+        8.25,
+        10
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "bolt head",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7.25,
+        6
+      ],
+      "to": [
+        8.5,
+        8.25,
+        6.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

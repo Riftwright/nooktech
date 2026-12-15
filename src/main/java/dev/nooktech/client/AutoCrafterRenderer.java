@@ -113,4 +113,10 @@ public final class AutoCrafterRenderer implements BlockEntityRenderer<AutoCrafte
         collector.submitMultiLayerBlockModel(pose, List.of(ram), false, NO_TINTS, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
+
+    /** The ram is drawn here alone: from as far as a block is seen, as the other machines' parts (at the default 64 it went out; the review of 2026-12-14). */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

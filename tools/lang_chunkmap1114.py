@@ -14,30 +14,10 @@ T = {
                                            "기계가 있는 청크만", "Solo chunks con máquinas", "Только чанки с машинами", "Só chunks com máquinas"),
     # what counts, in a sentence: the fine print (a chest still to be rolled, a structure's own blocks) is the player
     # guide's (chunk.NaturalBlocks)
-    "gui.nooktech.chunk_loader.machines.hint": (
-        "Chooses only the chunks with a chest or machine a player set down",
-        "プレイヤーが置いたチェストや機械のあるチャンクだけを選びます",
-        "只选中有玩家放置的箱子或机器的区块",
-        "只選中有玩家放置的儲物箱或機器的區塊",
-        "플레이어가 놓은 상자나 기계가 있는 청크만 고릅니다",
-        "Elige solo los chunks con un cofre o una máquina que haya puesto un jugador",
-        "Выбирает только чанки, где игрок поставил сундук или машину",
-        "Escolhe só os chunks com um baú ou máquina colocado por um jogador",
-    ),
     # two lines at most in the Settings tab (Nookworks' ScreenTabs: 76 px; "All chunks without machines" took three in
     # English, Spanish and Portuguese - the self-review of 2026-11-15)
     "gui.nooktech.quarry.clear_of_machines": ("Chunks without machines", "機械のないチャンクを全部", "所有无机器的区块", "所有無機器的區塊",
                                               "기계가 없는 청크 전부", "Chunks sin máquinas", "Все чанки без машин", "Chunks sem máquinas"),
-    "gui.nooktech.quarry.clear_of_machines.hint": (
-        "Chooses every chunk without a chest or machine a player set down; the rest are let go",
-        "プレイヤーが置いたチェストや機械のないチャンクを全部選び、残りは外します",
-        "选中所有没有玩家放置的箱子或机器的区块，其余取消选择",
-        "選中所有沒有玩家放置的儲物箱或機器的區塊，其餘取消選擇",
-        "플레이어가 놓은 상자나 기계가 없는 청크를 모두 고르고, 나머지는 해제합니다",
-        "Elige todos los chunks sin un cofre ni una máquina que haya puesto un jugador, y suelta los demás",
-        "Выбирает все чанки без поставленных игроком сундуков и машин, а остальные сбрасывает",
-        "Escolhe todos os chunks sem baú nem máquina colocados por um jogador, e solta os demais",
-    ),
     # a speed gear's tooltip: the field it gives Nookworks' Planter, across by ahead (upgrade.PlanterGears; its pace and
     # power a plant are the machines' line's)
     "tooltip.nooktech.speed_gear.planter": (

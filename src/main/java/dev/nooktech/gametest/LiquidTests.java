@@ -420,6 +420,13 @@ final class LiquidTests {
         use(helper, player, poured, new ItemStack(Items.BUCKET));
         check(helper, helper.getBlockState(poured).is(Blocks.CAULDRON) && player.getMainHandItem().is(plain),
                 "taken back: " + helper.getBlockState(poured) + ", " + player.getMainHandItem());
+        // the bucket counted as used, not the empty hand it was spent from (2026-12-14: it counted Air)
+        net.minecraft.server.level.ServerPlayer counted = TecGameTests.serverPlayer(helper);
+        counted.setGameMode(GameType.SURVIVAL);
+        helper.setBlock(poured, Blocks.CAULDRON);
+        use(helper, counted, poured, new ItemStack(plain));
+        check(helper, counted.getStats().getValue(net.minecraft.stats.Stats.ITEM_USED.get(plain)) == 1
+                && counted.getStats().getValue(net.minecraft.stats.Stats.ITEM_USED.get(Items.AIR)) == 0, "poured once, its bucket counted as used");
         BlockPos handled = new BlockPos(3, 1, 1);
         helper.setBlock(handled, Blocks.CAULDRON);
         use(helper, player, handled, new ItemStack(ProbeLiquids.HANDLED_BUCKET.get()));

@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.13.0-mc26.3.jar"
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.14.0-mc26.3.jar"  # the published jar the add-on is built against (build.gradle)
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
@@ -66,6 +66,15 @@ KEEPS_OWN = {"enchanter": ("nooktech:enchantment_seed",), "blast_furnace": ("noo
              "dye_works": ("nooktech:gunpowder_left", "nooktech:iron_left"),
              # what it dug and held for want of room: dropped, a full store was two thousand stacks on the ground at once
              "large_quarry": ("nooktech:large_quarry_held",)}
+# what goes by the name its item was given at an anvil, over its screen, and has it on its item again when broken (Nookworks'
+# block.entity.Named, after its 1.13; the user, 2026-12-14): every machine, and the belts' tunnels and the Stock Sensor, which
+# have a screen. Not the Long Hopper, whose line is a plain pipe until the Wrench makes an intake or an outlet of it. The Baler's
+# name is kept with its power (BalerBlockEntity#keepOnItem), the Magnet Chest's above
+NAMED = ("feeder", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver",
+         "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
+         "block_breaker", "block_placer", "power_meter", "battery", "large_battery", "sinter_machine", "lime_kiln", "converter", "arc_furnace",
+         "tar_still", "dye_works", "monitor_controller", "storage_terminal", "coordinate_transporter", "coke_oven", "blast_furnace", "desulfurizer",
+         "ropeway_station", "sorting_tunnel", "precision_sorting_tunnel", "splitter_tunnel", "precision_splitter_tunnel", "stock_sensor")
 # the add-on's things of no part, had whatever is switched off: the tab's root counts them as it does every part's (the
 # self-check of 2026-11-28: with only a Reinforced Machine Chassis or a Signal Display, the tab never came)
 NO_PART = ("reinforced_machine_chassis", "signal_display")
@@ -108,7 +117,7 @@ PARTS = {
     "batteries": ("battery", "large_battery", "graphite"),
     "solar_trough": ("solar_trough",),
     "steelworks": ("graphite", "graphite_electrode", "coke_oven", "coke_pusher", "blast_furnace", "iron_tap", "slag_notch", "sinter_machine", "lime_kiln", "converter", "arc_furnace", "desulfurizer", "steel_block", "h_beam", "primed_h_beam",
-                   "catwalk", "steel_stairs", "steel_ladder", "coke", "pig_iron", "steel_ingot", "steel_nugget", "slag", "iron_dust", "limestone_powder", "limestone_lump", "quicklime",
+                   "steel_brace", "catwalk", "steel_stairs", "steel_ladder", "coke", "pig_iron", "steel_ingot", "steel_nugget", "slag", "iron_dust", "limestone_powder", "limestone_lump", "quicklime",
                    "sinter", "slag_powder", "coke_breeze", "coal_dust", "iron_pellets", "briquette", "red_hot_steel_ingot", "hardened_steel",
                    # the end-game parts (DECISIONS, "End-game parts, 0.3.0"), of steel and Hardened Steel; the Steel Wire is the
                    # Wire Drawer's, as its other wires are
@@ -207,7 +216,7 @@ NEEDS = {
 BOOK = {"long_hopper": "redstone", "sorting_tunnel": "redstone", "precision_sorting_tunnel": "redstone", "splitter_tunnel": "redstone",
         "precision_splitter_tunnel": "redstone", "power_meter": "redstone", "stock_sensor": "redstone", "signal_display": "redstone",
         "utility_pole": "redstone", "wire_coil": "redstone", "zipline_handle": "equipment",
-        "steel_block": "building", "h_beam": "building", "primed_h_beam": "building", "catwalk": "building",
+        "steel_block": "building", "h_beam": "building", "primed_h_beam": "building", "steel_brace": "building", "catwalk": "building",
         "steel_stairs": "building", "steel_ladder": "building", "conveyor_trestle": "building", "bulkhead_node": "building", "tempered_velarium_block": "building", "heavy_hammer": "equipment"}
 # the folder of a recipe's unlock under advancement/recipes, by its tab, as vanilla's and Nookworks' are
 FOLDER = {"building": "building_blocks", "equipment": "tools", "redstone": "redstone", "food": "food", "misc": "misc"}
@@ -559,8 +568,10 @@ def write(path, data):
     WRITTEN.add(path.resolve())
 
 
-def loot(name, keep=(), only_lower=False, state=None, item=None):
+def loot(name, keep=(), only_lower=False, state=None, item=None, again=None):
+    """Block {@code name}'s drops: its item, or {@code item}; {@code again} in the state that holds two (a Steel Brace's X)."""
     entry = {"type": "minecraft:item", "name": f"{NS}:{item or name}"}
+    keep = tuple(keep) + (("minecraft:custom_name",) if name in NAMED else ())
     if keep:
         entry["modifier"] = {"type": "minecraft:copy_components", "source": "block_entity", "include": list(keep)}
     terms = [] if name in KEEPERS else [{"type": "minecraft:survives_explosion"}]
@@ -570,7 +581,11 @@ def loot(name, keep=(), only_lower=False, state=None, item=None):
     if terms:
         pool["condition"] = terms[0] if len(terms) == 1 else {"type": "minecraft:all_of", "terms": terms}
     pool |= {"entries": [entry], "rolls": 1}
-    write(DATA / NS / "loot_table/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [pool],
+    pools = [pool]
+    if again:
+        second = {"type": "minecraft:match_block", "blocks": f"{NS}:{name}", "state": again}
+        pools.append({**pool, "condition": {"type": "minecraft:all_of", "terms": terms + [second]} if terms else second})
+    write(DATA / NS / "loot_table/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": pools,
                                                               "random_sequence": f"{NS}:blocks/{name}"})
 
 
@@ -1230,9 +1245,9 @@ def end_game_parts(copper, by_hand):
     pitch_had = (lambda: {"type": "neoforge:not", "value": no_pitch()},)
     slime_instead = (no_pitch,)
     for name, paper, need in (("magnetic_tape", fine, ()), ("magnetic_tape_from_paper", "minecraft:paper", (no_fine,))):
-        shaped(name, ["FDF", "DPD", "FDF"], {"F": paper, "D": f"{NS}:iron_dust", "P": f"{NS}:pitch"}, count=4, result="magnetic_tape",
+        shaped(name, ["FDF", "DPD", "FDF"], {"F": paper, "D": "#c:dusts/iron", "P": f"{NS}:pitch"}, count=4, result="magnetic_tape",
                unlock=[f"{NS}:iron_dust", f"{NS}:pitch"] + ([fine] if paper == fine else []), need=need + pitch_had)
-        shaped(name + "_with_slime", ["FDF", "DPD", "FDF"], {"F": paper, "D": f"{NS}:iron_dust", "P": "minecraft:slime_ball"}, count=4,
+        shaped(name + "_with_slime", ["FDF", "DPD", "FDF"], {"F": paper, "D": "#c:dusts/iron", "P": "minecraft:slime_ball"}, count=4,
                result="magnetic_tape", unlock=[f"{NS}:iron_dust"] + ([fine] if paper == fine else []), need=need + slime_instead)
 
 
@@ -1294,6 +1309,8 @@ def steelworks(iron, copper, brass, redstone, plain_chassis, pipe):
            result="reinforced_machine_chassis", unlock=[plain_chassis], need=(instead_of("reinforced_machine_chassis"),))
     # the decoration: rolled steel, six H-beams of three ingots' web and flanges; catwalks of steel grating and rails
     shaped("h_beam", ["SSS", " S ", "SSS"], {"S": steel}, count=6, unlock=[steel])
+    # the brace between beams: three ingots corner to corner, as it runs, six of them - half an ingot's angle each
+    shaped("steel_brace", ["  S", " S ", "S  "], {"S": steel}, count=6, unlock=[steel])
     # primed red-brown: eight beams round a red dye, as vanilla stains eight blocks of glass with one dye
     shaped("primed_h_beam", ["BBB", "BDB", "BBB"], {"B": f"{NS}:h_beam", "D": "#c:dyes/red"}, count=8, unlock=[f"{NS}:h_beam"])
     # the Heavy Hammer (the user, 2026-11-05): a Block of Tempered Velarium for its head, a Weighted Core under it, on
@@ -1678,7 +1695,7 @@ WRENCH_PICKUP = (
     "long_hopper_intake", "long_hopper_pipe", "long_hopper_outlet", "conveyor_belt", "sorting_tunnel", "precision_sorting_tunnel", "splitter_tunnel",
     "precision_splitter_tunnel",
     "conveyor_trestle", "catwalk", "shaft", "bevel_gearbox", "clutch", "reversing_gear", "hobson_joint",
-    "h_beam", "primed_h_beam", "steel_block", "steel_stairs", "steel_ladder", "tempered_velarium_block", "fine_glass", "fine_glass_pane",
+    "h_beam", "primed_h_beam", "steel_brace", "steel_block", "steel_stairs", "steel_ladder", "tempered_velarium_block", "fine_glass", "fine_glass_pane",
     "utility_pole", "zipline_anchor", "ropeway_station", "ropeway_tower", "ropeway_pier",
     "coke_oven", "blast_furnace", "iron_tap", "slag_notch", "packed_storage_barrel", "short_range_magnet_chest")
 
@@ -1714,7 +1731,7 @@ def soul_soil_finds():
 def tags():
     soul_soil_finds()
     wooden = ("feeder", "utility_pole", "packed_storage_barrel")
-    every = ("packed_storage_barrel",) + PLAIN + LONG_HOPPER_BLOCKS + KEEPS_ENERGY + ("large_battery", "zipline_anchor", "ropeway_station", "ropeway_pier", "ropeway_tower", "coke_oven",
+    every = ("packed_storage_barrel", "steel_brace") + PLAIN + LONG_HOPPER_BLOCKS + KEEPS_ENERGY + ("large_battery", "zipline_anchor", "ropeway_station", "ropeway_pier", "ropeway_tower", "coke_oven",
                                                           "furnace_works", "brine_cauldron", "liquid_cauldron", "large_experience_tank") + OWN_CAULDRONS
     blocks = [f"{NS}:{name}" for name in every if name not in wooden and name not in UNMINED]
     write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": sorted(blocks)})
@@ -1757,8 +1774,11 @@ def tags():
     write(DATA / NS / "tags/enchantment/not_extractable.json", {"values": ["#minecraft:curse"]})
     write(DATA / NS / "tags/item/feeder_food.json", {"values": [f"#minecraft:{animal}_food" for animal in FEEDER_FOOD]})
     # the brick furnaces are built of these (dev.nooktech.steel.BrickStructure.FIREBRICKS): any of the Nether Bricks
-    # what the Storage Terminal never joins, beside the machines it leaves out by itself: empty, for a pack to fill
-    write(DATA / NS / "tags/block/not_storage.json", {"values": []})
+    # (what the Storage Terminal never joins, not_storage, is gen_data_storage.py's: written here empty first, a run
+    # broken off between the two left it so, and trash cans would have been joined as stores - 2026-12-14)
+    # what the Quarry, the Large Quarry and the Block Breaker leave where it stands (dev.nooktech.quarry.NotDug): empty,
+    # for a pack to fill
+    write(DATA / NS / "tags/block/not_dug.json", {"values": []})
     # what a Large Quarry takes for the ground over a cave's mouth just outside its area (dev.nooktech.quarry.
     # LargeQuarryBlockEntity#mouth): the natural terrain caves are cut through, and nothing else, so the air under a tree,
     # a huge mushroom or anything built over its rim - a roof, a row of barrels - is no cave (the user, 2026-12-09:
@@ -1898,6 +1918,7 @@ def main():
         loot(name, KEEPS_OWN.get(name, ()), state={"part": "0"} if name == "utility_pole" else None)
     for name in LONG_HOPPER_BLOCKS:
         loot(name, item="long_hopper")
+    loot("steel_brace", again={"slope": "cross"})
     for name in KEEPS_ENERGY:
         # a machine keeping a liquid goes one to a stack while it holds some, as Nookworks' do (its Tanks.oneToAStack)
         keep = ["nookworks:held_energy"] + (["nookworks:held_fluids", "minecraft:max_stack_size"]

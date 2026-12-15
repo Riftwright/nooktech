@@ -56,17 +56,18 @@ import net.minecraft.world.level.material.Fluids;
  */
 public class TransporterScreen extends TecScreen<TransporterMenu> implements TabbedScreen {
     private static final int WIDTH = TransporterMenu.WIDTH;
+    /** No taller than the smallest window the game lays a screen out for ({@link dev.nooktech.machine.TecLayout#LEAST_WINDOW}). */
     private static final int HEIGHT = TransporterMenu.INVENTORY_Y + 82;
-    private static final int BAY_BOTTOM = 141;
-    private static final int STATUS_Y = 144;
+    private static final int BAY_BOTTOM = 131;
+    private static final int STATUS_Y = 134;
     private static final int MODE_X = 8;
-    private static final int MODE_Y = 19;
+    private static final int MODE_Y = 17;
     private static final int MODE_W = 18;
     private static final int MODE_PITCH = 20;
     private static final int BAR_X = 110;
     private static final int BAR_W = 58;
-    private static final int ENERGY_Y = 20;
-    private static final int LIQUID_Y = 29;
+    private static final int ENERGY_Y = 18;
+    private static final int LIQUID_Y = 27;
     private static final int BAR_H = 7;
     /** The filters' switch (Exact, on or off), in the Settings tab: as wide as the Large Quarry's there. */
     private static final int EXACT_W = 70;
@@ -367,7 +368,7 @@ public class TransporterScreen extends TecScreen<TransporterMenu> implements Tab
         }
         if (!this.adding()) {
             for (int i = Math.max(this.menu.count(), this.first()); i < (this.menu.page + 1) * TransporterMenu.PAGE; i++) {
-                MachineStyle.well(g, x + TransporterMenu.rowX(i) - 1, y + TransporterMenu.rowY(i) - 1, 18, 18);
+                MachineStyle.well(g, x + TransporterMenu.rowX(i) - 1, y + TransporterMenu.rowY(i) - 1, 18, 17); // the bay between two
             }
         }
         for (int page = 0; page <= PAGES; page++) {
@@ -389,9 +390,23 @@ public class TransporterScreen extends TecScreen<TransporterMenu> implements Tab
         }
     }
 
-    /** Whether the button under the sliders may be pressed: a coordinate is being moved, or there is room for a new one. */
+    /**
+     * Whether the button under the sliders may be pressed: a coordinate is being moved, or there is room for a new one; and
+     * the sliders say one - all at nought is the transporter itself.
+     */
     private boolean mayAdd() {
-        return this.editing >= 0 || this.menu.count() < CoordinateTransporterBlockEntity.TARGETS;
+        return (this.editing >= 0 || this.menu.count() < CoordinateTransporterBlockEntity.TARGETS)
+                && (this.wanted[0] != 0 || this.wanted[1] != 0 || this.wanted[2] != 0);
+    }
+
+    /** Whether another of its coordinates is at {@code offset}. */
+    private boolean taken(BlockPos offset) {
+        for (int i = 0; i < this.menu.count(); i++) {
+            if (i != this.editing && this.menu.offset(i).equals(offset)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The page button framed: the page shown, or the one of the coordinate being moved. */
@@ -452,6 +467,9 @@ public class TransporterScreen extends TecScreen<TransporterMenu> implements Tab
                 tx += 31;
             }
             Component face = shortWay(MachineFrame.way(front, this.menu.facing(i)));
+            if (this.font.width(face) > BUTTON_S - 1) {
+                face = Component.literal(face.getString().substring(0, 1)); // "Fr": no room for two letters, and no two begin alike
+            }
             MachineStyle.fitText(g, this.font, face, rx + TURN_DX + Math.max(1, (BUTTON_S - this.font.width(face)) / 2 + 1), ry + 4, BUTTON_S - 1,
                     MachineStyle.TEXT, false);
             g.text(this.font, "×", rx + DELETE_DX + 3, ry + 4, 0xFFE07060, false);
@@ -512,13 +530,15 @@ public class TransporterScreen extends TecScreen<TransporterMenu> implements Tab
             }
         }
         if (this.isHovering(BAR_X, ENERGY_Y, BAR_W, BAR_H, mouseX, mouseY)) {
-            lines.add(Component.translatable("gui.nooktech.transporter.energy", this.menu.energy(), CoordinateTransporterBlockEntity.CAPACITY));
+            lines.add(Component.translatable("gui.nooktech.transporter.energy", dev.nooktech.machine.TecText.number(this.menu.energy()),
+                    dev.nooktech.machine.TecText.number(CoordinateTransporterBlockEntity.CAPACITY)));
             return;
         }
         if (this.isHovering(BAR_X, LIQUID_Y, BAR_W, BAR_H, mouseX, mouseY)) {
             Component name = this.menu.liquid() > 0 ? this.menu.fluid().defaultFluidState().createLegacyBlock().getBlock().getName()
                     : Component.translatable("gui.nooktech.transporter.liquid.none");
-            lines.add(Component.translatable("gui.nooktech.transporter.liquid", name, this.menu.liquid(), CoordinateTransporterBlockEntity.TANK));
+            lines.add(Component.translatable("gui.nooktech.transporter.liquid", name, dev.nooktech.machine.TecText.number(this.menu.liquid()),
+                    dev.nooktech.machine.TecText.number(CoordinateTransporterBlockEntity.TANK)));
             return;
         }
         for (int i = this.first(); i < this.last(); i++) {
@@ -599,6 +619,10 @@ public class TransporterScreen extends TecScreen<TransporterMenu> implements Tab
             return;
         }
         BlockPos offset = MachineFrame.toWorld(this.front(), this.wanted[0], this.wanted[1], this.wanted[2]);
+        if (this.taken(offset)) {
+            this.say(Component.translatable("message.nooktech.transporter.refused.twice"));
+            return; // the sliders left as they are, to be set on
+        }
         if (this.editing >= 0) {
             int moved = this.editing;
             this.press(TransporterMenu.moveButton(moved, offset, this.addFacing));

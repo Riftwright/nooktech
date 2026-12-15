@@ -191,7 +191,7 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
      * {@link #RATE}. Nothing while its redstone mode stops it, or while it is passing one on already. Returns what was taken.
      */
     private int passThrough(int amount, TransactionContext transaction) {
-        if (this.passing || !(this.level instanceof ServerLevel server) || !this.redstoneAllows()) {
+        if (this.passing || !(this.level instanceof ServerLevel server) || !surrounded(server, this.worldPosition) || !this.redstoneAllows()) {
             return 0;
         }
         int room = Math.min(amount, Math.max(0, RATE - this.energyStored() - this.passedThrough));
@@ -213,6 +213,21 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         } finally {
             this.passing = false;
         }
+    }
+
+    /**
+     * Whether the chunks of all the neighbours of {@code pos} are loaded. Its own tick never asks (a chunk that ticks has its neighbours
+     * loaded); a battery's push reaches it in a chunk at the loaded world's rim, where asking the neighbour across the
+     * edge for its block or its signal loaded that chunk, every tick (2026-12-14).
+     */
+    public static boolean surrounded(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            BlockPos at = pos.relative(side);
+            if (!level.isOutsideBuildHeight(at) && MachineIO.loadedChunk(level, at) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------- readings
@@ -450,6 +465,7 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("comparator_scale", this.scale);
+        output.putInt("flow_second", this.lastSecond());
     }
 
     @Override
@@ -458,6 +474,14 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         this.scale = Math.floorMod(input.getIntOr("comparator_scale", DEFAULT_SCALE), SCALES.length);
         // a client's packet is read here too (getUpdateTag): its reading, for its faces
         this.shown = input.getIntOr("reading", 0);
+        // its reading goes on from where it was saved: begun at nothing, its comparator fell to 1 and climbed back over a
+        // second each time its chunk was loaded, and tripped what was set to a low flow (the review of 2026-12-14)
+        input.getInt("flow_second").map(flow -> Math.clamp(flow, 0, RATE)).ifPresent(flow -> {
+            java.util.Arrays.fill(this.history, flow);
+            this.sumSecond = (long) flow * SECOND;
+            this.sumTen = (long) flow * HISTORY;
+            this.lastSignal = signalFor(flow, this.fullScale());
+        });
     }
 
     /** A client is told only its last second's reading, for its faces. */

@@ -154,6 +154,7 @@ public class StockSensorScreen extends TecScreen<StockSensorMenu> {
         return switch (this.menu.state()) {
             case NOT_JOINED -> Component.translatable("gui.nooktech.stock_sensor.status.not_joined.detail");
             case NO_FILTER -> Component.translatable("gui.nooktech.stock_sensor.status.no_filter.detail");
+            case PART_AWAY -> Component.translatable("gui.nooktech.stock_sensor.status.part_away.detail");
             default -> Component.translatable("gui.nooktech.stock_sensor.status.counted.detail", this.menu.containers());
         };
     }
@@ -204,10 +205,6 @@ public class StockSensorScreen extends TecScreen<StockSensorMenu> {
             lines.add(Component.translatable("gui.nooktech.stock_sensor.item.tooltip").withStyle(ChatFormatting.GRAY));
             return;
         }
-        if (this.isHovering(8, ROW_Y, COUNT_X + COUNT_W - 8, 14, mouseX, mouseY)) {
-            lines.add(Component.translatable("gui.nooktech.stock_sensor.count.tooltip", TecText.number(StockSensorBlockEntity.MOST)));
-            return;
-        }
         if (this.isHovering(MODE_X, ROW_Y, MODE_W, 14, mouseX, mouseY)) {
             lines.add(this.modeName());
             lines.add(Component.translatable(this.menu.mode() == StockSensorBlockEntity.Mode.BELOW ? "gui.nooktech.stock_sensor.mode.below.tooltip"
@@ -217,11 +214,18 @@ public class StockSensorScreen extends TecScreen<StockSensorMenu> {
         if (this.isHovering(8, MATCH_Y, MATCH_X + MATCH_W - 8, 14, mouseX, mouseY)) {
             lines.add(this.menu.match().label());
             lines.add(this.menu.match().description().copy().withStyle(ChatFormatting.GRAY)); // a button: no "click to change"
-            return;
         }
-        if (this.isHovering(SIGNAL_X, SIGNAL_Y, WIDTH - 7 - SIGNAL_X, 18, mouseX, mouseY)) {
-            lines.add(Component.translatable("gui.nooktech.stock_sensor.signal.tooltip"));
+    }
+
+    /** The wheel over the count moves it one, as over the Coordinate Transporter's numbers. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.count != null && scrollY != 0 && this.isHovering(COUNT_X, ROW_Y, COUNT_W, 14, mouseX, mouseY)) {
+            int now = this.count.getValue().isEmpty() ? this.menu.count() : Integer.parseInt(this.count.getValue());
+            this.count.setValue(String.valueOf(Math.max(1, Math.min(StockSensorBlockEntity.MOST, now + (scrollY > 0 ? 1 : -1)))));
+            return true;
         }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     /** Typing goes into the count: the inventory key does nothing while it has the cursor; Enter lets go of it. */

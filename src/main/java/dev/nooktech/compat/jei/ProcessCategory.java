@@ -318,7 +318,11 @@ public class ProcessCategory extends AbstractRecipeCategory<ProcessCategory.Reci
         return recipes;
     }
 
-    static List<Recipe> stirring() {
+    /** Nookworks' Stirring Tank's stirrings of ours, while Nookworks has it on (as {@link #pressing} of its Compressor). Public for tests. */
+    public static List<Recipe> stirring() {
+        if (!Features.enabled(TecParts.NOOKWORKS_STIRRING_TANK)) {
+            return List.of();
+        }
         List<Recipe> recipes = new ArrayList<>();
         for (Renewables.Stir stir : Renewables.Stir.values()) {
             List<List<ItemStack>> in = new ArrayList<>();

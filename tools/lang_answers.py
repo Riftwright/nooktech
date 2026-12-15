@@ -17,7 +17,7 @@ T = {
     ),
     # the Compressor holding Graphite or Hardened Steel without the speed gear its pressing asks for (a hand may put them in
     # at its screen without it, 2026-11-06): its status line, and on hover which gear (%s: the item; %s: the gear, or two)
-    "gui.nooktech.status.compressor.needs_gear": ("Needs a better speed gear", "加速ギアが足りません", "需要更好的加速齿轮",
+    "gui.nooktech.status.compressor.needs_gear": ("Needs a better speed gear", "もっと上の加速ギアが必要です", "需要更好的加速齿轮",
                                                   "需要更好的加速齒輪", "더 좋은 가속 기어가 필요함", "Necesita un engranaje mejor",
                                                   "Нужна шестерня получше", "Precisa de uma engrenagem melhor"),
     "gui.nooktech.status.compressor.needs_gear.detail": (

@@ -42,7 +42,7 @@ public class AutoCrafterMenu extends TecMachineMenu {
 
     /** Opens the screen of {@code crafter} for {@code player}. */
     public static void open(Player player, AutoCrafterBlockEntity crafter) {
-        Component title = crafter.getBlockState().getBlock().getName();
+        Component title = crafter.getName();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new AutoCrafterMenu(id, inventory, crafter, crafter.pattern(),
                 crafter.made(), TecMachineMenu.data(crafter), crafter, crafter.getBlockPos()), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.AUTO_CRAFTER, crafter.getBlockPos()));
@@ -146,7 +146,7 @@ public class AutoCrafterMenu extends TecMachineMenu {
         if (slotIndex >= PATTERN_SLOT && slotIndex < MADE_SLOT) {
             if (input == ContainerInput.PICKUP) {
                 ItemStack carried = this.getCarried();
-                this.pattern.setItem(slotIndex - PATTERN_SLOT, carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
+                this.pattern.setItem(slotIndex - PATTERN_SLOT, dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
                 this.patternSetBy(player);
             }
             return;

@@ -135,6 +135,16 @@ public final class TecStartupConfig {
         return Collections.unmodifiableMap(KEYS);
     }
 
+    /** {@code part}'s switch, for the settings screen. */
+    public static ModConfigSpec.BooleanValue setting(String part) {
+        return PARTS.get(part);
+    }
+
+    /** Whether a switch in the file differs from what the game started with: it waits for the next start. */
+    public static boolean restartNeeded() {
+        return SPEC.isLoaded() && PARTS.values().stream().anyMatch(value -> value.getRaw() != value.getAsBoolean());
+    }
+
     /**
      * The server's parts, by name, while this client plays on another's server (TecNetwork); null otherwise. Nothing of a
      * part's is made on the client - recipes and advancements are the server's - so the client shows what the server

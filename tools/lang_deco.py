@@ -7,19 +7,8 @@ T = {
                                     "Escadas de Aço"),
     "block.nooktech.steel_ladder": ("Steel Ladder", "鋼鉄のはしご", "钢梯子", "鋼梯子", "강철 사다리", "Escalera de mano de acero",
                                     "Стальная лестница", "Escada de Mão de Aço"),
-    "message.nooktech.conveyor_belt.slope.flat": ("Belt laid flat", "ベルトを平らにしました", "传送带已放平", "傳送帶已放平",
-                                                  "벨트를 평평하게 했습니다", "Cinta en llano", "Лента ровно", "Esteira na horizontal"),
-    "message.nooktech.conveyor_belt.slope.up": ("Belt climbing", "ベルトを上り坂にしました", "传送带改为上坡", "傳送帶改為上坡",
-                                                "벨트를 오르막으로 했습니다", "Cinta en subida", "Лента вверх", "Esteira em subida"),
-    "message.nooktech.conveyor_belt.slope.down": ("Belt descending", "ベルトを下り坂にしました", "传送带改为下坡", "傳送帶改為下坡",
-                                                  "벨트를 내리막으로 했습니다", "Cinta en bajada", "Лента вниз", "Esteira em descida"),
-    "message.nooktech.h_beam.splice_on": (
-        "Spliced to the next beam", "隣のH形鋼と継ぎ板でつなぎました", "已用拼接板连接相邻的H型钢", "已用拼接板連接相鄰的H型鋼",
-        "옆 H형강과 이음판으로 이었습니다", "Empalmada con la viga contigua", "Соединена накладками с соседней балкой",
-        "Emendada à viga vizinha"),
-    "message.nooktech.h_beam.splice_off": (
-        "Splice taken off", "継ぎ板を外しました", "已拆下拼接板", "已拆下拼接板", "이음판을 뗐습니다", "Empalme quitado",
-        "Накладки сняты", "Emenda retirada"),
+    "block.nooktech.steel_brace": ("Steel Brace", "鋼鉄の筋交い", "钢斜撑", "鋼斜撐", "강철 가새", "Riostra de acero", "Стальной раскос",
+                                   "Contraventamento de Aço"),
     "message.nooktech.h_beam.splice_none": (
         "No beam in line at that end to splice to", "その端にはまっすぐ続くH形鋼がありません", "那一端没有可拼接的同向H型钢",
         "那一端沒有可拼接的同向H型鋼", "그쪽 끝에 일직선으로 이어지는 H형강이 없습니다",
@@ -64,6 +53,26 @@ T = {
         "Una Escalera de mano de acero; se sube como la de vanilla. Una Pasarela deja abierta su barandilla donde hay una escalera de mano al lado o una que sube hasta ella desde abajo.",
         "Стальная лестница; по ней лазят, как по обычной. Мостки оставляют перила открытыми там, где рядом стоит лестница или она поднимается к ним снизу.",
         "Uma escada de mão de aço, que se sobe como a do jogo base. Uma passarela deixa o corrimão aberto onde há uma escada de mão ao lado ou uma que sobe até ela por baixo.",
+    ),
+    "tooltip.nooktech.hint.steel_brace": (
+        "Right-click a brace with another to carry it on diagonally; met at both ends, it is crossed into an X",
+        "筋交いを筋交いで右クリックすると斜めに伸び、両端が届くと交差する側も伸びて×形になります",
+        "用斜撑右键点击斜撑可沿对角线延伸；两端都抵住后，再点击会交叉成X形",
+        "用斜撐對斜撐按右鍵可沿對角線延伸；兩端都抵住後，再按會交叉成X形",
+        "가새로 가새를 우클릭하면 대각선으로 이어지고, 양 끝이 닿으면 교차하는 쪽도 이어져 X자가 됩니다",
+        "Clic derecho en una riostra con otra para prolongarla en diagonal; con los dos extremos apoyados, se cruza en X",
+        "ПКМ раскосом по раскосу продолжает его по диагонали; упёршись обоими концами, он скрещивается в X",
+        "Clique direito num contraventamento com outro para continuá-lo na diagonal; com as duas pontas apoiadas, ele se cruza em X",
+    ),
+    "jei.nooktech.info.steel_brace": (
+        "A diagonal of angle steel for the bays between H-beams. It starts from the corner you click: set against a column's side it rises from the lower half and falls from the upper half; on a floor or under a beam it runs away from the side you click. Sneak while setting it to lay it flat, for a floor or a roof. Right-click a brace with another to carry its line on, up to 12 blocks at a time from the one you click. Once both ends have met something, the next ones cross it into an X. Sneak and right-click a brace to cross it in that block. Where an end meets an H-beam, a solid block or a Catwalk's deck, it is bolted to a plate.",
+        "H形鋼の間に斜めに渡す、山形鋼の部材です。クリックした角から伸びます。柱の側面の下半分に置くと上り、上半分に置くと下りになります。床や梁の下では、クリックした側の端から斜めに伸びます。スニークしながら置くと、床や屋根用に水平に寝かせられます。筋交いを別の筋交いで右クリックすると、その線の先に続けて伸ばせます（クリックした所から12ブロック先まで）。両端が何かに届くと、その次からは交差する側が伸びて×形になります。スニークしながら筋交いを右クリックすると、そのブロックの中で交差させます。端がH形鋼・固いブロック・キャットウォークの床に届くと、継ぎ板とボルトで留まります。",
+        "架在H型钢之间的对角角钢。它从你点击的那个角伸出：贴在立柱侧面的下半部放置时向上，上半部放置时向下；放在地面上或横梁下方时，从你点击的一侧斜向伸出。潜行放置则水平放平，用于楼板或屋顶。用斜撑右键点击斜撑，可接着这条线延伸，最远到点击处的12格之外。两端都抵住后，再点击就会交叉成X形。潜行右键点击斜撑，会在该方块内交叉。端部碰到H型钢、完整方块或检修步道的底面时，会用连接板和螺栓固定。",
+        "架在H型鋼之間的對角角鋼。它從你點擊的那個角伸出：貼在立柱側面的下半部放置時向上，上半部放置時向下；放在地面上或橫樑下方時，從你點擊的一側斜向伸出。潛行放置則水平放平，用於樓板或屋頂。用斜撐對斜撐按右鍵，可接著這條線延伸，最遠到點擊處的12格之外。兩端都抵住後，再按就會交叉成X形。潛行對斜撐按右鍵，會在該方塊內交叉。端部碰到H型鋼、完整方塊或檢修步道的底面時，會用連接板和螺栓固定。",
+        "H형강 사이에 비스듬히 걸치는 앵글 강재입니다. 클릭한 모서리에서 뻗어 나갑니다. 기둥 옆면의 아래쪽 절반에 놓으면 올라가고 위쪽 절반에 놓으면 내려갑니다. 바닥이나 보 아래에서는 클릭한 쪽 끝에서 비스듬히 뻗습니다. 웅크린 채 놓으면 바닥이나 지붕용으로 수평으로 눕습니다. 가새로 다른 가새를 우클릭하면 그 선을 이어 갑니다(클릭한 곳에서 12블록까지). 양 끝이 무언가에 닿으면 그다음부터는 교차하는 쪽이 이어져 X자가 됩니다. 웅크린 채 가새를 우클릭하면 그 블록 안에서 교차시킵니다. 끝이 H형강, 단단한 블록, 캣워크 바닥에 닿으면 이음판과 볼트로 고정됩니다.",
+        "Una diagonal de angular de acero para los vanos entre vigas en H. Sale de la esquina en la que haces clic: contra el lado de un pilar, sube desde la mitad inferior y baja desde la superior; en un suelo o bajo una viga, parte del lado en el que haces clic. Agáchate al colocarla para tumbarla, para un suelo o un tejado. Haz clic derecho en una riostra con otra para prolongar su línea, hasta 12 bloques desde la que tocas. Cuando los dos extremos han topado con algo, las siguientes la cruzan en X. Agáchate y haz clic derecho en una riostra para cruzarla en ese bloque. Donde un extremo toca una viga en H, un bloque sólido o el piso de una Pasarela, queda atornillado a una placa.",
+        "Диагональ из стального уголка для пролётов между двутавровыми балками. Она идёт от того угла, по которому вы нажали: у боковой стороны колонны поднимается от нижней половины и спускается от верхней; на полу или под балкой уходит от той стороны, где вы нажали. Крадитесь при установке, чтобы положить её плашмя — для перекрытия или крыши. ПКМ раскосом по раскосу продолжает его линию, до 12 блоков от нажатого. Когда оба конца во что-то упёрлись, следующие скрещивают его в X. Крадитесь и нажмите ПКМ по раскосу, чтобы скрестить его в этом блоке. Где конец встречает двутавровую балку, твёрдый блок или настил мостков, он крепится болтами к пластине.",
+        "Uma diagonal de cantoneira de aço para os vãos entre vigas H. Ela parte do canto em que você clica: no lado de uma coluna, sobe a partir da metade de baixo e desce a partir da de cima; num piso ou sob uma viga, parte do lado em que você clica. Agache ao colocá-la para deitá-la, para um piso ou telhado. Clique direito num contraventamento com outro para continuar a linha, até 12 blocos a partir daquele em que clicou. Quando as duas pontas encontram algo, os próximos o cruzam em X. Agache e clique direito num contraventamento para cruzá-lo naquele bloco. Onde uma ponta encontra uma viga H, um bloco sólido ou o piso de uma Passarela, ela é aparafusada a uma chapa.",
     ),
     # the H-Beam's and the Primed H-Beam's hint (client/TecHintTooltips): the Wrench's splice, which nothing on the beam shows
     "tooltip.nooktech.hint.h_beam": (

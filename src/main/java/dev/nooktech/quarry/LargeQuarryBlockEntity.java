@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
@@ -25,7 +27,6 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -473,14 +473,19 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
 
     /** The pickaxe its drops are worked out with: netherite, with Silk Touch or Fortune III as its drops are set. */
     private ItemStack tool(ServerLevel level) {
+        return tool(this.drops, level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)::get);
+    }
+
+    /**
+     * The pickaxe for {@code drops}, its enchantment found by {@code enchantments}: plain where a data pack leaves that one
+     * out of the game, which stopped the server at each tick of it (the review of 2026-12-14, 01-2).
+     */
+    public static ItemStack tool(Drops drops, Function<ResourceKey<Enchantment>, ? extends Optional<? extends Holder<Enchantment>>> enchantments) {
         ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
-        if (this.drops != Drops.PLAIN) {
-            var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            if (this.drops == Drops.SILK_TOUCH) {
-                tool.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
-            } else {
-                tool.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), FORTUNE_LEVEL);
-            }
+        if (drops != Drops.PLAIN) {
+            boolean silk = drops == Drops.SILK_TOUCH;
+            enchantments.apply(silk ? Enchantments.SILK_TOUCH : Enchantments.FORTUNE)
+                    .ifPresent(enchantment -> tool.enchant(enchantment, silk ? 1 : FORTUNE_LEVEL));
         }
         return tool;
     }
@@ -928,7 +933,8 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
      */
     private static long budgetNanos(ServerLevel level) {
         openLedger(level);
-        long budget = budget(level.getServer().getAverageTickTimeNanos(), quarriesAverage, spentThisTick, diggersLastTick, diggersThisTick);
+        long budget = budget(level.getServer().getAverageTickTimeNanos(), quarriesAverage, spentThisTick, diggersLastTick, diggersThisTick,
+                level.getServer().tickRateManager().nanosecondsPerTick());
         diggersThisTick++;
         return budget;
     }
@@ -939,8 +945,17 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
      * having dug last tick and {@code diggersBefore} had their turn this one. Public for tests.
      */
     public static long budget(long averageTick, double quarriesAverage, long spent, int diggersLast, int diggersBefore) {
+        return budget(averageTick, quarriesAverage, spent, diggersLast, diggersBefore, 50_000_000L);
+    }
+
+    /**
+     * The same with ticks of {@code tick} nanoseconds: shorter than the game's own (an operator's /tick rate), the share is
+     * as much less - whole, it held a server set to 100 ticks a second at some 60 (the review of 2026-12-14).
+     */
+    public static long budget(long averageTick, double quarriesAverage, long spent, int diggersLast, int diggersBefore, long tick) {
         long rest = Math.max(0L, averageTick - (long) quarriesAverage);
-        long share = Math.max(MIN_NANOS, Math.min(MAX_NANOS, TICK_TARGET_NANOS - rest));
+        double part = Math.min(1.0, tick / 50_000_000.0);
+        long share = Math.max((long) (MIN_NANOS * part), Math.min((long) (MAX_NANOS * part), (long) (TICK_TARGET_NANOS * part) - rest));
         long left = share - spent;
         int still = Math.max(1, diggersLast - diggersBefore);
         return left <= 0 ? 0 : left / still;
@@ -1449,7 +1464,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             return Step.PASSED;
         }
         float hardness = state.getDestroySpeed(level, pos);
-        if (hardness < 0 || this.ownOrBeside(level, pos)) {
+        if (hardness < 0 || NotDug.leaves(state) || this.ownOrBeside(level, pos)) {
             return Step.PASSED;
         }
         boolean liquid = state.getBlock() instanceof LiquidBlock;
@@ -1541,20 +1556,23 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
 
     /**
      * The containers and decorations that are entities in cell {@code cell} at its layer, taken as the Quarry takes them:
-     * a chest minecart or boat broken, item frames, paintings and armor stands, what they held and themselves taken in.
+     * a chest minecart or boat broken, item frames, paintings and armor stands, what they held and themselves taken in;
+     * a fixed or invulnerable frame too, which no blow takes down ({@link QuarryBlockEntity#takeFrame}).
      */
     private void takeEntities(ServerLevel level, Grid grid, int cell) {
         AABB box = new AABB(grid.minX(cell), this.layer, grid.minZ(cell), grid.minX(cell) + grid.size(), this.layer + 3, grid.minZ(cell) + grid.size());
-        List<Entity> found = level.getEntities((Entity) null, box, entity -> entity.isAlive() && !entity.isInvulnerable()
-                && (entity instanceof VehicleEntity && entity instanceof ContainerEntity && !entity.isVehicle()
-                        || entity instanceof HangingEntity || entity instanceof ArmorStand stand && !stand.isMarker() || entity instanceof RopeKnotEntity));
+        List<Entity> found = level.getEntities((Entity) null, box, entity -> entity.isAlive() && (entity instanceof ItemFrame
+                || !entity.isInvulnerable() && (entity instanceof VehicleEntity && entity instanceof ContainerEntity && !entity.isVehicle()
+                        || entity instanceof HangingEntity || entity instanceof ArmorStand stand && !stand.isMarker() || entity instanceof RopeKnotEntity)));
         for (Entity entity : found) {
             BlockPos at = entity instanceof HangingEntity hanging ? hanging.getPos().relative(hanging.getDirection().getOpposite())
                     : entity instanceof RopeKnotEntity knot ? knot.getPos() : entity.blockPosition();
             if (!grid.contains(cell, at.getX(), at.getZ())) {
                 continue;
             }
-            if (this.owner != null && !Permission.mayBreak(level, entity.blockPosition(), Permission.actor(level, this.owner))) {
+            BlockPos in = entity instanceof HangingEntity hanging ? hanging.getPos() : entity instanceof RopeKnotEntity knot ? knot.getPos()
+                    : entity.blockPosition();
+            if (this.owner != null && !Permission.mayBreak(level, in, Permission.actor(level, this.owner))) {
                 continue;
             }
             AABB spill = entity.getBoundingBox().inflate(1.5);
@@ -1571,6 +1589,9 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
                 DamageSource blow = level.damageSources().generic();
                 for (int i = 0; i < 2 && entity.isAlive(); i++) {
                     entity.hurtServer(level, blow, entity instanceof VehicleEntity ? 1000.0F : 1.0F);
+                }
+                if (entity.isAlive() && entity instanceof ItemFrame frame) {
+                    QuarryBlockEntity.takeFrame(level, frame, this::take);
                 }
                 if (entity.isAlive()) {
                     continue;
@@ -1982,7 +2003,9 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     @Override
     public void setRemoved() {
         super.setRemoved();
-        Quarries.unloaded(this);
+        if (this.level instanceof ServerLevel) { // a client's copy goes on the client's thread, and was never on the list
+            Quarries.unloaded(this);
+        }
     }
 
     @Override

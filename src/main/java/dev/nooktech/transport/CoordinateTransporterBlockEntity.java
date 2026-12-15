@@ -18,7 +18,6 @@ import dev.nookworks.machine.MachineIO;
 import dev.nookworks.machine.RedstoneMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Position;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
@@ -32,6 +31,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -1098,13 +1098,17 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
                 entry.putBoolean("filled", true);
             }
         }
-        NonNullList<ItemStack> kept = NonNullList.withSize(TARGETS, ItemStack.EMPTY);
+        ValueOutput.TypedOutputList<ItemStack> bare = output.list("filters", ItemStack.OPTIONAL_CODEC); // read by 1.3 and before
         for (int i = 0; i < TARGETS; i++) {
-            kept.set(i, this.filters.getItem(i));
+            bare.add(this.filters.getItem(i));
         }
-        ValueOutput.TypedOutputList<ItemStack> filterList = output.list("filters", ItemStack.OPTIONAL_CODEC);
-        for (ItemStack filter : kept) {
-            filterList.add(filter);
+        // each with its place: in the bare list, one whose item had left the game was passed over as it was read, and every
+        // filter after it moved up a coordinate (the review of 2026-12-14)
+        ValueOutput.TypedOutputList<ItemStackWithSlot> filterList = output.list("filters_by_place", ItemStackWithSlot.CODEC);
+        for (int i = 0; i < TARGETS; i++) {
+            if (!this.filters.getItem(i).isEmpty()) {
+                filterList.add(new ItemStackWithSlot(i, this.filters.getItem(i)));
+            }
         }
         this.tank.serialize(output.child("tank"));
         output.putBoolean("was_powered", this.powered);
@@ -1129,10 +1133,22 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
                 this.targets.add(target);
             }
         }
-        int i = 0;
-        for (ItemStack filter : input.listOrEmpty("filters", ItemStack.OPTIONAL_CODEC)) {
-            if (i < TARGETS) {
-                this.filters.setItem(i++, filter);
+        var placed = input.list("filters_by_place", ItemStackWithSlot.CODEC);
+        if (placed.isPresent()) {
+            for (int i = 0; i < TARGETS; i++) {
+                this.filters.setItem(i, ItemStack.EMPTY);
+            }
+            for (ItemStackWithSlot filter : placed.get()) {
+                if (filter.isValidInContainer(TARGETS)) {
+                    this.filters.setItem(filter.slot(), filter.stack());
+                }
+            }
+        } else { // a save of 1.3 or before: one after another
+            int i = 0;
+            for (ItemStack filter : input.listOrEmpty("filters", ItemStack.OPTIONAL_CODEC)) {
+                if (i < TARGETS) {
+                    this.filters.setItem(i++, filter);
+                }
             }
         }
         input.child("tank").ifPresent(this.tank::deserialize);

@@ -135,7 +135,6 @@ public final class LoomDesignScreen extends Screen {
     private static final int HOVER = 0xFF2E333A;
     private static final int BRASS = 0xFFB08A3E;
     private static final int THUMB = 0xFF7E858F;
-    private static final int WELL = 0xFF15171B;
     private static final int MISSING = 0xFFFF6A5A;
     private static final int LOCKED = 0xC01B1D21;
     private static final int FAINT = 0x46;
@@ -1018,10 +1017,8 @@ public final class LoomDesignScreen extends Screen {
             case ROW -> {
                 if (hit.index() == NEW) {
                     lines.add(Component.translatable(K + "add"));
-                    lines.add(Component.translatable(K + "add.hint").withStyle(ChatFormatting.GRAY));
                 } else if (hit.index() == BASE) {
                     lines.add(Component.translatable("gui.nooktech.powered_loom.base", Component.translatable("color.minecraft." + this.working.base().getName())));
-                    lines.add(Component.translatable(K + "base.hint").withStyle(ChatFormatting.GRAY));
                 } else {
                     BannerDesign.Layer layer = this.layers().get(hit.index() - 1);
                     lines.add(Component.translatable("gui.nooktech.powered_loom.layer", hit.index(), this.layerName(layer)));
@@ -1039,7 +1036,6 @@ public final class LoomDesignScreen extends Screen {
             case ROW_OFF -> lines.add(Component.translatable(K + "layer.off"));
             case EYE -> {
                 lines.add(Component.translatable(K + (this.layers().get(hit.index() - 1).hidden() ? "layer.show" : "layer.hide")));
-                lines.add(Component.translatable(K + "layer.hidden.hint").withStyle(ChatFormatting.GRAY));
             }
             case VIEW -> lines.add(Component.translatable(K + (hit.index() == 0 ? "view.banner.hint" : "view.shield.hint")));
             case SAVE -> {

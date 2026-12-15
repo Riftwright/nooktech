@@ -91,7 +91,20 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     private int ownerKept;
 
     public ChunkLoaderBlockEntity(BlockPos pos, BlockState state) {
-        super(TecBlockEntities.CHUNK_LOADER.get(), pos, state, GEAR + 1, CAPACITY, MAX_INSERT, 0);
+        super(TecBlockEntities.CHUNK_LOADER.get(), pos, state, GEAR + 1, capacity(), maxInsert(), 0);
+    }
+
+    /**
+     * What it holds and takes in, as the server's power a chunk asks: at the default the plain figures, at a dearer one
+     * enough to start and to keep its whole square - at ten times the default a velarium-geared one drew more than it could
+     * take in, and let go and started again every few seconds (the review of 2026-12-14). By the setting as it is placed or loaded.
+     */
+    private static int capacity() {
+        return Math.max(CAPACITY, START_TICKS * cost(CELLS));
+    }
+
+    private static int maxInsert() {
+        return Math.max(MAX_INSERT, 2 * TecServerConfig.energyPerChunk() * CELLS);
     }
 
     private static BitSet only(int cell) {
@@ -257,7 +270,7 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         int cost = cost(take.size());
         this.rate = cost;
         // a start's store no more than it can hold, so a dear setting never leaves the whole square unable to start
-        if (this.energyStored() < (this.granted.isEmpty() ? Math.min(cost * START_TICKS, CAPACITY) : cost)) {
+        if (this.energyStored() < (this.granted.isEmpty() ? Math.min(cost * START_TICKS, (int) this.energy().getCapacityAsLong()) : cost)) {
             return TecStatus.NO_POWER;
         }
         this.addEnergy(-cost);
@@ -514,7 +527,9 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     @Override
     public void setRemoved() {
         super.setRemoved();
-        ChunkLoaders.unloaded(this);
+        if (this.level instanceof ServerLevel) { // a client's copy goes on the client's thread, and was never on the list
+            ChunkLoaders.unloaded(this);
+        }
     }
 
     /** Broken, it lets go of every chunk it kept, and is no longer waiting for its owner. */

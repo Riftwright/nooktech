@@ -128,11 +128,6 @@ public class LimeKilnBlockEntity extends SteelMachineBlockEntity {
         return this.letOut;
     }
 
-    /** Looks for the tanks on its ducts again at its next tick (tests: a duct laid or taken away). */
-    public void forgetTanks() {
-        this.tanks = null;
-    }
-
     @Override
     public TecLayout layout() {
         return TecLayout.LIME_KILN;

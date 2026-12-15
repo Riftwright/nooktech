@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.nooktech.advancement.TecTriggers;
+import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecItems;
 import dev.nooktech.tank.LargeExperienceTankBlock;
@@ -171,8 +172,8 @@ final class LargeExperienceTankTests {
                 args.addAll(List.of(translatable.getArgs()));
             }
         });
-        check(helper, "gui.nooktech.large_experience_tank.column".equals(key[0]) && args.get(0).equals(4) && args.get(1).equals(512_000)
-                && args.get(2).equals(1_024_000) && args.get(3).equals(ExperienceFluids.points(512_000)), "Jade reads the column: " + key[0] + " " + args);
+        check(helper, "gui.nooktech.large_experience_tank.column".equals(key[0]) && args.get(0).equals(4)
+                && args.subList(1, 4).equals(List.of(TecText.number(512_000), TecText.number(1_024_000), TecText.number(ExperienceFluids.points(512_000)))), "Jade reads the column: " + key[0] + " " + args);
         int signal = tanks.get(3).comparatorSignal();
         check(helper, signal == 1 + 512_000 * 14 / 1_024_000, "the empty top tank's comparator reads the column half full: " + signal);
         BlockState bottom = helper.getBlockState(new BlockPos(3, 1, 3));

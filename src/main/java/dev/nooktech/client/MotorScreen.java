@@ -124,7 +124,10 @@ public class MotorScreen extends TecScreen<MotorMenu> implements TabbedScreen {
 
     @Override
     protected @org.jspecify.annotations.Nullable Component statusDetail() {
-        return this.menu.jammed() ? Component.translatable("gui.nooktech.motor.jammed.detail") : null;
+        if (this.menu.jammed()) {
+            return Component.translatable("gui.nooktech.motor.jammed.detail");
+        }
+        return this.menu.quernFromSide() ? Component.translatable("nookworks.motor.quern_from_side") : null; // Nookworks' own words
     }
 
     /**
@@ -196,8 +199,12 @@ public class MotorScreen extends TecScreen<MotorMenu> implements TabbedScreen {
             lines.add(Component.translatable("gui.nookworks.machine.energy", TecText.number(this.menu.energy()),
                     TecText.number(this.menu.energyCapacity())));
         } else if (this.isHovering(TURN_X, TURN_Y, TURN_W, TURN_H, mouseX, mouseY)) {
-            // the setting in full; a button needs no "click to change"
-            lines.add(Component.translatable("gui.nooktech.motor.button.tip." + this.menu.turn().getSerializedName()));
+            // what Auto goes by; the other two in full, seen from its shaft's end
+            lines.add(Component.translatable(switch (this.menu.turn()) {
+                case AUTO -> "gui.nooktech.motor.button.tip.auto";
+                case FORWARD -> "gui.nooktech.motor.forward";
+                case REVERSE -> "gui.nooktech.motor.reverse";
+            }));
         } else if (this.isHovering(LINE_X, TURNING_Y - 1, LINE_W, 10, mouseX, mouseY)) {
             // the way it turns, said in full: seen from its shaft's end
             lines.add(Component.translatable(this.menu.sense() < 0 ? "gui.nooktech.motor.reverse" : "gui.nooktech.motor.forward"));

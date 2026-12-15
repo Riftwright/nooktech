@@ -349,7 +349,7 @@ public final class ShaftLine {
         // declutched or with no drive, pointing into an earlier side took the machine from a working line (U3-1) - two
         // lines are left to the claim (ShaftLine#claim), whose asking passes over a drive that cannot turn
         Drive direct = machine.getBlockState().getOptionalValue(Drive.PROPERTY).orElse(Drive.NONE);
-        if (direct != Drive.NONE && direct.side() != side
+        if (direct != Drive.NONE && direct.side() != side && level.isLoaded(machine.getBlockPos().relative(direct.side()))
                 && Drive.drives(level.getBlockState(machine.getBlockPos().relative(direct.side())), direct.side())) {
             return new Line(Status.TAKEN, drive.at(), source, machine, side);
         }

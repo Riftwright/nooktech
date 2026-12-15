@@ -15,7 +15,8 @@
               "nookworks:held_fluids",
               "minecraft:max_stack_size",
               "nooktech:velarium_dust_sixths",
-              "nooktech:limestone_progress"
+              "nooktech:limestone_progress",
+              "minecraft:custom_name"
             ]
           }
         }

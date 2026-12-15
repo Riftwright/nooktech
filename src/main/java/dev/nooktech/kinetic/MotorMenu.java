@@ -45,14 +45,15 @@ public class MotorMenu extends AbstractContainerMenu implements TabbedMenu {
     public static final int HEIGHT = INVENTORY_Y + 83;
     /**
      * Its figures, by slot: its setting, the way and speed it turns, its status, stalled, how many share its run; its
-     * redstone mode, its power and its store's size (a Motor holds 10,000 FE, which a synced short carries whole), and
-     * whether it turns now.
+     * redstone mode, its power and its store's size (a Motor holds 10,000 FE, which a synced short carries whole),
+     * whether it turns now, and whether a Hand Quern at its side is why it turns nothing.
      */
     private static final int REDSTONE = 6;
     private static final int ENERGY = 7;
     private static final int CAPACITY = 8;
     private static final int TURNING = 9;
-    private static final int DATA = 10;
+    private static final int QUERN = 10;
+    private static final int DATA = 11;
 
     private final @Nullable MotorBlockEntity motor;
     private final ContainerData data;
@@ -81,6 +82,7 @@ public class MotorMenu extends AbstractContainerMenu implements TabbedMenu {
                     case REDSTONE -> motor.redstoneMode().ordinal();
                     case ENERGY -> Math.min(motor.energyStored(), Short.MAX_VALUE);
                     case CAPACITY -> Math.min(motor.guiEnergyCapacity(), Short.MAX_VALUE);
+                    case QUERN -> KineticHooks.quernFromSide(motor) ? 1 : 0;
                     default -> KineticHooks.turning(motor) ? 1 : 0;
                 };
             }
@@ -168,6 +170,11 @@ public class MotorMenu extends AbstractContainerMenu implements TabbedMenu {
      */
     public boolean turning() {
         return this.data.get(TURNING) != 0;
+    }
+
+    /** Whether it turns nothing because a Hand Quern stands at its side ({@link KineticHooks#quernFromSide}). */
+    public boolean quernFromSide() {
+        return this.data.get(QUERN) != 0;
     }
 
     /** The gear in its fitting, as the client sees it (empty without one). */

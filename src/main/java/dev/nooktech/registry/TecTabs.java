@@ -54,7 +54,7 @@ public final class TecTabs {
             TecItems.ZIPLINE_ANCHOR, TecItems.ZIPLINE_CABLE, TecItems.ZIPLINE_HANDLE,
             TecItems.ROPEWAY_STATION, TecItems.ROPEWAY_PIER, TecItems.ROPEWAY_TOWER, TecItems.GONDOLA, TecItems.HAND_TRUCK, TecItems.PACKING_WRAP, TecItems.PACKED_STORAGE_BARREL, TecItems.BALE,
             // building in steel
-            TecItems.STEEL_BLOCK, TecItems.H_BEAM, TecItems.PRIMED_H_BEAM, TecItems.CATWALK, TecItems.STEEL_STAIRS, TecItems.STEEL_LADDER,
+            TecItems.STEEL_BLOCK, TecItems.H_BEAM, TecItems.PRIMED_H_BEAM, TecItems.STEEL_BRACE, TecItems.CATWALK, TecItems.STEEL_STAIRS, TecItems.STEEL_LADDER,
             // showing things: the Monitor's panels and its controller
             TecItems.MONITOR_SCREEN, TecItems.MONITOR_CONTROLLER, TecItems.AUDIO_CABLE,
             // materials: the machines' frame, the steelworks' from coal to steel, the tar's, then the rest

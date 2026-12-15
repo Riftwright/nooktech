@@ -359,7 +359,154 @@ def steel_ladder(g):
     g.flat_item("steel_ladder")
 
 
+# ---- the Steel Brace (SteelBraceBlock), drawn in the upright plane facing south (normal z: its a axis x, its b axis y).
+# Two bars of angle pass either side of the plane's middle pixel - the rising one before it, the falling one behind - so
+# an X's never meet; the gusset plates they are bolted to are that middle pixel. A bar is drawn lying along x, its leg
+# along its upper edge, and turned 45 degrees about the block's middle; each half of it apart, since each end is its own:
+# run to the block's corner, to meet the next brace, or stopped short on a gusset.
+BRACE_HALF = 8 * 2 ** 0.5  # from the block's middle to its corner
+BRACE_STOP = 3.5  # how far short of the corner a bolted end stops
+BRACE_BOLTS = (4.75, 6.75)  # its bolts' middles, from the corner
+BRACE_GUSSET = ((0, 3, 6), (3, 5, 5), (5, 6, 3))  # a gusset's rows out from the corner: from, to, how far along
+
+
+def brace_half(rising, hi, bolted):
+    """Half a bar, from the middle to its end toward x's high side ({@code hi}) or low: the angle's flat against the
+    gusset's plane, its leg standing out from it; {@code bolted} short of the corner, with its bolts."""
+    turn = {"origin": [8, 8, 8], "axis": "z", "angle": 45 if rising else -45}
+    length = BRACE_HALF - (BRACE_STOP if bolted else 0)
+
+    def across(near, far):
+        """A span out from the gusset's face (z 8.5, or 7.5 behind), the way this bar lies."""
+        return (round(8.5 + near, 3), round(8.5 + far, 3)) if rising else (round(7.5 - far, 3), round(7.5 - near, 3))
+
+    def along(near, far):
+        """A span from the middle toward this half's end."""
+        return (round(8 + near, 4), round(8 + far, 4)) if hi else (round(8 - far, 4), round(8 - near, 4))
+
+    def long(side, u0, u1):
+        """A long face's uv, the texture's columns u0..u1 laid lengthwise, u0 uppermost, its rows counted from the bar's
+        middle: the two halves mirror there, and a run of braces at each corner, so no joint shows."""
+        toward = hi if side != "north" else not hi  # whether this face's right is the far end
+        v = (round(length, 4), 0) if toward else (0, round(length, 4))
+        return {"texture": "#bar", "uv": [u0, v[0], u1, v[1]], "rotation": 90}
+
+    def box(name, span, y, z, faces):
+        return {"from": [span[0], y[0], z[0]], "to": [span[1], y[1], z[1]], "rotation": turn, "name": name, "faces": faces}
+
+    cut = {"texture": "#bar", "uv": [12, 0, 16, 1]}
+    far_end = "east" if hi else "west"
+    front, back = ("south", "north") if rising else ("north", "south")
+    span = along(0, length)
+    # the up faces run from the gusset's side out or in as the bar lies: the leg's edge column is the angle's outer one
+    els = [box("flat", span, (6, 10), across(0, 1), {
+               front: long(front, 0, 4), back: long(back, 0, 4), "up": long("up", *((4, 5) if rising else (5, 4))),
+               "down": long("down", 8, 9), far_end: dict(cut)}),
+           box("leg", span, (9, 10), across(1, 3), {
+               front: long(front, 0, 1), "up": long("up", *((5, 7) if rising else (7, 5))), "down": long("down", 10, 12),
+               far_end: {"texture": "#bar", "uv": [12, 2, 14, 3]}})]
+    if bolted:
+        for at in BRACE_BOLTS:
+            bolt = along(BRACE_HALF - at - 0.5, BRACE_HALF - at + 0.5)
+            for name, z in (("bolt head", across(1, 1.5)), ("nut", across(-1.5, -1))):
+                els.append(box(name, bolt, (7.25, 8.25), z, brace_bolt()))
+    return els
+
+
+def brace_bolt():
+    """A bolt head's faces, a pixel of the cut steel's bright."""
+    return {d: {"texture": "#bar", "uv": [13, 5, 14, 6]} for d in ("north", "south", "east", "west", "up", "down")}
+
+
+def brace_span(hi, near, far):
+    """The span {@code near}..{@code far} in from the block's low side, or from its high side."""
+    return (16 - far, 16 - near) if hi else (near, far)
+
+
+def brace_gusset(a_hi, b_hi):
+    """A gusset plate at one corner: its far corner cut off across the bar, as they are cut."""
+    els = []
+    for near, far, reach in BRACE_GUSSET:
+        (x0, x1), (y0, y1) = brace_span(a_hi, 0, reach), brace_span(b_hi, near, far)
+        first, last = near == 0, far == BRACE_GUSSET[-1][1]
+        inner, outer = ("west", "east") if a_hi else ("east", "west")
+        faces = {d: {"texture": "#plate", "uv": [x0, 16 - y1, x1, 16 - y0]} for d in ("south", "north")}
+        faces |= {d: {"texture": "#plate", "uv": [15, 16 - y1, 16, 16 - y0]} for d in (inner, outer)}
+        for d, shown in ((("up", True), ("down", first)) if not b_hi else (("down", True), ("up", first))):
+            if shown:
+                faces[d] = {"texture": "#plate", "uv": [x0, 15, x1, 16]}
+        els.append({"from": [x0, y0, 7.5], "to": [x1, y1, 8.5], "name": "gusset", "faces": faces})
+    return els
+
+
+def brace_web(along_a, a_hi, b_hi):
+    """The gusset carried on through a side to an H-beam's web, between its flanges: seven pixels into the beam's block."""
+    out = (16, 23) if (a_hi if along_a else b_hi) else (-7, 0)
+    wide = brace_span(b_hi if along_a else a_hi, 0.5, 5)
+    x, y = (out, wide) if along_a else (wide, out)
+    long, short = 7, 4.5
+    flat = [0, 0, long, short] if along_a else [0, 0, short, long]
+    edges = ("up", "down") if along_a else ("east", "west")
+    return [{"from": [x[0], y[0], 7.5], "to": [x[1], y[1], 8.5], "name": "gusset to the web", "faces": {
+        **{d: {"texture": "#plate", "uv": flat} for d in ("south", "north")},
+        **{d: {"texture": "#plate", "uv": [0, 15, long, 16] if along_a else [15, 0, 16, long]} for d in edges}}}]
+
+
+def brace_heart():
+    """Where an X's bars pass: a packing plate between them, the gusset's thickness, and a bolt through all three."""
+    turn = {"origin": [8, 8, 8], "axis": "z", "angle": 45}
+    sides = {d: {"texture": "#plate", "uv": [15, 6, 16, 9]} for d in ("east", "west")} | {
+        d: {"texture": "#plate", "uv": [6, 15, 9, 16]} for d in ("up", "down")}
+    return [{"from": [6.5, 6.5, 7.5], "to": [9.5, 9.5, 8.5], "rotation": turn, "name": "packing", "faces": sides},
+            {"from": [7.5, 7.25, 9.5], "to": [8.5, 8.25, 10], "rotation": turn, "name": "bolt head", "faces": brace_bolt()},
+            {"from": [7.5, 7.25, 6], "to": [8.5, 8.25, 6.5], "rotation": {**turn, "angle": -45}, "name": "nut", "faces": brace_bolt()}]
+
+
+# SteelBraceBlock.NORMAL: how the model is turned to it. Laid flat (x 90) the model's up goes north, the low side of z:
+# its rising bar is the block's falling one, its low b side the block's high one
+BRACE_PLANES = (("z", {}, False), ("x", {"y": 90}, False), ("y", {"x": 90}, True))
+
+
+def steel_brace(g):
+    """
+    The Steel Brace, a multipart of its four corners' halves: where neither side at a corner holds it ({@code none}) the
+    bar runs on to the corner; where either does, it stops on a gusset, which an H-beam's open side takes on to its web.
+    Its item a flat picture of it, as a ladder's is.
+    """
+    textures = {"bar": f"{NS}:block/steel_brace", "plate": f"{NS}:block/steel_brace_plate", "particle": f"{NS}:block/steel_brace"}
+
+    def model(name, els):
+        g.block_model(f"steel_brace_{name}", {"parent": "minecraft:block/block", "textures": textures, "elements": els})
+
+    parts = []
+    model("heart", brace_heart())
+    for a_hi in (False, True):
+        for b_hi in (False, True):
+            name = f"{'hi' if a_hi else 'lo'}_{'hi' if b_hi else 'lo'}"
+            rising = a_hi == b_hi
+            model(f"run_{name}", brace_half(rising, a_hi, False))
+            model(f"bolted_{name}", brace_half(rising, a_hi, True) + brace_gusset(a_hi, b_hi))
+            model(f"web_a_{name}", brace_web(True, a_hi, b_hi))
+            model(f"web_b_{name}", brace_web(False, a_hi, b_hi))
+    for normal, turn, flat in BRACE_PLANES:
+        parts.append({"when": {"normal": normal, "slope": "cross"}, "apply": {"model": f"{NS}:block/steel_brace_heart", **turn}})
+        for a_hi in (False, True):
+            for b_hi in (False, True):
+                name = f"{'hi' if a_hi else 'lo'}_{'hi' if b_hi else 'lo'}"
+                there = b_hi != flat  # the block's b side this corner of the model stands at
+                a, b = "a_hi" if a_hi else "a_lo", "b_hi" if there else "b_lo"
+                has = {"normal": normal, "slope": ("rising" if a_hi == there else "falling") + "|cross"}
+                parts += [{"when": when, "apply": {"model": f"{NS}:block/steel_brace_{part}_{name}", **turn}} for part, when in (
+                    ("run", {**has, a: "none", b: "none"}),
+                    ("bolted", {"OR": [{**has, a: "flush|web"}, {**has, b: "flush|web"}]}),
+                    ("web_a", {**has, a: "web"}),
+                    ("web_b", {**has, b: "web"}))]
+    g.blockstate("steel_brace", {"multipart": parts})
+    g.flat_item("steel_brace")
+
+
 def main(g):
     steel_stairs(g)
     steel_ladder(g)
-    print("steel stairs and ladder models written")
+    steel_brace(g)
+    print("steel stairs, ladder and brace models written")

@@ -413,14 +413,15 @@ T = {
                                       "Без неё: %s", "Sem ela: %s"),
     "gui.nooktech.outlet.priority": ("Priority", "優先度", "优先级", "優先級", "우선순위", "Prioridad", "Приоритет", "Prioridade"),
     "gui.nooktech.outlet.priority.tooltip": (
-        "Outlets of higher priority are filled first; a full one is passed over, and those of one priority take turns (-%1$s to +%1$s)",
-        "数字の大きい出口から先に入れます。満杯の出口は飛ばし、同じ優先度どうしは順番に配ります（-%1$s〜+%1$s）",
-        "优先级高的出口先装入；已满的跳过，同优先级轮流分配（-%1$s 至 +%1$s）",
-        "優先級高的出口先裝入；已滿的跳過，同優先級輪流分配（-%1$s 至 +%1$s）",
-        "우선순위가 높은 출구부터 넣습니다. 가득 찬 출구는 건너뛰고, 같은 우선순위는 차례로 나눕니다 (-%1$s~+%1$s)",
-        "Las salidas de mayor prioridad se llenan antes; una llena se salta, y las de igual prioridad se turnan (-%1$s a +%1$s)",
-        "Сначала заполняются выходы с большим приоритетом; полные пропускаются, равные чередуются (от -%1$s до +%1$s)",
-        "Saídas de maior prioridade são enchidas primeiro; uma cheia é pulada, e as de mesma prioridade se revezam (-%1$s a +%1$s)"),
+        "Outlets of higher priority are filled first (-%1$s to +%1$s)",
+        "数字の大きい出口から先に入れます（-%1$s～+%1$s）",
+        "优先级高的出口先装入（-%1$s 至 +%1$s）",
+        "優先級高的出口先裝入（-%1$s 至 +%1$s）",
+        "우선순위가 높은 출구부터 넣습니다 (-%1$s~+%1$s)",
+        "Las salidas de mayor prioridad se llenan antes (-%1$s a +%1$s)",
+        "Сначала заполняются выходы с большим приоритетом (от -%1$s до +%1$s)",
+        "Saídas de maior prioridade são enchidas primeiro (-%1$s a +%1$s)",
+    ),
     # an outlet's status line (OutletStatus), on its screen and in Jade, and what to do about it on hover; a stopped
     # one says Nookworks' own "Stopped by redstone"
     "gui.nooktech.outlet.status.fills": (
@@ -732,7 +733,7 @@ T = {
     "gui.nooktech.loading_arm.waiting": ("Waiting for something the machine takes", "機械が受け取れる物を待っています", "等待机器能接收的东西",
                                          "等待機器能接收的東西", "기계가 받을 수 있는 것을 기다리는 중", "Esperando algo que la máquina acepte",
                                          "Ждёт то, что примет машина", "Esperando algo que a máquina aceite"),
-    "gui.nooktech.loading_arm.no_power": ("The machine under it has too little power", "下の機械の電力が足りません", "下方机器电力不足",
+    "gui.nooktech.loading_arm.no_power": ("The machine under it has too little power", "下の機械が電力不足です", "下方机器电力不足",
                                           "下方機器電力不足", "아래 기계의 전력이 부족합니다", "La máquina de abajo tiene poca energía",
                                           "Машине под ней не хватает энергии", "A máquina abaixo tem pouca energia"),
     "gui.nooktech.loading_arm.full": ("The machine is full", "機械がいっぱいです", "机器已满", "機器已滿", "기계가 가득 찼습니다", "La máquina está llena",
@@ -813,7 +814,7 @@ T = {
     ),
     "gui.nooktech.status.empty.detail": (
         "Power comes in at its faces set to take it in; sneak-use Nookworks' Wrench on a face to set it",
-        "入力に設定した面から電力が入ります。面はNookworksのレンチでスニーク右クリックして切り替えます",
+        "入力に設定した面から電力が入ります。面はNookworksのレンチでスニーク＋右クリックして切り替えます",
         "电力从设为输入的面进入；潜行时用 Nookworks 的扳手右键点击某一面即可切换",
         "電力從設為輸入的面進入；潛行時用 Nookworks 的扳手對某一面按右鍵即可切換",
         "입력으로 설정한 면으로 전력이 들어옵니다. 웅크린 채 Nookworks의 렌치로 면을 우클릭해 바꿉니다",
@@ -974,7 +975,7 @@ T = {
     "nooktech.configuration.fineGlass": ("Fine Glass", "上質ガラス", "优质玻璃", "優質玻璃", "고급 유리", "Vidrio fino", "Чистое стекло", "Vidro Fino"),
     "nooktech.configuration.fineGlass.tooltip": (
         "Fine Glass, melted clean from quartz in the Sealed Retort, and the Reinforced Mob Bottle made of it, which takes a mob at any health.",
-        "密閉式レトルト炉でクォーツから溶かして作る上質ガラスと、それで作る、体力に関係なくモブを捕まえられる強化モブ捕獲瓶。",
+        "密閉式レトルト炉でクォーツから溶かして作る上質ガラスと、それで作る、体力に関係なくモブを捕まえられる強化モブ捕獲瓶です。",
         "在密封干馏炉中用石英熔炼的优质玻璃，以及用它制作、无论生命值都能捕捉生物的强化生物捕捉瓶。",
         "在密封乾餾爐中用石英熔煉的優質玻璃，以及用它製作、無論生命值都能捕捉生物的強化生物捕捉瓶。",
         "밀폐 레토르트에서 석영을 녹여 만드는 고급 유리와, 그것으로 만드는, 체력과 상관없이 몹을 잡는 강화 몹 포획병.",
@@ -985,7 +986,7 @@ T = {
                                            "Martelo Pesado"),
     "nooktech.configuration.heavyHammer.tooltip": (
         "The Heavy Hammer, which digs 7 by 7 and 3 deep at a blow, with the Weighted Core and the Block of Tempered Velarium it is made of.",
-        "一撃で7×7、奥行き3を掘るヘビーハンマーと、その材料の重錘コア、焼き入れしたヴェラリウムブロック。",
+        "一撃で7×7、奥行き3を掘るヘビーハンマーと、その材料の重錘コア、焼き入れしたヴェラリウムブロックです。",
         "一击挖掘 7×7、深 3 格的重型锤，以及制作它的配重核心和淬火维拉里姆块。",
         "一擊挖掘 7×7、深 3 格的重型錘，以及製作它的配重核心和淬火維拉里姆方塊。",
         "한 번에 7×7, 깊이 3을 파는 헤비 해머와, 그 재료인 중추 코어, 담금질한 벨라리움 블록.",
@@ -996,22 +997,12 @@ T = {
                                         "Banco de dados"),
     "gui.nooktech.enchanter.bank.count": ("%s enchantments learned", "覚えたエンチャント %s 種", "已记住 %s 种魔咒", "已記住 %s 種附魔",
                                           "기억한 마법 부여 %s종", "%s encantamientos aprendidos", "Изучено чар: %s", "%s encantamentos aprendidos"),
-    "gui.nooktech.enchanter.bank.no_power": ("The bank has no power", "データバンクに電気が来ていません", "数据库没有电力", "資料庫沒有電力",
+    "gui.nooktech.enchanter.bank.no_power": ("The bank has no power", "データバンクに電力がありません", "数据库没有电力", "資料庫沒有電力",
                                              "데이터 뱅크에 전기가 없습니다", "El banco no tiene energía", "У банка нет питания",
                                              "O banco está sem energia"),
     "gui.nooktech.enchanter.bank.table": ("Table's choice (random)", "テーブルの抽選に任せる", "交给附魔台随机", "交給附魔台隨機",
                                           "마법 부여대의 추첨에 맡기기", "Elección de la mesa (al azar)", "Выбор стола (случайно)",
                                           "Escolha da mesa (aleatória)"),
-    "gui.nooktech.enchanter.bank.table.tip": (
-        "The Enchanting Table's third choice",
-        "エンチャントテーブルの3番目の選択肢",
-        "附魔台的第三个选项",
-        "附魔台的第三個選項",
-        "마법 부여대의 세 번째 선택지",
-        "La tercera opción de la mesa de encantamientos",
-        "Третий вариант чародейского стола",
-        "A terceira opção da mesa de encantamentos",
-    ),
     "gui.nooktech.enchanter.bank.learnt": ("Learned up to %s", "覚えている最高レベル：%s", "已记住的最高等级：%s", "已記住的最高等級：%s",
                                            "기억한 최고 레벨: %s", "Aprendido hasta %s", "Изучено до %s", "Aprendido até %s"),
     "gui.nooktech.enchanter.bank.cost": ("Costs %s levels (%s mB)", "%s レベル分（%s mB）かかります", "消耗 %s 级（%s mB）",
@@ -1026,7 +1017,7 @@ T = {
         "Aún no ha aprendido nada. Pon un libro encantado en la casilla de la derecha para enseñárselo.",
         "Пока ничего не изучено. Положите чародейскую книгу в ячейку справа, чтобы обучить его.",
         "Nada aprendido ainda. Ponha um livro encantado no espaço à direita para ensiná-lo."),
-    "message.nooktech.tank_full": ("The tank is full", "タンクがいっぱいです", "储罐已满", "儲槽已滿", "탱크가 가득 찼습니다",
+    "message.nooktech.tank_full": ("The tank is full", "タンクが満杯です", "储罐已满", "儲槽已滿", "탱크가 가득 찼습니다",
                                    "El depósito está lleno", "Бак полон", "O tanque está cheio"),
     "message.nooktech.tank_cannot": (
         "That liquid does not go in here, or there is no room for it", "その液体はここには入らないか、入る余地がありません",
@@ -1211,25 +1202,15 @@ T = {
         "Закрыта: зелья готовы ниже",
         "Tampado: as poções ficam prontas abaixo",
     ),
-    "gui.nooktech.auto_brewer.closed.hint": (
-        "Click to open it",
-        "クリックでふたを外します",
-        "点击打开",
-        "點擊打開",
-        "클릭하면 엽니다",
-        "Haz clic para destaparlo",
-        "Нажмите, чтобы открыть",
-        "Clique para destampá-lo",
-    ),
     "gui.nooktech.auto_brewer.open.hint": (
-        "Click to put a lid on it",
-        "クリックでふたをします",
-        "点击盖上",
-        "點擊蓋上",
-        "클릭하면 닫습니다",
-        "Clic para taparlo",
-        "Нажмите, чтобы закрыть",
-        "Clique para tampá-lo",
+        "Put a lid on it",
+        "ふたをする",
+        "盖上盖子",
+        "蓋上蓋子",
+        "뚜껑 닫기",
+        "Taparlo",
+        "Закрыть крышкой",
+        "Tampá-lo",
     ),
     "gui.nooktech.auto_brewer.remembers": (
         "Refilled with %s from hoppers",
@@ -1461,10 +1442,10 @@ T = {
         "Startup (read once, at launch)", "起動時の設定（起動時に1度だけ読み込み）", "启动设置（仅在启动时读取一次）",
         "啟動設定（只在啟動時讀取一次）", "시작 (실행할 때 한 번 읽음)", "Inicio (se lee una vez, al arrancar)",
         "Запуск (читается один раз, при старте)", "Inicialização (lida uma vez, ao abrir o jogo)"),
-    "nooktech.configuration.parts": ("Parts", "パーツ", "部件", "部件", "구성 요소", "Partes", "Части", "Partes"),
+    "nooktech.configuration.parts": ("Parts", "機能", "部件", "部件", "구성 요소", "Partes", "Части", "Partes"),
     "nooktech.configuration.parts.tooltip": (
         "Which parts of Nook Technology are on. A part switched off is made by no recipe, earns no advancement and is hidden; what is already in a world stays and works.",
-        "Nook Technologyのどのパーツを使うか。オフにしたパーツはレシピ・進捗・一覧から消えます。ワールドにすでにある物はそのまま動きます。",
+        "Nook Technologyのどの機能を使うか。オフにした機能はレシピ・進捗・一覧から消えます。ワールドにすでにある物はそのまま動きます。",
         "启用 Nook Technology 的哪些部件。关闭的部件没有配方和进度，也会被隐藏；世界中已有的仍照常工作。",
         "啟用 Nook Technology 的哪些部件。關閉的部件沒有配方和進度，也會被隱藏；世界中已有的仍照常運作。",
         "Nook Technology의 어떤 구성 요소를 켤지 정합니다. 끈 구성 요소는 레시피와 발전 과제가 없고 숨겨집니다. 월드에 이미 있는 것은 그대로 작동합니다.",
@@ -1495,7 +1476,7 @@ T = {
     ),
     "nooktech.configuration.shortRangeMagnetChest.tooltip": (
         "Nookworks' Magnet Chest pulling in only what lies within a block of it.",
-        "まわり1ブロック以内に落ちているものだけを吸い込む、Nookworksのマグネットチェスト。",
+        "まわり1ブロック以内に落ちているものだけを吸い込む、Nookworksのマグネットチェストです。",
         "只吸取周围一格内掉落物品的 Nookworks 磁力箱子。",
         "只吸取周圍一格內掉落物品的 Nookworks 磁力箱。",
         "주변 1블록 안에 떨어진 것만 빨아들이는 Nookworks의 자석 상자.",
@@ -1507,7 +1488,7 @@ T = {
                                               "Электрическое сито", "Peneira Elétrica"),
     "nooktech.configuration.electricSifter.tooltip": (
         "A sifter on power, four times as fast as Nookworks' Sifter, that takes a speed gear.",
-        "電力で動き、Nookworksのふるい機の4倍の速さでふるう、加速ギアを付けられるふるい機。",
+        "電力で動き、Nookworksのふるい機の4倍の速さでふるいます。加速ギアも付けられます。",
         "靠电力运转、速度是 Nookworks 筛分机四倍、可装加速齿轮的筛分机。",
         "靠電力運轉、速度是 Nookworks 篩分機四倍、可裝加速齒輪的篩分機。",
         "전력으로 Nookworks 체질기의 네 배 속도로 움직이고 가속 기어를 달 수 있는 체질기.",
@@ -1518,7 +1499,7 @@ T = {
                                               "Рыболовная машина", "Máquina de Pesca"),
     "nooktech.configuration.fishingMachine.tooltip": (
         "A machine that fishes with a rod on power, in the water behind it.",
-        "釣竿を入れると、背後の水で電力を使って釣りをする機械。",
+        "釣竿を入れると、背後の水で電力を使って釣りをします。",
         "装上鱼竿后，靠电力在身后的水里钓鱼的机器。",
         "裝上釣竿後，靠電力在身後的水裡釣魚的機器。",
         "낚싯대를 달면 전력으로 뒤쪽 물에서 낚시하는 기계.",
@@ -1529,7 +1510,7 @@ T = {
                                           "Автозельеварка", "Suporte Mecânico"),
     "nooktech.configuration.autoBrewer.tooltip": (
         "A brewing stand on power instead of blaze powder, with the heat machines' power setting.",
-        "ブレイズパウダーの代わりに電力で動く醸造台。加熱する機械と同じ出力設定付き。",
+        "ブレイズパウダーの代わりに電力で動く醸造台です。加熱する機械と同じ出力設定が付いています。",
         "用电力代替烈焰粉的酿造台，带有加热类机器的功率设定。",
         "用電力代替烈焰粉的釀造台，帶有加熱類機器的功率設定。",
         "블레이즈 가루 대신 전력으로 움직이는 양조기. 가열 기계와 같은 출력 설정이 있습니다.",
@@ -1539,7 +1520,7 @@ T = {
     "nooktech.configuration.enchanter": ("Enchanter", "エンチャント機", "附魔机", "附魔機", "마법 부여기", "Encantadora", "Зачаровыватель", "Encantadora"),
     "nooktech.configuration.enchanter.tooltip": (
         "An Enchanting Table's third choice on power, paid in lapis lazuli and Liquid Experience, always at the table's top level (no bookshelves needed).",
-        "エンチャントテーブルの3番目の選択肢を、いつも最高レベルで、ラピスラズリと液体経験値で行う電動の機械（本棚は要りません）。",
+        "エンチャントテーブルの3番目の選択肢を、いつも最高レベルで行います。電力とラピスラズリと液体経験値を使い、本棚は要りません。",
         "靠电力运转，总以最高等级、用青金石和液态经验完成附魔台第三个选项的机器（无需书架）。",
         "靠電力運轉，總以最高等級、用青金石和液態經驗完成附魔台第三個選項的機器（不需要書櫃）。",
         "마법 부여대의 세 번째 선택지를 언제나 최고 레벨에서 청금석과 액체 경험치로 행하는 전동 기계(책장은 필요 없음).",
@@ -1578,15 +1559,14 @@ T = {
         "Escultor de Abóboras",
     ),
     "nooktech.configuration.pumpkinCarver.tooltip": (
-        "The Pumpkin Carver: carves pumpkins on a little power, a Carved Pumpkin and five seeds out of the bottom of each.",
-        "カボチャくり抜き機：少しの電力でカボチャをくり抜き、くり抜かれたカボチャと種5個を下から出します。",
-        "南瓜雕刻机：用少量电力雕刻南瓜，每个南瓜从底部出一个雕刻过的南瓜和五颗种子。",
-        "南瓜雕刻機：用少量電力雕刻南瓜，每個南瓜從底部出一個雕刻過的南瓜和五顆種子。",
-        "호박 조각기: 적은 전력으로 호박을 조각해, 호박마다 조각된 호박과 씨앗 5개를 아래로 내보냅니다.",
-        "La Talladora de calabazas: talla calabazas con poca energía y saca por abajo, de cada una, una calabaza tallada y cinco semillas.",
-        "Резчик тыкв: вырезает тыквы на малой мощности и выдаёт снизу из каждой вырезанную тыкву и пять семян.",
-        "O Escultor de Abóboras: esculpe abóboras com pouca energia e solta por baixo, de cada uma, uma abóbora esculpida e cinco sementes.",
-    ),
+        "Carves pumpkins on a little power, a Carved Pumpkin and five seeds out of the bottom of each.",
+        "少しの電力でカボチャをくり抜き、くり抜かれたカボチャと種5個を下から出します。",
+        "用少量电力雕刻南瓜，每个南瓜从底部出一个雕刻过的南瓜和五颗种子。",
+        "用少量電力雕刻南瓜，每個南瓜從底部出一個雕刻過的南瓜和五顆種子。",
+        "적은 전력으로 호박을 조각해, 호박마다 조각된 호박과 씨앗 5개를 아래로 내보냅니다.",
+        "Talla calabazas con poca energía y saca por abajo, de cada una, una calabaza tallada y cinco semillas.",
+        "Вырезает тыквы на малой мощности и выдаёт снизу из каждой вырезанную тыкву и пять семян.",
+        "Esculpe abóboras com pouca energia e solta por baixo, de cada uma, uma abóbora esculpida e cinco sementes."),
     "nooktech.configuration.autoCrafter": ("Auto Crafter", "電動作業台", "自动工作台", "自動工作台", "자동 제작대", "Mesa de trabajo automática",
                                            "Автоматический верстак", "Bancada Elétrica"),
     "nooktech.configuration.autoCrafter.tooltip": (
@@ -1601,20 +1581,20 @@ T = {
     "nooktech.configuration.conveyor": ("Conveyor Belt", "ベルトコンベア", "传送带", "輸送帶", "컨베이어 벨트", "Cinta transportadora", "Конвейерная лента",
                                         "Esteira Transportadora"),
     "nooktech.configuration.conveyor.tooltip": (
-        "The Conveyor Belt and the Loading Arm: belts a Nookworks Motor runs, carrying items, animals and players, and the arm that feeds a machine standing on one.",
-        "ベルトコンベアとローディングアーム：Nookworksのモーターで動き、アイテムや動物、プレイヤーを運ぶベルトと、その上の機械に物を入れるアーム。",
-        "传送带和装料机械臂：由 Nookworks 电动机带动、运送物品、动物和玩家的传送带，以及给立在上面的机器装料的机械臂。",
-        "輸送帶和裝料機械臂：由 Nookworks 馬達帶動、運送物品、動物和玩家的輸送帶，以及給立在上面的機器裝料的機械臂。",
-        "컨베이어 벨트와 로딩 암: Nookworks 모터로 움직이며 아이템, 동물, 플레이어를 나르는 벨트와, 그 위에 선 기계에 물건을 넣는 암.",
-        "La Cinta transportadora y el Brazo cargador: cintas que mueve un Motor de Nookworks y que llevan objetos, animales y jugadores, y el brazo que alimenta a una máquina puesta sobre una.",
-        "Конвейерная лента и загрузочная рука: ленты, которые крутит мотор Nookworks, перевозящие предметы, животных и игроков, и рука, загружающая машину, что стоит на ленте.",
-        "A Esteira Transportadora e o Braço Carregador: esteiras que um Motor de Nookworks move, levando itens, animais e jogadores, e o braço que abastece uma máquina posta sobre uma delas.",
+        "Belts that a Nookworks Motor runs, carrying items, animals and players, and the Loading Arm that feeds a machine standing on one.",
+        "Nookworksのモーターで動き、アイテムや動物、プレイヤーを運ぶベルトと、その上の機械に物を入れるローディングアームです。",
+        "由 Nookworks 电动机带动、运送物品、动物和玩家的传送带，以及给立在上面的机器装料的装料机械臂。",
+        "由 Nookworks 馬達帶動、運送物品、動物和玩家的輸送帶，以及給立在上面的機器裝料的裝料機械臂。",
+        "Nookworks 모터로 움직이며 아이템, 동물, 플레이어를 나르는 벨트와, 그 위에 선 기계에 물건을 넣는 로딩 암입니다.",
+        "Cintas que mueve un Motor de Nookworks y que llevan objetos, animales y jugadores, y el Brazo cargador, que alimenta a la máquina puesta sobre una.",
+        "Ленты, которые крутит мотор Nookworks: везут предметы, животных и игроков. Загрузочная рука загружает машину, стоящую на ленте.",
+        "Esteiras que um Motor de Nookworks move, levando itens, animais e jogadores, e o Braço Carregador, que abastece a máquina posta sobre uma delas.",
     ),
     "nooktech.configuration.wiring": ("Utility Poles and Wires", "電柱と電線", "电线杆与电线", "電線桿與電線", "전신주와 전선", "Postes y cables",
                                       "Опоры и провода", "Postes e fios"),
     "nooktech.configuration.wiring.tooltip": (
         "Utility Poles and Wire Coils: power carried along wires from pole to pole.",
-        "電線で電柱から電柱へ電力を送る仕組み。",
+        "電線で電柱から電柱へ電力を送ります。",
         "电线杆和电线卷：沿电线在电线杆之间输电。",
         "電線桿和電線捲：沿電線在電線桿之間輸電。",
         "전신주와 전선 묶음. 전선으로 전신주에서 전신주로 전력을 보냅니다.",
@@ -1624,7 +1604,7 @@ T = {
     "nooktech.configuration.zipline": ("Zipline", "ジップライン", "滑索", "滑索", "집라인", "Tirolina", "Зиплайн", "Tirolesa"),
     "nooktech.configuration.zipline.tooltip": (
         "Zipline Anchors, the wire rope strung between them and the handle to ride it down.",
-        "ジップラインアンカーと、その間に張るワイヤーロープ、滑り降りるためのハンドル。",
+        "ジップラインアンカーと、その間に張るワイヤーロープ、滑り降りるためのハンドルです。",
         "滑索锚柱、架在其间的钢丝绳，以及滑下用的把手。",
         "滑索錨柱、架在其間的鋼索，以及滑下用的握把。",
         "집라인 앵커와 그 사이에 거는 와이어 로프, 타고 내려갈 손잡이.",
@@ -1715,7 +1695,7 @@ T = {
     ),
     "jei.nooktech.info.battery": (
         "Stores power: a billion FE in the Battery, two billion in the two-high Large Battery. Each face but the front (its gauge) takes power in, gives it out, or neither, and its terminal shows which: sneak-use Nookworks' Wrench on a face to go through the three; use it plainly to turn the battery, its faces' settings with it. Set down, its back gives out and the rest take in. On a Large Battery the back and sides of its upper and lower blocks are set apart. What it gives goes to the machines a cable on an output face reaches, shared as a Generator shares; batteries on one line even out their charge rather than pass it back and forth. A redstone signal can hold what it gives out (its redstone mode); it gives to a machine or Utility Pole set against an output face as well as along a cable. A comparator reads its charge. Two Batteries made into a Large Battery bring their charge with them. Broken by any hand, it keeps its charge, and no explosion breaks it.",
-        "電力をためます。蓄電池は10億FE、2ブロックの大型蓄電池は20億FE。正面（メーター）以外の各面は入力・出力・オフのどれかで、端子で分かります。面をNookworksのレンチでスニーク右クリックすると3つが切り替わり、スニークせずに使うと蓄電池が回ります（面の設定も一緒に回ります）。置いたときは背面が出力、ほかが入力です。大型蓄電池の背面と左右は、上下のブロックで別々に設定できます。出力面のケーブルの先の機械へ、発電機と同じように均等に送ります。同じケーブルにつないだ蓄電池どうしは電力を行き来させず、充電量をならします。レッドストーン信号で出力を止められます（レッドストーン設定）。出力面に接した機械や電柱へも直接送ります。コンパレーターで充電量を読めます。蓄電池2つから大型蓄電池を作ると、2つの電力を引き継ぎます。素手でも回収でき、壊しても充電量は残り、爆発でも壊れません。",
+        "電力をためます。蓄電池は10億FE、2ブロックの大型蓄電池は20億FE。正面（メーター）以外の各面は入力・出力・オフのどれかで、端子で分かります。面をNookworksのレンチでスニーク＋右クリックすると3つが切り替わり、スニークせずに使うと蓄電池が回ります（面の設定も一緒に回ります）。置いたときは背面が出力、ほかが入力です。大型蓄電池の背面と左右は、上下のブロックで別々に設定できます。出力面のケーブルの先の機械へ、発電機と同じように均等に送ります。同じケーブルにつないだ蓄電池どうしは電力を行き来させず、充電量をならします。レッドストーン信号で出力を止められます（レッドストーン設定）。出力面に接した機械や電柱へも直接送ります。コンパレーターで充電量を読めます。蓄電池2つから大型蓄電池を作ると、2つの電力を引き継ぎます。素手でも回収でき、壊しても充電量は残り、爆発でも壊れません。",
         "储存电力：蓄电池 10 亿 FE，两格高的大型蓄电池 20 亿 FE。除正面（电量表）外，每一面可以输入、输出或关闭，端子会显示状态：潜行时用 Nookworks 的扳手右键点击某一面可在三者间切换；不潜行使用则旋转蓄电池，各面的设置随之一起旋转。放置时背面为输出，其余为输入。大型蓄电池的背面和左右两侧，上下两格可以分别设置。输出面上的线缆所连到的机器，会像发电机那样平均分到电力；接在同一条线路上的蓄电池不会互相来回送电，而是使电量趋于均衡。红石信号可以让它停止输出（红石模式）；除了沿线缆送电，它也直接送给贴着输出面的机器或电线杆。红石比较器可以读取电量。用两个蓄电池合成大型蓄电池时，会保留两者的电量。徒手也能拆下，拆下后电量保留，也不会被爆炸摧毁。",
         "儲存電力：蓄電池 10 億 FE，兩格高的大型蓄電池 20 億 FE。除正面（電量表）外，每一面可以輸入、輸出或關閉，端子會顯示狀態：潛行時用 Nookworks 的扳手對某一面按右鍵可在三者間切換；不潛行使用則旋轉蓄電池，各面的設定隨之一起旋轉。放置時背面為輸出，其餘為輸入。大型蓄電池的背面和左右兩側，上下兩格可以分別設定。輸出面上的纜線所連到的機器，會像發電機那樣平均分到電力；接在同一條線路上的蓄電池不會互相來回送電，而是使電量趨於均衡。紅石訊號可以讓它停止輸出（紅石模式）；除了沿纜線送電，它也直接送給貼著輸出面的機器或電線桿。紅石比較器可以讀取電量。用兩個蓄電池合成大型蓄電池時，會保留兩者的電量。徒手也能拆下，拆下後電量保留，也不會被爆炸摧毀。",
         "전력을 저장합니다. 축전지는 10억 FE, 두 칸 높이의 대형 축전지는 20억 FE입니다. 정면(계기판)을 뺀 각 면은 입력·출력·끔 중 하나이며 단자로 알 수 있습니다. 웅크린 채 Nookworks의 렌치로 면을 우클릭하면 세 가지가 바뀌고, 그냥 사용하면 축전지가 돌아갑니다(면 설정도 함께 돕니다). 놓으면 뒷면이 출력, 나머지가 입력입니다. 대형 축전지의 뒷면과 양옆은 위아래 블록을 따로 설정할 수 있습니다. 출력 면의 케이블이 닿는 기계들에 발전기처럼 고르게 나눠 보냅니다. 같은 선에 이어진 축전지끼리는 전력을 주고받으며 오가지 않고 충전량을 고르게 맞춥니다. 레드스톤 신호로 출력을 멈출 수 있습니다(레드스톤 설정). 케이블을 따라서뿐 아니라 출력 면에 맞닿은 기계나 전신주에도 바로 보냅니다. 레드스톤 비교기로 충전량을 읽을 수 있습니다. 축전지 두 개로 대형 축전지를 만들면 둘의 전력이 그대로 옮겨집니다. 맨손으로도 회수되고, 부숴도 충전량이 남으며, 폭발로 부서지지 않습니다.",
@@ -1987,23 +1967,15 @@ T = {
         "Giro: %s",
     ),
     "gui.nooktech.motor.button.tip.auto": (
-        "Auto: turns whichever way its work needs - a belt the way it was laid, or as the other Motors on it already turn",
-        "自動：仕事に合わせた向きに回ります。ベルトは置いた向きに、ほかのモーターとつながっていればその向きに合わせます",
-        "自动：按工作需要的方向转动——传送带按放置方向，或与已连接的其他电动机一致",
-        "自動：按工作需要的方向轉動——輸送帶按放置方向，或與已連接的其他馬達一致",
-        "자동: 일에 맞는 방향으로 돕니다. 벨트는 놓은 방향으로, 다른 모터와 이어져 있으면 그 방향에 맞춥니다",
-        "Automático: gira hacia donde lo pide su trabajo - una cinta en el sentido en que se colocó, o como ya giran los otros Motores conectados",
-        "Авто: вращается так, как нужно для работы, — ленту в ту сторону, как её поставили, или так же, как уже вращают другие моторы",
-        "Automático: gira para onde o trabalho pede - uma esteira no sentido em que foi colocada, ou como os outros Motores ligados já giram",
+        "Turns whichever way its work needs",
+        "仕事に合わせた向きに回ります",
+        "按工作需要的方向转动",
+        "按工作需要的方向轉動",
+        "일에 맞는 방향으로 돕니다",
+        "Gira hacia donde lo pide su trabajo",
+        "Вращается так, как нужно для работы",
+        "Gira para onde o trabalho pede",
     ),
-    "gui.nooktech.motor.button.tip.forward": ("Forward: always clockwise seen from its shaft's end", "正転：いつも軸側から見て時計回り",
-                                              "正转：始终从轴端看顺时针", "正轉：始終從軸端看順時針", "정회전: 항상 축 쪽에서 보아 시계 방향",
-                                              "Directo: siempre horario visto desde el extremo del eje",
-                                              "Прямое: всегда по часовой стрелке со стороны вала", "Direto: sempre horário visto da ponta do eixo"),
-    "gui.nooktech.motor.button.tip.reverse": ("Reverse: always anticlockwise seen from its shaft's end", "逆転：いつも軸側から見て反時計回り",
-                                              "反转：始终从轴端看逆时针", "反轉：始終從軸端看逆時針", "역회전: 항상 축 쪽에서 보아 반시계 방향",
-                                              "Inverso: siempre antihorario visto desde el extremo del eje",
-                                              "Обратное: всегда против часовой стрелки со стороны вала", "Inverso: sempre anti-horário visto da ponta do eixo"),
     # the unit once, at the end, for both figures: after the first only, the idle figure read as a bare number
     "gui.nooktech.motor.draw": (
         "Machine %s · idle %s FE/t",
@@ -2020,17 +1992,17 @@ T = {
                                           "В моторе: вращение ×%s, энергия ×%s", "Num Motor: giro x%s, energia x%s"),
     "nooktech.configuration.shafts": ("Shafts", "伝動軸", "传动轴", "傳動軸", "전동축", "Ejes de transmisión", "Валы", "Eixos de Transmissão"),
     "nooktech.configuration.shafts.tooltip": (
-        "Shafts, the Bevel Gearbox, Hobson's Joint, the Clutch and the Reversing Gear: the turning of a Nookworks Motor or a running belt carried in a line to a machine, a belt or a Drive Wheel.",
-        "伝動軸・直角ギアボックス・ホブソン継手・クラッチ・逆転ギア：モーターや動いているベルトコンベアの回転を一直線に運び、機械・ベルトコンベア・歯車を回します。",
-        "传动轴、直角齿轮箱、霍布森联轴器、离合器和换向齿轮箱：把 Nookworks 电动机或运转中的传送带的转动沿一条线传到机器、传送带或传动轮。",
-        "傳動軸、直角齒輪箱、霍布森聯軸器、離合器和換向齒輪箱：把 Nookworks 馬達或運轉中的輸送帶的轉動沿一條線傳到機器、輸送帶或傳動輪。",
-        "전동축·직각 기어박스·홉슨 조인트·클러치·역전 기어: Nookworks 모터나 움직이는 컨베이어 벨트의 회전을 한 줄로 전해 기계·컨베이어 벨트·구동 바퀴를 돌립니다.",
-        "Ejes, la Caja de engranajes cónicos, la Junta de Hobson, el Embrague y el Engranaje inversor: el giro de un Motor de Nookworks o de una cinta en marcha llevado en línea hasta una máquina, una cinta o una Rueda motriz.",
-        "Валы, угловой редуктор, шарнир Хобсона, муфта сцепления и реверсивный редуктор: вращение мотора Nookworks или движущейся ленты, переданное по линии машине, ленте или приводному колесу.",
-        "Eixos, a Caixa de Engrenagens Cônicas, a Junta de Hobson, a Embreagem e a Engrenagem Inversora: o giro de um Motor de Nookworks ou de uma esteira em movimento levado em linha até uma máquina, uma esteira ou uma Roda Motriz.",
+        "Shafts and gearboxes that carry the turning of a Nookworks Motor or a running belt to machines, belts and Drive Wheels.",
+        "モーターや動いているベルトコンベアの回転を、機械・ベルトコンベア・歯車へ伝える軸とギアボックスです。",
+        "把 Nookworks 电动机或运转中的传送带的转动，传到机器、传送带和传动轮的传动轴与齿轮箱。",
+        "把 Nookworks 馬達或運轉中的輸送帶的轉動，傳到機器、輸送帶和傳動輪的傳動軸與齒輪箱。",
+        "Nookworks 모터나 움직이는 컨베이어 벨트의 회전을 기계·컨베이어 벨트·구동 바퀴로 전하는 전동축과 기어박스입니다.",
+        "Ejes y cajas de engranajes que llevan el giro de un Motor de Nookworks o de una cinta en marcha a máquinas, cintas y Ruedas motrices.",
+        "Валы и редукторы, передающие вращение мотора Nookworks или движущейся ленты машинам, лентам и приводным колёсам.",
+        "Eixos e caixas de engrenagens que levam o giro de um Motor de Nookworks ou de uma esteira em movimento a máquinas, esteiras e Rodas Motrizes.",
     ),
     'jei.nooktech.info.shaft': (
-        "Carries a Nookworks Motor's turning to a machine out of its reach. Set Shafts end to end from the Motor's shaft (each lies along the face it is set against), up to 16 blocks, and the machine with a handle at the far end - an Oil Press, a Hand Quern, a Conveyor Belt's side - is turned as if the Motor stood against it, as fast as the Motor turns; the Motor pays for it as for that one machine. A running Conveyor Belt drives a line at its gearbox too - its side, or a Bevel Gearbox under it - at the run's speed and way, so one belt's Motor turns an Oil Press, another belt or a Drive Wheel at the line's far end; a belt nothing turns turns nothing. A line does not branch: a drive at one end, one machine at the other - or a Motor at each end, which turn it together if they turn the same way at the same speed, and stall each other if not. Every piece turns the way the gears make it: a Bevel Gearbox turns the line round a corner, an output on one side turning the other way to one on the opposite side; set down, it joins the two things beside it that meet a face - a shaft end, a Motor's or Drive Wheel's drive, a cranked machine, a belt above - or else the one beside it and the way you look; a right-click with Nookworks' Wrench, crouching or not, makes the face right-clicked one of its two ends, its free end going there, input or output, so two right-clicks set both. A Reversing Gear turns what is beyond it the other way. A Hobson's Joint turns the line round a corner as a Bevel Gearbox does, its six bent rods sliding in and out of its hubs - the same turning, set and worked the same way, but only ever round a right angle. Brought under a Conveyor Belt, a Bevel Gearbox or a Hobson's Joint pointing up drives it from below. A Clutch is a piece of shaft its lever disengages - thrown by a right-click with anything in hand, or by a redstone signal: what is beyond it stands still while the Motor runs on. A machine already driven from another side is left to that drive. A line meeting a Drive Wheel on its axis is that wheel's axle: the Motor turns the wheel, and all its belts and axle turn, as if the wheel stood on its own shaft.",
+        "Carries a Nookworks Motor's turning to a machine out of its reach. Set Shafts end to end from the Motor's shaft (each lies along the face it is set against), up to 16 blocks, and the machine with a handle at the far end - an Oil Press, a Hand Quern, a Conveyor Belt's side - is turned as if the Motor stood against it, as fast as the Motor turns; the Motor pays for it as for that one machine. A running Conveyor Belt drives a line at its gearbox too - its side, or a Bevel Gearbox under it - at the run's speed and way, so one belt's Motor turns an Oil Press, another belt or a Drive Wheel at the line's far end; a belt nothing turns turns nothing. A line does not branch: a drive at one end, one machine at the other - or a Motor at each end, which turn it together if they turn the same way at the same speed, and stall each other if not. Every piece turns the way the gears make it: a Bevel Gearbox turns the line round a corner, an output on one side turning the other way to one on the opposite side; set down, it joins the two things beside it that meet a face - a shaft end, a Motor's or Drive Wheel's drive, a cranked machine, a belt above - or else the one beside it and the way you look; a right-click with Nookworks' Wrench, sneaking or not, makes the face right-clicked one of its two ends, its free end going there, input or output, so two right-clicks set both. A Reversing Gear turns what is beyond it the other way. A Hobson's Joint turns the line round a corner as a Bevel Gearbox does, its six bent rods sliding in and out of its hubs - the same turning, set and worked the same way, but only ever round a right angle. Brought under a Conveyor Belt, a Bevel Gearbox or a Hobson's Joint pointing up drives it from below. A Clutch is a piece of shaft its lever disengages - thrown by a right-click with anything in hand, or by a redstone signal: what is beyond it stands still while the Motor runs on. A machine already driven from another side is left to that drive. A line meeting a Drive Wheel on its axis is that wheel's axle: the Motor turns the wheel, and all its belts and axle turn, as if the wheel stood on its own shaft.",
         "Nookworksのモーターの回転を、届かない場所の機械まで運びます。モーターの軸から伝動軸を端と端でつないでいくと（置いた面の向きに沿って伸びます）、最大16ブロック先の、ハンドルのある機械（搾油機・手挽き臼・ベルトコンベアの横など）を、モーターを直接当てたのと同じ速さで回します。モーターの電力は機械1台分です。動いているベルトコンベアも、横（または下の直角ギアボックス）につないだ伝動軸を、ベルトと同じ速さ・向きで回します。ベルトを動かすモーター1台で、先の搾油機や別のベルトコンベア、歯車まで回せます。止まっているベルトは何も回しません。枝分かれはできません。片方の端に駆動元、もう片方に機械をひとつ置きます。両端にモーターを置くこともでき、同じ向き・同じ速さなら一緒に回し、そうでなければ噛み合って止まります。回転の向きは歯車どおりに伝わります。直角ギアボックスは伝動軸の向きを直角に変え、入力の片側に出した出力と反対側に出した出力は逆向きに回ります。置くと、面で接する隣の2つ（伝動軸の端、モーターや歯車の軸、ハンドルで回す機械、上のベルト）をつなぎます。なければ隣のひとつと、見ている向きをつなぎます。Nookworksのレンチで右クリックすると（スニークしてもしなくても）、その面が2つの端のひとつになり、空いているほうの端が入力でも出力でもそこへ移ります。2回右クリックすれば両端を決められます。逆転ギアは、その先の回転を逆向きにします。ホブソン継手は、直角ギアボックスと同じように伝動軸を直角に曲げます。6本の曲がった棒がハブの穴を出入りして回転を伝えます。回り方も置き方も直角ギアボックスと同じですが、まっすぐ通すことはできません。ベルトコンベアの下で上向きの直角ギアボックスやホブソン継手は、ベルトを下から動かします。クラッチはレバーで切れる伝動軸で（何を持っていても右クリックするか、レッドストーン信号でレバーが倒れます）、切れている間はその先が止まり、モーターは回り続けます。すでに別の面から動かされている機械には手を出しません。線の先が軸の向きの合った歯車につながっていれば、その歯車の軸になります。モーターに直接付けたときと同じように、歯車と、そのベルトや軸の先で回るものすべてを回します。",
         "把 Nookworks 电动机的转动传到够不着的机器。从电动机的轴开始把传动轴首尾相接（沿放置时所对的面的方向延伸），最远 16 格，尽头带手柄的机器——榨油机、手推磨、传送带的侧面——就像电动机直接贴着它一样、以同样的速度被带动；电动机只按一台机器耗电。运转中的传送带也能在它的齿轮位置——侧面，或下方的直角齿轮箱——以传送带的速度和方向带动一条传动轴，于是一条传送带的电动机就能带动线路尽头的榨油机、另一条传送带或传动轮；没有东西带动的传送带什么也带不动。传动轴不能分叉：一端是驱动，另一端是一台机器；两端也可以都放电动机，转向与速度相同时一起带动，不同则互相顶住而停转。转向按齿轮传递：直角齿轮箱把传动轴转成直角，输入一侧与相对一侧的输出转向相反；放置时，它会连接以面相接的两个相邻对象（传动轴的端头、电动机或传动轮的驱动轴、手摇机器、上方的传送带）；没有的话，就连接相邻的一个和玩家所看的方向。用 Nookworks 的扳手右键点击一个面（潜行与否均可），那一面就成为它的两端之一，空着的那一端——不论输入还是输出——移到那里，点两下即可定好两端。换向齿轮箱让后方反向转动。霍布森联轴器和直角齿轮箱一样把传动轴转成直角，靠六根弯杆在轮毂的孔中进出传递转动——转向和放置方法都与直角齿轮箱相同，只是不能直通。放在传送带下方、输出朝上的直角齿轮箱或霍布森联轴器可从下方带动传送带。离合器是靠拨杆断开的一段传动轴（不论手持何物，右键点击或红石信号都能扳动拨杆）：断开时其后方停止，电动机照常运转。已经从另一侧被带动的机器不会再被带动。传动线连到轴向一致的传动轮时，就成了那个传动轮的轴：电动机会像直接装在传动轮上一样，带动它以及它的皮带和轴所带动的一切。",
         "把 Nookworks 馬達的轉動傳到搆不著的機器。從馬達的軸開始把傳動軸首尾相接（沿放置時所對的面的方向延伸），最遠 16 格，盡頭帶手柄的機器——榨油機、手推磨、輸送帶的側面——就像馬達直接貼著它一樣、以同樣的速度被帶動；馬達只按一台機器耗電。運轉中的輸送帶也能在它的齒輪位置——側面，或下方的直角齒輪箱——以輸送帶的速度和方向帶動一條傳動軸，於是一條輸送帶的馬達就能帶動線路盡頭的榨油機、另一條輸送帶或傳動輪；沒有東西帶動的輸送帶什麼也帶不動。傳動軸不能分岔：一端是驅動，另一端是一台機器；兩端也可以都放馬達，轉向與速度相同時一起帶動，不同則互相頂住而停轉。轉向按齒輪傳遞：直角齒輪箱把傳動軸轉成直角，輸入一側與相對一側的輸出轉向相反；放置時，它會連接以面相接的兩個相鄰對象（傳動軸的端頭、馬達或傳動輪的驅動軸、手搖機器、上方的輸送帶）；沒有的話，就連接相鄰的一個和玩家所看的方向。用 Nookworks 的扳手對一個面按右鍵（潛行與否均可），那一面就成為它的兩端之一，空著的那一端——不論輸入還是輸出——移到那裡，點兩下即可定好兩端。換向齒輪箱讓後方反向轉動。霍布森聯軸器和直角齒輪箱一樣把傳動軸轉成直角，靠六根彎桿在輪轂的孔中進出傳遞轉動——轉向和放置方法都與直角齒輪箱相同，只是不能直通。放在輸送帶下方、輸出朝上的直角齒輪箱或霍布森聯軸器可從下方帶動輸送帶。離合器是靠撥桿斷開的一段傳動軸（不論手持何物，按右鍵或紅石訊號都能扳動撥桿）：斷開時其後方停止，馬達照常運轉。已經從另一側被帶動的機器不會再被帶動。傳動線連到軸向一致的傳動輪時，就成了那個傳動輪的軸：馬達會像直接裝在傳動輪上一樣，帶動它以及它的皮帶和軸所帶動的一切。",
@@ -2050,7 +2022,7 @@ T = {
         "Posta numa linha de eixos, faz girar ao contrário tudo o que está além dela, na mesma velocidade: três engrenagens cônicas na caixa, a do meio uma engrenagem louca. Com a alavanca virada - com um clique direito, segure o que for, ou por um sinal de redstone - deixa o giro passar direto, então um clique direito ou um circuito manda uma Esteira Transportadora para um lado ou para o outro.",
     ),
     "jei.nooktech.info.hobson_joint": (
-        "Turns a line of Shafts round a corner, as a Bevel Gearbox does, but in the open: two brass hubs, one on each shaft, and six bent steel rods between them, each sliding in and out of a hole in each hub as they go round - so the turning goes round the corner at the same speed, every turn even. It turns the line just as the gearbox does, and is set and worked the same way - set down, it joins the two things beside it that meet a face, else the one beside it and the way you look, and a right-click with Nookworks' Wrench, crouching or not, moves its free end, input or output, to the face right-clicked - but only ever round a right angle, never straight on. Pointing up under a Conveyor Belt, it drives the belt from below.",
+        "Turns a line of Shafts round a corner, as a Bevel Gearbox does, but in the open: two brass hubs, one on each shaft, and six bent steel rods between them, each sliding in and out of a hole in each hub as they go round - so the turning goes round the corner at the same speed, every turn even. It turns the line just as the gearbox does, and is set and worked the same way - set down, it joins the two things beside it that meet a face, else the one beside it and the way you look, and a right-click with Nookworks' Wrench, sneaking or not, moves its free end, input or output, to the face right-clicked - but only ever round a right angle, never straight on. Pointing up under a Conveyor Belt, it drives the belt from below.",
         "直角ギアボックスと同じように伝動軸を直角に曲げますが、仕組みがむき出しです。それぞれの軸に真鍮のハブが付き、その間で6本の曲がった鋼の棒が、回りながら両方のハブの穴を出たり入ったりします。回転は同じ速さで、むらなく角の先へ伝わります。回る向きも置き方も直角ギアボックスと同じです（置くと面で接する隣の2つをつなぎ、なければ隣のひとつと見ている向きをつなぎます。Nookworksのレンチで右クリックすると、スニークしてもしなくても、空いているほうの端が入力でも出力でもその面に移ります）。ただし曲げられるのは直角だけで、まっすぐ通すことはできません。ベルトコンベアの下で上に向けると、ベルトを下から動かします。",
         "和直角齿轮箱一样把传动轴转成直角，但机构是外露的：两根轴上各有一个黄铜轮毂，之间有六根弯曲的钢杆，转动时在两个轮毂的孔中进出——转动以相同的速度、均匀地传到转角之后。转向和放置方法都与直角齿轮箱相同（放置时连接以面相接的两个相邻对象，没有的话就连接相邻的一个和玩家所看的方向；用 Nookworks 的扳手右键点击一个面，潜行与否均可，空着的那一端——不论输入还是输出——就移到那一面），但只能转成直角，不能直通。放在传送带下方、输出朝上时，可从下方带动传送带。",
         "和直角齒輪箱一樣把傳動軸轉成直角，但機構是外露的：兩根軸上各有一個黃銅輪轂，之間有六根彎曲的鋼桿，轉動時在兩個輪轂的孔中進出——轉動以相同的速度、均勻地傳到轉角之後。轉向和放置方法都與直角齒輪箱相同（放置時連接以面相接的兩個相鄰對象，沒有的話就連接相鄰的一個和玩家所看的方向；用 Nookworks 的扳手對一個面按右鍵，潛行與否均可，空著的那一端——不論輸入還是輸出——就移到那一面），但只能轉成直角，不能直通。放在輸送帶下方、輸出朝上時，可從下方帶動輸送帶。",
@@ -2060,21 +2032,20 @@ T = {
         "Vira uma linha de eixos em ângulo reto, como uma Caixa de Engrenagens Cônicas, mas à vista: dois cubos de latão, um em cada eixo, e entre eles seis varetas de aço dobradas que entram e saem de um furo de cada cubo enquanto giram - assim o giro faz a curva na mesma velocidade, cada volta por igual. Gira a linha igual à caixa, e é colocada e ajustada do mesmo jeito - ao ser colocada, liga as duas coisas ao lado que dão para uma face, ou senão a que estiver ao lado e a direção para onde você olha, e um clique direito com a Chave Inglesa do Nookworks, agachado ou não, leva a ponta livre, entrada ou saída, para a face clicada -, mas só em ângulo reto, nunca direto. Com a saída para cima sob uma Esteira Transportadora, ela a move por baixo.",
     ),
     'jei.nooktech.info.motor': (
-        "With Nook Technology, a Motor opens its screen when right-clicked with anything in hand. Its button sets the way it turns: Auto (whichever way its work needs - a belt the way it was laid, or as the other Motors on the same shafts and belts already turn), Forward (clockwise seen from its shaft's end) or Reverse. Motors that turn the same shafts or belts share the load if they turn the same way at the same speed; set against each other - opposite ways, or at two speeds - they stall, as geared motors jam.",
-        "Nook Technologyを入れていると、モーターは何を持っていても右クリックで画面が開きます。ボタンで回転の向きを選べます。自動（つないだ物に合わせます。ベルトは置いた向きに、同じ伝動軸やベルトにつながったほかのモーターがあればその向きに）・正転（軸側から見て時計回り）・逆転の3つです。同じ伝動軸やベルトを回すモーター同士は、同じ向き・同じ速さなら負荷を分担します。逆向きや別の速さで回そうとすると、歯車が噛み合って止まります。",
-        "装有 Nook Technology 时，不论手持何物，右键点击电动机都会打开它的界面。按钮可选择转向：自动（按所带动的东西——传送带按放置方向，或与同一组传动轴和传送带上的其他电动机一致）、正转（从轴端看顺时针）或反转。带动同一组传动轴或传送带的电动机，转向与速度相同时分担负载；方向相反或速度不同则互相顶住而停转，就像齿轮卡死一样。",
-        "裝有 Nook Technology 時，不論手持何物，對馬達按右鍵都會打開它的介面。按鈕可選擇轉向：自動（按所帶動的東西——輸送帶按放置方向，或與同一組傳動軸和輸送帶上的其他馬達一致）、正轉（從軸端看順時針）或反轉。帶動同一組傳動軸或輸送帶的馬達，轉向與速度相同時分擔負載；方向相反或速度不同則互相頂住而停轉，就像齒輪卡死一樣。",
-        "Nook Technology가 있으면 무엇을 들고 있든 모터를 우클릭하면 화면이 열립니다. 버튼으로 회전 방향을 고릅니다. 자동(연결된 것에 맞춥니다. 벨트는 놓은 방향으로, 같은 전동축이나 벨트에 이어진 다른 모터가 있으면 그 방향으로)·정회전(축 쪽에서 보아 시계 방향)·역회전의 세 가지입니다. 같은 전동축이나 벨트를 돌리는 모터끼리는 같은 방향·같은 속도면 부하를 나눕니다. 반대 방향이나 다른 속도로 돌리려 하면 기어가 맞물려 멈춥니다.",
-        "Con Nook Technology, un Motor abre su pantalla al hacer clic derecho en él, lleves lo que lleves. Su botón fija hacia dónde gira: Automático (como quiere lo que mueve - una cinta en el sentido en que se colocó, o como ya giran los otros Motores de los mismos ejes y cintas), Directo (horario visto desde el extremo del eje) o Inverso. Los Motores que giran los mismos ejes o cintas comparten la carga si giran igual y a la misma velocidad; enfrentados - al revés o a dos velocidades - se atascan, como se traban unos Motores engranados.",
-        "С Nook Technology мотор, если нажать на него ПКМ (с чем угодно в руке), открывает своё окно. Кнопка задаёт направление вращения: Авто (как нужно тому, что он двигает, — ленте в ту сторону, как её поставили или так же, как уже вращают другие моторы на тех же валах и лентах), Прямое (по часовой стрелке со стороны вала) или Обратное. Моторы, вращающие одни и те же валы или ленты, делят нагрузку, если вращают в одну сторону с одной скоростью; против друг друга — в разные стороны или с разной скоростью — они заклинивают, как сцепленные шестернями моторы.",
-        "Com Nook Technology, um Motor abre sua tela com um clique direito, segure o que for. O botão define para onde ele gira: Automático (como quer o que ele move - uma esteira no sentido em que foi colocada, ou como já giram os outros Motores nos mesmos eixos e esteiras), Direto (horário visto da ponta do eixo) ou Inverso. Motores que giram os mesmos eixos ou esteiras dividem a carga se girarem igual e na mesma velocidade; um contra o outro - ao contrário ou em duas velocidades - eles travam, como motores engrenados.",
+        "With Nook Technology, a Motor opens its screen when right-clicked. Its button sets the way it turns: Auto (whichever way its work needs - a belt the way it was laid, or as the other Motors on the same shafts and belts already turn), Forward (clockwise seen from its shaft's end) or Reverse. Motors that turn the same shafts or belts share the load if they turn the same way at the same speed; set against each other - opposite ways, or at two speeds - they stall, as geared motors jam.",
+        "Nook Technologyを入れていると、モーターは右クリックで画面が開きます。ボタンで回転の向きを選べます。自動（つないだ物に合わせます。ベルトは置いた向きに、同じ伝動軸やベルトにつながったほかのモーターがあればその向きに）・正転（軸側から見て時計回り）・逆転の3つです。同じ伝動軸やベルトを回すモーター同士は、同じ向き・同じ速さなら負荷を分担します。逆向きや別の速さで回そうとすると、歯車が噛み合って止まります。",
+        "装有 Nook Technology 时，右键点击电动机会打开它的界面。按钮可选择转向：自动（按所带动的东西——传送带按放置方向，或与同一组传动轴和传送带上的其他电动机一致）、正转（从轴端看顺时针）或反转。带动同一组传动轴或传送带的电动机，转向与速度相同时分担负载；方向相反或速度不同则互相顶住而停转，就像齿轮卡死一样。",
+        "裝有 Nook Technology 時，對馬達按右鍵會打開它的介面。按鈕可選擇轉向：自動（按所帶動的東西——輸送帶按放置方向，或與同一組傳動軸和輸送帶上的其他馬達一致）、正轉（從軸端看順時針）或反轉。帶動同一組傳動軸或輸送帶的馬達，轉向與速度相同時分擔負載；方向相反或速度不同則互相頂住而停轉，就像齒輪卡死一樣。",
+        "Nook Technology가 있으면 모터를 우클릭하면 화면이 열립니다. 버튼으로 회전 방향을 고릅니다. 자동(연결된 것에 맞춥니다. 벨트는 놓은 방향으로, 같은 전동축이나 벨트에 이어진 다른 모터가 있으면 그 방향으로)·정회전(축 쪽에서 보아 시계 방향)·역회전의 세 가지입니다. 같은 전동축이나 벨트를 돌리는 모터끼리는 같은 방향·같은 속도면 부하를 나눕니다. 반대 방향이나 다른 속도로 돌리려 하면 기어가 맞물려 멈춥니다.",
+        "Con Nook Technology, un Motor abre su pantalla al hacer clic derecho en él. Su botón fija hacia dónde gira: Automático (como quiere lo que mueve - una cinta en el sentido en que se colocó, o como ya giran los otros Motores de los mismos ejes y cintas), Directo (horario visto desde el extremo del eje) o Inverso. Los Motores que giran los mismos ejes o cintas comparten la carga si giran igual y a la misma velocidad; enfrentados - al revés o a dos velocidades - se atascan, como se traban unos Motores engranados.",
+        "С Nook Technology мотор, если нажать на него ПКМ, открывает своё окно. Кнопка задаёт направление вращения: Авто (как нужно тому, что он двигает, — ленте в ту сторону, как её поставили или так же, как уже вращают другие моторы на тех же валах и лентах), Прямое (по часовой стрелке со стороны вала) или Обратное. Моторы, вращающие одни и те же валы или ленты, делят нагрузку, если вращают в одну сторону с одной скоростью; против друг друга — в разные стороны или с разной скоростью — они заклинивают, как сцепленные шестернями моторы.",
+        "Com Nook Technology, um Motor abre sua tela com um clique direito. O botão define para onde ele gira: Automático (como quer o que ele move - uma esteira no sentido em que foi colocada, ou como já giram os outros Motores nos mesmos eixos e esteiras), Direto (horário visto da ponta do eixo) ou Inverso. Motores que giram os mesmos eixos ou esteiras dividem a carga se girarem igual e na mesma velocidade; um contra o outro - ao contrário ou em duas velocidades - eles travam, como motores engrenados.",
     ),
     'block.nooktech.utility_pole': ('Utility Pole', '電柱', '电线杆', '電線桿', '전신주', 'Poste eléctrico', 'Опора ЛЭП', 'Poste Elétrico'),
     'item.nooktech.wire_coil': ('Wire Coil', '電線', '电线卷', '電線捲', '전선 묶음', 'Rollo de cable', 'Моток провода', 'Rolo de Fio'),
     'block.nooktech.zipline_anchor': ('Zipline Anchor', 'ジップラインアンカー', '滑索锚柱', '滑索錨柱', '집라인 앵커', 'Anclaje de tirolina', 'Анкер зиплайна', 'Âncora de Tirolesa'),
     'item.nooktech.zipline_cable': ('Wire Rope', 'ワイヤーロープ', '钢丝绳', '鋼索', '와이어 로프', 'Cable de acero', 'Стальной трос', 'Cabo de Aço'),
     'message.nooktech.zipline.started': ("Wire rope started: use it on another anchor", "ワイヤーロープを張り始めました。別のアンカーに使ってください", "开始拉钢丝绳：对另一根锚柱使用", "開始拉鋼索：對另一根錨柱使用", "와이어 로프를 걸었습니다: 다른 앵커에 사용하세요", 'Cable empezado: úsalo en otro anclaje', 'Трос начат: используйте на другом анкере', 'Cabo iniciado: use em outra âncora'),
-    'message.nooktech.zipline.tied': ("Wire rope pulled taut", "ワイヤーロープを張りました", "钢丝绳已拉紧", "鋼索已拉緊", "와이어 로프를 팽팽하게 걸었습니다", 'Cable tensado', 'Трос натянут', 'Cabo esticado'),
     'message.nooktech.zipline.dropped': ("Wire rope let go", "ワイヤーロープを外しました", "已放下钢丝绳", "已放下鋼索", "와이어 로프를 놓았습니다", 'Cable soltado', 'Трос отпущен', 'Cabo solto'),
     'message.nooktech.zipline.too_far': ("Too far: a wire rope reaches 64 blocks", "遠すぎます（ワイヤーロープは64ブロックまで）", "太远了：钢丝绳最长 64 格", "太遠了：鋼索最長 64 格", "너무 멉니다: 와이어 로프는 64블록까지", 'Demasiado lejos: el cable llega a 64 bloques', 'Слишком далеко: трос до 64 блоков', 'Longe demais: o cabo alcança 64 blocos'),
     'message.nooktech.zipline.full': ("No room for another wire rope on that anchor", "そのアンカーにはもうワイヤーロープを張れません", "那根锚柱已无法再拉钢丝绳", "那根錨柱已無法再拉鋼索", "그 앵커에는 더 이상 와이어 로프를 걸 수 없습니다", 'Ese anclaje no admite más cables', 'На этом анкере нет места для троса', 'Essa âncora não aceita mais cabos'),
@@ -2114,7 +2085,6 @@ T = {
                                                  '這裡沒有落腳之處：潛行即可鬆手', '여기엔 내려설 곳이 없습니다. 웅크리면 손을 놓습니다', 'Aquí no hay dónde pisar: agáchate para soltarte',
                                                  "Здесь некуда встать: крадитесь, чтобы отпустить", 'Não há onde pisar aqui: agache para soltar'),
     'message.nooktech.wire.started': ('Wire started: use it on another pole', '電線を張り始めました。別の電柱に使ってください', '开始拉电线：对另一根电线杆使用', '開始拉電線：對另一根電線桿使用', '전선을 걸었습니다: 다른 전신주에 사용하세요', 'Cable empezado: úsalo en otro poste', 'Провод начат: используйте на другой опоре', 'Fio iniciado: use em outro poste'),
-    'message.nooktech.wire.tied': ('Wire tied', '電線をつなぎました', '电线已连接', '電線已連接', '전선을 연결했습니다', 'Cable atado', 'Провод натянут', 'Fio amarrado'),
     'message.nooktech.wire.dropped': ('Wire let go', '電線を外しました', '已放下电线', '已放下電線', '전선을 놓았습니다', 'Cable soltado', 'Провод отпущен', 'Fio solto'),
     'message.nooktech.wire.too_far': ('Too far: a wire reaches 24 blocks', '遠すぎます（電線は24ブロックまで）', '太远了：电线最长 24 格', '太遠了：電線最長 24 格', '너무 멉니다: 전선은 24블록까지', 'Demasiado lejos: el cable llega a 24 bloques', 'Слишком далеко: провод до 24 блоков', 'Longe demais: o fio alcança 24 blocos'),
     'message.nooktech.wire.full': ('No room for another wire on that pole', 'その電柱にはもう電線をつなげません', '那根电线杆已无法再接电线', '那根電線桿已無法再接電線', '그 전신주에는 더 이상 전선을 걸 수 없습니다', 'Ese poste no admite más cables', 'На этой опоре нет места для провода', 'Esse poste não aceita mais fios'),
@@ -2228,8 +2198,8 @@ T = {
     # told on joining a server whose start-up settings the client cannot follow (TecStartupConfig.mismatch): the gears'
     # names are set as the game starts. Worded as Nookworks' own (nookworks.startup_mismatch)
     "nooktech.startup_mismatch": (
-        "This server's Nook Technology start-up settings differ from yours: %s. Set yours the same in config/nooktech-startup.toml and restart the game, or the gears' names here will not match what they do.",
-        "このサーバーの Nook Technology の起動時設定は、あなたのものと違います：%s。config/nooktech-startup.toml をサーバーと同じにしてゲームを再起動しないと、ここではギアの名前と働きが食い違います。",
+        "This server uses different Nook Technology startup settings from yours: %s. Set the same in config/nooktech-startup.toml and restart the game, or the gears' names here will not match what they do.",
+        "このサーバーは、あなたとは違う Nook Technology の起動時設定で動いています：%s。config/nooktech-startup.toml を同じにしてゲームを再起動しないと、ここではギアの名前と働きが食い違います。",
         "这个服务器的 Nook Technology 启动设置与你的不同：%s。请在 config/nooktech-startup.toml 中设成相同的值并重新启动游戏，否则齿轮的名称会与它们在这里的作用不符。",
         "這個伺服器的 Nook Technology 啟動設定與你的不同：%s。請在 config/nooktech-startup.toml 中設成相同的值並重新啟動遊戲，否則齒輪的名稱會與它們在這裡的作用不符。",
         "이 서버의 Nook Technology 시작 설정이 내 설정과 다릅니다: %s. config/nooktech-startup.toml에서 같게 맞추고 게임을 다시 시작하세요. 그러지 않으면 여기서는 기어의 이름이 하는 일과 맞지 않습니다.",
@@ -2237,7 +2207,7 @@ T = {
         "Стартовые настройки Nook Technology на этом сервере отличаются от ваших: %s. Задайте у себя такие же в config/nooktech-startup.toml и перезапустите игру, иначе названия шестерён здесь не будут соответствовать тому, что они делают.",
         "As configurações de inicialização do Nook Technology deste servidor são diferentes das suas: %s. Ajuste as suas igual em config/nooktech-startup.toml e reinicie o jogo, ou aqui os nomes das engrenagens não vão corresponder ao que elas fazem.",
     ),
-    "nooktech.startup_mismatch.setting": ("%s is %s there", "%sはサーバーでは%s", "%s在服务器上为%s", "%s 在伺服器上為 %s", "서버의 %s: %s",
+    "nooktech.startup_mismatch.setting": ("%s is %s on the server", "%sはサーバーでは%s", "%s在服务器上为%s", "%s 在伺服器上為 %s", "서버의 %s: %s",
                                           "allí %s es %s", "%s: там %s", "%s está como %s lá"),
     # ---- the sounds' subtitles (SOUNDS), worded as Nookworks' machines' are
     "subtitles.nooktech.block.electric_sifter.run": ("Electric Sifter rattles", "電動ふるい機がカタカタと揺れる", "电动筛分机：咔嗒作响",
@@ -2336,16 +2306,6 @@ T = {
     ),
     "gui.nooktech.chunk_loader.owner": ("Owner", "所有者", "主人", "主人", "주인", "Dueño", "Владелец", "Dono"),
     "gui.nooktech.chunk_loader.nobody": ("Nobody", "なし", "无", "無", "없음", "Nadie", "Никто", "Ninguém"),
-    "gui.nooktech.chunk_loader.kept.tooltip": (
-        "Keeps %1$s of its %2$s chosen chunks loaded",
-        "選んだ%2$sチャンクのうち、%1$sチャンクを読み込んだままにしています",
-        "已选的 %2$s 个区块中，保持加载 %1$s 个",
-        "已選的 %2$s 個區塊中，保持載入 %1$s 個",
-        "고른 청크 %2$s개 중 %1$s개를 불러온 채로 유지합니다",
-        "Mantiene cargados %1$s de sus %2$s chunks elegidos",
-        "Держит загруженными %1$s из %2$s выбранных им чанков",
-        "Mantém carregados %1$s dos seus %2$s chunks escolhidos",
-    ),
     "gui.nooktech.chunk_loader.power.tooltip": (
         "Each kept chunk costs %s FE/t, its own included",
         "保持するチャンク1つにつき%s FE/t（自身のチャンクも含む）",
@@ -2357,24 +2317,14 @@ T = {
         "Cada chunk mantido custa %s FE/t, incluindo o dele",
     ),
     "gui.nooktech.chunk_loader.allowance.tooltip": (
-        "The chunks all its owner's loaders keep, of the %s this server lets one player keep",
-        "所有者のローダー全体で保持しているチャンク数と、このサーバーで1人が保持できる上限（%s）",
-        "主人的所有加载器保持的区块数，以及此服务器允许一名玩家保持的上限（%s）",
-        "主人的所有載入器保持的區塊數，以及此伺服器允許一名玩家保持的上限（%s）",
-        "주인의 모든 로더가 유지하는 청크 수와, 이 서버에서 한 플레이어가 유지할 수 있는 한도(%s)",
-        "Los chunks que mantienen todos los cargadores de su dueño, de los %s que este servidor permite a un jugador",
-        "Сколько чанков держат все загрузчики владельца, из %s, разрешённых одному игроку на этом сервере",
-        "Os chunks que todos os carregadores do dono mantêm, dos %s que este servidor permite a um jogador",
-    ),
-    "gui.nooktech.chunk_loader.owner.tooltip": (
-        "Only its owner chooses its chunks, and they count against the owner's limit",
-        "チャンクを選べるのは所有者だけで、所有者の上限に数えられます",
-        "只有主人能选择它的区块，并计入主人的上限",
-        "只有主人能選擇它的區塊，並計入主人的上限",
-        "청크는 주인만 고를 수 있으며, 주인의 한도에 포함됩니다",
-        "Solo su dueño elige sus chunks, y cuentan para el límite del dueño",
-        "Выбирать его чанки может только владелец, и они идут в его лимит",
-        "Só o dono escolhe os chunks dele, e eles contam no limite do dono",
+        "One player's Chunk Loaders together, of the %s this server lets each keep",
+        "所有者のローダー全部の合計です。1人の上限は%sチャンク",
+        "主人所有加载器的合计；每人上限 %s 个区块",
+        "主人所有載入器的合計；每人上限 %s 個區塊",
+        "주인의 로더 전부를 합한 수입니다. 한 사람의 한도는 %s청크",
+        "La suma de todos sus cargadores; el límite por jugador es de %s chunks",
+        "Сумма по всем загрузчикам владельца; предел на игрока — чанков: %s",
+        "A soma de todos os carregadores do dono; o limite por jogador é de %s chunks",
     ),
     "gui.nooktech.chunk_loader.chunk": ("Chunk %s, %s", "チャンク %s, %s", "区块 %s, %s", "區塊 %s, %s", "청크 %s, %s", "Chunk %s, %s",
                                         "Чанк %s, %s", "Chunk %s, %s"),
@@ -2441,14 +2391,14 @@ T = {
     "nooktech.configuration.chunkLoader": ('Chunk Loader', 'チャンクローダー', '区块加载器', '區塊載入器', '청크 로더', 'Cargador de chunks',
                                            'Загрузчик чанков', 'Carregador de Chunks'),
     "nooktech.configuration.chunkLoader.tooltip": (
-        "Keeps the chunks chosen on its screen loaded while it has power. What one player may keep, and whether only while they are on, is the server's (nooktech-server.toml).",
-        "電力がある間、画面で選んだチャンクを読み込んだままにします。1人が保持できる数と、本人がいる間だけにするかは、サーバーの設定（nooktech-server.toml）で決めます。",
-        "有电时保持界面上所选区块的加载。一名玩家能保持多少、是否只在其在线时保持，由服务器设置（nooktech-server.toml）决定。",
-        "有電時保持介面上所選區塊的載入。一名玩家能保持多少、是否只在其在線時保持，由伺服器設定（nooktech-server.toml）決定。",
-        "전력이 있는 동안 화면에서 고른 청크를 불러온 채로 유지합니다. 한 플레이어가 유지할 수 있는 수와 접속해 있을 때만 유지할지는 서버 설정(nooktech-server.toml)으로 정합니다.",
-        "Mantiene cargados los chunks elegidos en su pantalla mientras tiene energía. Cuántos puede mantener un jugador, y si solo mientras está conectado, lo decide el servidor (nooktech-server.toml).",
-        "Держит загруженными чанки, выбранные на его экране, пока есть энергия. Сколько может держать один игрок и только ли пока он в сети — решает сервер (nooktech-server.toml).",
-        "Mantém carregados os chunks escolhidos na tela enquanto tem energia. Quantos um jogador pode manter, e se só enquanto está conectado, é decidido pelo servidor (nooktech-server.toml).",
+        "Keeps the chunks chosen on its screen loaded while it has power.",
+        "電力がある間、画面で選んだチャンクを読み込んだままにします。",
+        "有电时保持界面上所选区块的加载。",
+        "有電時保持介面上所選區塊的載入。",
+        "전력이 있는 동안 화면에서 고른 청크를 불러온 채로 유지합니다.",
+        "Mantiene cargados los chunks elegidos en su pantalla mientras tiene energía.",
+        "Держит загруженными чанки, выбранные на его экране, пока есть энергия.",
+        "Mantém carregados os chunks escolhidos na tela enquanto tem energia.",
     ),
     # ---- the Quarry (dev.nooktech.quarry): its name, statuses, screen, Jade line, page, advancement, setting
     'block.nooktech.quarry': ('Quarry', 'クァーリー', '采石机', '採石機', '채석기', 'Cantera', 'Карьер', 'Pedreira'),
@@ -2462,26 +2412,18 @@ T = {
     "gui.nooktech.large_quarry.drops_now": ("Drops: %s", "ドロップ：%s", "掉落：%s", "掉落：%s", "드롭: %s", "Botín: %s", "Добыча: %s",
                                             "Drops: %s"),
     "gui.nooktech.large_quarry.drops.plain": ("Plain", "ふつう", "普通", "普通", "일반", "Normal", "Обычная", "Normal"),
-    "gui.nooktech.large_quarry.drops.hint": (
-        "Click: plain, Silk Touch, Fortune III in turn. It takes no enchanted books: each block costs the power it would with Unbreaking III",
-        "クリックで切り替え：ふつう → シルクタッチ → 幸運 III。エンチャントの本は入れません。1 ブロックの電気代は、いつも耐久力 III のときと同じです",
-        "点击切换：普通 → 精准采集 → 时运 III。不放附魔书：每个方块的耗电始终与带耐久 III 时相同",
-        "點擊切換：普通 → 絲綢之觸 → 幸運 III。不放附魔書：每個方塊的耗電始終與帶耐久 III 時相同",
-        "클릭해서 바꾸기: 일반 → 섬세한 손길 → 행운 III. 마법이 부여된 책은 넣지 않으며, 블록마다 드는 전력은 언제나 내구성 III을 넣었을 때와 같습니다",
-        "Clic: normal, Toque de seda, Fortuna III por turno. No lleva libros encantados: cada bloque cuesta la energía que costaría con Irrompibilidad III",
-        "Щелчок: обычная, шёлковое касание, удача III по очереди. Зачарованные книги не нужны: блок стоит столько энергии, сколько с Прочностью III",
-        "Clique: normal, Toque Suave, Fortuna III em sequência. Não leva livros encantados: cada bloco custa a energia que custaria com Inquebrável III"),
     # what the Large Quarry stops cave mouths and the liquid outside with (2026-12-09): the stone it digs or, in creative mode, Fine Glass
     "gui.nooktech.large_quarry.seal": ("Seal with", "ふさぐブロック", "封堵方块", "封堵方塊", "막는 블록", "Tapar con", "Чем заделывать", "Tapar com"),
     "gui.nooktech.large_quarry.seal.hint": (
-        "What it stops cave mouths and the liquid just outside its area with: cobblestone, or stone when its drops are Silk Touch; netherrack in the Nether, end stone in the End. In creative mode, Fine Glass can be chosen. Blocks already set stay as they are",
-        "範囲のすぐ外で、洞窟の口と液体をふさぐブロックです。ふだんは丸石で、ドロップがシルクタッチなら石、ネザーではネザーラック、ジ・エンドではエンドストーンです。クリエイティブモードでは上質ガラスも選べます。もう置いたブロックはそのままです",
-        "用来封住范围外侧紧邻的洞口和液体的方块：平时是圆石，掉落为精准采集时是石头，在下界是下界岩，在末地是末地石。创造模式下也可以选优质玻璃。已经放下的方块保持不变",
-        "用來封住範圍外側緊鄰的洞口和液體的方塊：平時是鵝卵石，掉落為絲綢之觸時是石頭，在地獄是地獄石，在終界是終界石。創造模式下也可以選優質玻璃。已經放下的方塊保持不變",
-        "범위 바로 바깥의 동굴 입구와 액체를 막는 블록입니다. 보통은 조약돌이고, 드롭이 섬세한 손길이면 돌, 네더에서는 네더랙, 엔드에서는 엔드 돌입니다. 크리에이티브 모드에서는 고급 유리도 고를 수 있습니다. 이미 놓은 블록은 그대로입니다",
-        "Con qué tapa las bocas de cueva y el líquido justo fuera de la zona: roca, o piedra si lo que suelta es Toque de seda; netherrack en el Nether y piedra del End en el End. En modo creativo puede elegirse Vidrio fino. Los bloques ya puestos se quedan como están",
-        "Чем заделываются устья пещер и жидкость сразу за краем области: булыжником, или камнем, если добыча — шёлковое касание; незераком в Незере и эндерняком в Энде. В творческом режиме можно выбрать чистое стекло. Уже поставленные блоки остаются как есть",
-        "Com o que tapa as bocas de caverna e o líquido logo fora da área: pedregulho, ou pedra se o que cai é Toque Suave; netherrack no Nether e pedra do End no End. No modo criativo dá para escolher Vidro Fino. Os blocos já postos ficam como estão"),
+        "What it stops cave mouths and the liquid just outside its area with",
+        "範囲のすぐ外の、洞窟の口と液体をふさぐブロックです",
+        "用来封住范围外侧紧邻的洞口和液体的方块",
+        "用來封住範圍外側緊鄰的洞口和液體的方塊",
+        "범위 바로 바깥의 동굴 입구와 액체를 막는 블록입니다",
+        "Con qué tapa las bocas de cueva y el líquido justo fuera de la zona",
+        "Чем заделываются устья пещер и жидкость сразу за краем области",
+        "Com o que tapa as bocas de caverna e o líquido logo fora da área",
+    ),
     "gui.nooktech.large_quarry.seal.creative_only": ("Only a player in creative mode can change this", "クリエイティブモードでのみ変えられます",
                                                      "只有在创造模式下才能更改", "只有在創造模式下才能更改", "크리에이티브 모드에서만 바꿀 수 있습니다",
                                                      "Solo se puede cambiar en modo creativo", "Изменить можно только в творческом режиме",
@@ -2537,14 +2479,14 @@ T = {
     "gui.nooktech.status.no_output": ("No container", "出力先なし", "没有容器", "沒有容器", "컨테이너 없음", "Sin contenedor", "Нет контейнера",
                                       "Sem contêiner"),
     "gui.nooktech.status.no_output.detail": (
-        "Set a chest - or a Long Hopper Intake - below or beside it: it keeps a little of what it digs, then waits for somewhere to put it",
-        "下か横にチェスト（またはロングホッパー吸入口）を置いてください。掘ったものを少しだけ持ち、置き場ができるまで待ちます",
-        "在它下方或旁边放一个箱子（或长漏斗吸入口）：它只会存一点挖到的东西，然后等待有地方放",
-        "在它下方或旁邊放一個儲物箱（或長漏斗吸入口）：它只會存一點挖到的東西，然後等待有地方放",
-        "아래나 옆에 상자(또는 롱 호퍼 흡입구)를 놓으세요. 판 것을 조금만 담아 두고 둘 곳이 생길 때까지 기다립니다",
-        "Pon un cofre - o una Toma de la tolva larga - debajo o al lado: guarda un poco de lo que excava y luego espera un sitio donde dejarlo",
-        "Поставьте сундук — или приёмник длинной воронки — под ним или рядом: он держит немного выкопанного, а потом ждёт, куда это деть",
-        "Coloque um baú - ou uma Entrada do Funil Longo - embaixo ou ao lado: ele guarda um pouco do que escava e depois espera um lugar para pôr",
+        "Set a chest - or a Long Hopper Intake - below or beside it: it keeps what it digs until it is full, then waits",
+        "下か横にチェスト（またはロングホッパー吸入口）を置いてください。掘ったものはいっぱいになるまでため、その後は待ちます",
+        "在它下方或旁边放一个箱子（或长漏斗吸入口）：挖到的东西会一直存到装满，然后等待",
+        "在它下方或旁邊放一個儲物箱（或長漏斗吸入口）：挖到的東西會一直存到裝滿，然後等待",
+        "아래나 옆에 상자(또는 롱 호퍼 흡입구)를 놓으세요. 판 것을 가득 찰 때까지 담아 두고 그 뒤로는 기다립니다",
+        "Pon un cofre - o una Toma de la tolva larga - debajo o al lado: guarda lo que excava hasta llenarse y luego espera",
+        "Поставьте сундук — или приёмник длинной воронки — под ним или рядом: он копит выкопанное, пока не заполнится, а потом ждёт",
+        "Coloque um baú - ou uma Entrada do Funil Longo - embaixo ou ao lado: ele guarda o que escava até encher e depois espera",
     ),
     "gui.nooktech.status.quarry.output_blocked.detail": (
         "The container below or beside it is full: it waits for room",
@@ -2619,7 +2561,7 @@ T = {
         "Escavando: pare-a para mudar os chunks",
     ),
     "gui.nooktech.quarry.books": ("Books", "本", "附魔书", "附魔書", "마법 부여 책", "Libros", "Книги", "Livros"),
-    "gui.nooktech.quarry.discard": ("Discard", "捨てるもの", "销毁", "銷毀", "버릴 것", "Desechar", "Уничтожать", "Descartar"),
+    "gui.nooktech.quarry.discard": ("Discard", "捨てる物", "销毁", "銷毀", "버릴 것", "Basura", "Мусор", "Lixo"),
     "gui.nooktech.quarry.book": (
         "Takes a book of Silk Touch, Fortune, Efficiency or Unbreaking",
         "シルクタッチ・幸運・効率強化・耐久力の本を入れます",
@@ -2688,37 +2630,36 @@ T = {
                                             "Cantera muele", "Карьер скрежещет", "Pedreira tritura"),
     "nooktech.configuration.quarry": ('Quarry', 'クァーリー', '采石机', '採石機', '채석기', 'Cantera', 'Карьер', 'Pedreira'),
     "nooktech.configuration.quarry.tooltip": (
-        "The Quarry: clears the chunks chosen on its map down to bedrock, for power alone, shaped by the enchanted books in it.",
-        "クァーリー：地図で選んだチャンクを、電力だけで岩盤まで掘ります。入れたエンチャントの本で働きが変わります。",
-        "采石机：只靠电力把地图上所选的区块挖到基岩，放入的附魔书会改变它的工作方式。",
-        "採石機：只靠電力把地圖上所選的區塊挖到基岩，放入的附魔書會改變它的工作方式。",
-        "채석기: 지도에서 고른 청크를 전력만으로 기반암까지 팝니다. 넣은 마법이 부여된 책에 따라 작동이 바뀝니다.",
-        "La Cantera: vacía hasta la roca madre los chunks elegidos en su mapa, solo con energía, según los libros encantados que tenga.",
-        "Карьер: выкапывает до коренной породы выбранные на карте чанки одной энергией; вложенные чародейские книги меняют его работу.",
-        "A Pedreira: esvazia até a rocha-matriz os chunks escolhidos no mapa, só com energia, conforme os livros encantados nela.",
-    ),
+        "Clears the chunks chosen on its map down to bedrock, for power alone, shaped by the enchanted books in it.",
+        "地図で選んだチャンクを、電力だけで岩盤まで掘ります。入れたエンチャントの本で働きが変わります。",
+        "只靠电力把地图上所选的区块挖到基岩，放入的附魔书会改变它的工作方式。",
+        "只靠電力把地圖上所選的區塊挖到基岩，放入的附魔書會改變它的工作方式。",
+        "지도에서 고른 청크를 전력만으로 기반암까지 팝니다. 넣은 마법이 부여된 책에 따라 작동이 바뀝니다.",
+        "Vacía hasta la roca madre los chunks elegidos en su mapa, solo con energía, según los libros encantados que tenga.",
+        "Выкапывает до коренной породы выбранные на карте чанки одной энергией; вложенные чародейские книги меняют его работу.",
+        "Esvazia até a rocha-matriz os chunks escolhidos no mapa, só com energia, conforme os livros encantados nela."),
     "nooktech.configuration.largeQuarry": ('Large Quarry', '大型クァーリー', '大型采石机', '大型採石機', '대형 채석기', 'Cantera grande',
                                            'Большой карьер', 'Pedreira Grande'),
     "nooktech.configuration.largeQuarry.tooltip": (
-        "The Large Quarry: the Quarry grown, clearing up to 65 by 65 chunks to bedrock as fast as the power fed in allows. Off, the Quarry stays.",
-        "大型クァーリー：クァーリーを大きくしたもの。最大65×65チャンクを、入る電気の分だけ速く岩盤まで掘ります。切ってもクァーリーは残ります。",
-        "大型采石机：采石机的放大版，最多把65×65个区块挖到基岩，电力越多越快。关闭后采石机仍保留。",
-        "大型採石機：採石機的放大版，最多把65×65個區塊挖到基岩，電力越多越快。關閉後採石機仍保留。",
-        "대형 채석기: 채석기를 키운 것으로, 최대 65×65 청크를 들어오는 전력만큼 빠르게 기반암까지 팝니다. 꺼도 채석기는 남습니다.",
-        "La Cantera grande: la Cantera en grande, vacía hasta la roca madre hasta 65 por 65 chunks tan rápido como deje la energía. Apagada, la Cantera sigue.",
-        "Большой карьер: увеличенный карьер, выкапывает до коренной породы до 65 на 65 чанков так быстро, как позволяет энергия. Выключен — карьер остаётся.",
-        "A Pedreira Grande: a Pedreira em grande, esvazia até a rocha-matriz até 65 por 65 chunks tão rápido quanto a energia deixar. Desligada, a Pedreira fica."),
+        "The Quarry grown, clearing up to 65 by 65 chunks to bedrock as fast as the power fed in allows. Off, the Quarry stays.",
+        "クァーリーを大きくしたもの。最大65×65チャンクを、入る電気の分だけ速く岩盤まで掘ります。切ってもクァーリーは残ります。",
+        "采石机的放大版，最多把65×65个区块挖到基岩，电力越多越快。关闭后采石机仍保留。",
+        "採石機的放大版，最多把65×65個區塊挖到基岩，電力越多越快。關閉後採石機仍保留。",
+        "채석기를 키운 것으로, 최대 65×65 청크를 들어오는 전력만큼 빠르게 기반암까지 팝니다. 꺼도 채석기는 남습니다.",
+        "La Cantera en grande, vacía hasta la roca madre hasta 65 por 65 chunks tan rápido como deje la energía. Apagada, la Cantera sigue.",
+        "Увеличенный карьер, выкапывает до коренной породы до 65 на 65 чанков так быстро, как позволяет энергия. Выключен — карьер остаётся.",
+        "A Pedreira em grande, esvazia até a rocha-matriz até 65 por 65 chunks tão rápido quanto a energia deixar. Desligada, a Pedreira fica."),
     # ---- the server's settings (nooktech-server.toml, TecServerConfig)
-    "nooktech.configuration.section.nooktech.server.toml": ("Server", "サーバー", "服务器", "伺服器", "서버", "Servidor", "Сервер", "Servidor"),
+    "nooktech.configuration.section.nooktech.server.toml": ("Server", "ワールドの設定", "服务器", "伺服器", "서버", "Servidor", "Сервер", "Servidor"),
     "nooktech.configuration.section.nooktech.server.toml.title": (
-        "Server (the world's, synced to its players)", "サーバー（ワールドの設定。プレイヤーにも送られます）", "服务器（世界的设置，会同步给玩家）",
+        "Server (the world's, synced to its players)", "ワールドの設定（プレイヤーにも送られます）", "服务器（世界的设置，会同步给玩家）",
         "伺服器（世界的設定，會同步給玩家）", "서버 (월드 설정, 플레이어에게도 전달됨)", "Servidor (del mundo, enviado a sus jugadores)",
         "Сервер (настройки мира, передаются игрокам)", "Servidor (do mundo, enviado aos jogadores)"),
     "nooktech.configuration.chunkLoaders": ("Chunk Loaders", "チャンクローダー", "区块加载器", "區塊載入器", "청크 로더", "Cargadores de chunks",
                                             "Загрузчики чанков", "Carregadores de Chunks"),
     "nooktech.configuration.chunkLoaders.tooltip": (
         "What a Chunk Loader keeps loaded - chunks chosen on its map, as far round it as its speed gear reaches (up to 11 × 11) - and what that costs.",
-        "チャンクローダーが読み込んだままにするもの（画面の地図で選び、届く範囲は加速ギアしだいで最大11×11チャンク）と、その費用。",
+        "チャンクローダーが読み込んだままにするもの（画面の地図で選び、届く範囲は加速ギアしだいで最大11×11チャンク）と、その費用です。",
         "区块加载器保持加载的区块（在界面的地图上选择，范围随加速齿轮而定，最大 11×11 个区块）及其耗费。",
         "區塊載入器保持載入的區塊（在介面的地圖上選擇，範圍隨加速齒輪而定，最大 11×11 個區塊）及其耗費。",
         "청크 로더가 불러온 채 유지하는 것(화면의 지도에서 고르며, 범위는 가속 기어에 따라 최대 11×11 청크)과 그 비용.",
@@ -2726,19 +2667,19 @@ T = {
         "Что держит загруженным загрузчик чанков — чанки, выбранные на его карте, так далеко, как позволяет ускоряющая шестерня (до 11 × 11), — и сколько это стоит.",
         "O que um Carregador de Chunks mantém carregado - chunks escolhidos no mapa dele, até onde a engrenagem aceleradora alcançar (até 11 × 11) - e quanto custa.",
     ),
-    "nooktech.configuration.chunksPerPlayer": ("Chunks per player", "1人あたりのチャンク数", "每名玩家的区块数", "每名玩家的區塊數", "플레이어당 청크 수",
+    "nooktech.configuration.chunksPerPlayer": ("Chunks per Player", "1人あたりのチャンク数", "每名玩家的区块数", "每名玩家的區塊數", "플레이어당 청크 수",
                                                "Chunks por jugador", "Чанков на игрока", "Chunks por jogador"),
     "nooktech.configuration.chunksPerPlayer.tooltip": (
-        "The chunks one player's Chunk Loaders keep loaded at most, all of them together, in every dimension. Past it, a loader keeps the chunks nearest it and says it is over the limit. 121 by default: one velarium loader's whole 11 × 11.",
-        "1人のプレイヤーのチャンクローダーが、全ディメンション合計で保持できるチャンク数の上限。超えると、ローダーは近いチャンクから保持し、上限を超えていると表示します。初期値の121は、ヴェラリウムのギアを入れたローダー1台の11×11全体です。",
-        "一名玩家的区块加载器在所有维度中合计最多保持的区块数。超出时，加载器从最近的区块起保持，并显示超出上限。默认 121，即一台装有维拉里姆齿轮的加载器的整个 11×11。",
-        "一名玩家的區塊載入器在所有維度中合計最多保持的區塊數。超出時，載入器從最近的區塊起保持，並顯示超出上限。預設 121，即一台裝有維拉里姆齒輪的載入器的整個 11×11。",
-        "한 플레이어의 청크 로더가 모든 차원을 합쳐 유지할 수 있는 청크 수의 상한. 넘으면 로더는 가까운 청크부터 유지하고 한도를 넘었다고 알립니다. 기본값 121은 벨라리움 기어를 넣은 로더 한 대의 11×11 전체입니다.",
-        "Los chunks que mantienen como mucho los cargadores de un jugador, todos juntos, en todas las dimensiones. Por encima, un cargador mantiene los más cercanos y avisa de que se pasa del límite. 121 por defecto: los 11 × 11 enteros de un cargador con engranaje de velario.",
-        "Сколько чанков держат самое большее все загрузчики одного игрока вместе, во всех измерениях. Сверх этого загрузчик держит ближайшие и сообщает о превышении. По умолчанию 121: весь квадрат 11 × 11 одного загрузчика с велариевой шестернёй.",
-        "Os chunks que os carregadores de um jogador mantêm no máximo, todos juntos, em todas as dimensões. Acima disso, um carregador mantém os mais próximos e avisa que passou do limite. 121 por padrão: os 11 × 11 inteiros de um carregador com engrenagem de velário.",
+        "The most chunks all of one player's Chunk Loaders keep, every dimension together; the nearest come first. One alone reaches 121 (11 × 11).",
+        "1人のチャンクローダー全部が、全ディメンション合計で保持できるチャンク数です。超えた分は、近いものを優先します。1台の最大範囲は121（11×11）です。",
+        "一名玩家的所有区块加载器在各维度合计最多保持的区块数，超出时近的优先。一台的最大范围是 121（11×11）。",
+        "一名玩家的所有區塊載入器在各維度合計最多保持的區塊數，超出時近的優先。一台的最大範圍是 121（11×11）。",
+        "한 플레이어의 청크 로더 전부가 모든 차원을 합쳐 유지하는 청크 수의 상한입니다. 넘으면 가까운 것부터 유지합니다. 한 대의 최대 범위는 121(11×11)입니다.",
+        "Máximo de chunks que mantienen todos los cargadores de un jugador, sumando todas las dimensiones; primero los más cercanos. Uno solo llega a 121 (11 × 11).",
+        "Сколько чанков держат все загрузчики одного игрока во всех измерениях вместе; сначала ближайшие. Один загрузчик — до 121 (11 × 11).",
+        "Máximo de chunks que todos os carregadores de um jogador mantêm, somando todas as dimensões; primeiro os mais próximos. Um só chega a 121 (11 × 11).",
     ),
-    "nooktech.configuration.ownerOnline": ("Only while the owner is on", "所有者がいる間だけ", "仅在主人在线时", "僅在主人在線時", "주인이 접속해 있을 때만",
+    "nooktech.configuration.ownerOnline": ("Only While the Owner Is On", "所有者がいる間だけ", "仅在主人在线时", "僅在主人在線時", "주인이 접속해 있을 때만",
                                            "Solo con el dueño conectado", "Только пока владелец в сети", "Só com o dono conectado"),
     "nooktech.configuration.ownerOnline.tooltip": (
         "Keep a Chunk Loader's chunks only while its owner is on the server; they are loaded again when the owner comes back.",
@@ -2750,10 +2691,10 @@ T = {
         "Держать чанки загрузчика, только пока его владелец на сервере; они загрузятся снова, когда он вернётся.",
         "Manter os chunks de um carregador só enquanto o dono está no servidor; eles carregam de novo quando ele volta.",
     ),
-    "nooktech.configuration.energyPerChunk": ("Power per chunk", "チャンクあたりの電力", "每个区块的耗电", "每個區塊的耗電", "청크당 전력",
+    "nooktech.configuration.energyPerChunk": ("Power per Chunk", "チャンクあたりの電力", "每个区块的耗电", "每個區塊的耗電", "청크당 전력",
                                               "Energía por chunk", "Энергия на чанк", "Energia por chunk"),
     "nooktech.configuration.energyPerChunk.tooltip": (
-        "The power each kept chunk costs, in FE a tick (Nookworks' energy use setting applies too).",
+        "The power each kept chunk costs, in FE a tick (Nookworks' Power Use setting applies too).",
         "保持するチャンク1つあたりの電力（FE/t）。Nookworksの消費電力の設定もかかります。",
         "每保持一个区块的耗电，单位 FE/t（Nookworks 的耗电设置同样生效）。",
         "每保持一個區塊的耗電，單位 FE/t（Nookworks 的耗電設定同樣生效）。",
@@ -2942,14 +2883,14 @@ T = {
         "Coloca à frente os blocos que tem; ao ser colocado, a boca fica virada para você",
     ),
     "tooltip.nooktech.hint.power_meter": (
-        "Set in a line of Energy Cable: shows the power passing from blue to amber. Sneak-use Nookworks' Wrench on a face to set it to in or out",
-        "エネルギーケーブルの途中に置き、青から橙の端子へ通る電力を表示します。スニークしてレンチを面に使うと、入力・出力を切り替えます",
-        "接在能量线缆中间，显示从蓝色端子流向橙色端子的电力。潜行时用扳手对某一面使用，切换输入或输出",
-        "接在能量纜線中間，顯示從藍色端子流向橙色端子的電力。潛行時用扳手對某一面使用，切換輸入或輸出",
-        "에너지 케이블 중간에 놓으면 파랑에서 주황 단자로 지나는 전력을 보여 줍니다. 웅크린 채 렌치를 면에 사용하면 입력·출력을 바꿉니다",
-        "Va en una línea de Cable de energía: muestra la energía que pasa del borne azul al ámbar. Agachado, usa la Llave inglesa de Nookworks en una cara para ponerla en entrada o salida",
-        "Ставится в линию Энергокабеля: показывает энергию, идущую от синего вывода к янтарному. ПКМ гаечным ключом Nookworks крадучись по стороне: вход или выход",
-        "Fica numa linha de Cabo de Energia: mostra a energia que passa do terminal azul ao âmbar. Agachado, use a Chave Inglesa do Nookworks numa face para pô-la em entrada ou saída",
+        "Set in a line of Energy Cable, it shows the power passing through",
+        "エネルギーケーブルの途中に置くと、通る電力を表示します",
+        "接在能量线缆中间，显示流过的电力",
+        "接在能量纜線中間，顯示流過的電力",
+        "에너지 케이블 중간에 놓으면 지나는 전력을 보여 줍니다",
+        "Colocado en una línea de Cable de energía, muestra la energía que pasa",
+        "Ставится в линию Энергокабеля и показывает проходящую энергию",
+        "Colocado numa linha de Cabo de Energia, mostra a energia que passa",
     ),
     # a Power Meter's face set by the Wrench: which way it looks (direction.nookworks.*), and whether it is now in or out
     "message.nooktech.power_meter.input": ("Power in: %s", "%s側：入力", "%s侧：输入", "%s側：輸入", "%s: 입력", "Entrada: %s", "Вход: %s", "Entrada: %s"),
@@ -2991,7 +2932,7 @@ T = {
                                         "Впереди проходит приводной ремень", "Uma correia de transmissão passa à frente"),
     "gui.nooktech.status.belt_in_way.detail": (
         "Nothing is set down in a drive belt's way, by hand or by machine: move the belt, or point the Placer elsewhere",
-        "ドライブホイールのベルトが通る場所には、手でも機械でも置けません。ベルトを動かすか、設置機の向きを変えてください",
+        "歯車のベルトが通る場所には、手でも機械でも置けません。ベルトを動かすか、設置機の向きを変えてください",
         "传动带经过的地方，徒手和机器都无法放置：请移开传动带，或让放置机朝向别处",
         "傳動帶經過的地方，徒手和機器都無法放置：請移開傳動帶，或讓放置機朝向別處",
         "구동 벨트가 지나가는 곳에는 손으로도 기계로도 놓을 수 없습니다. 벨트를 옮기거나 설치기를 다른 쪽으로 돌리세요",
@@ -3117,24 +3058,15 @@ T = {
         "Méd. 10 s",
     ),
     "gui.nooktech.power_meter.value": ("%s FE/t", "%s FE/t", "%s FE/t", "%s FE/t", "%s FE/t", "%s FE/t", "%s FE/t", "%s FE/t"),
-    "gui.nooktech.power_meter.now.hint": (
-        "What passed through it last tick", "直前の1ティックに通った量", "上一刻通过的电量", "上一刻通過的電量", "직전 1틱에 통과한 양",
-        "Lo que pasó en el último tic", "Сколько прошло за последний тик", "O que passou no último tick",
-    ),
     "gui.nooktech.power_meter.second.hint": (
-        "Per tick, on average over the last second: what a comparator reads",
-        "直前1秒間の1ティックあたりの平均。コンパレーターはこの値を読みます",
-        "最近 1 秒内每刻的平均值：比较器读取的就是它",
-        "最近 1 秒內每刻的平均值：比較器讀取的就是它",
-        "직전 1초 동안의 틱당 평균. 비교기는 이 값을 읽습니다",
-        "Por tic, de media en el último segundo: lo que lee un comparador",
-        "За тик, в среднем за последнюю секунду: это читает компаратор",
-        "Por tick, em média no último segundo: é o que o comparador lê",
-    ),
-    "gui.nooktech.power_meter.ten.hint": (
-        "Per tick, on average over the last ten seconds", "直前10秒間の1ティックあたりの平均", "最近 10 秒内每刻的平均值",
-        "最近 10 秒內每刻的平均值", "직전 10초 동안의 틱당 평균", "Por tic, de media en los últimos diez segundos",
-        "За тик, в среднем за последние десять секунд", "Por tick, em média nos últimos dez segundos",
+        "What a comparator reads",
+        "コンパレーターはこの値を読みます",
+        "比较器读取的就是它",
+        "比較器讀取的就是它",
+        "비교기는 이 값을 읽습니다",
+        "Lo que lee un comparador",
+        "Это читает компаратор",
+        "É o que o comparador lê",
     ),
     "gui.nooktech.power_meter.scale": (
         "Full at %s FE/t",
@@ -3161,7 +3093,7 @@ T = {
                                       "Сейчас %s · 1 с %s · 10 с %s FE/t", "Agora %s · 1 s %s · 10 s %s FE/t"),
     "jei.nooktech.info.block_breaker": (
         "Breaks the block in front of it as its owner would with a netherite pickaxe - no enchantment, no tool put in: it works on power alone - taking as long as that pickaxe would (stone a quarter of a second, obsidian eight), at the Quarry's price: 40 FE and 40 FE for each point of the block's hardness. What drops goes into the container below, or with none there drops below; pointing down, into the container on top of it, or onto it. A container broken has its contents taken in too. It never breaks bedrock or liquids, nor a Storage Barrel too full to break by hand until some is taken out of it; it does nothing where its owner may not break blocks (another's claim, spawn protection), and nothing at all if set down by no player (another mod's placer, a command). Set against the block it is to break: its front faces it. Its redstone mode: run with a signal, and it breaks one block for each pulse (a button, a clock); always run, and it breaks on and on.",
-        "前のブロックを、置いた人がネザライトのツルハシで掘るように壊します。エンチャントも道具も入れず、電力だけで動きます。かかる時間はそのツルハシと同じで（石は0.25秒、黒曜石は8秒）、費用はクァーリーと同じく40 FEにブロックの硬さ1につき40 FEです。落ちた物は下の容器に入り、なければ下に落とします。下向きに置いたときは上の容器に入れるか、上に出します。容器を壊したときは中身も取り込みます。岩盤や液体は壊さず、手で壊せないほど詰まった大容量樽も、中身を減らすまでは壊しません。置いた人がブロックを壊せない場所（他人の保護された土地やスポーン保護）では何もせず、プレイヤー以外が置いたもの（他のMODの設置機やコマンド）は何も壊しません。壊したいブロックに向けて置くと、前がそちらを向きます。レッドストーン設定が「信号オンで動く」なら信号1回につき1個（ボタンやクロック回路）、「常に動く」なら壊し続けます。",
+        "前のブロックを、置いた人がネザライトのツルハシで掘るように壊します。エンチャントも道具も入れず、電力だけで動きます。かかる時間はそのツルハシと同じで（石は0.25秒、黒曜石は8秒）、費用はクァーリーと同じく40 FEにブロックの硬さ1につき40 FEです。落ちた物は下の容器に入り、なければ下に落とします。下向きに置いたときは上の容器に入れるか、上に出します。容器を壊したときは中身も取り込みます。岩盤や液体は壊さず、手で壊せないほど詰まった大容量樽も、中身を減らすまでは壊しません。置いた人がブロックを壊せない場所（他人の保護された土地やスポーン保護）では何もせず、プレイヤー以外が置いたもの（他のModの設置機やコマンド）は何も壊しません。壊したいブロックに向けて置くと、前がそちらを向きます。レッドストーン設定が「信号オンで動く」なら信号1回につき1個（ボタンやクロック回路）、「常に動く」なら壊し続けます。",
         "像放置者用下界合金镐那样破坏前方的方块：不附魔，也不放入工具，只靠电力工作。所需时间与该镐相同（石头 0.25 秒，黑曜石 8 秒），费用与采石机相同：40 FE，外加方块每点硬度 40 FE。掉落物进入下方容器，没有容器时掉在下方；朝下放置时，则放入上方容器或从上方弹出。破坏容器时其中物品也会被收取。不会破坏基岩和液体，装得太满、徒手无法破坏的大容量桶在取出一些之前也不会破坏；在放置者无权破坏方块的地方（他人领地、出生点保护）不工作，不是玩家放置的（其他模组的放置器、命令）则什么都不破坏。对着要破坏的方块放置，正面会朝向它。红石设置为“有信号时运行”时，每个信号破坏一个方块（按钮、时钟电路）；“始终运行”则持续破坏。",
         "像放置者用獄髓鎬那樣破壞前方的方塊：不附魔，也不放入工具，只靠電力運作。所需時間與該鎬相同（石頭 0.25 秒，黑曜石 8 秒），費用與採石機相同：40 FE，外加方塊每點硬度 40 FE。掉落物進入下方容器，沒有容器時掉在下方；朝下放置時，則放入上方容器或從上方彈出。破壞容器時其中物品也會被收取。不會破壞基岩和液體，裝得太滿、徒手無法破壞的大容量桶在取出一些之前也不會破壞；在放置者無權破壞方塊的地方（他人領地、出生點保護）不運作，不是玩家放置的（其他模組的放置器、指令）則什麼都不破壞。對著要破壞的方塊放置，正面會朝向它。紅石設定為「有訊號時運作」時，每個訊號破壞一個方塊（按鈕、時脈電路）；「總是運作」則持續破壞。",
         "놓은 사람이 네더라이트 곡괭이로 캐듯 앞의 블록을 부숩니다. 마법 부여도 도구도 넣지 않고 전력만으로 작동합니다. 걸리는 시간은 그 곡괭이와 같고(돌 0.25초, 흑요석 8초), 비용은 채석기와 같이 40 FE에 블록 경도 1당 40 FE입니다. 떨어진 것은 아래 컨테이너에 들어가고, 없으면 아래로 떨어집니다. 아래를 향해 놓으면 위의 컨테이너에 넣거나 위로 내보냅니다. 컨테이너를 부수면 안의 물건도 거둡니다. 기반암과 액체는 부수지 않고, 손으로 부술 수 없을 만큼 가득 찬 저장통도 내용물을 덜어 낼 때까지는 부수지 않습니다. 놓은 사람이 블록을 부술 수 없는 곳(남의 보호 구역, 스폰 보호)에서는 아무것도 하지 않으며, 플레이어가 놓지 않은 것(다른 모드의 설치기, 명령어)은 아무것도 부수지 않습니다. 부술 블록에 대고 놓으면 앞면이 그쪽을 향합니다. 레드스톤 설정이 '신호로 작동'이면 신호 한 번에 하나(버튼, 클럭 회로), '항상 작동'이면 계속 부숩니다.",
@@ -3192,51 +3124,47 @@ T = {
     "nooktech.configuration.blockBreaker": ("Block Breaker", "ブロック破壊機", "方块破坏机", "方塊破壞機", "블록 파괴기", "Rompedora de bloques",
                                             "Разрушитель блоков", "Quebrador de Blocos"),
     "nooktech.configuration.blockBreaker.tooltip": (
-        "The Block Breaker: breaks the block in front of it as a netherite pickaxe would, for power alone, on a redstone pulse or on and on.",
-        "ブロック破壊機：前のブロックをネザライトのツルハシのように電力だけで壊します。レッドストーン信号ごとに、または連続で動きます。",
-        "方块破坏机：像下界合金镐一样只靠电力破坏前方的方块，按红石信号逐次或持续工作。",
-        "方塊破壞機：像獄髓鎬一樣只靠電力破壞前方的方塊，按紅石訊號逐次或持續運作。",
-        "블록 파괴기: 앞의 블록을 네더라이트 곡괭이처럼 전력만으로 부숩니다. 레드스톤 신호마다, 또는 계속 작동합니다.",
-        "La Rompedora de bloques: rompe el bloque de delante como un pico de netherita, solo con energía, por pulso de redstone o sin parar.",
-        "Разрушитель блоков: ломает блок перед собой, как незеритовая кирка, одной энергией, по импульсу редстоуна или без остановки.",
-        "O Quebrador de Blocos: quebra o bloco à frente como uma picareta de netherita, só com energia, por pulso de redstone ou sem parar.",
-    ),
+        "Breaks the block in front of it as a netherite pickaxe would, for power alone, on a redstone pulse or on and on.",
+        "前のブロックをネザライトのツルハシのように電力だけで壊します。レッドストーン信号ごとに、または連続で動きます。",
+        "像下界合金镐一样只靠电力破坏前方的方块，按红石信号逐次或持续工作。",
+        "像獄髓鎬一樣只靠電力破壞前方的方塊，按紅石訊號逐次或持續運作。",
+        "앞의 블록을 네더라이트 곡괭이처럼 전력만으로 부숩니다. 레드스톤 신호마다, 또는 계속 작동합니다.",
+        "Rompe el bloque de delante como un pico de netherita, solo con energía, por pulso de redstone o sin parar.",
+        "Ломает блок перед собой, как незеритовая кирка, одной энергией, по импульсу редстоуна или без остановки.",
+        "Quebra o bloco à frente como uma picareta de netherita, só com energia, por pulso de redstone ou sem parar."),
     "nooktech.configuration.coordinateTransporter": ("Coordinate Transporter", "座標転送機", "坐标传送机", "座標傳送機", "좌표 전송기",
                                                      "Transportador de coordenadas", "Координатный транспортёр", "Transportador de Coordenadas"),
     "nooktech.configuration.coordinateTransporter.tooltip": (
-        "The Coordinate Transporter: sends power, liquid, blocks and items through walls to exits it opens at coordinates near it.",
-        "座標転送機：近くの座標に開いた出口へ、電力・液体・ブロック・アイテムを壁越しに送ります。",
-        "坐标传送机：把电力、液体、方块和物品隔墙送到它在附近坐标打开的出口。",
-        "座標傳送機：把電力、液體、方塊和物品隔牆送到它在附近座標打開的出口。",
-        "좌표 전송기: 근처 좌표에 연 출구로 전력·액체·블록·아이템을 벽 너머까지 보냅니다.",
-        "El Transportador de coordenadas: envía energía, líquido, bloques y objetos a través de paredes a salidas que abre en coordenadas cercanas.",
-        "Координатный транспортёр: отправляет энергию, жидкость, блоки и предметы сквозь стены к выходам, которые открывает в координатах рядом.",
-        "O Transportador de Coordenadas: envia energia, líquido, blocos e itens através de paredes para saídas que abre em coordenadas próximas.",
-    ),
+        "Sends power, liquid, blocks and items through walls to exits it opens at coordinates near it.",
+        "近くの座標に開いた出口へ、電力・液体・ブロック・アイテムを壁越しに送ります。",
+        "把电力、液体、方块和物品隔墙送到它在附近坐标打开的出口。",
+        "把電力、液體、方塊和物品隔牆送到它在附近座標打開的出口。",
+        "근처 좌표에 연 출구로 전력·액체·블록·아이템을 벽 너머까지 보냅니다.",
+        "Envía energía, líquido, bloques y objetos a través de paredes a salidas que abre en coordenadas cercanas.",
+        "Отправляет энергию, жидкость, блоки и предметы сквозь стены к выходам, которые открывает в координатах рядом.",
+        "Envia energia, líquido, blocos e itens através de paredes para saídas que abre em coordenadas próximas."),
     "nooktech.configuration.blockPlacer": ("Block Placer", "ブロック設置機", "方块放置机", "方塊放置機", "블록 설치기", "Colocadora de bloques",
                                            "Установщик блоков", "Colocador de Blocos"),
     "nooktech.configuration.blockPlacer.tooltip": (
-        "The Block Placer: sets the blocks in it down in front of it as its owner would, on a redstone pulse or on and on.",
-        "ブロック設置機：中のブロックを、置いた人が手で置くように前へ設置します。レッドストーン信号ごとに、または連続で動きます。",
-        "方块放置机：像放置者亲手放置一样把里面的方块放到前方，按红石信号逐次或持续工作。",
-        "方塊放置機：像放置者親手放置一樣把裡面的方塊放到前方，按紅石訊號逐次或持續運作。",
-        "블록 설치기: 안의 블록을 놓은 사람이 손으로 놓듯 앞에 설치합니다. 레드스톤 신호마다, 또는 계속 작동합니다.",
-        "La Colocadora de bloques: pone delante los bloques que lleva como lo haría su dueño, por pulso de redstone o sin parar.",
-        "Установщик блоков: ставит лежащие в нём блоки перед собой, как поставил бы владелец, по импульсу редстоуна или без остановки.",
-        "O Colocador de Blocos: coloca à frente os blocos que tem como o dono faria, por pulso de redstone ou sem parar.",
-    ),
+        "Sets the blocks in it down in front of it as its owner would, on a redstone pulse or on and on.",
+        "中のブロックを、置いた人が手で置くように前へ設置します。レッドストーン信号ごとに、または連続で動きます。",
+        "像放置者亲手放置一样把里面的方块放到前方，按红石信号逐次或持续工作。",
+        "像放置者親手放置一樣把裡面的方塊放到前方，按紅石訊號逐次或持續運作。",
+        "안의 블록을 놓은 사람이 손으로 놓듯 앞에 설치합니다. 레드스톤 신호마다, 또는 계속 작동합니다.",
+        "Pone delante los bloques que lleva como lo haría su dueño, por pulso de redstone o sin parar.",
+        "Ставит лежащие в нём блоки перед собой, как поставил бы владелец, по импульсу редстоуна или без остановки.",
+        "Coloca à frente os blocos que tem como o dono faria, por pulso de redstone ou sem parar."),
     "nooktech.configuration.powerMeter": ("Power Meter", "電力計", "电力计", "電力計", "전력계", "Medidor de energía", "Измеритель мощности",
                                           "Medidor de Energia"),
     "nooktech.configuration.powerMeter.tooltip": (
-        "The Power Meter: passes power through and shows how much, now and over 1 and 10 seconds, with a comparator reading it.",
-        "電力計：電力を通しながら、その量を現在・1秒平均・10秒平均で表示します。コンパレーターでも読めます。",
-        "电力计：让电力通过并显示其流量（当前、1 秒平均、10 秒平均），比较器也可读取。",
-        "電力計：讓電力通過並顯示其流量（目前、1 秒平均、10 秒平均），比較器也可讀取。",
-        "전력계: 전력을 통과시키며 그 양을 현재, 1초 평균, 10초 평균으로 보여 줍니다. 비교기로도 읽을 수 있습니다.",
-        "El Medidor de energía: deja pasar la energía y muestra cuánta, ahora y en 1 y 10 segundos; un comparador la lee.",
-        "Измеритель мощности: пропускает энергию и показывает, сколько проходит, сейчас и за 1 и 10 секунд; его читает компаратор.",
-        "O Medidor de Energia: deixa a energia passar e mostra quanto, agora e em 1 e 10 segundos; um comparador o lê.",
-    ),
+        "Passes power through and shows how much, now and over 1 and 10 seconds, with a comparator reading it.",
+        "電力を通しながら、その量を現在・1秒平均・10秒平均で表示します。コンパレーターでも読めます。",
+        "让电力通过并显示其流量（当前、1 秒平均、10 秒平均），比较器也可读取。",
+        "讓電力通過並顯示其流量（目前、1 秒平均、10 秒平均），比較器也可讀取。",
+        "전력을 통과시키며 그 양을 현재, 1초 평균, 10초 평균으로 보여 줍니다. 비교기로도 읽을 수 있습니다.",
+        "Deja pasar la energía y muestra cuánta, ahora y en 1 y 10 segundos; un comparador la lee.",
+        "Пропускает энергию и показывает, сколько проходит, сейчас и за 1 и 10 секунд; его читает компаратор.",
+        "Deixa a energia passar e mostra quanto, agora e em 1 e 10 segundos; um comparador o lê."),
     "subtitles.nooktech.block.block_breaker.run": (
         "Block Breaker grinds",
         "ブロック破壊機がガリガリと削る",
@@ -3274,14 +3202,14 @@ TRANSPORTER = {
     "block.nooktech.transporter_exit": ("Transporter Exit", "転送口", "传送出口", "傳送出口", "전송 출구", "Salida de transporte",
                                         "Выход транспортёра", "Saída de Transporte"),
     "tooltip.nooktech.hint.coordinate_transporter": (
-        "Sends power, liquid, blocks and items through walls to up to eight coordinates near it; sneak-click it with a Wrench to set them",
-        "電力・液体・ブロック・アイテムを、近くの最大8か所の座標へ壁越しに送ります。レンチでしゃがみクリックして座標を登録します",
-        "把电力、液体、方块和物品隔墙送到附近最多8个坐标；用扳手潜行点击它来登记坐标",
-        "把電力、液體、方塊和物品隔牆送到附近最多8個座標；用扳手潛行點擊它來登記座標",
-        "전력·액체·블록·아이템을 근처 최대 8곳의 좌표로 벽 너머까지 보냅니다. 렌치로 웅크려 클릭해 좌표를 등록합니다",
-        "Envía energía, líquido, bloques y objetos a través de paredes a hasta ocho coordenadas cercanas; agáchate y haz clic con la Llave inglesa para fijarlas",
-        "Отправляет энергию, жидкость, блоки и предметы сквозь стены в до восьми координат рядом; щёлкните по нему Гаечным ключом крадучись, чтобы задать их",
-        "Envia energia, líquido, blocos e itens através de paredes para até oito coordenadas próximas; agache e clique com a Chave Inglesa para defini-las",
+        "Sends power, liquid, blocks and items through walls, to up to eight places near it",
+        "電力・液体・ブロック・アイテムを、近くの最大8か所へ壁越しに送ります",
+        "把电力、液体、方块和物品隔墙送到附近最多8处",
+        "把電力、液體、方塊和物品隔牆送到附近最多8處",
+        "전력·액체·블록·아이템을 근처 최대 8곳으로 벽 너머까지 보냅니다",
+        "Envía energía, líquido, bloques y objetos a través de paredes, a hasta ocho lugares cercanos",
+        "Отправляет энергию, жидкость, блоки и предметы сквозь стены, до восьми мест рядом",
+        "Envia energia, líquido, blocos e itens através de paredes, para até oito lugares próximos",
     ),
     "gui.nooktech.transporter.mode.energy": ("Energy", "電力", "电力", "電力", "전력", "Energía", "Энергия", "Energia"),
     "gui.nooktech.transporter.mode.liquid": ("Liquid", "液体", "液体", "液體", "액체", "Líquido", "Жидкость", "Líquido"),
@@ -3315,7 +3243,7 @@ TRANSPORTER = {
     "gui.nooktech.transporter.axis.forward": ("Back – front", "前後", "前后", "前後", "앞뒤", "Detrás – delante", "Назад – вперёд", "Trás – frente"),
     "gui.nooktech.transporter.axis.right": ("Left – right", "左右", "左右", "左右", "좌우", "Izquierda – derecha", "Влево – вправо", "Esquerda – direita"),
     "gui.nooktech.transporter.axis.up": ("Down – up", "上下", "上下", "上下", "위아래", "Abajo – arriba", "Вниз – вверх", "Baixo – cima"),
-    "gui.nooktech.transporter.add.facing.label": ("Exit faces", "出口の向き", "出口朝向", "出口朝向", "출구 방향", "Salida hacia", "Выход", "Saída para"),
+    "gui.nooktech.transporter.add.facing.label": ("Exit", "出口の向き", "出口朝向", "出口朝向", "출구 방향", "Salida", "Выход", "Saída"),
     "gui.nooktech.transporter.target.status.waiting": ("Waiting to open", "開くのを待っています", "等待打开", "等待打開", "열리기를 기다리는 중",
                                                        "Esperando para abrirse", "Ждёт открытия", "Esperando para abrir"),
     "gui.nooktech.transporter.target.status.open": ("Exit open", "出口が開いています", "出口已打开", "出口已打開", "출구가 열려 있음",
@@ -3367,7 +3295,7 @@ TRANSPORTER = {
         "Ожидает: %s/%s",
         "Parado: %s/%s abertas",
     ),
-    "gui.nooktech.transporter.status.no_power": ("No power", "電力が足りません", "电力不足", "電力不足", "전력 부족", "Sin energía", "Нет энергии",
+    "gui.nooktech.transporter.status.no_power": ("No power", "電力不足", "电力不足", "電力不足", "전력 부족", "Sin energía", "Нет энергии",
                                                  "Sem energia"),
     "gui.nooktech.transporter.status.waiting_pulse": (
         "Waiting for a pulse: %s/%s",
@@ -3427,7 +3355,7 @@ TRANSPORTER = {
                                                 "No hay adónde enviarlo", "Некуда отправлять", "Não há para onde enviar"),
     "message.nooktech.transporter.link_start": (
         "Setting coordinates (%s/%s): click block faces with the Wrench; sneak-click the transporter to end",
-        "座標を登録します（%s/%s）。レンチでブロックの面をクリック。転送機をしゃがみクリックで終わります",
+        "座標の登録（%s/%s）：レンチで面をクリック、転送機をスニーク＋右クリックで終了",
         "登记坐标（%s/%s）：用扳手点击方块的面；潜行点击传送机结束",
         "登記座標（%s/%s）：用扳手點擊方塊的面；潛行點擊傳送機結束",
         "좌표 등록 중 (%s/%s): 렌치로 블록 면을 클릭. 전송기를 웅크려 클릭하면 끝",
@@ -3458,9 +3386,9 @@ TRANSPORTER = {
     "message.nooktech.transporter.refused.self": ("That is the transporter itself", "転送機そのものの位置です", "那是传送机本身", "那是傳送機本身",
                                                   "전송기 자신의 위치입니다", "Ese es el propio transportador", "Это сам транспортёр",
                                                   "Esse é o próprio transportador"),
-    "message.nooktech.transporter.refused.twice": ("That coordinate is already set", "その座標はもう登録されています", "那个坐标已经登记了",
-                                                   "那個座標已經登記了", "그 좌표는 이미 등록됨", "Esa coordenada ya está fijada",
-                                                   "Эта координата уже задана", "Essa coordenada já está definida"),
+    "message.nooktech.transporter.refused.twice": ("Coordinate already set", "その座標はもう登録されています", "那个坐标已经登记了",
+                                                   "那個座標已經登記了", "그 좌표는 이미 등록됨", "Coordenada ya fijada",
+                                                   "Координата уже задана", "Coordenada já definida"),
 }
 for facing, texts in FACINGS8.items():
     TRANSPORTER[f"gui.nooktech.transporter.facing.{facing}"] = tuple(t[0] for t in texts)
@@ -3475,29 +3403,28 @@ BULKHEAD = {
     "nooktech.configuration.bulkhead": ("Bulkhead Node", "隔壁ノード", "隔壁节点", "隔壁節點", "격벽 노드", "Nodo de mamparo", "Узел переборки",
                                         "Nó de Antepara"),
     "nooktech.configuration.bulkhead.tooltip": (
-        "The Bulkhead Node: four at a rectangle's corners raise a wall of plasma between them that nothing passes or breaks, once each is filled with power.",
-        "隔壁ノード：長方形の角に4つ置くと、何も通さず何にも壊されないプラズマの壁を間に張ります。それぞれ電力を満タンにしてから使います。",
-        "隔壁节点：在长方形的四个角各放一个，就会在它们之间张开什么都无法通过、什么都打不破的等离子墙；每个都要先充满电力。",
-        "隔壁節點：在長方形的四個角各放一個，就會在它們之間張開什麼都無法通過、什麼都打不破的電漿牆；每個都要先充滿電力。",
-        "격벽 노드: 직사각형의 네 모서리에 하나씩 두면, 그 사이에 아무것도 지나가지 못하고 무엇으로도 부술 수 없는 플라스마 벽을 칩니다. 각각 전력을 가득 채운 뒤 씁니다.",
-        "El Nodo de mamparo: cuatro en las esquinas de un rectángulo levantan entre ellos un muro de plasma que nada atraviesa ni rompe, una vez llenos de energía.",
-        "Узел переборки: четыре узла по углам прямоугольника поднимают между собой стену плазмы, которую ничто не проходит и не ломает, когда каждый заряжен.",
-        "O Nó de Antepara: quatro nos cantos de um retângulo erguem entre si uma parede de plasma que nada atravessa nem quebra, depois de carregados de energia.",
-    ),
+        "Four at a rectangle's corners raise a wall of plasma between them that nothing passes or breaks, once each is filled with power.",
+        "長方形の角に4つ置くと、何も通さず何にも壊されないプラズマの壁を間に張ります。それぞれ電力を満タンにしてから使います。",
+        "在长方形的四个角各放一个，就会在它们之间张开什么都无法通过、什么都打不破的等离子墙；每个都要先充满电力。",
+        "在長方形的四個角各放一個，就會在它們之間張開什麼都無法通過、什麼都打不破的電漿牆；每個都要先充滿電力。",
+        "직사각형의 네 모서리에 하나씩 두면, 그 사이에 아무것도 지나가지 못하고 무엇으로도 부술 수 없는 플라스마 벽을 칩니다. 각각 전력을 가득 채운 뒤 씁니다.",
+        "Cuatro en las esquinas de un rectángulo levantan entre ellos un muro de plasma que nada atraviesa ni rompe, una vez llenos de energía.",
+        "Четыре узла по углам прямоугольника поднимают между собой стену плазмы, которую ничто не проходит и не ломает, когда каждый заряжен.",
+        "Quatro nos cantos de um retângulo erguem entre si uma parede de plasma que nada atravessa nem quebra, depois de carregados de energia."),
     "tooltip.nooktech.hint.bulkhead_node": (
-        "Four at a rectangle's corners, up to 16 blocks apart, raise a wall of plasma that nothing passes or breaks. Fill each with 10,000,000 FE first, then switch it with a click or redstone. Clicking the wall with both hands empty switches off its nearest corner",
-        "長方形の角に4つ置くと（間隔は最大16ブロック）、何も通さず何にも壊されないプラズマの壁を張ります。まず1つずつ10,000,000 FEを充電し、クリックかレッドストーンでオンオフします。両手とも空にして壁をクリックすると、一番近い角がオフになります",
-        "在长方形的四个角各放一个（间隔最多16格），就会张开什么都无法通过、什么都打不破的等离子墙。先给每个充入10,000,000 FE，再用点击或红石开关。双手都空着点击墙壁，会关掉最近的那个角",
-        "在長方形的四個角各放一個（間隔最多16格），就會張開什麼都無法通過、什麼都打不破的電漿牆。先給每個充入10,000,000 FE，再用點擊或紅石開關。雙手都空著點擊牆壁，會關掉最近的那個角",
-        "직사각형의 네 모서리에 하나씩 두면(간격 최대 16블록), 아무것도 지나가지 못하고 무엇으로도 부술 수 없는 플라스마 벽을 칩니다. 먼저 각각 10,000,000 FE를 충전한 뒤 클릭이나 레드스톤으로 켜고 끕니다. 양손을 비우고 벽을 클릭하면 가장 가까운 모서리가 꺼집니다",
-        "Cuatro en las esquinas de un rectángulo, a hasta 16 bloques, levantan un muro de plasma que nada atraviesa ni rompe. Llena cada uno con 10.000.000 FE y luego actívalo con un clic o redstone. Un clic en el muro con las dos manos vacías apaga la esquina más cercana",
-        "Четыре узла по углам прямоугольника, до 16 блоков друг от друга, поднимают стену плазмы, которую ничто не проходит и не ломает. Сначала зарядите каждый на 10 000 000 FE, затем переключайте щелчком или редстоуном. Щелчок по стене с пустыми руками выключает ближайший угол",
-        "Quatro nos cantos de um retângulo, a até 16 blocos, erguem uma parede de plasma que nada atravessa nem quebra. Carregue cada um com 10.000.000 FE e então ligue-o com um clique ou redstone. Um clique na parede com as duas mãos vazias desliga o canto mais próximo",
+        "Four at a rectangle's corners, up to 16 blocks apart, raise a wall nothing passes once they are charged. Click the wall with both hands empty to let it down",
+        "長方形の四隅に置いて充電すると（間隔は最大16ブロック）、何も通さない壁を張ります。両手とも空で壁をクリックすると消えます",
+        "在长方形的四个角各放一个（间隔最多16格）并充满电，就会张开什么都无法通过的墙。双手都空着点击墙壁即可关掉",
+        "在長方形的四個角各放一個（間隔最多16格）並充滿電，就會張開什麼都無法通過的牆。雙手都空著點擊牆壁即可關掉",
+        "직사각형의 네 모서리에 두고 충전하면(간격 최대 16블록) 아무것도 지나가지 못하는 벽을 칩니다. 양손을 비우고 벽을 클릭하면 꺼집니다",
+        "Cuatro en las esquinas de un rectángulo, a hasta 16 bloques, levantan una vez cargados un muro que nada atraviesa. Haz clic en él con las dos manos vacías para apagarlo",
+        "Четыре заряженных узла по углам прямоугольника, до 16 блоков друг от друга, поднимают стену, которую ничто не проходит. Щёлкните по ней с пустыми руками, чтобы убрать",
+        "Quatro nos cantos de um retângulo, a até 16 blocos, erguem, depois de carregados, uma parede que nada atravessa. Clique nela com as duas mãos vazias para desligá-la",
     ),
     "message.nooktech.bulkhead_node.charging": (
-        "Charging: %s%% (it switches on once full)", "充電中：%s%%（満タンになるとオンにできます）", "充电中：%s%%（充满后才能开启）",
-        "充電中：%s%%（充滿後才能開啟）", "충전 중: %s%% (가득 차면 켤 수 있습니다)", "Cargando: %s%% (se activa una vez lleno)",
-        "Зарядка: %s%% (включится, когда зарядится полностью)", "Carregando: %s%% (liga quando estiver cheio)"),
+        "Charging: %s%% (it can be switched on once full)", "充電中：%s%%（満タンになるとオンにできます）", "充电中：%s%%（充满后才能开启）",
+        "充電中：%s%%（充滿後才能開啟）", "충전 중: %s%% (가득 차면 켤 수 있습니다)", "Cargando: %s%% (se puede activar una vez lleno)",
+        "Зарядка: %s%% (включить можно, когда зарядится полностью)", "Carregando: %s%% (pode ser ligado quando estiver cheio)"),
     "message.nooktech.bulkhead_node.on": ("Bulkhead Node: on", "隔壁ノード：オン", "隔壁节点：开", "隔壁節點：開", "격벽 노드: 켜짐",
                                           "Nodo de mamparo: activado", "Узел переборки: включён", "Nó de Antepara: ligado"),
     "message.nooktech.bulkhead_node.off": ("Bulkhead Node: off", "隔壁ノード：オフ", "隔壁节点：关", "隔壁節點：關", "격벽 노드: 꺼짐",
@@ -3509,9 +3436,9 @@ BULKHEAD = {
     "gui.nooktech.bulkhead_node.charging": ("Charging: %s%%", "充電中：%s%%", "充电中：%s%%", "充電中：%s%%", "충전 중: %s%%", "Cargando: %s%%",
                                             "Зарядка: %s%%", "Carregando: %s%%"),
     "gui.nooktech.bulkhead_node.filling": (
-        "Charging: it switches on once full", "充電中：満タンになるとオンにできます", "充电中：充满后才能开启", "充電中：充滿後才能開啟",
-        "충전 중: 가득 차면 켤 수 있습니다", "Cargando: se activa una vez lleno", "Зарядка: включится, когда зарядится полностью",
-        "Carregando: liga quando estiver cheio"),
+        "Charging: it can be switched on once full", "充電中：満タンになるとオンにできます", "充电中：充满后才能开启", "充電中：充滿後才能開啟",
+        "충전 중: 가득 차면 켤 수 있습니다", "Cargando: se puede activar una vez lleno", "Зарядка: включить можно, когда зарядится полностью",
+        "Carregando: pode ser ligado quando estiver cheio"),
     "gui.nooktech.bulkhead_node.on": ("On", "オン", "开", "開", "켜짐", "Activado", "Включён", "Ligado"),
     "gui.nooktech.bulkhead_node.off": ("Off", "オフ", "关", "關", "꺼짐", "Desactivado", "Выключен", "Desligado"),
     "gui.nooktech.bulkhead_node.held": (
@@ -3527,7 +3454,7 @@ BULKHEAD = {
         "%s（%s, %s, %s）擋住了，無法張開面", "%s(%s, %s, %s) 때문에 면을 칠 수 없습니다", "%s en %s, %s, %s impide levantar una cara",
         "%s в %s, %s, %s мешает поднять грань", "%s em %s, %s, %s impede erguer uma face"),
     "gui.nooktech.bulkhead_node.claimed": (
-        "A face reaches where its owner may not build", "持ち主が建てられない場所にかかるため、面を張れません", "面会伸到主人不能建造的地方，无法张开",
+        "A face reaches where its owner may not build", "所有者が建てられない場所にかかるため、面を張れません", "面会伸到主人不能建造的地方，无法张开",
         "面會伸到主人不能建造的地方，無法張開", "주인이 지을 수 없는 곳에 걸려 면을 칠 수 없습니다", "Una cara llega adonde su dueño no puede construir",
         "Грань заходит туда, где владелец не может строить", "Uma face chega aonde o dono não pode construir"),
 }
@@ -3587,7 +3514,7 @@ SOUNDS = {
 # ---- what the texts are checked against after writing: Nookworks' and vanilla's own names in each language
 # the Nookworks the add-on is built against (build.gradle, gradle.properties nookworks_version_floor): its names are the ones
 # a player sees beside the add-on's
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.13.0-mc26.3.jar"  # the release needs 1.13.0, its published jar (build.gradle)
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.14.0-mc26.3.jar"  # the published jar the add-on is built against (build.gradle)
 NEOFORM = Path.home() / ".gradle/caches/neoformruntime"
 # vanilla's things the texts name, by their keys, with how English running text names them (a plural, lowercase): where
 # the English text names one, each other language's text names it by the game's own name for it there
@@ -3904,6 +3831,32 @@ def check_wrapped():
 
 
 
+# The settings screen's note under its list, in the smallest window (854 x 480; client/settings/SettingsScreen): 253 px
+# wide, four lines under a setting's name and its small print; a fifth ends in an ellipsis (2026-12-14: twenty-two did).
+SETTINGS_NOTE_W, SETTINGS_NOTE_LINES = 253, 4
+
+
+def check_settings_notes():
+    """Every setting's explanation, and every group's, is whole in the note under the settings screen's list."""
+    advances = font_advances()
+    if advances is None:
+        return
+    problems = []
+    for key, texts in T.items():
+        if not (key.startswith("nooktech.configuration.") and key.endswith(".tooltip")
+                or key.startswith("nooktech.settings.group.") and key.endswith(".desc")):
+            continue
+        for code, text in zip(CODES, texts):
+            lines = wrapped_lines(advances, text, SETTINGS_NOTE_W)
+            # Japanese and Chinese by their width, a tenth of each line lost to marks that may not begin or end one
+            count = len(lines) if lines is not None and code not in ("ja_jp", "zh_cn", "zh_tw") else \
+                -(-text_width(advances, text) // (SETTINGS_NOTE_W * 9 // 10))
+            if count > SETTINGS_NOTE_LINES:
+                problems.append(f"{key} [{code}]: {count} lines, room for {SETTINGS_NOTE_LINES}")
+    if problems:
+        raise SystemExit("settings' explanations longer than their note:\n  " + "\n  ".join(problems))
+
+
 # A JEI page's note (compat.jei.ProcessCategory): two lines of 148 px under its slots, the page no taller (r24 review,
 # GM-08: a third line was cut off in four languages). Its figures counted as three wide each.
 JEI_NOTE_W, JEI_NOTE_LINES = 148, 2
@@ -3972,6 +3925,8 @@ DATA_BANK_GRID = 11 * 13 - 2  # the Data Bank page's grid, a line written across
 # fitted to nine hours and more, was cut at ten)
 MOB = "Zombie"
 LEFT = ("gui.nooktech.time.hm", "10", "00")
+TUNNEL_CAPTION = 78 - 2 - 9
+TUNNEL_DEALING = 64 - 4
 ROOMS = {
     "gui.nooktech.storage.settings": (STORAGE_SIDE_W - 16, ((),)),
     "gui.nooktech.storage.settings.all": (STORAGE_HEAD, (("12",), ("128",))),
@@ -4075,6 +4030,12 @@ ROOMS = {
     "gui.nooktech.mob_data_bank.book": (114, (("88", "88"), ("123", "123"))),
     "gui.nooktech.mob_data_bank.none": (160 - 30 + 8, ((),)),
     "gui.nooktech.mob_data_bank.loading": (160 - 30 + 8, ((),)),
+    # the tunnels' buttons (client/SortingTunnelScreen's CAPTION_W, its lamp "● " and a pixel a side kept clear;
+    # client/SplitterTunnelScreen's dealing button): a steel button draws its words whole, out over its sides
+    **{f"gui.nooktech.sorting_tunnel.to_{side}{on}": (TUNNEL_CAPTION, ((),)) for side in ("left", "right") for on in ("", ".except")},
+    "gui.nooktech.splitter_tunnel.in_turn": (TUNNEL_DEALING, ((),)),
+    "gui.nooktech.splitter_tunnel.random": (TUNNEL_DEALING, ((),)),
+    "gui.nooktech.large_quarry.drops.plain": (70 - 4, ((),)),
 }
 
 
@@ -4142,7 +4103,7 @@ def speed_gear_pack():
         (lang / f"{code}.json").write_bytes((json.dumps(table, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     for copy, source in COPIES.items():
         (lang / f"{copy}.json").write_bytes((lang / f"{source}.json").read_bytes())
-    meta = {"pack": {"description": {"translate": "pack.nooktech.speed_gear_names.description"}, "min_format": 97, "max_format": [97, 1]}}
+    meta = {"pack": {"description": {"translate": "pack.nooktech.speed_gear_names.description"}, "min_format": 97, "max_format": 104}}  # both editions' (26.3 97.1, 26.4 104.0): under one it was listed as made for an older version
     (SPEED_GEAR_PACK / "pack.mcmeta").write_bytes((json.dumps(meta, indent=2) + "\n").encode("utf-8"))
     print(f"speed gear names: {len(keys)} of Nookworks' keys overridden")
 
@@ -4233,6 +4194,7 @@ def main():
     check_fit()
     check_wrapped()
     check_jei_notes()
+    check_settings_notes()
     check_rooms()
     check_colons()
 

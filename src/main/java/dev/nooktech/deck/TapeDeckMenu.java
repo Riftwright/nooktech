@@ -52,7 +52,7 @@ public class TapeDeckMenu extends BankMachineMenu {
 
     /** Opens the screen of {@code deck} for {@code player}. */
     public static void open(Player player, TapeDeckBlockEntity deck) {
-        Component title = deck.getBlockState().getBlock().getName();
+        Component title = deck.getName();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, deck), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.TAPE_DECK, deck.getBlockPos()));
     }

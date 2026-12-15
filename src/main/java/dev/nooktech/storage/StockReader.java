@@ -2,6 +2,7 @@ package dev.nooktech.storage;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import dev.nookworks.feature.DrawRights;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How a reader of the storage network ({@link StorageReader}) counts what its containers hold: the network walked at most
@@ -36,6 +38,11 @@ public final class StockReader {
     private long scannedAt = NEVER;
     private boolean joined;
     private int containers;
+    /** Whether the last walk was cut short by a chunk not loaded, and whether the last count saw every container. */
+    private boolean cut;
+    private boolean whole = true;
+    /** The places a test has it take for not loaded, or none. */
+    private @Nullable Predicate<BlockPos> away;
 
     /** Walks the network again at the next count (a cable or chest set down beside the reader, or its settings changed). */
     public void forget() {
@@ -67,6 +74,19 @@ public final class StockReader {
     }
 
     /**
+     * Whether the last count saw the whole network: false with a part of it in chunks not loaded, when what was counted is
+     * the least there is.
+     */
+    public boolean whole() {
+        return this.whole;
+    }
+
+    /** For tests: the containers it is to take for out of the loaded world (null: none). */
+    public void useTestAway(@Nullable Predicate<BlockPos> away) {
+        this.away = away;
+    }
+
+    /**
      * How many of each of {@code filters} the network of the reader at {@code pos} holds (an empty filter, 0), its owner
      * {@code owner}; the network walked again first if it was not within {@link #SCAN_EVERY} ticks.
      */
@@ -95,8 +115,13 @@ public final class StockReader {
             wanted[i] = match[i].key(filters.get(i));
         }
         long[] counts = new long[wanted.length];
+        this.whole = !this.cut;
+        if (filters.stream().allMatch(ItemStack::isEmpty)) {
+            return counts; // nothing asked of it: no slot of the network read for that
+        }
         for (StorageNetwork.Member member : this.members) {
-            if (!level.isLoaded(member.pos())) {
+            if (!level.isLoaded(member.pos()) || this.away != null && this.away.test(member.pos())) {
+                this.whole = false;
                 continue; // its chunk unloaded since the walk: not counted, and never loaded again just to be read
             }
             ResourceHandler<ItemResource> handler = StorageNetwork.handler(level, member, null);
@@ -111,7 +136,7 @@ public final class StockReader {
                 long amount = handler.getAmountAsLong(slot);
                 for (int i = 0; i < wanted.length; i++) {
                     if (match[i].matches(wanted[i], held)) {
-                        counts[i] += amount;
+                        counts[i] = StorageNetwork.plus(counts[i], amount);
                     }
                 }
             }
@@ -123,7 +148,9 @@ public final class StockReader {
         List<BlockPos> starts = StorageNetwork.readerStarts(level, pos, state);
         this.joined = !starts.isEmpty();
         List<StorageNetwork.Member> reached = new ArrayList<>();
-        for (StorageNetwork.Member member : StorageNetwork.scan(level, starts).members()) {
+        StorageNetwork.Scan scan = StorageNetwork.scan(level, starts);
+        this.cut = scan.cut();
+        for (StorageNetwork.Member member : scan.members()) {
             // a large chest's other half too, its handler counting both: one standing in a claim its owner may not
             // break into was counted from the half outside it (r21 review, T01-2)
             BlockPos other = StorageNetwork.otherHalf(level.getBlockState(member.pos()), member.pos());

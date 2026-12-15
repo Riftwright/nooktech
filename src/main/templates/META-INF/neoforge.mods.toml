@@ -1,9 +1,11 @@
 license="${mod_license}"
+issueTrackerURL="https://github.com/Riftwright/nooktech/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/nook-technology"
 iconFile="nooktech.png"
 enumExtensions="META-INF/enumextensions.json"
 authors="${mod_authors}"

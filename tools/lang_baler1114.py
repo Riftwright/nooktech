@@ -155,90 +155,23 @@ T = {
 
     # ---- JEI
     "jei.nooktech.info.bale": (
-        "Cargo baled by a Ropeway Station with a Nookworks Baler beside it: one kind of item, up to eight stacks, wrapped and "
-        "tied with Iron Wire. A gondola carries nine - up to 72 stacks a trip. The Baler, a machine with nookTechnology, ties "
-        "each new bale with an Iron Wire from its own slot and uses power for what it bales; with no wire or too little power, "
-        "cargo goes loose. A station with a powered Baler beside it opens the bales it receives into its received slots, the "
-        "gondola waiting until they have room; one without puts the bales out as they are. Use a bale in hand to open it: its "
-        "contents go into your inventory, what does not fit at your feet.",
-        "Nookworks のベーラーを隣に置いたロープウェイ駅がまとめた積み荷です。1種類のアイテムを8スタックまで包み、鉄線で縛ってあります。"
-        "ゴンドラは9個まで運べるので、1回で最大72スタックです。ベーラーは nookTechnology があると機械になり、新しいベールを自分の枠の鉄線で"
-        "1本ずつ縛り、まとめる量に応じて電気を使います。鉄線がないか電気が足りないと、積み荷はばらで送られます。電気の通ったベーラーを隣に"
-        "置いた駅は、届いたベールを「届いた荷物」の枠にほどきます（空きができるまでゴンドラは待ちます）。ベーラーのない駅はベールのまま出し"
-        "ます。ベールは手に持って使うとほどけ、中身がインベントリに入ります。入りきらない分は足元に落ちます。",
-        "由旁边放有 Nookworks 打包机的索道站打成的货物：一种物品，最多八组，包好并用铁丝捆扎。缆车一次能装九捆，最多 72 组。装有 "
-        "nookTechnology 时打包机是一台机器：每个新捆用它自己槽里的一根铁丝捆扎，并按打包的量耗电；没有铁丝或电力不足时，货物散装发送。"
-        "旁边放有通电打包机的站会把收到的捆拆进接收槽（缆车会等到有空位）；没有打包机的站则原样交出。手持货物捆使用即可拆开：东西进入物品"
-        "栏，放不下的掉在脚边。",
-        "由旁邊放有 Nookworks 打包機的索道站打成的貨物：一種物品，最多八組，包好並用鐵絲捆紮。纜車一次能裝九捆，最多 72 組。裝有 "
-        "nookTechnology 時打包機是一台機器：每個新捆用它自己槽裡的一根鐵絲捆紮，並按打包的量耗電；沒有鐵絲或電力不足時，貨物散裝發送。"
-        "旁邊放有通電打包機的站會把收到的捆拆進接收槽（纜車會等到有空位）；沒有打包機的站則原樣交出。手持貨物捆使用即可拆開：東西進入物品"
-        "欄，放不下的掉在腳邊。",
-        "옆에 Nookworks 베일러를 둔 로프웨이 역이 묶은 짐입니다. 한 종류의 아이템을 여덟 묶음까지 싸서 철사로 묶었습니다. 곤돌라는 아홉 "
-        "개를 실을 수 있어 한 번에 최대 72묶음입니다. nookTechnology가 있으면 베일러는 기계가 되어, 새 뭉치를 자기 칸의 철사로 하나씩 묶고 "
-        "묶는 양만큼 전기를 씁니다. 철사가 없거나 전기가 부족하면 짐은 낱개로 보냅니다. 전기가 들어오는 베일러를 옆에 둔 역은 받은 뭉치를 "
-        "'받은 짐' 칸에 풉니다(빈칸이 생길 때까지 곤돌라가 기다립니다). 베일러가 없는 역은 뭉치째 내놓습니다. 뭉치를 손에 들고 사용하면 "
-        "풀려서 내용물이 보관함에 들어가고, 들어가지 않는 것은 발밑에 떨어집니다.",
-        "Carga empacada por una estación de teleférico con una empacadora de Nookworks al lado: un solo tipo de objeto, hasta "
-        "ocho pilas, envuelto y atado con alambre de hierro. Una góndola lleva nueve: hasta 72 pilas por viaje. La empacadora, "
-        "una máquina con nookTechnology, ata cada bala nueva con un alambre de hierro de su propia casilla y usa energía según "
-        "lo que empaca; sin alambre o con poca energía, la carga va suelta. Una estación con una empacadora con energía al lado "
-        "abre las balas que recibe en sus casillas de recepción, y la góndola espera hasta que haya sitio; una sin ella las "
-        "entrega tal cual. Usa una bala en la mano para abrirla: su contenido va a tu inventario, y lo que no quepa, a tus pies.",
-        "Груз, увязанный станцией канатной дороги с пакетировочным прессом Nookworks рядом: один вид предметов, до восьми "
-        "стопок, обёрнутый и обвязанный железной проволокой. Гондола везёт девять - до 72 стопок за рейс. С nookTechnology "
-        "пресс - это машина: каждый новый тюк он обвязывает проволокой из своей ячейки и тратит энергию по объёму увязанного; "
-        "без проволоки или при нехватке энергии груз идёт россыпью. Станция с запитанным прессом рядом развязывает полученные "
-        "тюки в ячейки получения, а гондола ждёт, пока там есть место; станция без пресса выдаёт тюки как есть. Используйте тюк "
-        "в руке, чтобы развязать его: содержимое попадёт в инвентарь, а что не поместится - к вашим ногам.",
-        "Carga enfardada por uma Estação de Teleférico com uma Enfardadeira do Nookworks ao lado: um só tipo de item, até oito "
-        "pilhas, embrulhado e amarrado com Arame de Ferro. Uma gôndola leva nove: até 72 pilhas por viagem. A Enfardadeira, uma "
-        "máquina com nookTechnology, amarra cada fardo novo com um Arame de Ferro do seu próprio espaço e usa energia conforme o "
-        "que enfarda; sem arame ou com pouca energia, a carga vai solta. Uma estação com uma Enfardadeira energizada ao lado abre "
-        "os fardos que recebe nos seus espaços de recebimento, e a gôndola espera até haver espaço; uma sem ela os entrega como "
-        "estão. Use um fardo na mão para abri-lo: o conteúdo vai para o seu inventário, e o que não couber, aos seus pés."),
+        "Cargo baled by a Ropeway Station with a Nookworks Baler beside it: one kind of item, up to eight stacks, wrapped and tied with Iron Wire. A gondola carries nine - up to 72 stacks a trip. The Baler, a machine with Nook Technology, ties each new bale with an Iron Wire from its own slot and uses power for what it bales; with no wire or too little power, cargo goes loose. A station with a powered Baler beside it opens the bales it receives into its received slots, the gondola waiting until they have room; one without puts the bales out as they are. Use a bale in hand to open it: its contents go into your inventory, what does not fit at your feet.",
+        "Nookworks のベーラーを隣に置いたロープウェイ駅がまとめた積み荷です。1種類のアイテムを8スタックまで包み、鉄線で縛ってあります。ゴンドラは9個まで運べるので、1回で最大72スタックです。ベーラーは Nook Technology があると機械になり、新しいベールを自分の枠の鉄線で1本ずつ縛り、まとめる量に応じて電気を使います。鉄線がないか電気が足りないと、積み荷はばらで送られます。電気の通ったベーラーを隣に置いた駅は、届いたベールを「届いた荷物」の枠にほどきます（空きができるまでゴンドラは待ちます）。ベーラーのない駅はベールのまま出します。ベールは手に持って使うとほどけ、中身がインベントリに入ります。入りきらない分は足元に落ちます。",
+        "由旁边放有 Nookworks 打包机的索道站打成的货物：一种物品，最多八组，包好并用铁丝捆扎。缆车一次能装九捆，最多 72 组。装有 Nook Technology 时打包机是一台机器：每个新捆用它自己槽里的一根铁丝捆扎，并按打包的量耗电；没有铁丝或电力不足时，货物散装发送。旁边放有通电打包机的站会把收到的捆拆进接收槽（缆车会等到有空位）；没有打包机的站则原样交出。手持货物捆使用即可拆开：东西进入物品栏，放不下的掉在脚边。",
+        "由旁邊放有 Nookworks 打包機的索道站打成的貨物：一種物品，最多八組，包好並用鐵絲捆紮。纜車一次能裝九捆，最多 72 組。裝有 Nook Technology 時打包機是一台機器：每個新捆用它自己槽裡的一根鐵絲捆紮，並按打包的量耗電；沒有鐵絲或電力不足時，貨物散裝發送。旁邊放有通電打包機的站會把收到的捆拆進接收槽（纜車會等到有空位）；沒有打包機的站則原樣交出。手持貨物捆使用即可拆開：東西進入物品欄，放不下的掉在腳邊。",
+        "옆에 Nookworks 베일러를 둔 로프웨이 역이 묶은 짐입니다. 한 종류의 아이템을 여덟 묶음까지 싸서 철사로 묶었습니다. 곤돌라는 아홉 개를 실을 수 있어 한 번에 최대 72묶음입니다. Nook Technology가 있으면 베일러는 기계가 되어, 새 뭉치를 자기 칸의 철사로 하나씩 묶고 묶는 양만큼 전기를 씁니다. 철사가 없거나 전기가 부족하면 짐은 낱개로 보냅니다. 전기가 들어오는 베일러를 옆에 둔 역은 받은 뭉치를 '받은 짐' 칸에 풉니다(빈칸이 생길 때까지 곤돌라가 기다립니다). 베일러가 없는 역은 뭉치째 내놓습니다. 뭉치를 손에 들고 사용하면 풀려서 내용물이 보관함에 들어가고, 들어가지 않는 것은 발밑에 떨어집니다.",
+        "Carga empacada por una estación de teleférico con una empacadora de Nookworks al lado: un solo tipo de objeto, hasta ocho pilas, envuelto y atado con alambre de hierro. Una góndola lleva nueve: hasta 72 pilas por viaje. La empacadora, una máquina con Nook Technology, ata cada bala nueva con un alambre de hierro de su propia casilla y usa energía según lo que empaca; sin alambre o con poca energía, la carga va suelta. Una estación con una empacadora con energía al lado abre las balas que recibe en sus casillas de recepción, y la góndola espera hasta que haya sitio; una sin ella las entrega tal cual. Usa una bala en la mano para abrirla: su contenido va a tu inventario, y lo que no quepa, a tus pies.",
+        "Груз, увязанный станцией канатной дороги с пакетировочным прессом Nookworks рядом: один вид предметов, до восьми стопок, обёрнутый и обвязанный железной проволокой. Гондола везёт девять - до 72 стопок за рейс. С Nook Technology пресс - это машина: каждый новый тюк он обвязывает проволокой из своей ячейки и тратит энергию по объёму увязанного; без проволоки или при нехватке энергии груз идёт россыпью. Станция с запитанным прессом рядом развязывает полученные тюки в ячейки получения, а гондола ждёт, пока там есть место; станция без пресса выдаёт тюки как есть. Используйте тюк в руке, чтобы развязать его: содержимое попадёт в инвентарь, а что не поместится - к вашим ногам.",
+        "Carga enfardada por uma Estação de Teleférico com uma Enfardadeira do Nookworks ao lado: um só tipo de item, até oito pilhas, embrulhado e amarrado com Arame de Ferro. Uma gôndola leva nove: até 72 pilhas por viagem. A Enfardadeira, uma máquina com Nook Technology, amarra cada fardo novo com um Arame de Ferro do seu próprio espaço e usa energia conforme o que enfarda; sem arame ou com pouca energia, a carga vai solta. Uma estação com uma Enfardadeira energizada ao lado abre os fardos que recebe nos seus espaços de recebimento, e a gôndola espera até haver espaço; uma sem ela os entrega como estão. Use um fardo na mão para abri-lo: o conteúdo vai para o seu inventário, e o que não couber, aos seus pés."),
     "jei.nooktech.info.baler": (
-        "With nookTechnology it is a machine. Set beside a Ropeway Station, it bales the station's outgoing cargo into Cargo "
-        "Bales - up to eight stacks a bale, each new bale tied with an Iron Wire from its slot - and opens the bales the station "
-        "receives. It uses power: 100 FE a stack baled, 20 a stack opened, by an Energy Cable at any side or from the station "
-        "beside it (a cable first; it leaves the station enough for its gondola). Beside a pier the station stands on will do "
-        "as well. With no wire or too little power, cargo goes loose and bales are handed on as they are. Iron Wire goes in by "
-        "hand, a hopper or a belt.",
-        "nookTechnology があると機械になります。ロープウェイ駅の隣に置くと、駅が送る積み荷を貨物ベール（1個に8スタックまで。新しいベールは"
-        "自分の枠の鉄線で1本ずつ縛ります）にまとめ、駅が受け取ったベールをほどきます。電気を使います（まとめるとき1スタック100 FE、ほどく"
-        "とき20 FE）。電気はどの面からでもエネルギーケーブルで、または隣の駅からもらいます（ケーブルが先。駅にはゴンドラの分を残します）。"
-        "駅を載せた台座の横に置いてもかまいません。鉄線がないか電気が足りないと、積み荷はばらで送られ、ベールはそのまま渡されます。鉄線は"
-        "手、ホッパー、ベルトで入れられます。",
-        "装有 nookTechnology 时是一台机器。放在索道站旁边，会把站里要发送的货物打成货物捆（每捆最多八组，每个新捆用它槽里的一根铁丝"
-        "捆扎），并拆开站收到的货物捆。它耗电：打包每组 100 FE，拆开每组 20 FE，可从任意一面接能量线缆，或从旁边的站取电（先用线缆；"
-        "会给站留下缆车用的电）。放在索道站所立的基座旁边也可以。没有铁丝或电力不足时，货物散装发送，货物捆原样交出。铁丝可以用手、漏斗或"
-        "传送带放入。",
-        "裝有 nookTechnology 時是一台機器。放在索道站旁邊，會把站裡要發送的貨物打成貨物捆（每捆最多八組，每個新捆用它槽裡的一根鐵絲"
-        "捆紮），並拆開站收到的貨物捆。它耗電：打包每組 100 FE，拆開每組 20 FE，可從任意一面接能量纜線，或從旁邊的站取電（先用纜線；"
-        "會給站留下纜車用的電）。放在索道站所立的基座旁邊也可以。沒有鐵絲或電力不足時，貨物散裝發送，貨物捆原樣交出。鐵絲可以用手、漏斗或"
-        "輸送帶放入。",
-        "nookTechnology가 있으면 기계가 됩니다. 로프웨이 역 옆에 두면 역이 보내는 짐을 화물 뭉치(뭉치 하나에 여덟 묶음까지, 새 뭉치는 "
-        "자기 칸의 철사로 하나씩 묶습니다)로 묶고, 역이 받은 뭉치를 풉니다. 전기를 씁니다(묶을 때 한 묶음에 100 FE, 풀 때 20 FE). 전기는 "
-        "어느 면에서든 에너지 케이블로, 또는 옆의 역에서 받습니다(케이블이 먼저이며, 역에는 곤돌라 몫을 남깁니다). 역을 올린 받침대 옆에 "
-        "두어도 됩니다. 철사가 없거나 전기가 부족하면 짐은 낱개로 보내고 뭉치는 그대로 넘깁니다. 철사는 손, 호퍼, 벨트로 넣을 수 있습니다.",
-        "Con nookTechnology es una máquina. Junto a una estación de teleférico, empaca la carga que sale en balas de carga "
-        "(hasta ocho pilas por bala; cada bala nueva atada con un alambre de hierro de su casilla) y abre las balas que la "
-        "estación recibe. Usa energía: 100 FE por pila empacada y 20 por pila abierta, por un cable de energía en cualquier lado "
-        "o de la estación de al lado (primero el cable; a la estación le deja lo de su góndola). También sirve junto a un pilar "
-        "sobre el que esté la estación. Sin alambre o con poca energía, la carga va suelta y las balas se entregan tal cual. El "
-        "alambre de hierro entra a mano, con tolva o con cinta.",
-        "С nookTechnology это машина. Рядом со станцией канатной дороги увязывает отправляемый груз в грузовые тюки (до восьми "
-        "стопок в тюке; каждый новый тюк обвязывается проволокой из её ячейки) и развязывает тюки, которые станция получает. "
-        "Тратит энергию: 100 FE на увязанную стопку и 20 на развязанную - по энергокабелю с любой стороны или от станции рядом "
-        "(сначала кабель; станции оставляет запас для гондолы). Можно ставить и рядом с постаментом, на котором стоит станция. "
-        "Без проволоки или при нехватке энергии груз идёт россыпью, а тюки передаются как есть. Железную проволоку можно "
-        "положить рукой, воронкой или конвейером.",
-        "Com nookTechnology é uma máquina. Ao lado de uma Estação de Teleférico, enfarda a carga que sai em Fardos de Carga (até "
-        "oito pilhas por fardo; cada fardo novo amarrado com um Arame de Ferro do seu espaço) e abre os fardos que a estação "
-        "recebe. Usa energia: 100 FE por pilha enfardada e 20 por pilha aberta, por um Cabo de Energia em qualquer lado ou da "
-        "estação ao lado (o cabo primeiro; à estação deixa o da gôndola). Também serve ao lado de um pilar sobre o qual a "
-        "estação está. Sem arame ou com pouca energia, a carga vai solta e os fardos são entregues como estão. O Arame de Ferro "
-        "entra à mão, por funil ou por esteira."),
+        "With Nook Technology it is a machine. Set beside a Ropeway Station, it bales the station's outgoing cargo into Cargo Bales - up to eight stacks a bale, each new bale tied with an Iron Wire from its slot - and opens the bales the station receives. It uses power: 100 FE a stack baled, 20 a stack opened, by an Energy Cable at any side or from the station beside it (a cable first; it leaves the station enough for its gondola). Beside a pier the station stands on will do as well. With no wire or too little power, cargo goes loose and bales are handed on as they are. Iron Wire goes in by hand, a hopper or a belt.",
+        "Nook Technology があると機械になります。ロープウェイ駅の隣に置くと、駅が送る積み荷を貨物ベール（1個に8スタックまで。新しいベールは自分の枠の鉄線で1本ずつ縛ります）にまとめ、駅が受け取ったベールをほどきます。電気を使います（まとめるとき1スタック100 FE、ほどくとき20 FE）。電気はどの面からでもエネルギーケーブルで、または隣の駅からもらいます（ケーブルが先。駅にはゴンドラの分を残します）。駅を載せた台座の横に置いてもかまいません。鉄線がないか電気が足りないと、積み荷はばらで送られ、ベールはそのまま渡されます。鉄線は手、ホッパー、ベルトで入れられます。",
+        "装有 Nook Technology 时是一台机器。放在索道站旁边，会把站里要发送的货物打成货物捆（每捆最多八组，每个新捆用它槽里的一根铁丝捆扎），并拆开站收到的货物捆。它耗电：打包每组 100 FE，拆开每组 20 FE，可从任意一面接能量线缆，或从旁边的站取电（先用线缆；会给站留下缆车用的电）。放在索道站所立的基座旁边也可以。没有铁丝或电力不足时，货物散装发送，货物捆原样交出。铁丝可以用手、漏斗或传送带放入。",
+        "裝有 Nook Technology 時是一台機器。放在索道站旁邊，會把站裡要發送的貨物打成貨物捆（每捆最多八組，每個新捆用它槽裡的一根鐵絲捆紮），並拆開站收到的貨物捆。它耗電：打包每組 100 FE，拆開每組 20 FE，可從任意一面接能量纜線，或從旁邊的站取電（先用纜線；會給站留下纜車用的電）。放在索道站所立的基座旁邊也可以。沒有鐵絲或電力不足時，貨物散裝發送，貨物捆原樣交出。鐵絲可以用手、漏斗或輸送帶放入。",
+        "Nook Technology가 있으면 기계가 됩니다. 로프웨이 역 옆에 두면 역이 보내는 짐을 화물 뭉치(뭉치 하나에 여덟 묶음까지, 새 뭉치는 자기 칸의 철사로 하나씩 묶습니다)로 묶고, 역이 받은 뭉치를 풉니다. 전기를 씁니다(묶을 때 한 묶음에 100 FE, 풀 때 20 FE). 전기는 어느 면에서든 에너지 케이블로, 또는 옆의 역에서 받습니다(케이블이 먼저이며, 역에는 곤돌라 몫을 남깁니다). 역을 올린 받침대 옆에 두어도 됩니다. 철사가 없거나 전기가 부족하면 짐은 낱개로 보내고 뭉치는 그대로 넘깁니다. 철사는 손, 호퍼, 벨트로 넣을 수 있습니다.",
+        "Con Nook Technology es una máquina. Junto a una estación de teleférico, empaca la carga que sale en balas de carga (hasta ocho pilas por bala; cada bala nueva atada con un alambre de hierro de su casilla) y abre las balas que la estación recibe. Usa energía: 100 FE por pila empacada y 20 por pila abierta, por un cable de energía en cualquier lado o de la estación de al lado (primero el cable; a la estación le deja lo de su góndola). También sirve junto a un pilar sobre el que esté la estación. Sin alambre o con poca energía, la carga va suelta y las balas se entregan tal cual. El alambre de hierro entra a mano, con tolva o con cinta.",
+        "С Nook Technology это машина. Рядом со станцией канатной дороги увязывает отправляемый груз в грузовые тюки (до восьми стопок в тюке; каждый новый тюк обвязывается проволокой из её ячейки) и развязывает тюки, которые станция получает. Тратит энергию: 100 FE на увязанную стопку и 20 на развязанную - по энергокабелю с любой стороны или от станции рядом (сначала кабель; станции оставляет запас для гондолы). Можно ставить и рядом с постаментом, на котором стоит станция. Без проволоки или при нехватке энергии груз идёт россыпью, а тюки передаются как есть. Железную проволоку можно положить рукой, воронкой или конвейером.",
+        "Com Nook Technology é uma máquina. Ao lado de uma Estação de Teleférico, enfarda a carga que sai em Fardos de Carga (até oito pilhas por fardo; cada fardo novo amarrado com um Arame de Ferro do seu espaço) e abre os fardos que a estação recebe. Usa energia: 100 FE por pilha enfardada e 20 por pilha aberta, por um Cabo de Energia em qualquer lado ou da estação ao lado (o cabo primeiro; à estação deixa o da gôndola). Também serve ao lado de um pilar sobre o qual a estação está. Sem arame ou com pouca energia, a carga vai solta e os fardos são entregues como estão. O Arame de Ferro entra à mão, por funil ou por esteira."),
 }
 
 # Vanilla's sounds for the Baler (no files of its own): its ram pushed down, thumping onto the bale, its hydraulics letting

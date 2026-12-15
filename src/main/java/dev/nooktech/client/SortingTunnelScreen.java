@@ -131,7 +131,6 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
         this.sorting.add(this.exact);
         SteelButton tags = this.addRenderableWidget(new SteelButton(this.leftPos + BUTTONS_X + BUTTON_W + 4, y, BUTTON_W, BUTTON_H,
                 Component.translatable("gui.nookworks.sorter.pick_tags"), this.view::open));
-        tags.setTooltip(Tooltip.create(Component.translatable("gui.nooktech.sorting_tunnel.pick_tags.tooltip")));
         this.sorting.add(tags);
         // Register left and Register right in a row under the picker's list, Back under them (TagPicker's rule)
         this.view.init(this.leftPos, this.topPos, this::addRenderableWidget);
@@ -382,15 +381,9 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
             lines.add(Component.translatable("gui.nooktech.sorting_tunnel.waiting_item.tooltip").withStyle(ChatFormatting.GRAY));
             return;
         }
-        // an empty entry: what the list does and how it is set (a caption, its switch, says its own)
+        // an empty entry: how it is set (what the list does is its caption's, the switch over it)
         if (this.isEntry(this.hoveredSlot) && !this.hoveredSlot.hasItem()) {
-            boolean right = this.hoveredSlot.container == this.menu.rightList();
-            lines.add(Component.translatable(right ? "gui.nooktech.sorting_tunnel.right_list.tooltip" : "gui.nooktech.sorting_tunnel.left_list.tooltip"));
             lines.add(Component.translatable("gui.nooktech.sorting_tunnel.list.tooltip").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (this.isHovering(MID_X, SortingTunnelMenu.LIST_Y, MID_W, this.pictureBottom() - SortingTunnelMenu.LIST_Y, mouseX, mouseY)) {
-            lines.add(Component.translatable("gui.nooktech.sorting_tunnel.picture.tooltip"));
         }
     }
 }

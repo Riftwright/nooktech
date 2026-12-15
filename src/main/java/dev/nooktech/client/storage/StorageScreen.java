@@ -155,7 +155,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     /** A stack picked up from a slot with the button still held: let go over a tile or the list, it goes in there. */
     private boolean carryingFromSlot;
     private String pushedToJei = "";
-    private boolean statusCut;
     /** The settings drawer's labels cut short this frame (drawn before the tooltip is chosen). */
     private final List<Cut> cuts = new ArrayList<>();
     /** What the pointer rests on (a key for each control, item and container), and since when. */
@@ -188,7 +187,10 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         super.init();
         if (this.sideOpen()) {
             // the panel, its side panel and the tabs at its edge centred together (the JEI areas and widgets follow leftPos)
-            this.leftPos = Math.max(2, (this.width - (SIDE_X + SIDE_W - 4 + TAB_W)) / 2);
+            // - in a window too narrow for all three the panel runs off on its left, as the recipe book pushes one: the tabs
+            // stay in it, as nothing else shuts the side panel (the review of 2026-12-14)
+            int all = SIDE_X + SIDE_W - 4 + TAB_W;
+            this.leftPos = Math.min(Math.max(2, (this.width - all) / 2), this.width - all);
         }
         this.menu.showCrafting(tab == Tab.CRAFTING);
         EditBox box = new EditBox(this.font, this.leftPos + SEARCH_X + 14, this.topPos + TOP_Y + 2, SEARCH_W - 17, 9,
@@ -819,7 +821,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         this.cuts.clear();
         // no title or inventory label: the screen is as tall as a large chest's, so it fits a 720-line window at the
         // game's own scale; its name is the status display's first line on hover
-        this.statusCut = MachineStyle.fitText(g, this.font, this.statusLine(), 18, STATUS_Y + 2, STATUS_W - 20, MachineStyle.toneColour(this.tone()), false);
+        MachineStyle.fitText(g, this.font, this.statusLine(), 18, STATUS_Y + 2, STATUS_W - 20, MachineStyle.toneColour(this.tone()), false);
         if (this.sideOpen()) {
             int sx = SIDE_X;
             Component heading = Component.translatable(tab == Tab.CRAFTING ? "gui.nooktech.storage.crafting" : "gui.nooktech.storage.settings");
@@ -1203,6 +1205,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         double my = event.y();
         int button = event.button();
         this.carryingFromSlot = false;
+        this.tabPressed = false;
         if (this.search != null && !this.in(mx, my, SEARCH_X, TOP_Y, SEARCH_W, TOP_H)) {
             this.search.setFocused(false);
         }
@@ -1229,6 +1232,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         }
         Tab over = this.tabAt(mx, my);
         if (over != Tab.NONE) {
+            this.tabPressed = true;
             this.open(tab == over ? Tab.NONE : over);
             this.click();
             return true;
@@ -1437,9 +1441,16 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         this.minecraft.gameMode.handleContainerInput(this.menu.containerId, slot.index, 0, ContainerInput.QUICK_MOVE, this.minecraft.player);
     }
 
+    /** Whether the mouse's press was on a side tab: the screen has moved by its release, which is not the slots' (TecScreen#mouseReleased). */
+    private boolean tabPressed;
+
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         this.frozen = null;
+        if (this.tabPressed) {
+            this.tabPressed = false;
+            return true;
+        }
         if (this.dragging != 0) {
             this.dragging = 0;
             return true;

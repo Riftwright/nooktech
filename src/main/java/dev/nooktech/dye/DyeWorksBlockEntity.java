@@ -223,11 +223,6 @@ public class DyeWorksBlockEntity extends TecMachineBlockEntity {
         return (this.chosen & dye.bit()) != 0;
     }
 
-    /** The colours chosen, a bit each. */
-    public int chosenColours() {
-        return this.chosen;
-    }
-
     /**
      * Its screen's switch for {@code dye} pressed: a chosen colour is let go; one not chosen is chosen, unless it wants the
      * Block of Copper and the catalyst slot has none (its switch greyed). Whether anything changed.

@@ -144,8 +144,8 @@ public class LargeExperienceTankBlockEntity extends BlockEntity implements Reado
         int tanks = column.tanks().size();
         int amount = column.amount();
         String key = tanks > 1 ? "gui.nooktech.large_experience_tank.column" : "gui.nooktech.large_experience_tank";
-        lines.accept((amount <= 0 ? Component.translatable(key + ".empty", tanks, column.capacity())
-                : Component.translatable(key, tanks, amount, column.capacity(), ExperienceFluids.points(amount))).withColor(TecText.QUIET));
+        lines.accept((amount <= 0 ? Component.translatable(key + ".empty", tanks, TecText.number(column.capacity()))
+                : Component.translatable(key, tanks, TecText.number(amount), TecText.number(column.capacity()), TecText.number(ExperienceFluids.points(amount)))).withColor(TecText.QUIET));
     }
 
     /** Jade shows the liquid itself in its bar: here only the line, which says the column and its points. */

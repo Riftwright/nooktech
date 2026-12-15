@@ -19,7 +19,6 @@ import dev.nooktech.machine.TecText;
 import dev.nooktech.power.BatteryBlock;
 import dev.nooktech.power.BatteryFaceMap;
 import dev.nooktech.power.LargeBatteryBlock;
-import dev.nooktech.registry.TecItems;
 import dev.nooktech.steel.DesulfurizerBlockEntity;
 import dev.nooktech.upgrade.SpeedGear;
 import dev.nooktech.upgrade.UpgradeMenu;
@@ -646,15 +645,6 @@ public class TecMachineScreen<M extends TecMachineMenu> extends TecScreen<M> imp
             if (this.isHovering(spot.x(), ICON_Y, TANK_W, GAUGE_Y + this.gaugeH() - ICON_Y, mouseX, mouseY)) {
                 lines.add(Component.translatable(k + "tank", Component.translatable(this.menu.tankKind(i).translationKey()),
                         number(this.menu.tankAmount(i)), number(this.menu.tankCapacity(i))));
-                if (spot.flow() != TecLayout.Flow.NONE) {
-                    lines.add(Component.translatable(k + "flow." + spot.flow().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-                }
-                // what the Liquid tab does with it (TecTanks): a tank flowing in fills and empties buckets and bottles, in
-                // Nookworks' own words as on its gauges; one flowing out only fills them
-                if (spot.flow() != TecLayout.Flow.NONE) {
-                    lines.add(Component.translatable(spot.flow() == TecLayout.Flow.IN ? k + "pour" : "gui.nooktech.tank.draw_out")
-                            .withStyle(ChatFormatting.GRAY));
-                }
                 // where it comes from or goes, as Nookworks' screens say it: only where there is a line for it
                 String hint = "gui.nooktech.hint." + layout.name() + "." + i;
                 if (Language.getInstance().has(hint)) {
@@ -681,10 +671,5 @@ public class TecMachineScreen<M extends TecMachineMenu> extends TecScreen<M> imp
     /** {@code n} in three figures and an SI prefix (TecText#shortNumber). */
     static Component shortNumber(long n) {
         return TecText.shortNumber(n);
-    }
-
-    /** For the hint on an empty electrode slot elsewhere: the iron one. */
-    static ItemStack ironElectrode() {
-        return new ItemStack(TecItems.IRON_ELECTRODE.get());
     }
 }

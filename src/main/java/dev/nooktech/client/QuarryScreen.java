@@ -169,10 +169,10 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
             if (!java.util.Objects.equals(held, this.allTip) || !this.tipsSet) {
                 this.tipsSet = true;
                 this.allTip = held;
-                // "all" and "none" are named beside them: on hover only why they are held
+                // each is named beside it: on hover only why it is held
                 this.allOn.setTooltip(held != null ? this.wrappedTip(held) : null);
                 this.allOff.setTooltip(held != null ? this.wrappedTip(held) : null);
-                this.clear.setTooltip(this.wrappedTip(held != null ? held : Component.translatable(CLEAR + ".hint")));
+                this.clear.setTooltip(held != null ? this.wrappedTip(held) : null);
             }
         }
     }

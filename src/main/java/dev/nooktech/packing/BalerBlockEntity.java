@@ -493,18 +493,20 @@ public class BalerBlockEntity extends TecMachineBlockEntity {
     }
 
     /**
-     * Its power kept in the item it leaves (DECISIONS "The Baler a machine of the add-on's", point 9), put on its item among
-     * {@code drops}: Nookworks' drop for it is a plain Baler (its loot table copies nothing, the press having had nothing to
-     * keep), so the power is put on it here, as the machines' tables copy it (MachineBlockEntity#keepEnergy) - asked as
+     * Its power and the name it was given kept in the item it leaves (DECISIONS "The Baler a machine of the add-on's", point
+     * 9), put on its item among {@code drops}: Nookworks' drop for it is a plain Baler (its loot table copies nothing, the
+     * press having had nothing to keep), so they are put on it here, as the machines' tables copy it (MachineBlockEntity#keepEnergy) - asked as
      * its loot is rolled (mixin.BalerBlockMixin#getDrops), so mined, taken up by a Wrench or blown up alike (an explosion
      * fires no BlockDropsEvent: the self-review of 2026-11-14). Its wire falls out with its slot, as any machine's does.
      */
-    public void keepPower(java.util.List<ItemStack> drops) {
-        if (this.energyStored() <= 0) {
-            return;
-        }
+    public void keepOnItem(java.util.List<ItemStack> drops) {
         net.minecraft.core.component.DataComponentMap.Builder kept = net.minecraft.core.component.DataComponentMap.builder();
-        dev.nookworks.machine.MachineBlockEntity.keepEnergy(this.energy(), kept);
+        if (this.energyStored() > 0) {
+            dev.nookworks.machine.MachineBlockEntity.keepEnergy(this.energy(), kept);
+        }
+        if (this.hasCustomName()) {
+            kept.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
+        }
         for (ItemStack stack : drops) {
             if (stack.is(dev.nookworks.registry.ModRecycling.BALER.get()) && stack.getCount() == 1) {
                 stack.applyComponents(kept.build());

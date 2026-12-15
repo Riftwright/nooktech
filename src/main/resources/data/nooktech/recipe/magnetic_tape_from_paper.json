@@ -64,7 +64,7 @@
   ],
   "key": {
     "F": "minecraft:paper",
-    "D": "nooktech:iron_dust",
+    "D": "#c:dusts/iron",
     "P": "nooktech:pitch"
   },
   "result": {

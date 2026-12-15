@@ -171,7 +171,6 @@ abstract class MachineScreenMixin extends AbstractContainerScreen<MachineMenu> {
                 this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, UpgradeMenu.TILL_BUTTON);
                 this.nooktech$menu().nooktech$predictTilling(on);
             }));
-            till.setTooltip(UpgradeScreenParts.tooltip(Component.translatable(TillButton.TOOLTIP)));
             this.nooktech$till = till;
             ((TabbedScreen) (Object) this).tabs().addSetting(till, till::label);
         }

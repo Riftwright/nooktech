@@ -4,6 +4,59 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.4.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.14.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later (the 26.4 file a beta). JEI and Jade are optional.
+
+### Added
+
+- Steel Brace: a diagonal of angle steel for the bays between H-beams. Used again on itself it runs on to the next corner, then crosses the bay back.
+- A settings screen of its own (Mods > Nook Technology > Config), in the same look as Nookworks' new one: six groups and a search. Switching a part off first shows what else could no longer be made.
+- For pack makers: the block tag #nooktech:not_dug. The Quarry, the Large Quarry and the Block Breaker leave what is in it.
+
+### Changed
+
+- A machine named at an anvil keeps its name: over its screen, so that two alike are told apart, and on the item when it is broken. Sorting and Splitter Tunnels and the Stock Sensor too.
+- A Drive Wheel, Hand Quern, Noodle Maker, Rice Polisher or Oil Press goes on a Motor with a plain click, without sneaking.
+- A Machine Bell anywhere on a Tar Still's tower rings for it.
+- Shorter texts throughout: the screens and item hints no longer say what can be seen.
+- The redstone button of the Long Hopper's intake and outlet and of the Monitor Controller is in the Settings tab, as on other machines.
+- The mouse wheel sets the Stock Sensor's count and the Monitor's threshold.
+- Magnetic Tape can be made with any mod's iron dust.
+- A clearer icon for the Steel Ladder.
+- Nookworks' Wrench no longer turns the door of a finished Coke Oven or Blast Furnace, which undid the furnace. It opens the screen, as anything else in hand does.
+
+### Fixed
+
+- The Coordinate Transporter's sliders did not turn with the mouse wheel, and why a coordinate was refused was hidden behind its screen.
+- The screens of the Coordinate Transporter, the Large Quarry and the Powered Loom were cut off at the game's default window size.
+- The Powered Smithing Table and the Powered Loom lost their progress whenever the Mob Data Bank's power ran short, and finished nothing on a weak supply. They now wait and go on.
+- A Tape Deck playing a disc from the Data Bank stopped for good when the world was loaded again.
+- A Power Meter at the edge of the loaded area loaded the chunk beside it.
+- The Pumpkin Carver's knife was drawn out of time when it ran very slowly.
+- A block of another mod that fails when asked for its drops could stop a server with a quarry.
+- The Powered Loom dropped the name of a plain banner.
+- Items that had come back to a full Long Hopper intake were lost when the Wrench changed the intake to a pipe or an outlet.
+- Pipes, belts and Long Hoppers went on feeding a Ropeway Station or a Blast Furnace that had been taken away, and what they sent was lost.
+- A Mob Data Bank could lose its data after a long time unloaded though its power was never cut.
+- A Stock Sensor gave its "below" signal while part of its storage was not loaded. It now keeps its signal until all of it is.
+- A Power Meter's comparator signal dropped for a second whenever its chunk loaded.
+- Holding sneak on a running Gondola could leave the rider behind.
+- Clicking a side tab with an item on the cursor could throw the item out of the window.
+- Servers: a forged packet could load far chunks, and very heavy items in a filter slot or a Ropeway Station could disconnect players nearby.
+- Less work for long rows of belts, belts backed up at a full chest, and large drawn lines of belts and poles.
+- Words too long for their buttons in Spanish and Russian, and a number of smaller things.
+
+## 1.3.2.1
+
+A fix for Minecraft 26.4 only; the 26.3 file stays at 1.3.2. Needs Nookworks 1.13.0 or later on NeoForge 26.4.0.16-beta
+or later, and Nookworks 1.13.0.1 or later on NeoForge 26.4.0.25-beta. JEI and Jade are optional.
+
+### Fixed
+
+- The game did not start on NeoForge 26.4.0.25-beta. It starts again, and still does on 26.4.0.16-beta to 26.4.0.24-beta.
+
 ## 1.3.2
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.13.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

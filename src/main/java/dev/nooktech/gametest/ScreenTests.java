@@ -1061,6 +1061,18 @@ final class ScreenTests {
                 "the Oil Can oils it, no screen opened instead");
         check(helper, !opens.test(new ItemStack(TecItems.SHAFT.get())) && helper.getBlockState(motor.north()).is(TecBlocks.SHAFT.get()),
                 "a Shaft is set against it, no screen opened (D11-1)");
+        // what is there to be set on a Motor's shaft too: Nookworks' Drive Wheel and hand machines (the user, 2026-12-15)
+        for (var item : List.of(ModOil.DRIVE_WHEEL_ITEM.get(), dev.nookworks.registry.ModCrops.RICE_POLISHER_ITEM.get(), ModOil.OIL_PRESS.get().asItem(),
+                dev.nookworks.registry.ModKitchen.HAND_QUERN.get().asItem(), dev.nookworks.registry.ModKitchen.NOODLE_MAKER.get().asItem())) {
+            helper.setBlock(motor.north(), Blocks.AIR);
+            check(helper, !opens.test(new ItemStack(item)) && helper.getBlockState(motor.north()).getBlock().asItem() == item,
+                    item + " is set against it, no screen opened: " + helper.getBlockState(motor.north()));
+        }
+        helper.setBlock(motor.north(), Blocks.AIR);
+        check(helper, opens.test(new ItemStack(TecItems.CLUTCH.get())) && helper.getBlockState(motor.north()).isAir(),
+                "a Clutch is set against it sneaking, as ever: its click opens the screen");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModOil.DRIVE_WHEEL_ITEM.get()));
+        check(helper, !opens.test(ItemStack.EMPTY), "nor with a Drive Wheel in the off hand and nothing in the main one");
         helper.succeed();
     }
 
@@ -1405,7 +1417,7 @@ final class ScreenTests {
                 "gui.nooktech.utility_pole.taking", "gui.nooktech.utility_pole.giving", "message.nooktech.wire.already",
                 "message.nooktech.wire.blocked", "message.nooktech.wire.needs", "message.nooktech.wire.start_full",
                 "message.nooktech.wire.full", "message.nooktech.wire.too_far", "message.nooktech.wire.started",
-                "message.nooktech.wire.tied", "message.nooktech.wire.dropped",
+                "message.nooktech.wire.dropped",
                 "gui.nooktech.zipline_anchor.cables", "gui.nooktech.conveyor_belt.still", "gui.nooktech.conveyor_belt.idle",
                 "gui.nooktech.conveyor_belt.blocked", "gui.nooktech.conveyor_belt.waiting",
                 "message.nooktech.battery.gauge", "gui.nooktech.battery.charge", "gui.nooktech.battery.in", "gui.nooktech.battery.out",
@@ -1419,7 +1431,7 @@ final class ScreenTests {
                 "gui.nooktech.enchantment_extractor.curse", "message.nooktech.enchantment_extractor.experience_only",
                 "message.nooktech.enchantment_extractor.no_room", "gui.nooktech.block_breaker.target", "gui.nooktech.desulfurizer.generator",
                 "gui.nooktech.desulfurizer.no_generator", "gui.nooktech.desulfurizer.no_generator.hint", "gui.nooktech.monitor.line",
-                "gui.nooktech.monitor.line.hint", "gui.nooktech.monitor.lines", "gui.nooktech.monitor.scale", "gui.nooktech.monitor.scale.tooltip",
+                "gui.nooktech.monitor.line.hint", "gui.nooktech.monitor.lines", "gui.nooktech.monitor.scale",
                 "gui.nooktech.battery.full_in", "gui.nooktech.battery.empty_in", "gui.nooktech.time.s", "gui.nooktech.time.ms",
                 "gui.nooktech.dye_works.chosen", "gui.nooktech.dye_works.separator",
                 "gui.nooktech.dye_works.reserves", "gui.nooktech.dye_works.making",
@@ -1441,12 +1453,12 @@ final class ScreenTests {
         List<String> empties = List.of("no_containers", "none_chosen", "no_match", "nothing").stream()
                 .map(empty -> "gui.nooktech.storage.empty." + empty).toList();
         keys.addAll(empties);
-        for (String chunk : List.of("kept", "of", "power", "rate", "allowance", "owner", "nobody", "kept.tooltip", "power.tooltip",
-                "allowance.tooltip", "owner.tooltip", "chunk", "own", "cell.kept", "cell.waiting", "cell.free", "not_yours", "jade")) {
+        for (String chunk : List.of("kept", "of", "power", "rate", "allowance", "owner", "nobody", "power.tooltip",
+                "allowance.tooltip", "chunk", "own", "cell.kept", "cell.waiting", "cell.free", "not_yours", "jade")) {
             keys.add("gui.nooktech.chunk_loader." + chunk);
         }
-        for (String nookworks : List.of("running_percent", "energy", "uses", "makes", "lasts", "progress", "tank", "slot_takes", "flow.in",
-                "flow.out", "pour", "status.no_power.detail", "below")) {
+        for (String nookworks : List.of("running_percent", "energy", "uses", "makes", "lasts", "progress", "tank", "slot_takes",
+                "status.no_power.detail", "below")) {
             keys.add("gui.nookworks.machine." + nookworks);
         }
         ResourceManager packs = new MultiPackResourceManager(PackType.CLIENT_RESOURCES,

@@ -95,14 +95,14 @@ final class BlockFixTests {
     // ---- mobs' way through ----
 
     /**
-     * Every state of the belts and the four tunnels (10 pixels, over a mob's step; the tunnels' roofs 22), both H-beams and
-     * the Coke Pusher is no way through for a mob on land.
+     * Every state of the belts and the four tunnels (10 pixels, over a mob's step; the tunnels' roofs 22), both H-beams, the
+     * Steel Brace and the Coke Pusher is no way through for a mob on land.
      */
     static void noWayThrough(GameTestHelper helper) {
         int checked = 0;
         for (Block block : List.of(TecBlocks.CONVEYOR_BELT.get(), TecBlocks.SORTING_TUNNEL.get(), TecBlocks.PRECISION_SORTING_TUNNEL.get(),
                 TecBlocks.SPLITTER_TUNNEL.get(), TecBlocks.PRECISION_SPLITTER_TUNNEL.get(), TecBlocks.H_BEAM.get(), TecBlocks.PRIMED_H_BEAM.get(),
-                TecBlocks.COKE_PUSHER.get())) {
+                TecBlocks.STEEL_BRACE.get(), TecBlocks.COKE_PUSHER.get())) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 check(helper, !state.isPathfindable(PathComputationType.LAND), state + " should be no way through");
                 checked++;
@@ -338,14 +338,15 @@ final class BlockFixTests {
 
     /**
      * Set down in flowing water, nothing that stands wet in a pool takes the water in - a trestle, either H-beam, a catwalk,
-     * either cable, a utility pole and a zipline anchor (the pole's and the anchor's upper blocks in it too): a block that
+     * either cable, a utility pole, a zipline anchor (the pole's and the anchor's upper blocks in it too) and a Steel Brace: a block that
      * stands wet is a source, so one taken in from a stream and broken left a source behind, water without end (the 26.4
      * review, 2026-12-09: 26.4's flowing water is the water fluid itself, no longer flowing_water, and each asked only
      * whether it was water). Each stands dry, as a slab does.
      */
     static void flowingWater(GameTestHelper helper) {
         List<Block> blocks = List.of(TecBlocks.CONVEYOR_TRESTLE.get(), TecBlocks.H_BEAM.get(), TecBlocks.PRIMED_H_BEAM.get(), TecBlocks.CATWALK.get(),
-                TecBlocks.AUDIO_CABLE.get(), TecBlocks.STORAGE_CABLE.get(), TecBlocks.UTILITY_POLE.get(), TecBlocks.ZIPLINE_ANCHOR.get());
+                TecBlocks.AUDIO_CABLE.get(), TecBlocks.STORAGE_CABLE.get(), TecBlocks.UTILITY_POLE.get(), TecBlocks.ZIPLINE_ANCHOR.get(),
+                TecBlocks.STEEL_BRACE.get());
         BlockState flowing = Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 1);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         for (int i = 0; i < blocks.size(); i++) {

@@ -128,7 +128,7 @@ public class LargeExperienceTankBlock extends BaseEntityBlock {
         boolean done = taking ? takeExactly(column, amount) : Move.insertExactly(column, FluidResource.of(ExperienceFluids.SOURCE.get()), amount);
         if (!done) {
             player.sendOverlayMessage(Component.translatable(taking ? "message.nooktech.large_experience_tank.too_little"
-                    : "message.nooktech.large_experience_tank.no_room", column.amount(), column.capacity()));
+                    : "message.nooktech.large_experience_tank.no_room", dev.nooktech.machine.TecText.number(column.amount()), dev.nooktech.machine.TecText.number(column.capacity())));
             return Clicks.REFUSED;
         }
         ItemStack result = taking

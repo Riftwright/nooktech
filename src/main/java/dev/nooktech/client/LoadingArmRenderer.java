@@ -224,4 +224,10 @@ public final class LoadingArmRenderer implements BlockEntityRenderer<LoadingArmB
     public AABB getRenderBoundingBox(LoadingArmBlockEntity arm) {
         return new AABB(arm.getBlockPos()).inflate(1.5, 3.5, 1.5);
     }
+
+    /** The arm is drawn here alone: from as far as a block is seen, as the other machines' parts (at the default 64 it went out; the review of 2026-12-14). */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

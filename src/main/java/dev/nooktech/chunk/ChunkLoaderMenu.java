@@ -52,7 +52,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
 
     /** Opens the screen of {@code loader} for {@code player}. */
     public static void open(Player player, ChunkLoaderBlockEntity loader) {
-        Component title = loader.getBlockState().getBlock().getName();
+        Component title = loader.getName();
         String name = player.level() instanceof ServerLevel level ? loader.ownerName(level.getServer()) : "";
         boolean may = loader.mayChange(player);
         BlockPos pos = loader.getBlockPos();
@@ -200,6 +200,10 @@ public class ChunkLoaderMenu extends TecMachineMenu {
         boolean choose = id >= CHOOSE && id < CHOOSE + ChunkLoaderBlockEntity.CELLS || id == ALL_ON || id == MACHINES;
         boolean clear = id >= CLEAR && id < CLEAR + ChunkLoaderBlockEntity.CELLS || id == ALL_OFF;
         if (!choose && !clear) {
+            if (id == BUTTON_REDSTONE && (this.loader == null || !this.loader.mayChange(player))) {
+                // its redstone mode its owner's too, as the quarries' are: turned by another, it let every chunk go
+                return this.loader != null && this.refused();
+            }
             return super.clickMenuButton(player, id);
         }
         if (this.loader == null || !this.loader.mayChange(player)) {

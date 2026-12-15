@@ -51,11 +51,6 @@ public enum TransporterMode implements StringRepresentable {
         };
     }
 
-    /** Whether its exits take items from its slots: block, dispenser and dropper. */
-    public boolean usesItems() {
-        return this == BLOCK || this == DISPENSER || this == DROPPER;
-    }
-
     public static TransporterMode byId(int id) {
         TransporterMode[] all = values();
         return all[Math.floorMod(id, all.length)];

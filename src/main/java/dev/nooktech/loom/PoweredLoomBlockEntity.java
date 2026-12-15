@@ -105,12 +105,7 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
 
     @Override
     public boolean drawForBank(long cost) {
-        if (this.energyStored() < cost) {
-            return false;
-        }
-        this.addEnergy((int) -cost);
-        this.setChanged();
-        return true;
+        return this.payBank(cost);
     }
 
     public BannerDesign design() {
@@ -178,6 +173,11 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
      * slot; or one of an item a Data Bank with power beside it has learnt.
      */
     public boolean has(Identifier id) {
+        return this.has(id, false);
+    }
+
+    /** {@link #has(Identifier)}, with {@code anyway} a bank short of power counted too. */
+    private boolean has(Identifier id, boolean anyway) {
         Holder<BannerPattern> pattern = this.pattern(id);
         if (pattern == null) {
             return false;
@@ -186,7 +186,7 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
             return true;
         }
         MobDataBankBlockEntity bank = this.bank();
-        if (bank != null && bank.powered()) {
+        if (bank != null && (anyway || bank.powered())) {
             for (Identifier item : bank.collected(Collected.Kind.PATTERNS)) {
                 if (gives(new ItemStack(BuiltInRegistries.ITEM.getOptional(item).orElse(net.minecraft.world.item.Items.AIR)), pattern)) {
                     return true;
@@ -208,6 +208,11 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
     public static boolean gives(ItemStack stack, Holder<BannerPattern> pattern) {
         HolderSet<BannerPattern> given = stack.get(DataComponents.PROVIDES_BANNER_PATTERNS);
         return given != null && given.contains(pattern);
+    }
+
+    /** Whether only power keeps a pattern from it: every layer woven could be laid, the bank beside it short of power. */
+    private boolean bankShortOfPower() {
+        return this.design.layers().stream().allMatch(layer -> layer.hidden() || this.has(layer.pattern(), true));
     }
 
     /** The first layer woven whose pattern it cannot lay now, or -1. */
@@ -240,9 +245,22 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
         return true;
     }
 
-    /** What it weaves: the banner of its design; empty with no layer set or every one hidden. */
+    /**
+     * What it weaves: the banner of its design, on the plain banner it has in, its name and whatever else it carries kept
+     * as vanilla's loom keeps them; empty with no layer set or every one hidden.
+     */
     public ItemStack made() {
-        return this.design.woven().isEmpty() || this.level == null ? ItemStack.EMPTY : this.design.banner(this.level.registryAccess());
+        if (this.design.woven().isEmpty() || this.level == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack woven = this.design.banner(this.level.registryAccess());
+        ItemStack plain = this.items.get(BANNER);
+        if (plain.isEmpty() || !takes(BANNER, plain, this.design)) {
+            return woven;
+        }
+        ItemStack made = plain.copyWithCount(1);
+        made.set(DataComponents.BANNER_PATTERNS, woven.get(DataComponents.BANNER_PATTERNS));
+        return made;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, PoweredLoomBlockEntity loom) {
@@ -257,7 +275,9 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
             loom.progress = 0;
             loom.setStatus(TecStatus.NO_DESIGN);
         } else if (loom.missingPattern() >= 0) {
-            loom.progress = 0;
+            if (!loom.bankShortOfPower()) {
+                loom.progress = 0;
+            } // else held, as the Enchanter holds its job: zeroed, a supply under the bank's draw never finished a banner
             loom.setStatus(TecStatus.NO_BANNER_PATTERN);
         } else if (loom.stray()) {
             // stock of the design before with nowhere to go down to: it waits on that, as on a full result slot

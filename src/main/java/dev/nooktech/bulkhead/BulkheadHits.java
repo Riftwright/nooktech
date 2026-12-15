@@ -51,11 +51,16 @@ public final class BulkheadHits {
         ripple(level, hit.getBlockPos(), hit.getLocation(), hit.getDirection(), STRUCK);
     }
 
-    /** A blow on the wall - a hand's, a tool's - where the player's aim meets it. */
+    /**
+     * A blow on the wall - a hand's, a tool's - where the player's aim meets it. Where it lands is the packet's word only:
+     * the game asks whether it is within reach after this event, so it is asked here before the block is looked at - a
+     * place named far off had the server load its chunk, or make it (the review of 2026-12-14). Public for tests.
+     */
     @SubscribeEvent
-    static void onBlow(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+    public static void onBlow(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
         if (event.getAction() != net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START
-                || !(event.getLevel() instanceof ServerLevel level) || !level.getBlockState(event.getPos()).is(TecBlocks.PLASMA_BULKHEAD.get())) {
+                || !(event.getLevel() instanceof ServerLevel level) || !event.getEntity().isWithinBlockInteractionRange(event.getPos(), 1.0)
+                || !level.isLoaded(event.getPos()) || !level.getBlockState(event.getPos()).is(TecBlocks.PLASMA_BULKHEAD.get())) {
             return;
         }
         var player = event.getEntity();

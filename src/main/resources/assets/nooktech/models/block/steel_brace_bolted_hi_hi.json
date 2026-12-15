@@ -1,0 +1,647 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bar": "nooktech:block/steel_brace",
+    "plate": "nooktech:block/steel_brace_plate",
+    "particle": "nooktech:block/steel_brace"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        6,
+        8.5
+      ],
+      "to": [
+        15.8137,
+        10,
+        9.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "flat",
+      "faces": {
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            0,
+            7.8137,
+            4,
+            0
+          ],
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            0,
+            0,
+            4,
+            7.8137
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            4,
+            7.8137,
+            5,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            8,
+            7.8137,
+            9,
+            0
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        9,
+        9.5
+      ],
+      "to": [
+        15.8137,
+        10,
+        11.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "leg",
+      "faces": {
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            0,
+            7.8137,
+            1,
+            0
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            5,
+            7.8137,
+            7,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            10,
+            7.8137,
+            12,
+            0
+          ],
+          "rotation": 90
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            12,
+            2,
+            14,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.0637,
+        7.25,
+        9.5
+      ],
+      "to": [
+        15.0637,
+        8.25,
+        10.0
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "bolt head",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.0637,
+        7.25,
+        7.0
+      ],
+      "to": [
+        15.0637,
+        8.25,
+        7.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.0637,
+        7.25,
+        9.5
+      ],
+      "to": [
+        13.0637,
+        8.25,
+        10.0
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "bolt head",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12.0637,
+        7.25,
+        7.0
+      ],
+      "to": [
+        13.0637,
+        8.25,
+        7.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      },
+      "name": "nut",
+      "faces": {
+        "north": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#bar",
+          "uv": [
+            13,
+            5,
+            14,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        13,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "name": "gusset",
+      "faces": {
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            10,
+            0,
+            16,
+            3
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            10,
+            0,
+            16,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            0,
+            16,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            0,
+            16,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            10,
+            15,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            10,
+            15,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        11,
+        7.5
+      ],
+      "to": [
+        16,
+        13,
+        8.5
+      ],
+      "name": "gusset",
+      "faces": {
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            11,
+            3,
+            16,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            11,
+            3,
+            16,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            3,
+            16,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            3,
+            16,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            11,
+            15,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        10,
+        7.5
+      ],
+      "to": [
+        16,
+        11,
+        8.5
+      ],
+      "name": "gusset",
+      "faces": {
+        "south": {
+          "texture": "#plate",
+          "uv": [
+            13,
+            5,
+            16,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            13,
+            5,
+            16,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            15,
+            5,
+            16,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#plate",
+          "uv": [
+            13,
+            15,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
