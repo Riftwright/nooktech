@@ -147,7 +147,8 @@ public final class RopewayStringing {
     private static String tell(@Nullable Player player, String key) {
         if (player != null) {
             boolean refused = !key.endsWith(".started") && !key.endsWith(".tied") && !key.endsWith(".tied_on") && !key.endsWith(".dropped");
-            Component line = Component.translatable(key);
+            // made fast, the rope is there to see: nothing is said, and what the start asked for is taken off the bar
+            Component line = key.endsWith(".tied") ? Component.empty() : Component.translatable(key);
             player.sendOverlayMessage(refused ? line.copy().withStyle(ChatFormatting.RED) : line);
         }
         return key;

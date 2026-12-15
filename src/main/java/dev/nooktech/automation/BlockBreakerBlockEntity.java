@@ -92,13 +92,14 @@ public class BlockBreakerBlockEntity extends FrontMachineBlockEntity implements 
     }
 
     /**
-     * Whether it would ever break {@code state}: something that a tool breaks (no air, no liquid, no bedrock) - nor a
+     * Whether it would ever break {@code state}: something that a tool breaks (no air, no liquid, no bedrock, nothing a
+     * pack keeps from it: NotDug) - nor a
      * bubble column, water that is no liquid block: broken, its soul sand set it going again, and the Breaker paid for it
      * over and over (r21 review, T04-4).
      */
     public static boolean breakable(Level level, BlockPos pos, BlockState state) {
         return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && !state.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)
-                && state.getDestroySpeed(level, pos) >= 0;
+                && state.getDestroySpeed(level, pos) >= 0 && !dev.nooktech.quarry.NotDug.leaves(state);
     }
 
     /**
@@ -146,7 +147,9 @@ public class BlockBreakerBlockEntity extends FrontMachineBlockEntity implements 
                 this.breaking = there;
             }
             this.ticks = ticksFor(level, at, there);
-            int cost = QuarryBlockEntity.costOf(there.getDestroySpeed(level, at), 0, 0);
+            // never more than it holds: before obsidian, on a server with energyUse at 10, it waited for ever for a price its
+            // store could not have (the review of 2026-12-14)
+            int cost = Math.min(CAPACITY, QuarryBlockEntity.costOf(there.getDestroySpeed(level, at), 0, 0));
             this.rate = (int) Math.ceil((double) cost / this.ticks);
             if (this.energyStored() < cost) {
                 status = TecStatus.NO_POWER;

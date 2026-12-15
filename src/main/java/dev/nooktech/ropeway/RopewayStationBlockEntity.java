@@ -26,11 +26,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -560,6 +562,32 @@ public class RopewayStationBlockEntity extends TecMachineBlockEntity implements 
 
     // ---------------------------------------------------------------- saving
 
+    /**
+     * The piers under it answer pipes and cables for it (TecCapabilities) and have no block entity of their own, so the
+     * game tells nobody as the station comes or goes: told here, or a pipe that kept a pier's answer went on putting its
+     * load into a station that was no more, and one laid first never found the station set after it (the review of
+     * 2026-12-14). Every place a pier could stand in, with no look at the world, which may be unloading.
+     */
+    private void tellPiers() {
+        if (this.level != null && !this.level.isClientSide()) {
+            for (int down = 1; down <= RopewayPierBlock.MOST; down++) {
+                this.level.invalidateCapabilities(this.worldPosition.below(down));
+            }
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        this.tellPiers();
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        this.tellPiers();
+    }
+
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
@@ -572,6 +600,10 @@ public class RopewayStationBlockEntity extends TecMachineBlockEntity implements 
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("ties_moved", this.tiesMoved);
+        this.saveLines(output);
+    }
+
+    private void saveLines(ValueOutput output) {
         output.putBoolean("powered", this.powered);
         RopewayLinks.save(output, this.links);
         if (this.line != null) {
@@ -596,9 +628,16 @@ public class RopewayStationBlockEntity extends TecMachineBlockEntity implements 
                 .map(List::copyOf).orElse(null);
     }
 
+    /**
+     * A client is told its cables, its line and its signal, which it draws with - not what it holds nor whose it is: sent
+     * whole, a shulker box of written books in it was more than a client takes in with a chunk, and all near it were cut
+     * off (the review of 2026-12-14).
+     */
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-        return this.saveCustomOnly(registries);
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        this.saveLines(output);
+        return output.buildResult();
     }
 
     @Override

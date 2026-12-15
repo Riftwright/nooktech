@@ -199,8 +199,31 @@ public class SplitterTunnelMenu extends AbstractContainerMenu implements TabbedM
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        ItemStack tabbed = this.tabs.quickMove(this.slots.get(index), 1, this::moveItemStackTo);
-        return tabbed != null ? tabbed : ItemStack.EMPTY;
+        Slot slot = this.slots.get(index);
+        ItemStack tabbed = this.tabs.quickMove(slot, 1, this::moveItemStackTo);
+        if (tabbed != null) {
+            return tabbed;
+        }
+        if (index < 1 || !slot.hasItem()) {
+            return ItemStack.EMPTY; // the stack waiting in the tunnel is shown, not taken
+        }
+        // between the inventory and the hotbar, as on the other screens (the user, 2026-11-06: 「ぜひバニラと合わせて」)
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        int hotbar = 1 + Inventory.INVENTORY_SIZE - Inventory.SELECTION_SIZE;
+        if (!(index < hotbar ? this.moveItemStackTo(stack, hotbar, 1 + Inventory.INVENTORY_SIZE, false) : this.moveItemStackTo(stack, 1, hotbar, false))) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        if (stack.getCount() == original.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        slot.onTake(player, stack);
+        return original;
     }
 
     @Override

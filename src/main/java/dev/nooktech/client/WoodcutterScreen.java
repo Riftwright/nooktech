@@ -387,8 +387,6 @@ public class WoodcutterScreen extends TecMachineScreen<WoodcutterMenu> {
         }
         if (this.overSwitch(mouseX, mouseY)) {
             lines.add(Component.translatable("gui.nooktech.woodcutter.wood"));
-            lines.add(Component.translatable(this.oneWood(this.editing) ? "gui.nooktech.woodcutter.wood.one.tooltip" : "gui.nooktech.woodcutter.wood.any.tooltip")
-                    .withStyle(ChatFormatting.GRAY));
             return;
         }
         List<Woodcutting.Shape> shapes = this.shapes(this.editing);

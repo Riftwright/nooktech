@@ -428,7 +428,16 @@ public final class Kinetics {
                     ? this.add(new MotorKey(motor.getBlockPos()), new MotorNode(motor)) : null;
         }
 
+        /**
+         * The run {@code belt} is in. One in this reckoning already is not walked, keyed and mapped again: belts side by
+         * side ask it of the run beside them for every belt of it, and each asking went over the whole run - two lanes of
+         * a few hundred (longestRun raised) took milliseconds a tick (the review of 2026-12-14).
+         */
         RunNode run(ConveyorBeltBlockEntity belt) {
+            RunNode had = this.net.runs.get(belt.getBlockPos());
+            if (had != null && !had.tooLong()) {
+                return had;
+            }
             List<ConveyorBeltBlockEntity> belts = belt.run(this.level);
             RunNode node = (RunNode) this.add(keyOf(new RunNode(belts)), new RunNode(belts));
             for (ConveyorBeltBlockEntity one : node.belts) {

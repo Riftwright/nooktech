@@ -99,6 +99,7 @@ final class LargeQuarryTests {
         TecGameTests.test("large_quarry_leaves_a_cell_begun_when_the_world_border_is_drawn_in_over_it", 40, LargeQuarryTests::borderDrawnIn);
         TecGameTests.test("large_quarry_lets_go_a_chunk_looked_into_late_with_a_machine_in_it", 40, LargeQuarryTests::unseen);
         TecGameTests.test("large_quarry_shares_the_servers_time_between_all_of_them", 20, LargeQuarryTests::budget);
+        TecGameTests.test("large_quarry_takes_fixed_item_frames_as_the_quarry_does", 40, LargeQuarryTests::frames);
     }
 
     private static LargeQuarryBlockEntity quarry(GameTestHelper helper, boolean chest) {
@@ -506,6 +507,40 @@ final class LargeQuarryTests {
         tick(helper, quarry, 2);
         check(helper, emptied(helper, 4) && countIn(chest(helper), Items.COBBLESTONE) == 0 && countIn(chest(helper), Items.COAL) == 1,
                 "the cobblestone voided, the coal kept: " + countIn(chest(helper), Items.COBBLESTONE) + ", " + countIn(chest(helper), Items.COAL));
+        helper.succeed();
+    }
+
+    /**
+     * A fixed item frame, and a fixed and invulnerable one, taken in with what they show, as the Quarry takes them (the
+     * user, 2026-11-19: 「固定された額縁もきれいに回収できる方が良いと思います」): no blow takes one down, and with its block dug it hung
+     * over the pit for good (the review of 2026-12-14).
+     */
+    static void frames(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        ServerLevel level = helper.getLevel();
+        for (int x = 4; x < 6; x++) {
+            for (int z = 2; z < 4; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        BlockPos fixedAt = helper.absolutePos(new BlockPos(4, 2, 3));
+        BlockPos sealedAt = helper.absolutePos(new BlockPos(5, 2, 2));
+        var commands = level.getServer().getCommands();
+        var source = level.getServer().createCommandSourceStack().withSuppressedOutput().withLevel(level);
+        commands.performPrefixedCommand(source, "summon minecraft:item_frame " + fixedAt.getX() + " " + fixedAt.getY() + " " + fixedAt.getZ()
+                + " {Facing:1b,Fixed:1b,Item:{id:\"minecraft:book\",count:1}}");
+        commands.performPrefixedCommand(source, "summon minecraft:item_frame " + sealedAt.getX() + " " + sealedAt.getY() + " " + sealedAt.getZ()
+                + " {Facing:1b,Fixed:1b,Invulnerable:1b,Item:{id:\"minecraft:paper\",count:1}}");
+        var frames = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, AABB.encapsulatingFullBlocks(fixedAt, sealedAt));
+        afterTest(helper, () -> frames.forEach(net.minecraft.world.entity.Entity::discard));
+        check(helper, frames.size() == 2, "two fixed frames are set: " + frames.size());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 3);
+        ChestBlockEntity chest = chest(helper);
+        check(helper, emptied(helper, 4) && frames.stream().noneMatch(net.minecraft.world.entity.Entity::isAlive), "the cell cleared, no frame left over it");
+        check(helper, countIn(chest, Items.ITEM_FRAME) == 2 && countIn(chest, Items.BOOK) == 1 && countIn(chest, Items.PAPER) == 1,
+                "both frames in, the book and the paper with them: " + countIn(chest, Items.ITEM_FRAME) + ", " + countIn(chest, Items.BOOK) + ", "
+                        + countIn(chest, Items.PAPER));
         helper.succeed();
     }
 
@@ -1140,6 +1175,7 @@ final class LargeQuarryTests {
         check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 0, 3, 0) == 5 * ms, "the first of three: " + LargeQuarryBlockEntity.budget(5 * ms, 0, 0, 3, 0));
         check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 5 * ms, 3, 1) == 5 * ms, "the second, the first's taken");
         check(helper, LargeQuarryBlockEntity.budget(5 * ms, 0, 15 * ms, 3, 2) == 0, "nothing once the share is taken");
+        check(helper, LargeQuarryBlockEntity.budget(0, 0, 0, 1, 0, 10 * ms) == 3 * ms, "at a hundred ticks a second a fifth of it");
         check(helper, LargeQuarryBlockEntity.budget(25 * ms, 15 * ms, 0, 1, 0) == 10 * ms,
                 "a 25 ms tick of which 15 theirs: 10 ms: " + LargeQuarryBlockEntity.budget(25 * ms, 15 * ms, 0, 1, 0));
         long spent = 0;

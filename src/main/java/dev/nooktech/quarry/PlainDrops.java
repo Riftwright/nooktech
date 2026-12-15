@@ -62,9 +62,22 @@ public final class PlainDrops {
         if (PLAIN.containsKey(block)) {
             return PLAIN.getBoolean(block);
         }
-        boolean plain = rollsItsTable(block.getClass()) && untouched(block) && table(level, block);
+        boolean plain = understood(() -> rollsItsTable(block.getClass()) && untouched(block) && table(level, block));
         PLAIN.put(block, plain);
         return plain;
+    }
+
+    /**
+     * What {@code question} answers, or no where another mod's block or table cannot be read at all: its class names one
+     * this side has not got (a client's, on a dedicated server), which reading its methods asks for, or its codec throws.
+     * Thrown on, it stopped the server from the quarry's tick (2026-12-14); such a block is rolled every time instead. Public for tests.
+     */
+    public static boolean understood(java.util.function.BooleanSupplier question) {
+        try {
+            return question.getAsBoolean();
+        } catch (RuntimeException | LinkageError unreadable) {
+            return false;
+        }
     }
 
     /** For a GameTest's message: the loot modifiers' reach, whether the block rolls its table, its table as data. */
@@ -94,8 +107,14 @@ public final class PlainDrops {
         }
         var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
         for (IGlobalLootModifier modifier : manager.getSortedModifiers()) {
-            Optional<JsonElement> json = IGlobalLootModifier.DIRECT_CODEC.encodeStart(ops, modifier).result();
-            reach.add(json.isPresent() && json.get().isJsonObject() ? tables(conditionsOf(json.get().getAsJsonObject())) : null);
+            Set<String> limit = null;
+            try {
+                Optional<JsonElement> json = IGlobalLootModifier.DIRECT_CODEC.encodeStart(ops, modifier).result();
+                limit = json.isPresent() && json.get().isJsonObject() ? tables(conditionsOf(json.get().getAsJsonObject())) : null;
+            } catch (RuntimeException | LinkageError unreadable) {
+                // a modifier that cannot be written back: it may change any table
+            }
+            reach.add(limit);
         }
         return reach;
     }
@@ -144,8 +163,26 @@ public final class PlainDrops {
         return true;
     }
 
-    /** Whether {@code type} keeps BlockBehaviour's getDrops, which rolls the block's loot table and nothing else. */
-    private static boolean rollsItsTable(Class<?> type) {
+    /**
+     * Whether BlockBehaviour still has the getDrops looked for by name below: a game version that renames it would leave no
+     * block to override it, every one would read as plain, and one that works its drops out itself would be counted wrong.
+     */
+    private static final boolean KNOWN = known();
+
+    private static boolean known() {
+        try {
+            BlockBehaviour.class.getDeclaredMethod("getDrops", BlockState.class, LootParams.Builder.class);
+            return true;
+        } catch (NoSuchMethodException renamed) {
+            return false;
+        }
+    }
+
+    /** Whether {@code type} keeps BlockBehaviour's getDrops, which rolls the block's loot table and nothing else. Public for tests. */
+    public static boolean rollsItsTable(Class<?> type) {
+        if (!KNOWN) {
+            return false; // rolled every time: slower, never wrong
+        }
         for (Class<?> at = type; at != null && at != BlockBehaviour.class; at = at.getSuperclass()) {
             try {
                 at.getDeclaredMethod("getDrops", BlockState.class, LootParams.Builder.class);

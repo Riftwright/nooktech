@@ -87,7 +87,15 @@ final class LimeKilnTests {
         return tank;
     }
 
-    private static int calcite(GameTestHelper helper, BlockPos tank) {
+    /** A geared Stirring Tank at calcite joined by a duct to a burning kiln west of it: a velarium gear, water and lumps enough. */
+    static void stirring(GameTestHelper helper, BlockPos kilnAt, BlockPos tankAt) {
+        helper.setBlock(kilnAt.east(), ModVentilation.DUCT.get());
+        StirringTankBlockEntity tank = tank(helper, tankAt, 4_000, 8);
+        tank.getData(TecAttachments.UPGRADES.get()).setPart(new ItemStack(dev.nookworks.registry.ModItems.VELARIUM_SORTER_GEAR.get()));
+        kiln(helper, kilnAt).setItem(LimeKilnBlockEntity.LIMESTONE, new ItemStack(TecItems.LIMESTONE_LUMP.get(), 16));
+    }
+
+    static int calcite(GameTestHelper helper, BlockPos tank) {
         return countIn(helper.getBlockEntity(tank.below(), ChestBlockEntity.class), Items.CALCITE);
     }
 

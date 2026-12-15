@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.hopper.LongHopperOutletBlock;
 import dev.nooktech.hopper.LongHopperOutletBlockEntity;
 import dev.nooktech.hopper.OutletMenu;
+import dev.nookworks.client.gui.tab.ScreenTabs;
+import dev.nookworks.client.gui.tab.TabbedScreen;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.SteelButton;
 import dev.nookworks.machine.MachineStatus;
@@ -20,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * A Long Hopper outlet's screen: its priority, between two buttons, and its redstone mode; its status line says where
  * what reaches it goes (what it fills, by name) or what keeps items from it, with what to do about it on hover.
  */
-public class OutletScreen extends TecScreen<OutletMenu> {
-    private static final int WIDTH = 176;
+public class OutletScreen extends TecScreen<OutletMenu> implements TabbedScreen {
+    private static final int WIDTH = OutletMenu.WIDTH;
     private static final int BAY_BOTTOM = 50;
     private static final int STATUS_Y = 53;
     private static final int HEIGHT = 71;
@@ -31,6 +33,16 @@ public class OutletScreen extends TecScreen<OutletMenu> {
 
     public OutletScreen(OutletMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT, BAY_BOTTOM, STATUS_Y, -1);
+    }
+
+    @Override
+    protected ScreenTabs makeTabs() {
+        return new ScreenTabs(this, this.menu.tabs());
+    }
+
+    @Override
+    public ScreenTabs tabs() {
+        return this.screenTabs();
     }
 
     @Override

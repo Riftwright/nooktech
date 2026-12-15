@@ -15,6 +15,7 @@ import dev.nookworks.compat.jei.CjkLines;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.machine.RedstoneMode;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
@@ -23,17 +24,19 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 
 /**
  * The add-on's screens, in Nookworks' machine look (its MachineStyle): a steel panel, a recessed bay for the machine's
- * slots and gauges, a status display under it, the title in brass, the redstone button in the top right corner - or,
- * on a machine's screen, Nookworks' machine tabs on the right edge ({@link #makeTabs}: Settings, with the redstone mode
- * in it, Liquid and Add-on), as Nookworks' own machine screens have them since its next version. Subclasses say where
+ * slots and gauges, a status display under it, the title in brass, and Nookworks' machine tabs on the right edge ({@link
+ * #makeTabs}: Settings, with the redstone mode in it, Liquid and Add-on), as Nookworks' own machine screens have them. Subclasses say where
  * the bay ends, what the status says, and draw their own gauges. As Nookworks' screens do, they answer "why not?" on
  * hover: the status's detail under its line, and what an empty slot takes under its faded hint.
  */
@@ -72,10 +75,16 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
 
     /**
      * Nookworks' machine tabs for this screen, made as it opens (after the screen's own init), or null for a screen
-     * without them: a machine's screen has them, the Long Hopper's and the Stock Sensor's keep their top bar.
+     * without them: every screen with a redstone mode has them (the Long Hopper's too since 2026-12-14), the Stock Sensor's
+     * has nothing to put in one.
      */
     protected @Nullable ScreenTabs makeTabs() {
         return null;
+    }
+
+    /** How much of the screen stands over its panel (a page's tabs): the panel keeps that far from the window's top. */
+    protected int over() {
+        return 0;
     }
 
     /** The machine tabs, or null on a screen without them. */
@@ -86,6 +95,7 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
     @Override
     protected void init() {
         super.init();
+        this.topPos = Math.max(this.topPos, this.over());
         this.tabs = this.makeTabs();
         if (this.redstoneMode() != null) {
             Runnable press = () -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, this.redstoneButton());
@@ -103,6 +113,48 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
             // edge moved already, and the tabs move them with it from then on
             this.leftPos -= this.tabs.fit(this.children());
         }
+    }
+
+    /**
+     * The wheel goes to the widget under the pointer first: vanilla's container screens ask their slots alone, so the
+     * Coordinate Transporter's sliders never turned with it (found 2026-12-14).
+     */
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        return this.getChildAt(x, y).filter(child -> child.mouseScrolled(x, y, scrollX, scrollY)).isPresent() || super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    /** What was just told its player - why a press did nothing -, shown on the status display till {@link #saidTill}. */
+    private @Nullable Component said;
+    private long saidTill;
+
+    /** Shows {@code message} on the status display for three seconds. */
+    protected void say(Component message) {
+        this.said = message;
+        this.saidTill = Util.getMillis() + 3000L;
+    }
+
+    /**
+     * A message of ours over the hotbar while one of our screens is open: the screen hides it, so its status display says
+     * it (a refused coordinate, a list that is full).
+     */
+    public static void onMessage(ClientChatReceivedEvent.System event) {
+        if (event.isOverlay() && Minecraft.getInstance().gui.screen() instanceof TecScreen<?> screen
+                && event.getMessage().getContents() instanceof TranslatableContents words && words.getKey().startsWith("message.nooktech.")) {
+            screen.say(event.getMessage().plainCopy());
+        }
+    }
+
+    private boolean saying() {
+        return this.said != null && Util.getMillis() < this.saidTill;
+    }
+
+    private Component shownStatus() {
+        return this.saying() ? this.said : this.statusLine();
+    }
+
+    private MachineStatus.Tone shownTone() {
+        return this.saying() ? MachineStatus.Tone.BAD : this.tone();
     }
 
     /** What the status display says, and how it reads. */
@@ -241,7 +293,7 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
         }
         MachineStyle.panel(g, x, y, this.imageWidth, this.imageHeight);
         MachineStyle.bay(g, x + 5, y + 16, this.imageWidth - 10, this.bayHeight());
-        MachineStyle.display(g, x + 7, y + this.statusY, this.imageWidth - 14, 12, this.tone());
+        MachineStyle.display(g, x + 7, y + this.statusY, this.imageWidth - 14, 12, this.shownTone());
         for (Slot slot : this.menu.slots) {
             if (!slot.isActive() || slot instanceof TabSlot) {
                 continue; // shown some other way, or not at all (what the Auto Crafter's pattern makes); a tab frames its own
@@ -312,8 +364,8 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
         if (this.inventory) {
             g.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, MachineStyle.DIM, false);
         }
-        this.statusCut = MachineStyle.fitText(g, this.font, this.statusLine(), 18, this.statusY + 2, this.imageWidth - 32,
-                MachineStyle.toneColour(this.tone()), false);
+        this.statusCut = MachineStyle.fitText(g, this.font, this.shownStatus(), 18, this.statusY + 2, this.imageWidth - 32,
+                MachineStyle.toneColour(this.shownTone()), false);
     }
 
     /** The screen's own tooltips are set before the slots' (the first one set is the one shown), as Nookworks' screens'. */
@@ -334,8 +386,8 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
         } else if (this.titleCut && this.isHovering(this.titleLabelX, this.titleLabelY, this.titleEnd() - 4 - this.titleLabelX, 9, mouseX, mouseY)) {
             lines.add(this.title);
         } else if (overStatus && (this.statusCut || detail != null)) {
-            lines.add(this.statusLine());
-            if (detail != null) {
+            lines.add(this.shownStatus());
+            if (detail != null && !this.saying()) {
                 lines.add(detail.copy().withStyle(ChatFormatting.GRAY));
             }
         } else {
@@ -381,10 +433,27 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
             (screenWidth, screenHeight, x, y, width, height) -> new org.joml.Vector2i(
                     Math.max(4, x - 12 - width), Math.max(4, Math.min(y - 12, screenHeight - height - 4)));
 
+    /** Whether the mouse's press was on a tab, so its release is not the slots' either ({@link #mouseReleased}). */
+    private boolean tabPressed;
+
     /** The tabs first: a click on one opens or shuts it, on the Liquid tab's choices picks the liquid drawn. */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return this.tabs != null && this.tabs.mouseClicked(event) || super.mouseClicked(event, doubleClick);
+        this.tabPressed = this.tabs != null && this.tabs.mouseClicked(event);
+        return this.tabPressed || super.mouseClicked(event, doubleClick);
+    }
+
+    /**
+     * The release of a press on a tab does nothing: the tab has moved or shut under the pointer by then, and the game took
+     * the release for a click outside the screen and threw what was on the cursor (the review of 2026-12-14).
+     */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (this.tabPressed) {
+            this.tabPressed = false;
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     /** A click on a tab is no click outside the screen: it throws nothing. */

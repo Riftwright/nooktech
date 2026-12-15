@@ -107,6 +107,8 @@ public final class TecHintTooltips {
             // Nookworks' Wrench splices beams in line, which nothing on a beam shows
             new Hint(TecItems.H_BEAM, "h_beam"),
             new Hint(TecItems.PRIMED_H_BEAM, "h_beam"),
+            // a brace used on a brace carries its line on into the open, where there is nothing to set the next against
+            new Hint(TecItems.STEEL_BRACE, "steel_brace"),
             new Hint(TecItems.MONITOR_CONTROLLER, "monitor"),
             new Hint(TecItems.MONITOR_SCREEN, "monitor"));
 

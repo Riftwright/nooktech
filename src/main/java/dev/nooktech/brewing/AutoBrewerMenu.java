@@ -40,7 +40,7 @@ public class AutoBrewerMenu extends TecMachineMenu {
 
     /** Opens the screen of {@code brewer} for {@code player}. */
     public static void open(Player player, AutoBrewerBlockEntity brewer) {
-        Component title = brewer.getBlockState().getBlock().getName();
+        Component title = brewer.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, brewer), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.AUTO_BREWER, brewer.getBlockPos()));
     }
@@ -184,6 +184,9 @@ public class AutoBrewerMenu extends TecMachineMenu {
         if (place >= 0 && place < AutoBrewerBlockEntity.INGREDIENTS && this.brewer != null) {
             boolean was = this.brewer.closed(place);
             if (this.brewer.toggleClosed(place) != was) {
+                // told again whatever it is: two players' clicks in one tick leave it as it was, and the value not sent, the
+                // second's screen kept the lid it had shown at once (the review of 2026-12-14)
+                this.sendAllDataToRemote();
                 return true;
             }
             // not turned (a hopper filled the place that tick): the lid the client showed at once (#predictClosed) put

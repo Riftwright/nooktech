@@ -40,7 +40,7 @@ public class EnchantmentExtractorMenu extends TecMachineMenu {
     private final @Nullable EnchantmentExtractorBlockEntity extractor;
 
     public static void open(Player player, EnchantmentExtractorBlockEntity extractor) {
-        Component title = extractor.getBlockState().getBlock().getName();
+        Component title = extractor.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new EnchantmentExtractorMenu(id, inventory, extractor,
                 extractor.shownKind(), TecMachineMenu.data(extractor), extractor, extractor.getBlockPos()), title),
                 buf -> TecMachineMenu.write(buf, TecLayout.ENCHANTMENT_EXTRACTOR, extractor.getBlockPos()));

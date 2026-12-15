@@ -200,4 +200,10 @@ public final class ShaftRenderer implements BlockEntityRenderer<ShaftBlockEntity
         collector.submitMultiLayerBlockModel(pose, List.of(part), false, NO_TINTS, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
+
+    /** The rods and the turning parts are drawn here alone: from as far as a block is seen, as the other machines' parts (at the default 64 it went out; the review of 2026-12-14). */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

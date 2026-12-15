@@ -336,7 +336,7 @@ public final class TecParts {
         // graphite and its electrode are the Arc Furnace's too: had with the steelworks, not only with the Electrolytic Cell
         parts.put(STEELWORKS, List.of(TecItems.GRAPHITE, TecItems.GRAPHITE_ELECTRODE, TecItems.COKE_OVEN, TecItems.COKE_PUSHER, TecItems.BLAST_FURNACE,
                 TecItems.IRON_TAP, TecItems.SLAG_NOTCH, TecItems.SINTER_MACHINE, TecItems.LIME_KILN, TecItems.CONVERTER,
-                TecItems.ARC_FURNACE, TecItems.DESULFURIZER, TecItems.STEEL_BLOCK, TecItems.H_BEAM, TecItems.PRIMED_H_BEAM, TecItems.CATWALK, TecItems.STEEL_STAIRS, TecItems.STEEL_LADDER, TecItems.COKE,
+                TecItems.ARC_FURNACE, TecItems.DESULFURIZER, TecItems.STEEL_BLOCK, TecItems.H_BEAM, TecItems.PRIMED_H_BEAM, TecItems.STEEL_BRACE, TecItems.CATWALK, TecItems.STEEL_STAIRS, TecItems.STEEL_LADDER, TecItems.COKE,
                 TecItems.PIG_IRON, TecItems.STEEL_INGOT, TecItems.STEEL_NUGGET, TecItems.SLAG, TecItems.IRON_DUST, TecItems.LIMESTONE_POWDER,
                 TecItems.LIMESTONE_LUMP, TecItems.QUICKLIME, TecItems.SINTER, TecItems.SLAG_POWDER, TecItems.COKE_BREEZE, TecItems.COAL_DUST, TecItems.IRON_PELLETS,
                 TecItems.BRIQUETTE, TecItems.RED_HOT_STEEL_INGOT, TecItems.HARDENED_STEEL,

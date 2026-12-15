@@ -533,7 +533,7 @@ public class EnchantmentExtractorBlockEntity extends TecMachineBlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-        output.store("shown_item", ItemStack.OPTIONAL_CODEC, this.items.get(INPUT).copyWithCount(Math.min(1, this.items.get(INPUT).getCount())));
+        output.store("shown_item", ItemStack.OPTIONAL_CODEC, dev.nooktech.GhostSlots.of(this.items.get(INPUT), registries));
         return output.buildResult();
     }
 

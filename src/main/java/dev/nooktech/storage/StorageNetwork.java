@@ -71,9 +71,12 @@ public final class StorageNetwork {
      */
     public record Member(BlockPos pos, Direction side, long key, boolean ender) {}
 
-    /** What a walk found: the containers in order, nearest first, how many more were left out, and whether it ran long. */
-    public record Scan(List<Member> members, int leftOut, boolean tooLong) {
-        public static final Scan EMPTY = new Scan(List.of(), 0, false);
+    /**
+     * What a walk found: the containers in order, nearest first, how many more were left out, whether it ran long, and
+     * whether a cable of it goes on into a chunk not loaded ({@code cut}: there is more of it than was seen).
+     */
+    public record Scan(List<Member> members, int leftOut, boolean tooLong, boolean cut) {
+        public static final Scan EMPTY = new Scan(List.of(), 0, false, false);
     }
 
     /** Whether {@code state} is a part of the network itself: a cable or a terminal. */
@@ -105,6 +108,7 @@ public final class StorageNetwork {
         }
         int leftOut = 0;
         boolean tooLong = false;
+        boolean cut = false;
         while (!queue.isEmpty()) {
             BlockPos node = queue.poll();
             BlockState nodeState = level.getBlockState(node);
@@ -113,7 +117,12 @@ public final class StorageNetwork {
                     continue;
                 }
                 BlockPos next = node.relative(dir);
-                if (seen.contains(next) || !level.isLoaded(next)) {
+                if (seen.contains(next)) {
+                    continue;
+                }
+                if (!level.isLoaded(next)) {
+                    // a cable's side is open only toward something joined to it; a terminal's always is, and says nothing
+                    cut |= nodeState.getBlock() instanceof StorageCableBlock;
                     continue;
                 }
                 BlockState there = level.getBlockState(next);
@@ -143,7 +152,7 @@ public final class StorageNetwork {
                 members.add(member);
             }
         }
-        return new Scan(List.copyOf(members), leftOut, tooLong);
+        return new Scan(List.copyOf(members), leftOut, tooLong, cut);
     }
 
     /**
@@ -285,7 +294,7 @@ public final class StorageNetwork {
             long amount = 0;
             for (int i = 0; i < this.handler.size(); i++) {
                 if (this.handler.getResource(i).equals(resource)) {
-                    amount += this.handler.getAmountAsLong(i);
+                    amount = plus(amount, this.handler.getAmountAsLong(i));
                 }
             }
             return amount;
@@ -359,9 +368,15 @@ public final class StorageNetwork {
     public static long count(List<Link> links, ItemResource resource) {
         long total = 0;
         for (Link link : links) {
-            total += link.amountOf(resource);
+            total = plus(total, link.amountOf(resource));
         }
         return total;
+    }
+
+    /** Two counts together, no more than a count can be: a bottomless store of another mod says the most there is. */
+    static long plus(long a, long b) {
+        long sum = a + b;
+        return sum < 0 && a >= 0 && b >= 0 ? Long.MAX_VALUE : sum;
     }
 
     /** A probe for {@link #voids}: something any store takes. */

@@ -82,7 +82,7 @@ public class SplitterTunnelScreen extends TecScreen<SplitterTunnelMenu> implemen
             return;
         }
         // how it deals: a button naming the way, at random or in turn; and a run's length, 1 to 64
-        SteelButton dealing = this.addRenderableWidget(new SteelButton(0, 0, 56, 14, this.dealingName(),
+        SteelButton dealing = this.addRenderableWidget(new SteelButton(0, 0, 64, 14, this.dealingName(),
                 () -> this.press(SplitterTunnelMenu.BUTTON_IN_TURN + (this.menu.inTurn() ? 0 : 1))) {
             @Override
             protected void extractContents(GuiGraphicsExtractor g) {

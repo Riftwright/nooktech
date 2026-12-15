@@ -9,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.crafting.AutoCrafterBlockEntity;
 import dev.nooktech.crafting.AutoCrafterMenu;
-import dev.nooktech.machine.TecMachineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -176,7 +175,9 @@ public final class TecNetwork {
         // "8": the Solar Trough and the Large Quarry (blocks, items, a menu) and the Large Quarry's held items as a data
         // component of its item - registries a 0.9.x client would not have (0.10.0)
         // "9": the Powered Loom's design sent whole from its design screen - a payload a 0.10.0 server would not know
-        var registrar = event.registrar("9");
+        // "10": the Steel Brace (a block and its item) and the Motor's screen told of one thing more - a registry entry and a
+        // number a 1.3.x client or server would not have (1.4.0)
+        var registrar = event.registrar("10");
         registrar.playToClient(Parts.TYPE, Parts.STREAM_CODEC, (payload, context) -> heard(payload, context.connection().isMemoryConnection(),
                 message -> context.player().sendSystemMessage(message)));
         // only into the player's own open Auto Crafter screen, still in reach; an item the world has switched off (an
@@ -240,7 +241,7 @@ public final class TecNetwork {
     public static boolean ghostSet(Player player, Ghost payload) {
         return !player.isSpectator() && player.containerMenu instanceof GhostSlots slots && player.containerMenu.containerId == payload.containerId()
                 && player.containerMenu.stillValid(player) && payload.item().isItemEnabled(player.level().enabledFeatures())
-                && slots.setGhost(payload.slot(), payload.item());
+                && slots.setGhost(payload.slot(), GhostSlots.of(payload.item(), player.level().registryAccess()));
     }
 
     private TecNetwork() {}

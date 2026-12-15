@@ -8,9 +8,9 @@ Each key with its eight: en_us, ja_jp, zh_cn, zh_tw, ko_kr, es_es, ru_ru, pt_br.
 
 T = {
     "subtitles.nooktech.block.mob_data_bank.register": (
-        "Data Bank registers an egg", "データバンクがエッグを登録する", "数据库：登记刷怪蛋", "資料庫登記生怪蛋",
-        "데이터 뱅크가 알을 등록함", "Banco de datos registra un huevo", "Банк данных записывает яйцо",
-        "Banco de Dados registra um ovo"),
+        "Data Bank registers an item", "データバンクが登録する", "数据库：登记物品", "資料庫登記物品",
+        "데이터 뱅크가 아이템을 등록함", "Banco de datos registra un objeto", "Банк данных записывает предмет",
+        "Banco de Dados registra um item"),
     "subtitles.nooktech.item.wire_coil.tie": (
         "Wire tied", "電線が結ばれる", "电线：系上", "繫上電線", "전선이 묶임", "Cable atado", "Провод привязан", "Fio amarrado"),
     "subtitles.nooktech.item.wire_coil.snip": (

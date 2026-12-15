@@ -193,8 +193,21 @@ public class PumpkinCarverBlockEntity extends TecMachineBlockEntity {
         this.told = true;
         if (level.getGameTime() != this.toldAt) {
             this.toldAt = level.getGameTime();
-            level.blockEvent(pos, this.getBlockState().getBlock(), CARVE_EVENT, this.ticksPerPumpkin());
+            level.blockEvent(pos, this.getBlockState().getBlock(), CARVE_EVENT, toByte(this.ticksPerPumpkin()));
         }
+    }
+
+    /**
+     * {@code ticks} as a block event carries it, one byte: up to 200 as they are, past that in steps of four (a server's
+     * machine time may make a pumpkin 400 ticks, which reached its players as 144: shown carved long before it was).
+     */
+    public static int toByte(int ticks) {
+        return ticks <= 200 ? ticks : Math.min(255, 200 + (ticks - 200 + 3) / 4);
+    }
+
+    /** The ticks {@link #toByte} stands for. */
+    public static int fromByte(int sent) {
+        return sent <= 200 ? sent : 200 + (sent - 200) * 4;
     }
 
     /**
@@ -205,7 +218,7 @@ public class PumpkinCarverBlockEntity extends TecMachineBlockEntity {
     public boolean triggerEvent(int id, int param) {
         if (id == CARVE_EVENT) {
             if (this.level != null && this.level.isClientSide()) {
-                this.carveBegun(this.level.getGameTime(), param);
+                this.carveBegun(this.level.getGameTime(), fromByte(param));
             }
             return true;
         }

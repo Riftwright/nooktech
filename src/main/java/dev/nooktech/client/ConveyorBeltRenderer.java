@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -119,9 +120,21 @@ public final class ConveyorBeltRenderer implements BlockEntityRenderer<ConveyorB
         }
     }
 
+    /** Only a belt with a drummed end has hubs to draw ({@link ConveyorBeltBlock#hubs}): most of a run has none. Public for tests. */
+    public static boolean drums(BlockState state) {
+        return state.getValue(ConveyorBeltBlock.HEAD)
+                || state.getValue(ConveyorBeltBlock.TAIL) && state.getValue(ConveyorBeltBlock.CORNER) == ConveyorBeltBlock.Corner.NONE;
+    }
+
+    @Override
+    public boolean shouldRender(ConveyorBeltBlockEntity belt, Vec3 camera) {
+        return drums(belt.getBlockState()) && BlockEntityRenderer.super.shouldRender(belt, camera);
+    }
+
     /** A slope's high end's drum stands a block up. */
     @Override
     public AABB getRenderBoundingBox(ConveyorBeltBlockEntity belt) {
-        return new AABB(belt.getBlockPos()).inflate(0.25).expandTowards(0, 1, 0);
+        BlockPos pos = belt.getBlockPos();
+        return new AABB(pos.getX() - 0.25, pos.getY() - 0.25, pos.getZ() - 0.25, pos.getX() + 1.25, pos.getY() + 2.25, pos.getZ() + 1.25);
     }
 }

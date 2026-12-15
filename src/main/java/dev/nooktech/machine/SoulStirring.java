@@ -130,6 +130,12 @@ public final class SoulStirring {
             return which < 0 ? this.own.drawable(tank) : ((Shown) this.menu).nooktech$soulAmount(which) > 0;
         }
 
+        /** Creosote and experience are poured in to be stirred: what the tank makes is in Nookworks' own tanks. */
+        @Override
+        public boolean makes(int tank) {
+            return this.which(tank) < 0 && this.own.makes(tank);
+        }
+
         @Override
         public boolean takes(ItemStack filled) {
             Fluid fluid = LiquidTab.fluidIn(filled);

@@ -320,6 +320,9 @@
   "nooktech:steel_block": [
     "nookworks:machine_chassis"
   ],
+  "nooktech:steel_brace": [
+    "nookworks:machine_chassis"
+  ],
   "nooktech:steel_ingot": [
     "nookworks:machine_chassis"
   ],

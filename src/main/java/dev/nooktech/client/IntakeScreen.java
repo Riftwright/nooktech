@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.hopper.IntakeMenu;
 import dev.nooktech.hopper.LongHopperIntakeBlockEntity;
 import dev.nooktech.upgrade.SpeedGear;
+import dev.nookworks.client.gui.tab.ScreenTabs;
+import dev.nookworks.client.gui.tab.TabbedScreen;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.machine.RedstoneMode;
 import dev.nookworks.registry.ModItems;
@@ -18,9 +20,19 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** A Long Hopper intake's screen: its buffer, the speed gear's fitting, and how its line stands. */
-public class IntakeScreen extends TecScreen<IntakeMenu> {
+public class IntakeScreen extends TecScreen<IntakeMenu> implements TabbedScreen {
     public IntakeScreen(IntakeMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, IntakeMenu.WIDTH, IntakeMenu.HEIGHT, IntakeMenu.BAY_BOTTOM, IntakeMenu.STATUS_Y, IntakeMenu.INVENTORY_Y);
+    }
+
+    @Override
+    protected ScreenTabs makeTabs() {
+        return new ScreenTabs(this, this.menu.tabs());
+    }
+
+    @Override
+    public ScreenTabs tabs() {
+        return this.screenTabs();
     }
 
     @Override

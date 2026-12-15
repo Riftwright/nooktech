@@ -300,11 +300,6 @@ public class Gondola extends Entity {
         return Ropeways.owner(this.from(), this.to());
     }
 
-    /** Whether {@code other} runs on the same line as this one, either way. */
-    private boolean sameLine(Gondola other) {
-        return other.from().equals(this.from()) && other.to().equals(this.to()) || other.from().equals(this.to()) && other.to().equals(this.from());
-    }
-
     private void placeOnRope() {
         Vec3 rope = this.path().at(this.along);
         this.setPos(rope.x, rope.y - RopewayLine.HANG, rope.z);
@@ -326,6 +321,7 @@ public class Gondola extends Entity {
         if (!(this.level() instanceof ServerLevel level)) {
             return;
         }
+        this.keepAboard();
         if (this.line.size() < 2) {
             this.fallOff(level);
             return;
@@ -342,6 +338,35 @@ public class Gondola extends Entity {
             case MOVING -> this.tickMoving(level, rider);
             case SHUNTING -> this.tickShunting(level);
             case HELD -> this.tickHeld(level);
+        }
+    }
+
+    /** Whether its rider's wish to step off was put by while it ran ({@link #keepAboard}). Not saved. */
+    private boolean keptAboard;
+
+    /**
+     * A rider holding sneak while it runs is kept aboard: the wish itself is taken from them, before the game acts on it -
+     * it ticks its rider next. Refused as they stepped off instead, the game neither ticked nor moved them for as long as
+     * the key was down: the gondola went on and left them behind on the server, to be set down where they had pressed it,
+     * and a teleport could not take them off (the review of 2026-12-14). Once it stands where they may leave, the key still
+     * down, they step off there.
+     */
+    private void keepAboard() {
+        if (!(this.getFirstPassenger() instanceof ServerPlayer player)) {
+            this.keptAboard = false;
+            return;
+        }
+        if (!this.mayLeave()) {
+            if (player.isShiftKeyDown()) {
+                player.setShiftKeyDown(false);
+                this.keptAboard = true;
+                player.sendOverlayMessage(Component.translatable("message.nooktech.gondola.wait"));
+            }
+        } else if (this.keptAboard) {
+            this.keptAboard = false;
+            if (player.getLastClientInput().shift()) {
+                player.setShiftKeyDown(true);
+            }
         }
     }
 

@@ -1,47 +1,24 @@
 package dev.nooktech.gametest;
 
 import static dev.nooktech.gametest.TecGameTests.check;
-import static dev.nooktech.gametest.TecGameTests.place;
 import static dev.nooktech.gametest.TecGameTests.test;
 
-import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.machine.TecMachineBlock;
-import dev.nooktech.machine.TecStatus;
 import dev.nooktech.power.BatteryBlock;
 import dev.nooktech.power.BatteryBlockEntity;
 import dev.nooktech.power.LargeBatteryBlock;
 import dev.nooktech.registry.TecBlocks;
-import dev.nookworks.block.PipeSides;
 import dev.nookworks.machine.CrusherBlockEntity;
-import dev.nookworks.machine.MachineBlockEntity;
-import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.registry.ModBlocks;
 import dev.nookworks.registry.ModDataComponents;
-import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
-import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** The batteries, and the steam plant: Boiler to Turbine, fed and drawn on at its outside, and kept whole. */

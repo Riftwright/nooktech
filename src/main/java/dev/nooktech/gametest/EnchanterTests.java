@@ -6,7 +6,6 @@ import static dev.nooktech.gametest.TecGameTests.test;
 import java.util.List;
 import java.util.function.Consumer;
 
-import dev.nooktech.TecNetwork;
 import dev.nooktech.advancement.TecStats;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.databank.MobData;

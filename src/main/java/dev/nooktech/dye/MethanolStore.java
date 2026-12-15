@@ -6,7 +6,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 /**
@@ -36,11 +35,6 @@ public final class MethanolStore {
     /** Whether {@code fluid} is a methanol liquid the tank holds: one in {@link #TAG}. */
     public static boolean holds(Fluid fluid) {
         return fluid.defaultFluidState().is(TAG);
-    }
-
-    /** Whether {@code resource} is methanol, any mod's. */
-    public static boolean isMethanol(FluidResource resource) {
-        return !resource.isEmpty() && holds(resource.getFluid());
     }
 
     /** The methanol a Bottle of Methanol pours in and a glass bottle draws out: Nookworks' own. */

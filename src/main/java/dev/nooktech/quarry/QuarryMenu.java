@@ -68,7 +68,7 @@ public class QuarryMenu extends TecMachineMenu {
     private final boolean mayChange;
 
     public static void open(Player player, QuarryBlockEntity quarry) {
-        Component title = quarry.getBlockState().getBlock().getName();
+        Component title = quarry.getName();
         String name = player.level() instanceof ServerLevel level ? quarry.ownerName(level.getServer()) : "";
         boolean may = quarry.mayChange(player);
         BlockPos pos = quarry.getBlockPos();
@@ -292,7 +292,7 @@ public class QuarryMenu extends TecMachineMenu {
         if (slotIndex >= DISCARD_SLOT && slotIndex < DISCARD_SLOT + QuarryBlockEntity.DISCARDS) {
             if (input == ContainerInput.PICKUP && (this.quarry != null ? this.quarry.mayChange(player) : this.mayChange)) {
                 ItemStack carried = this.getCarried();
-                this.slots.get(slotIndex).set(carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
+                this.slots.get(slotIndex).set(dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
             }
             return;
         }

@@ -78,6 +78,7 @@ final class KineticTests {
 
     static void register() {
         test("kinetic_hooks_reach_nookworks_motor_and_drive_wheel", 60, KineticTests::hooks);
+        test("kinetic_a_motors_jade_lines_say_what_nookworks_says_of_it", 40, KineticTests::saysWhatNookworksSays);
         test("kinetic_spin_follows_the_gears", KineticTests::gears);
         test("kinetic_motor_speed_gear_speeds_its_belt_and_draws_more", 120, KineticTests::geared);
         test("kinetic_a_motors_speed_gears_are_gentle", 120, KineticTests::gentleGears);
@@ -143,6 +144,28 @@ final class KineticTests {
 
     private static boolean lit(MotorBlockEntity motor) {
         return motor.getBlockState().getValue(MotorBlock.POWERED);
+    }
+
+    /**
+     * A Motor's Jade lines: what Nookworks has it say - with a Hand Quern before its level shaft, why that stands still -
+     * and under that its way and speed; its screen is told of the quern too.
+     */
+    static void saysWhatNookworksSays(GameTestHelper helper) {
+        MotorBlockEntity motor = motor(helper, new BlockPos(1, 1, 1), Direction.EAST);
+        helper.setBlock(new BlockPos(2, 1, 1), dev.nookworks.registry.ModKitchen.HAND_QUERN.get());
+        MotorBlockEntity bare = motor(helper, new BlockPos(1, 1, 4), Direction.EAST);
+        helper.runAfterDelay(5, () -> {
+            List<String> quern = new ArrayList<>();
+            motor.jade(line -> quern.add(line.getContents() instanceof TranslatableContents t ? t.getKey() : line.getString()));
+            List<String> nothing = new ArrayList<>();
+            bare.jade(line -> nothing.add(line.getContents() instanceof TranslatableContents t ? t.getKey() : line.getString()));
+            check(helper, quern.size() == 2 && quern.get(0).equals("nookworks.motor.quern_from_side") && quern.get(1).startsWith("gui.nooktech.motor.turn"),
+                    "Nookworks' word of the quern, then its way and speed: " + quern);
+            check(helper, nothing.size() == 2 && nothing.get(0).equals(dev.nookworks.machine.MachineStatus.NOTHING_ON_SHAFT.translationKey()),
+                    "with nothing on its shaft, so: " + nothing);
+            check(helper, KineticHooks.quernFromSide(motor) && !KineticHooks.quernFromSide(bare), "its screen is told of the quern");
+            helper.succeed();
+        });
     }
 
     /**

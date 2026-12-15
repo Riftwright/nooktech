@@ -38,11 +38,11 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     /** The map's width and height: the 33 x 33 map's at three pixels a chunk, its 65 x 65 chunks a pixel or two each. */
     public static final int MAP = 99;
     private static final int MAP_X = 25;
-    public static final int MAP_Y = 22;
+    public static final int MAP_Y = 19;
     private static final int COLUMN_X = 129;
     private static final int COLUMN_W = 176 - 7 - COLUMN_X;
     /** Where how its drops are set is written: under the map, where its books stood. */
-    private static final int DROPS_Y = 131;
+    private static final int DROPS_Y = 120;
     private static final int DROPS_BUTTON_W = 70;
     private static final int COUNT_Y = 86;
 
@@ -92,9 +92,8 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         this.allOn = this.setting(MapButtons.allOn(this.press(LargeQuarryMenu.ALL_ON)), MapButtons.ON);
         this.allOff = this.setting(MapButtons.allOff(this.press(LargeQuarryMenu.ALL_OFF)), MapButtons.OFF);
         this.clear = this.setting(MapButtons.withoutMachines(CLEAR, this.press(LargeQuarryMenu.CLEAR_OF_MACHINES)), CLEAR);
-        this.clear.setTooltip(this.wrappedTip(Component.translatable(CLEAR + ".hint")));
         // how its drops are worked out: a button naming the way, plain, Silk Touch, Fortune III in turn (no books)
-        SteelButton drops = this.addRenderableWidget(new SteelButton(0, 0, DROPS_BUTTON_W, 14, this.menu.drops().label(),
+        SteelButton drops = this.addRenderableWidget(new FittedButton(0, 0, DROPS_BUTTON_W, 14, this.menu.drops().label(),
                 this.press(LargeQuarryMenu.NEXT_DROPS)) {
             @Override
             protected void extractContents(GuiGraphicsExtractor g) {
@@ -102,10 +101,9 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
                 super.extractContents(g);
             }
         });
-        drops.setTooltip(this.wrappedTip(Component.translatable("gui.nooktech.large_quarry.drops.hint")));
         this.drops = this.screenTabs().addSetting(drops, () -> Component.translatable("gui.nooktech.large_quarry.drops"));
         // what it stops a cave's mouth and the liquid outside with: the stone it digs, or Fine Glass (in creative mode only)
-        SteelButton seal = this.addRenderableWidget(new SteelButton(0, 0, DROPS_BUTTON_W, 14, this.sealLabel(),
+        SteelButton seal = this.addRenderableWidget(new FittedButton(0, 0, DROPS_BUTTON_W, 14, this.sealLabel(),
                 this.press(LargeQuarryMenu.NEXT_SEAL)) {
             @Override
             protected void extractContents(GuiGraphicsExtractor g) {

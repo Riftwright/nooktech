@@ -77,11 +77,11 @@ public class UpgradeCategory extends AbstractRecipeCategory<UpgradeCategory.Reci
         builder.addText(JeiText.lines(recipe.lines(), WIDTH - 2), WIDTH - 2, HEIGHT - top).setPosition(1, top).setColor(JeiText.TEXT);
     }
 
-    static List<Recipe> recipes() {
+    public static List<Recipe> recipes() {
         List<Recipe> recipes = new ArrayList<>();
         boolean nookworks = TecStartupConfig.machineUpgrades();
         List<ItemStack> paced = nookworks ? stacks(ModItems.CRUSHER, ModRecycling.COMPRESSOR_ITEM, ModRecycling.RECYCLER_ITEM,
-                ModItems.STIRRING_TANK, ModItems.STONE_MAKER, ModItems.PRINTING_PRESS, ModItems.PLANTER) : new ArrayList<>();
+                ModItems.STIRRING_TANK, ModItems.STONE_MAKER, ModItems.PRINTING_PRESS, ModItems.PLANTER, ModItems.WATER_PUMP) : new ArrayList<>();
         Upgrades.addOnGearMachines().forEach(machine -> paced.add(new ItemStack(machine)));
         List<ItemStack> generators = nookworks ? stacks(ModItems.GENERATOR, ModItems.DIESEL_GENERATOR) : List.of();
         List<ItemStack> motor = nookworks ? stacks(ModOil.MOTOR_ITEM) : List.of();

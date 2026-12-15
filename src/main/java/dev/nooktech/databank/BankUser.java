@@ -6,6 +6,6 @@ package dev.nooktech.databank;
  * Link Receiver and no Enchanter beside the bank to draw on, the bank draws on it.
  */
 public interface BankUser {
-    /** Takes {@code cost} FE of this machine's store for the bank's standing power; false, taking none, if it has not that much. */
+    /** Takes {@code cost} FE of this machine's store for the bank's standing power; false, taking none, if it has not that much (nor is full). */
     boolean drawForBank(long cost);
 }

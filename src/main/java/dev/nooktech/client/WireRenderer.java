@@ -16,7 +16,6 @@ import dev.nooktech.registry.TecComponents;
 import dev.nooktech.wire.UtilityPoleBlockEntity;
 import dev.nooktech.wire.WireCoilItem;
 import dev.nooktech.wire.WireSpans;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -242,6 +241,17 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
                 .setLight(light).setNormal(pose, nx, ny, nz);
     }
 
+    /** Wires are tied at and paid out from a stack's top: a lower block with none - two of every pole's three - has nothing to draw. */
+    private static boolean bare(UtilityPoleBlockEntity pole) {
+        BlockState state = pole.getBlockState();
+        return state.hasProperty(dev.nooktech.wire.UtilityPoleBlock.TOP) && !state.getValue(dev.nooktech.wire.UtilityPoleBlock.TOP) && pole.wires().isEmpty();
+    }
+
+    @Override
+    public boolean shouldRender(UtilityPoleBlockEntity pole, Vec3 camera) {
+        return !bare(pole) && BlockEntityRenderer.super.shouldRender(pole, camera);
+    }
+
     /** Drawn well off its own block, the wires must not be culled with it. */
     @Override
     public boolean shouldRenderOffScreen() {
@@ -259,6 +269,9 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
     public AABB getRenderBoundingBox(UtilityPoleBlockEntity pole) {
         BlockPos pos = pole.getBlockPos();
         AABB box = new AABB(pos);
+        if (bare(pole)) {
+            return box;
+        }
         for (BlockPos to : pole.wires()) {
             box = box.minmax(WireSpans.bounds(pos, to));
         }

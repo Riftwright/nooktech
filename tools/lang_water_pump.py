@@ -59,8 +59,8 @@ T = {
         "A água que bombeou; sai pelos lados e por cima",
     ),
     "jei.nooktech.info.water_pump": (
-        "With Nook Technology installed a click opens its screen (crouch to use what you hold on it; a Copper Pipe or tank is set against it as before): its water, its power, its redstone mode and a gear slot. A speed gear in it pumps faster at more power - a Velarium one sixteen buckets a second.",
-        "Nook Technologyを入れていると、クリックで画面が開きます（持っている物を使うときはしゃがんでクリック。銅管とタンクはこれまでどおり置けます）。水・電気・レッドストーンの設定と、ギア枠があります。加速ギアを入れると、電力を多く使って速くくみ上げます。ヴェラリウムなら1秒にバケツ16杯です。",
+        "With Nook Technology installed a click opens its screen (sneak to use what you hold on it; a Copper Pipe or tank is set against it as before): its water, its power, its redstone mode and a gear slot. A speed gear in it pumps faster at more power - a Velarium one sixteen buckets a second.",
+        "Nook Technologyを入れていると、クリックで画面が開きます（持っている物を使うときはスニーク＋右クリック。銅管とタンクはこれまでどおり置けます）。水・電気・レッドストーンの設定と、ギア枠があります。加速ギアを入れると、電力を多く使って速くくみ上げます。ヴェラリウムなら1秒にバケツ16杯です。",
         "安装 Nook Technology 后，点击它会打开界面（要对它使用手中的物品请潜行点击；铜管和储罐照旧可以直接放置）：水、电力、红石设定和一个齿轮槽。装入加速齿轮会抽得更快，耗电也更多——维拉里姆的每秒十六桶。",
         "安裝 Nook Technology 後，點擊它會打開介面（要對它使用手中的物品請潛行點擊；銅管和儲罐照舊可以直接放置）：水、電力、紅石設定和一個齒輪槽。裝入加速齒輪會抽得更快，耗電也更多——維拉里姆的每秒十六桶。",
         "Nook Technology를 설치하면 클릭으로 화면이 열립니다(들고 있는 것을 쓰려면 웅크리고 클릭하세요. 구리 파이프와 탱크는 전처럼 놓을 수 있습니다). 물·전력·레드스톤 설정과 기어 칸이 있습니다. 가속 기어를 넣으면 전력을 더 써서 빨리 퍼 올립니다. 벨라리움이면 1초에 양동이 16개입니다.",

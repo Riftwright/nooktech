@@ -92,6 +92,21 @@ public class RopewayPierBlock extends HorizontalDirectionalBlock {
         return SHAPES[state.getValue(FACING).get2DDataValue()];
     }
 
+    /** It answers pipes for the station over it and has no block entity: set into a stack or taken out, it says so itself. */
+    @Override
+    protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            level.invalidateCapabilities(pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.invalidateCapabilities(pos);
+    }
+
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;

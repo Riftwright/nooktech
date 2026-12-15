@@ -23,6 +23,8 @@ import dev.nooktech.monitor.MonitorVisualizer;
 import dev.nookworks.client.gui.DrawnSlot;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.RedstoneButton;
+import dev.nookworks.client.gui.tab.ScreenTabs;
+import dev.nookworks.client.gui.tab.TabbedScreen;
 import dev.nookworks.client.gui.StepSlider;
 import dev.nookworks.machine.MachineStatus;
 import dev.nookworks.registry.ModItems;
@@ -63,11 +65,11 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * automatic GUI scale: the bay and the status where every machine has them, the page buttons under them, then each page
  * packed to the same foot - three or two pixels between its rows, seven to the panel's rim.
  */
-public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
-    private static final int W = 176;
+public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> implements TabbedScreen {
+    private static final int W = MonitorMenu.PANEL_W;
     private static final int H = MonitorMenu.INVENTORY_Y + 82;
-    private static final int REDSTONE_X = 156;
-    private static final int REDSTONE_Y = 3;
+    /** Nookworks' machine tabs, as every machine's screen: its redstone mode in Settings. */
+    private ScreenTabs tabs;
     private static final int BAY_TOP = 16;
     private static final int BAY_BOTTOM = 76;
     private static final int ENERGY_X = 8;
@@ -281,6 +283,11 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         this.showPage();
     }
 
+    @Override
+    public ScreenTabs tabs() {
+        return this.tabs;
+    }
+
     /** Where the screen stands, for JEI's drag onto a ghost slot. */
     public int left() {
         return this.leftPos;
@@ -293,10 +300,13 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     @Override
     protected void init() {
         super.init();
+        this.tabs = new ScreenTabs(this, this.menu.tabs());
+        this.tabs.addSetting(this.addRenderableWidget(new RedstoneButton(0, 0, this.menu::redstoneMode,
+                () -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, MonitorMenu.BUTTON_REDSTONE))),
+                () -> Component.translatable(this.menu.redstoneMode().translationKey()));
+        this.leftPos -= this.tabs.fit(this.children()); // an open tab kept inside a small window, before the rest is placed
         int x = this.leftPos;
         int y = this.topPos;
-        this.addRenderableWidget(new RedstoneButton(x + REDSTONE_X, y + REDSTONE_Y, this.menu::redstoneMode,
-                () -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, MonitorMenu.BUTTON_REDSTONE)));
         for (int i = 0; i < MonitorSettings.LINES; i++) {
             int line = i;
             EditBox box = new EditBox(this.font, x + 19, y + LINE_Y + i * LINE_PITCH + 2, 147, LINE_H - 2,
@@ -417,7 +427,6 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         return switch (this.menu.state()) {
             case NO_POWER -> Component.translatable("gui.nookworks.machine.status.no_power.detail", TecText.number(this.menu.rate()));
             case NO_SCREEN -> Component.translatable("gui.nooktech.monitor.status.no_screen.detail");
-            case ON -> Component.translatable("gui.nooktech.monitor.status.on.detail");
             default -> null;
         };
     }
@@ -426,9 +435,11 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     public void extractBackground(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
+        this.leftPos -= this.tabs.fit(this.children()); // first: all that follows is drawn from the left edge
         super.extractBackground(g);
         int x = this.leftPos;
         int y = this.topPos;
+        this.tabs.extractBackground(g, mouseX, mouseY); // under the panel, which covers their inner edge
         MachineStyle.panel(g, x, y, this.imageWidth, this.imageHeight);
         MachineStyle.bay(g, x + 5, y + BAY_TOP, this.imageWidth - 10, BAY_BOTTOM - BAY_TOP);
         MachineStyle.icon(g, MachineStyle.Icon.ENERGY, x + ENERGY_X + 1, y + ICON_Y, this.menu.energy() <= 0);
@@ -1044,7 +1055,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
-        MachineStyle.fitText(g, this.font, this.title, this.titleLabelX, this.titleLabelY, REDSTONE_X - 4 - this.titleLabelX, MachineStyle.TITLE, true);
+        MachineStyle.fitText(g, this.font, this.title, this.titleLabelX, this.titleLabelY, this.imageWidth - 8 - this.titleLabelX, MachineStyle.TITLE, true);
         MachineStyle.fitText(g, this.font, this.statusLine(), 18, STATUS_Y + 2, this.imageWidth - 32, MachineStyle.toneColour(this.tone()), false);
         // the figures beside the preview: the screen's size, then the page's own - the power and which photo is up of how
         // many; or the lines shown of four and the share of Size they are shown at, in amber where shrunk to fit (there
@@ -1221,8 +1232,10 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     }
 
     private void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        List<Component> lines = new ArrayList<>();
-        this.tooltip(lines, mouseX, mouseY);
+        List<Component> lines = new ArrayList<>(this.tabs.tooltip(mouseX, mouseY)); // the tabs' own first
+        if (lines.isEmpty()) {
+            this.tooltip(lines, mouseX, mouseY);
+        }
         if (!lines.isEmpty() && this.menu.getCarried().isEmpty()) {
             this.tooltip(g, lines, mouseX, mouseY);
         }
@@ -1243,8 +1256,11 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
     private void tooltip(List<Component> lines, int mouseX, int mouseY) {
         String k = "gui.nooktech.monitor.";
         if (this.isHovering(7, STATUS_Y, this.imageWidth - 14, 12, mouseX, mouseY)) {
-            lines.add(this.statusLine());
+            // as the machines' screens: only where there is more to say, or the line is cut short
             Component detail = this.statusDetail();
+            if (detail != null || this.font.width(this.statusLine()) > this.imageWidth - 32) {
+                lines.add(this.statusLine());
+            }
             if (detail != null) {
                 lines.add(detail.copy().withStyle(ChatFormatting.GRAY));
             }
@@ -1258,15 +1274,7 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         if (this.isHovering(PREVIEW_X - 2, PREVIEW_Y - 2, PREVIEW_W + 4, PREVIEW_H + 4, mouseX, mouseY)) {
             return; // the preview says nothing over itself: a tooltip there hid what it shows (the user, 2026-11-25)
         }
-        if (this.textPage() && this.isHovering(INFO_X, PREVIEW_Y - 1 + 2 * 18, INFO_W, 18, mouseX, mouseY)) {
-            lines.add(Component.translatable(k + "scale.tooltip"));
-            return;
-        }
-        if (this.stockPage() && this.isHovering(INFO_X, PREVIEW_Y - 1 + 2 * 18, INFO_W, 18, mouseX, mouseY)) {
-            lines.add(Component.translatable(k + "network.tooltip"));
-            return;
-        }
-        if (this.isHovering(INFO_X, PREVIEW_Y - 1, INFO_W, PREVIEW_H + 2, mouseX, mouseY)) {
+        if (this.isHovering(INFO_X, PREVIEW_Y - 1, INFO_W, 18, mouseX, mouseY)) {
             lines.add(Component.translatable(k + "screen.tooltip", MonitorLayout.MAX_WIDTH, MonitorLayout.MAX_HEIGHT));
             return;
         }
@@ -1330,27 +1338,6 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
                 lines.add(Component.translatable(k + "camera.copy.tooltip").withStyle(ChatFormatting.GRAY));
                 return;
             }
-            List<Integer> camera = this.cameraPhotos();
-            if ((!camera.isEmpty() || this.menu.cameraShown) && this.isHovering(CAMERA_X, CAMERA_Y, CAMERA_W, 11, mouseX, mouseY)) {
-                lines.add(Component.translatable(k + "camera.tooltip"));
-                return;
-            }
-            int thumb = this.menu.cameraShown ? this.thumbAt(mouseX, mouseY, camera.size()) : -1;
-            if (thumb >= 0) {
-                boolean on = this.onScreen(camera.get(thumb));
-                lines.add(Component.translatable(on ? k + "camera.on.tooltip" : k + "camera.add.tooltip"));
-                return;
-            }
-            if (this.isHovering(INTERVAL_X, ROW_Y, INTERVAL_W, 12, mouseX, mouseY)) {
-                lines.add(Component.translatable(k + "interval.tooltip",
-                        MonitorSettings.INTERVAL_SECONDS[this.interval != null ? this.interval.shown() : this.settings().interval()]));
-                return;
-            }
-            if (this.isHovering(FILL_X, ROW_Y, FILL_W, 12, mouseX, mouseY)) {
-                lines.add(Component.translatable(this.settings().fill() ? k + "fill" : k + "fit"));
-                lines.add(Component.translatable(this.settings().fill() ? k + "fill.tooltip" : k + "fit.tooltip").withStyle(ChatFormatting.GRAY));
-                return;
-            }
             return;
         }
         int swatch = this.swatchAt(mouseX, mouseY, TEXT_COLOUR_Y, SWATCH_X, MonitorPalette.SIZE, SWATCH);
@@ -1361,10 +1348,6 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         swatch = this.swatchAt(mouseX, mouseY, BACK_COLOUR_Y, SWATCH_X, MonitorPalette.SIZE, SWATCH);
         if (swatch >= 0) {
             lines.add(Component.translatable(k + "back_colour.tooltip", MonitorPalette.name(swatch)));
-            return;
-        }
-        if (this.isHovering(SIZE_X, SIZE_Y, SIZE_W, 12, mouseX, mouseY)) {
-            lines.add(Component.translatable(k + "size.tooltip"));
             return;
         }
         int align = this.alignAt(mouseX, mouseY);
@@ -1414,8 +1397,43 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> {
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
+    /** A click on a tab is no click outside the screen: it throws nothing. */
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY) && !this.tabs.inside(mouseX, mouseY);
+    }
+
+    /** The wheel over the stock page's figure moves it one, as over the Coordinate Transporter's numbers; at nought, none. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.threshold != null && this.threshold.isVisible() && scrollY != 0
+                && this.isHovering(THRESHOLD_X, ROW_Y, THRESHOLD_W, 13, mouseX, mouseY)) {
+            int value = this.settings().threshold(this.chosen) + (scrollY > 0 ? 1 : -1);
+            this.send(this.settings().withThreshold(this.chosen, Math.max(0, Math.min(MonitorSettings.MAX_THRESHOLD, value))));
+            this.showThreshold();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    /** Whether the mouse's press was on a tab: its release is not the slots' either, as on the machines' screens (TecScreen#mouseReleased). */
+    private boolean tabPressed;
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (this.tabPressed) {
+            this.tabPressed = false;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        this.tabPressed = this.tabs.mouseClicked(event);
+        if (this.tabPressed) {
+            return true;
+        }
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double mx = event.x();
             double my = event.y();

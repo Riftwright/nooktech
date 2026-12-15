@@ -9,7 +9,6 @@ import dev.nookworks.machine.RedstoneMode;
 import dev.nookworks.menu.tab.MachineTab;
 import dev.nookworks.menu.tab.MenuTabs;
 import dev.nookworks.menu.tab.TabbedMenu;
-import dev.nookworks.sorter.SorterSettings;
 import dev.nookworks.sorter.SorterTags;
 import dev.nookworks.sorter.SorterTier;
 import dev.nookworks.sorter.TagPicker;
@@ -355,7 +354,7 @@ public class SortingTunnelMenu extends AbstractContainerMenu implements TabbedMe
             }
             ItemStack carried = this.getCarried();
             Slot slot = this.slots.get(slotIndex);
-            slot.container.setItem(slot.getContainerSlot(), carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
+            slot.container.setItem(slot.getContainerSlot(), dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
             return;
         }
         if (this.picker.clicked(this, slotIndex, input)) {
@@ -403,7 +402,7 @@ public class SortingTunnelMenu extends AbstractContainerMenu implements TabbedMe
         for (Container list : List.of(this.right, this.left)) {
             for (int i = 0; i < SortingTunnelBlockEntity.LIST; i++) {
                 if (list.getItem(i).isEmpty()) {
-                    list.setItem(i, stack.copyWithCount(1));
+                    list.setItem(i, dev.nooktech.GhostSlots.of(stack, player.level().registryAccess()));
                     return ItemStack.EMPTY;
                 }
             }
@@ -453,14 +452,5 @@ public class SortingTunnelMenu extends AbstractContainerMenu implements TabbedMe
             return player.level().getBlockEntity(this.pos) == this.tunnel && Container.stillValidBlockEntity(this.tunnel, player);
         }
         return player.distanceToSqr(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
-    }
-
-    /** The settings it follows for an entry's look in the screen (its Exact switch, as sent). */
-    public SorterSettings shownSettings() {
-        SorterSettings shown = new SorterSettings();
-        if (this.exact()) {
-            shown.toggle(SorterSettings.MATCH_COMPONENTS);
-        }
-        return shown;
     }
 }

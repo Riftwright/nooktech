@@ -40,6 +40,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -404,12 +405,6 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
         }
     }
 
-    /** Whether something can be brewed now: a next brewing whose ingredient is there. */
-    public boolean brewable(ServerLevel level) {
-        int next = this.nextStep(level);
-        return next != NONE && !this.items.get(INGREDIENT + next).isEmpty();
-    }
-
     /** Whether a batch is under way: brewed once at least, and not finished. */
     public boolean brewing() {
         return this.stage > 0;
@@ -652,6 +647,25 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
     public void setItem(int slot, ItemStack stack) {
         this.unfinish(slot);
         super.setItem(slot, stack);
+        this.putBack(slot);
+    }
+
+    /** The bottle each place last held that its brewing had finished or had under way, taken out this tick, and its marks. */
+    private final ItemStack[] takenOut = new ItemStack[BOTTLES];
+    private final int[] takenMarks = new int[BOTTLES];
+    private final long[] takenAt = new long[BOTTLES];
+
+    /**
+     * A bottle back in its place the very tick it went is one whose taking was called off: a hopper or a pipe with no room
+     * for it takes it out on trial and sets it back, through {@link #setItem} both times. It is finished as it was - it
+     * was forgotten, and the brewer held it for good, "nothing to brew" (the review of 2026-12-14).
+     */
+    private void putBack(int slot) {
+        if (slot < BOTTLES && this.takenOut[slot] != null && this.level != null && this.level.getGameTime() == this.takenAt[slot]
+                && ItemStack.matches(this.items.get(slot), this.takenOut[slot])) {
+            this.finished |= (this.takenMarks[slot] & 1) << slot;
+            this.batch |= (this.takenMarks[slot] >> 1 & 1) << slot;
+        }
     }
 
     @Override
@@ -673,6 +687,13 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
      */
     private void unfinish(int slot) {
         if (slot < BOTTLES) {
+            int marks = (this.finished >> slot & 1) | (this.batch >> slot & 1) << 1;
+            // the trial sets the bottle's copy in its place first, then shrinks that one where it lies and sets it, empty by then
+            if (marks != 0 && this.level != null && !this.items.get(slot).isEmpty()) {
+                this.takenOut[slot] = this.items.get(slot).copy();
+                this.takenMarks[slot] = marks;
+                this.takenAt[slot] = this.level.getGameTime();
+            }
             this.finished &= ~(1 << slot);
             this.batch &= ~(1 << slot);
         }
@@ -897,9 +918,15 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
         output.putInt("batch", this.batch);
         output.putInt("closed_places", this.closed);
         this.water.serialize(output.child("water"));
-        List<ItemStack> kinds = new ArrayList<>();
+        List<ItemStack> kinds = new ArrayList<>(); // read by 1.3 and before
+        // each with its place: from the bare list one whose item had left the game was passed over, the rest moving up
+        ValueOutput.TypedOutputList<ItemStackWithSlot> placed = output.list("kinds_by_place", ItemStackWithSlot.CODEC);
         for (int place = 0; place < INGREDIENTS; place++) {
-            kinds.add(this.kinds.getItem(place));
+            ItemStack kind = this.kinds.getItem(place);
+            kinds.add(kind);
+            if (!kind.isEmpty()) {
+                placed.add(new ItemStackWithSlot(place, kind));
+            }
         }
         output.store("place_kinds", ItemStack.OPTIONAL_CODEC.listOf(), kinds);
     }
@@ -918,9 +945,17 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
         input.child("water").ifPresent(this.water::deserialize);
         this.batch = input.getIntOr("batch", 0) & (1 << BOTTLES) - 1;
         this.closed = input.getIntOr("closed_places", 0) & (1 << INGREDIENTS) - 1;
-        List<ItemStack> kinds = input.read("place_kinds", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
+        var placed = input.list("kinds_by_place", ItemStackWithSlot.CODEC);
+        List<ItemStack> kinds = placed.isPresent() ? List.of() : input.read("place_kinds", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int place = 0; place < INGREDIENTS; place++) {
             this.kinds.setItem(place, place < kinds.size() ? kinds.get(place) : ItemStack.EMPTY);
+        }
+        if (placed.isPresent()) {
+            for (ItemStackWithSlot kind : placed.get()) {
+                if (kind.isValidInContainer(INGREDIENTS)) {
+                    this.kinds.setItem(kind.slot(), kind.stack());
+                }
+            }
         }
         if (SpeedGear.of(this.items.get(OLD_GEAR)) != null) {
             this.retireSlot(input, OLD_GEAR);

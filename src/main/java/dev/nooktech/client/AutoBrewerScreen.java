@@ -136,7 +136,6 @@ public class AutoBrewerScreen extends TecMachineScreen<AutoBrewerMenu> {
         lines.add(Component.translatable("gui.nooktech.auto_brewer.place", place + 1));
         if (this.menu.closed(place)) {
             lines.add(Component.translatable("gui.nooktech.auto_brewer.closed").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("gui.nooktech.auto_brewer.closed.hint").withStyle(ChatFormatting.GRAY));
             return;
         }
         ItemStack kind = this.menu.rememberedKind(place);

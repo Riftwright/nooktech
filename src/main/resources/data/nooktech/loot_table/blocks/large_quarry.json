@@ -12,7 +12,8 @@
             "source": "block_entity",
             "include": [
               "nookworks:held_energy",
-              "nooktech:large_quarry_held"
+              "nooktech:large_quarry_held",
+              "minecraft:custom_name"
             ]
           }
         }

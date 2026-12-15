@@ -106,12 +106,7 @@ public class PoweredSmithingTableBlockEntity extends TecMachineBlockEntity imple
 
     @Override
     public boolean drawForBank(long cost) {
-        if (this.energyStored() < cost) {
-            return false;
-        }
-        this.addEnergy((int) -cost);
-        this.setChanged();
-        return true;
+        return this.payBank(cost);
     }
 
     /** The bank's template it is set to use; null for its own slot's. */
@@ -138,6 +133,13 @@ public class PoweredSmithingTableBlockEntity extends TecMachineBlockEntity imple
         }
         MobDataBankBlockEntity bank = this.bank();
         return template == null || bank == null || !bank.powered() || !bank.has(Collected.Kind.TEMPLATES, template);
+    }
+
+    /** Whether only power keeps the bank's template from it: a bank beside it has it, short of power for a while. */
+    private boolean bankShortOfPower() {
+        Item template = this.chosen();
+        MobDataBankBlockEntity bank = this.bank();
+        return template != null && bank != null && !bank.powered() && bank.has(Collected.Kind.TEMPLATES, template);
     }
 
     /** The template it works with now: the bank's it is set to, if a bank has it; else its own slot's; empty for none. */
@@ -184,7 +186,9 @@ public class PoweredSmithingTableBlockEntity extends TecMachineBlockEntity imple
             table.progress = 0;
             table.setStatus(table.tecIdleOrHeld(table.output));
         } else if (table.bankAway()) {
-            table.progress = 0;
+            if (!table.bankShortOfPower()) {
+                table.progress = 0;
+            } // else held, as the Enchanter holds its job: zeroed, a supply under the bank's draw never finished a piece
             table.setStatus(TecStatus.NO_BANK);
         } else if (made.isEmpty()) {
             table.progress = 0;

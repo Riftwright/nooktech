@@ -126,7 +126,9 @@ public class PowerMeterScreen extends TecMachineScreen<TecMachineMenu> {
         for (int i = 0; i < COLUMNS; i++) {
             if (this.isHovering(DISPLAY_X + i * (DISPLAY_W + DISPLAY_GAP), DISPLAY_Y, DISPLAY_W, DISPLAY_H, mouseX, mouseY)) {
                 lines.add(Component.translatable("gui.nooktech.power_meter.value", number(this.reading(i))));
-                lines.add(Component.translatable("gui.nooktech.power_meter." + LABELS[i] + ".hint").withStyle(ChatFormatting.GRAY));
+                if (LABELS[i].equals("second")) {
+                    lines.add(Component.translatable("gui.nooktech.power_meter.second.hint").withStyle(ChatFormatting.GRAY));
+                }
                 return;
             }
         }

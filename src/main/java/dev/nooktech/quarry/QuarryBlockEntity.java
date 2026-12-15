@@ -927,7 +927,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         }
         BlockState into = Blocks.AIR.defaultBlockState();
         float hardness = state.getDestroySpeed(level, pos);
-        if (hardness < 0) {
+        if (hardness < 0 || NotDug.leaves(state)) {
             return Step.PASSED;
         }
         boolean liquid = state.getBlock() instanceof LiquidBlock;
@@ -945,7 +945,10 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         // Asked only once it has the time and the power to dig the block: each question is a break event other mods hear
         // (a logging mod), and one asked first was asked again the next tick - every tick, while it stood unpowered. A
         // protected block is counted in the dig pass alone, as a liquid or a waterlogged block comes to both passes.
-        if (this.owner != null && !Permission.mayBreak(level, pos, Permission.actor(level, this.owner))) {
+        // A Ropeway Station comes down whole, its foot with its frame: every block of it is asked, as by hand and by the
+        // Large Quarry (a claim divided by height may hold its foot alone; the reviews of 2026-12-05 and 2026-12-14).
+        if (this.owner != null && (!Permission.mayBreak(level, pos, Permission.actor(level, this.owner))
+                || !dev.nooktech.ropeway.RopewayStationBlock.mayBreakWhole(level, pos, state, Permission.actor(level, this.owner), pos))) {
             if (!liquids) {
                 this.protectedLeft++;
             }
@@ -1039,6 +1042,11 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner)) {
                 continue;
             }
+            // its seal is a block placed: asked as a placing too, as the Large Quarry's is, so a claim that forbids only
+            // placing keeps its liquid (the review of 2026-12-14)
+            if (into == seal && !Permission.mayPlace(level, next, side, Permission.actor(level, this.owner), into)) {
+                continue;
+            }
             if (this.budget < 1) {
                 return Step.OUT_OF_TIME;
             }
@@ -1099,7 +1107,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
                     entity.hurtServer(level, blow, entity instanceof VehicleEntity ? 1000.0F : 1.0F);
                 }
                 if (entity.isAlive() && entity instanceof ItemFrame frame) {
-                    this.takeFrame(level, frame);
+                    takeFrame(level, frame, this::take);
                 }
                 if (entity.isAlive()) {
                     continue;
@@ -1119,8 +1127,9 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
      * user, 2026-11-19, of the frames of a ruin it had dug: 「固定された額縁もきれいに回収できる方が良いと思います」). Taken as a
      * frame that is neither would drop: itself as its own item (a glowing or a Nookworks frame's too), what it shows by
      * its drop chance, a map taken off its map first, and nothing where the world's rules keep entities from dropping.
+     * The Large Quarry's too.
      */
-    private void takeFrame(ServerLevel level, ItemFrame frame) {
+    static void takeFrame(ServerLevel level, ItemFrame frame, java.util.function.Consumer<ItemStack> take) {
         ItemStack shown = frame.getItem().copy();
         TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         frame.saveWithoutId(saved);
@@ -1131,9 +1140,9 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             return;
         }
-        this.take(frame.getPickResult()); // emptied, the frame's own item
+        take.accept(frame.getPickResult()); // emptied, the frame's own item
         if (!shown.isEmpty() && level.getRandom().nextFloat() < chance) {
-            this.take(shown);
+            take.accept(shown);
         }
     }
 
@@ -1456,7 +1465,9 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     @Override
     public void setRemoved() {
         super.setRemoved();
-        Quarries.unloaded(this);
+        if (this.level instanceof ServerLevel) { // a client's copy goes on the client's thread, and was never on the list
+            Quarries.unloaded(this);
+        }
     }
 
     /** How many chunks it keeps loaded now (its own among them while it works). */

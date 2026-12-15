@@ -82,6 +82,12 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
 
     private final SimpleEnergyHandler energy = new SimpleEnergyHandler(CAPACITY, 0, MAX_PUSH) {
         @Override
+        public int extract(int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            this.maxExtract = push();
+            return super.extract(amount, transaction);
+        }
+
+        @Override
         protected void onEnergyChanged(int previousAmount) {
             SolarTroughBlockEntity.this.setChanged();
         }
@@ -219,6 +225,14 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
         return level.dimensionType().hasFixedTime();
     }
 
+    /**
+     * What a trough sends out a tick: {@link #MAX_PUSH}, and more where Nookworks' generatorOutput has it make more, as
+     * Nookworks' Generator does - at 5 it made 600 at noon and sent 240, the rest lost (the review of 2026-12-14).
+     */
+    static int push() {
+        return Math.max(MAX_PUSH, MachineTuning.generated(MAX_PUSH));
+    }
+
     /** What a trough makes at noon under a clear sky: {@link #PEAK} times Nookworks' generatorOutput setting. */
     public static int peak() {
         return MachineTuning.generated(PEAK);
@@ -314,9 +328,10 @@ public class SolarTroughBlockEntity extends BlockEntity implements Readout {
             trough.energy.set((int) Math.min(CAPACITY, trough.energy.getAmountAsLong() + trough.making));
         }
         if (trough.energy.getAmountAsLong() > 0) {
-            int sent = MachineIO.pushEnergy(server, pos, trough.energy, MAX_PUSH);
-            if (sent < MAX_PUSH && trough.energy.getAmountAsLong() > 0 && level.getGameTime() >= trough.rowRestUntil
-                    && alongTheRow(server, pos, trough.energy, MAX_PUSH - sent) == 0) {
+            int push = push();
+            int sent = MachineIO.pushEnergy(server, pos, trough.energy, push);
+            if (sent < push && trough.energy.getAmountAsLong() > 0 && level.getGameTime() >= trough.rowRestUntil
+                    && alongTheRow(server, pos, trough.energy, push - sent) == 0) {
                 trough.rowRestUntil = level.getGameTime() + ROW_REST;
             }
         }

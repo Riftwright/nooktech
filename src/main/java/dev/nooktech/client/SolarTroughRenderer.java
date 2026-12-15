@@ -116,4 +116,10 @@ public final class SolarTroughRenderer implements BlockEntityRenderer<SolarTroug
         BlockPos pos = trough.getBlockPos();
         return new AABB(pos.getX() - 1, pos.getY(), pos.getZ() - 0.5, pos.getX() + 2, pos.getY() + 2.2, pos.getZ() + 1.5);
     }
+
+    /** The trough itself is drawn here alone: from as far as a block is seen, as the other machines' parts (at the default 64 it went out; the review of 2026-12-14). */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
 }

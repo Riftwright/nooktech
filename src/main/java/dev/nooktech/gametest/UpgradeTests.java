@@ -910,7 +910,8 @@ final class UpgradeTests {
             check(helper, machine instanceof net.minecraft.world.Container container && (container.getContainerSize() == entry.getValue()
                     || container.getItem(entry.getValue()).isEmpty()), entry.getKey() + " should have no gear where its fitting was");
             CompoundTag held = machine.saveWithoutMetadata(helper.getLevel().registryAccess());
-            check(helper, held.contains("retired_parts"), "until it is given back the gear should be kept in its save: " + entry.getKey());
+            check(helper, held.contains("retired_parts") != held.contains("leftovers"),
+                    "until it is given back the gear should be kept in its save, once: " + entry.getKey());
             machines.add(machine);
             i++;
         }
@@ -919,8 +920,14 @@ final class UpgradeTests {
                 check(helper, lying(helper, gear) == 1, "the " + gear + " should have been given back once");
             }
             for (BlockEntity machine : machines) {
-                check(helper, !machine.saveWithoutMetadata(helper.getLevel().registryAccess()).contains("retired_parts"),
+                CompoundTag saved = machine.saveWithoutMetadata(helper.getLevel().registryAccess());
+                check(helper, !saved.contains("retired_parts") && !saved.contains("leftovers"),
                         "and nothing of it kept in " + machine.getBlockState().getBlock());
+                helper.getLevel().removeBlock(machine.getBlockPos(), false);
+            }
+            for (Item gear : gears) {
+                check(helper, lying(helper, gear) == 1, "nor a second " + gear + " with the machine broken (the review of 2026-12-14): "
+                        + lying(helper, gear));
             }
             helper.succeed();
         });

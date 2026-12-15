@@ -63,7 +63,7 @@ public class PoweredSmithingMenu extends BankMachineMenu {
             return;
         }
         Map<Item, Identifier> patterns = PoweredSmithingTableBlockEntity.patterns(level.getServer());
-        Component title = table.getBlockState().getBlock().getName();
+        Component title = table.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, table), title), buf -> {
             TecMachineMenu.write(buf, TecLayout.POWERED_SMITHING_TABLE, table.getBlockPos());
             buf.writeVarInt(patterns.size());

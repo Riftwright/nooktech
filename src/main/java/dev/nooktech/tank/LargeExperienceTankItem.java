@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 
 import dev.nookworks.experience.ExperienceFluids;
 import dev.nookworks.registry.ModDataComponents;
+import dev.nooktech.machine.TecText;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -26,9 +27,9 @@ public class LargeExperienceTankItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
         SimpleFluidContent held = stack.getOrDefault(ModDataComponents.FLUID_CONTENTS.get(), SimpleFluidContent.EMPTY);
         builder.accept((held.isEmpty()
-                ? Component.translatable("tooltip.nooktech.large_experience_tank.empty", LargeExperienceTankBlockEntity.CAPACITY)
-                : Component.translatable("tooltip.nooktech.large_experience_tank.holds", held.getAmount(), LargeExperienceTankBlockEntity.CAPACITY,
-                        ExperienceFluids.points(held.getAmount()))).withStyle(ChatFormatting.GRAY));
+                ? Component.translatable("tooltip.nooktech.large_experience_tank.empty", TecText.number(LargeExperienceTankBlockEntity.CAPACITY))
+                : Component.translatable("tooltip.nooktech.large_experience_tank.holds", TecText.number(held.getAmount()),
+                        TecText.number(LargeExperienceTankBlockEntity.CAPACITY), TecText.number(ExperienceFluids.points(held.getAmount())))).withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.nooktech.large_experience_tank.keeps").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

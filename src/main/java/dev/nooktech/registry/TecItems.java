@@ -134,6 +134,9 @@ public final class TecItems {
     public static final DeferredItem<BlockItem> STEEL_BLOCK = ITEMS.registerSimpleBlockItem(TecBlocks.STEEL_BLOCK);
     public static final DeferredItem<BlockItem> H_BEAM = ITEMS.registerSimpleBlockItem(TecBlocks.H_BEAM);
     public static final DeferredItem<BlockItem> PRIMED_H_BEAM = ITEMS.registerSimpleBlockItem(TecBlocks.PRIMED_H_BEAM);
+    /** The Steel Brace: used on a brace it carries its line on, and crosses it once it is met at both ends. */
+    public static final DeferredItem<dev.nooktech.deco.SteelBraceItem> STEEL_BRACE = ITEMS.registerItem("steel_brace",
+            p -> new dev.nooktech.deco.SteelBraceItem(TecBlocks.STEEL_BRACE.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> CATWALK = ITEMS.registerSimpleBlockItem(TecBlocks.CATWALK);
     public static final DeferredItem<BlockItem> STEEL_STAIRS = ITEMS.registerSimpleBlockItem(TecBlocks.STEEL_STAIRS);
     public static final DeferredItem<BlockItem> STEEL_LADDER = ITEMS.registerSimpleBlockItem(TecBlocks.STEEL_LADDER);

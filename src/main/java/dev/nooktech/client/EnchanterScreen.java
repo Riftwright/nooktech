@@ -315,9 +315,7 @@ public class EnchanterScreen extends TecMachineScreen<EnchanterMenu> {
         List<EnchanterBlockEntity.Learnt> rows = this.menu.rows();
         int row = this.rowAt(mouseX, mouseY, rows.size() + 1);
         if (row == 0) {
-            lines.add(Component.translatable("gui.nooktech.enchanter.bank.table"));
-            lines.add(Component.translatable("gui.nooktech.enchanter.bank.table.tip").withStyle(ChatFormatting.GRAY));
-            return;
+            return; // named on its row
         }
         if (row > 0) {
             EnchanterBlockEntity.Learnt learnt = rows.get(row - 1);

@@ -20,7 +20,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.RandomSource;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -184,7 +183,6 @@ public class ConveyorBeltBlock extends BaseEntityBlock {
         if (!level.isClientSide()) {
             Slope next = nextSlope(level, pos, state.getValue(SLOPE));
             level.setBlockAndUpdate(pos, shaped(state.setValue(SLOPE, next), level, pos));
-            player.sendOverlayMessage(Component.translatable("message.nooktech.conveyor_belt.slope." + next.getSerializedName()));
             level.playSound(null, pos, dev.nooktech.registry.TecSounds.MACHINE_WRENCH_SET.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.SUCCESS;

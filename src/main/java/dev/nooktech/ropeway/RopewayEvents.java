@@ -1,7 +1,6 @@
 package dev.nooktech.ropeway;
 
 import dev.nooktech.NookTech;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,13 +25,7 @@ public final class RopewayEvents {
         if (!(event.getEntityMounting() instanceof Player player) || !player.isAlive() || player.isRemoved()) {
             return;
         }
-        if (!gondola.mayLeave() && player.isShiftKeyDown()) {
-            event.setCanceled(true);
-            if (player instanceof ServerPlayer server && server.tickCount % 20 == 0) {
-                server.sendOverlayMessage(Component.translatable("message.nooktech.gondola.wait"));
-            }
-            return;
-        }
+        // one who would step off while it runs is kept aboard before it comes to this (Gondola#keepAboard)
         gondola.steppedOut(player);
     }
 

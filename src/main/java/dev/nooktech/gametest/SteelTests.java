@@ -20,12 +20,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import dev.nooktech.TecNetwork;
 import dev.nooktech.advancement.TecStats;
 import dev.nooktech.deco.CatwalkBlock;
 import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecMachineBlock;
-import dev.nooktech.machine.TecMachineMenu;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecFluids;

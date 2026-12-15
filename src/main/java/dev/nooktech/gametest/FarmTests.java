@@ -9,7 +9,6 @@ import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.enchanting.EnchanterBlockEntity;
 import dev.nooktech.farm.FeederBlockEntity;
 import dev.nooktech.registry.TecBlocks;
-import dev.nooktech.registry.TecItems;
 import dev.nooktech.wire.UtilityPoleBlockEntity;
 import dev.nookworks.experience.ExperienceFluids;
 import dev.nookworks.machine.CrusherBlockEntity;

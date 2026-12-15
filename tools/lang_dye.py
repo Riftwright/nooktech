@@ -48,7 +48,7 @@ T = {
         "Do Condensador de um Destilador, ou dos frascos no seu espaço",
     ),
     # ---- statuses
-    "gui.nooktech.status.no_colour": ("No color chosen", "色が選ばれていない", "未选择颜色", "未選擇顏色", "선택한 색이 없음", "Ningún color elegido",
+    "gui.nooktech.status.no_colour": ("No color chosen", "色が選ばれていません", "未选择颜色", "未選擇顏色", "선택한 색이 없음", "Ningún color elegido",
                                       "Цвет не выбран", "Nenhuma cor escolhida"),
     "gui.nooktech.status.no_colour.detail": (
         "Choose colors with the switches over its outputs: it makes one of each in turn",
@@ -60,7 +60,7 @@ T = {
         "Выберите цвета переключателями над выходами: он делает по одному каждого по очереди",
         "Escolha cores com os interruptores sobre as saídas: faz um de cada por vez",
     ),
-    "gui.nooktech.status.no_catalyst": ("No copper catalyst", "銅の触媒がない", "缺少铜催化剂", "缺少銅催化劑", "구리 촉매 없음", "Sin catalizador de cobre",
+    "gui.nooktech.status.no_catalyst": ("No copper catalyst", "銅の触媒がありません", "缺少铜催化剂", "缺少銅催化劑", "구리 촉매 없음", "Sin catalizador de cobre",
                                         "Нет медного катализатора", "Sem catalisador de cobre"),
     "gui.nooktech.status.no_catalyst.detail": (
         "Cyan and light blue need a Block of Copper as a catalyst in its Extra Slots tab; it is never used up",
@@ -72,7 +72,7 @@ T = {
         "Бирюзовому и голубому нужен медный блок-катализатор в доп. слотах; он не расходуется",
         "O ciano e o azul-claro precisam de um Bloco de Cobre como catalisador nos espaços extras; ele nunca se gasta",
     ),
-    "gui.nooktech.status.no_benzene": ("Not enough benzene", "ベンゼンが足りない", "苯不足", "苯不足", "벤젠 부족", "Falta benceno",
+    "gui.nooktech.status.no_benzene": ("Not enough benzene", "ベンゼンが足りません", "苯不足", "苯不足", "벤젠 부족", "Falta benceno",
                                        "Не хватает бензола", "Falta benzeno"),
     "gui.nooktech.status.no_benzene.detail": (
         "Pipe it in from a Tar Still's Condenser, or pour in a bucket or bottles",
@@ -84,7 +84,7 @@ T = {
         "Подведите его трубой от конденсатора перегонного куба или влейте ведро или бутылочки",
         "Traga-o por cano do Condensador de um Alambique, ou despeje um balde ou frascos",
     ),
-    "gui.nooktech.status.no_methanol": ("Not enough methanol", "メタノールが足りない", "甲醇不足", "甲醇不足", "메탄올 부족", "Falta metanol",
+    "gui.nooktech.status.no_methanol": ("Not enough methanol", "メタノールが足りません", "甲醇不足", "甲醇不足", "메탄올 부족", "Falta metanol",
                                         "Не хватает метанола", "Falta metanol"),
     "gui.nooktech.status.no_methanol.detail": (
         "Pipe it in from a Vacuum Distiller's Condenser; or put methanol bottles in its bottle slot",
@@ -96,7 +96,7 @@ T = {
         "Подведите его трубой от конденсатора дистиллятора; или положите бутылочки метанола в ячейку для бутылочек",
         "Traga-o por cano do Condensador de um Destilador; ou ponha Frascos de Metanol no espaço de frascos",
     ),
-    "gui.nooktech.status.no_gunpowder": ("No gunpowder", "火薬がない", "没有火药", "沒有火藥", "화약 없음", "Sin pólvora", "Нет пороха", "Sem pólvora"),
+    "gui.nooktech.status.no_gunpowder": ("No gunpowder", "火薬がありません", "没有火药", "沒有火藥", "화약 없음", "Sin pólvora", "Нет пороха", "Sem pólvora"),
     "gui.nooktech.status.no_gunpowder.detail": (
         "Its saltpeter and sulfur make the acids: one gunpowder serves four dyes",
         "火薬の硝石と硫黄が酸になります。火薬1個で染料4個分です",
@@ -107,7 +107,7 @@ T = {
         "Селитра и сера пороха дают кислоты: одного пороха хватает на четыре красителя",
         "O salitre e o enxofre dela dão os ácidos: uma pólvora serve para quatro corantes",
     ),
-    "gui.nooktech.status.no_iron": ("No iron", "鉄がない", "没有铁", "沒有鐵", "철 없음", "Sin hierro", "Нет железа", "Sem ferro"),
+    "gui.nooktech.status.no_iron": ("No iron", "鉄がありません", "没有铁", "沒有鐵", "철 없음", "Sin hierro", "Нет железа", "Sem ferro"),
     "gui.nooktech.status.no_iron.detail": (
         "Iron Dust or iron nuggets reduce it to aniline: an Iron Dust serves nine dyes, a nugget one",
         "鉄の粉か鉄塊でアニリンに還元します。鉄の粉1個で染料9個分、鉄塊1個で1個分です",
@@ -120,7 +120,7 @@ T = {
     ),
     "gui.nooktech.status.dye_works.output_blocked.detail": (
         "No room for what it makes: every color chosen has its slot full, or its empty bottles have nowhere to go. Empty the container below",
-        "作ったものの置き場がありません。選んだ色のスロットがすべて満杯か、空き瓶の行き場がありません。下の入れ物を空けてください",
+        "作ったものの置き場がありません。選んだ色のスロットがすべて満杯か、空き瓶の行き場がありません。下の容器を空けてください",
         "产物没有地方放：所选颜色的格子都已满，或空瓶无处可去。请清空下方的容器",
         "產物沒有地方放：所選顏色的格子都已滿，或空瓶無處可去。請清空下方的容器",
         "만든 것을 둘 곳이 없습니다. 고른 색의 칸이 모두 가득 찼거나 빈 병이 갈 곳이 없습니다. 아래 컨테이너를 비우세요",
@@ -223,7 +223,7 @@ T = {
                                            "O Bloco de Cobre nunca se gasta"),
     "jei.nooktech.info.dye_works": (
         "Makes dyes of benzene: it nitrates it with the acids of gunpowder's saltpeter and sulfur, reduces it with iron to aniline and makes the dyes of that with methanol, all inside. Pipe in benzene from a Tar Still's Condenser, or pour in a bucket or bottles. Methanol comes by pipe from a Vacuum Distiller's Condenser, or by bucket; or put methanol bottles in its bottle slot - each pours 250 mB in, its empty bottle going out below. Gunpowder and Iron Dust or iron nuggets go in their slots, by hand or a hopper. Each dye takes 25 mB of benzene and 25 mB of methanol; a gunpowder serves four dyes, an Iron Dust nine, a nugget one. Choose colors with the switches over its outputs, any number: it makes one of each in turn, five seconds a dye at 20 FE/t, and a color whose slot is full is passed over while the rest go on. Cyan and light blue need a Block of Copper as a catalyst in its screen's Extra Slots tab, never used up. Twelve colors: never black, white or gray. Its dyes go into the container below; it takes the power setting.",
-        "ベンゼンから染料を作ります。火薬の硝石と硫黄からできる酸でニトロ化し、鉄でアニリンに還元して、メタノールで染料にするまでを中で行います。ベンゼンはタール蒸留器の冷却器から管で送るか、バケツや瓶で入れます。メタノールは真空蒸留器の冷却器から管で送るか、バケツで入れます。瓶のスロットにメタノール入り瓶を入れても入ります（1本で 250 mB、空き瓶は下へ出ます）。火薬と鉄の粉・鉄塊はそれぞれのスロットへ、手かホッパーで入れます。染料1個にベンゼン 25 mB とメタノール 25 mB。火薬1個で染料4個分、鉄の粉1個で9個分、鉄塊1個で1個分です。出力の上のスイッチで色をいくつでも選ぶと、1つずつ順番に作ります（1個5秒・20 FE/t）。スロットが満杯の色は飛ばして、ほかの色を作り続けます。青緑色と空色には画面の追加スロットに触媒の銅ブロックが必要で、銅ブロックは減りません。作れるのは12色で、黒・白・灰色は作れません。染料は下の入れ物へ出ます。出力の設定に対応します。",
+        "ベンゼンから染料を作ります。火薬の硝石と硫黄からできる酸でニトロ化し、鉄でアニリンに還元して、メタノールで染料にするまでを中で行います。ベンゼンはタール蒸留器の冷却器から管で送るか、バケツや瓶で入れます。メタノールは真空蒸留器の冷却器から管で送るか、バケツで入れます。瓶のスロットにメタノール入り瓶を入れても入ります（1本で 250 mB、空き瓶は下へ出ます）。火薬と鉄の粉・鉄塊はそれぞれのスロットへ、手かホッパーで入れます。染料1個にベンゼン 25 mB とメタノール 25 mB。火薬1個で染料4個分、鉄の粉1個で9個分、鉄塊1個で1個分です。出力の上のスイッチで色をいくつでも選ぶと、1つずつ順番に作ります（1個5秒・20 FE/t）。スロットが満杯の色は飛ばして、ほかの色を作り続けます。青緑色と空色には画面の追加スロットに触媒の銅ブロックが必要で、銅ブロックは減りません。作れるのは12色で、黒・白・灰色は作れません。染料は下の容器へ出ます。出力の設定に対応します。",
         "用苯制造染料：在机器内部用火药中的硝石和硫磺制成的酸进行硝化，用铁还原成苯胺，再用甲醇制成染料。苯从焦油蒸馏器的冷凝器用管道送入，或用桶、瓶倒入。甲醇从真空蒸馏器的冷凝器用管道送入，或用桶加入；或把甲醇瓶放进瓶槽（每瓶 250 mB，空瓶从下方送出）。火药和铁粉或铁粒放进各自的槽，手动或用漏斗都可以。每个染料用 25 mB 苯和 25 mB 甲醇；一个火药可做四个染料，一个铁粉九个，一个铁粒一个。用输出格上方的开关选择颜色，数量不限：会轮流各制造一个，每个5秒，20 FE/t；格子已满的颜色会被跳过，其余颜色照常制造。青色和淡蓝色需要在界面的额外槽位放入作催化剂的铜块，铜块不会消耗。共十二种颜色，不能制造黑色、白色和灰色。染料送入下方的容器；支持功率设置。",
         "用苯製造染料：在機器內部用火藥中的硝石和硫磺製成的酸進行硝化，用鐵還原成苯胺，再用甲醇製成染料。苯從焦油蒸餾器的冷凝器用管道送入，或用桶、瓶倒入。甲醇從真空蒸餾器的冷凝器用管道送入，或用桶加入；或把甲醇瓶放進瓶槽（每瓶 250 mB，空瓶從下方送出）。火藥和鐵粉或鐵粒放進各自的槽，手動或用漏斗都可以。每個染料用 25 mB 苯和 25 mB 甲醇；一個火藥可做四個染料，一個鐵粉九個，一個鐵粒一個。用輸出格上方的開關選擇顏色，數量不限：會輪流各製造一個，每個5秒，20 FE/t；格子已滿的顏色會被跳過，其餘顏色照常製造。青色和淺藍色需要在介面的額外欄位放入作催化劑的銅方塊，銅方塊不會消耗。共十二種顏色，不能製造黑色、白色和灰色。染料送入下方的容器；支援功率設定。",
         "벤젠으로 염료를 만듭니다. 화약의 초석과 황으로 만든 산으로 니트로화하고, 철로 아닐린으로 환원한 뒤 메탄올로 염료를 만드는 과정을 안에서 합니다. 벤젠은 타르 증류기의 응축기에서 파이프로 보내거나 양동이나 병으로 넣습니다. 메탄올은 진공 증류기의 응축기에서 파이프로 보내거나 양동이로 넣습니다. 메탄올 병을 병 칸에 넣어도 됩니다(한 병에 250 mB, 빈 병은 아래로 나갑니다). 화약과 철 가루나 철 조각은 각자의 칸에 손이나 호퍼로 넣습니다. 염료 1개에 벤젠 25 mB와 메탄올 25 mB. 화약 1개로 염료 4개분, 철 가루 1개로 9개분, 철 조각 1개로 1개분입니다. 출력 칸 위의 스위치로 색을 몇 개든 고르면 하나씩 차례로 만듭니다(1개 5초, 20 FE/t). 칸이 가득 찬 색은 건너뛰고 다른 색을 계속 만듭니다. 청록색과 하늘색에는 화면의 추가 슬롯에 촉매용 구리 블록이 필요하며, 구리 블록은 줄지 않습니다. 만들 수 있는 것은 12색이며 검은색, 흰색, 회색은 만들 수 없습니다. 염료는 아래 컨테이너로 나갑니다. 출력 설정을 지원합니다.",

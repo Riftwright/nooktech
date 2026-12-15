@@ -184,6 +184,10 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
         for (BlockPos brick : bricks) {
             level.invalidateCapabilities(brick);
         }
+        // and its works, the throat among them, which answers for it as a brick does (the review of 2026-12-14)
+        for (BlockPos cell : FurnaceWorks.cells(this.structure(), BlockPos.ZERO, front).keySet()) {
+            level.invalidateCapabilities(pos.offset(cell));
+        }
     }
 
     @Override
@@ -253,10 +257,5 @@ public abstract class BrickFurnaceBlockEntity extends TecMachineBlockEntity impl
         super.loadAdditional(input);
         this.formed = input.getBooleanOr("formed", false);
         this.output.load(input);
-    }
-
-    /** Its lamp and fire, shown on its block after a tick's work. */
-    protected void showAfterTick(Level level, BlockPos pos) {
-        this.showLamp(level, pos);
     }
 }

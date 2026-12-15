@@ -6,6 +6,9 @@ import dev.nooktech.registry.TecMenus;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.upgrade.SpeedGear;
 import dev.nookworks.machine.RedstoneMode;
+import dev.nookworks.menu.tab.MachineTab;
+import dev.nookworks.menu.tab.MenuTabs;
+import dev.nookworks.menu.tab.TabbedMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -17,8 +20,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** An intake's screen: its five buffer slots, the speed gear's fitting, the redstone mode and how its line stands. */
-public class IntakeMenu extends AbstractContainerMenu {
+/** An intake's screen: its five buffer slots, the speed gear's fitting, its redstone mode in the Settings tab and how its line stands. */
+public class IntakeMenu extends AbstractContainerMenu implements TabbedMenu {
     public static final int BUTTON_REDSTONE = 0;
     public static final int WIDTH = 176;
     public static final int BAY_TOP = 16;
@@ -33,6 +36,8 @@ public class IntakeMenu extends AbstractContainerMenu {
 
     private final @Nullable LongHopperIntakeBlockEntity intake;
     private final ContainerData data;
+    /** Nookworks' machine tabs: Settings, its redstone mode in it. */
+    private final MenuTabs tabs = new MenuTabs(WIDTH);
 
     public static IntakeMenu client(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         buf.readBlockPos();
@@ -89,6 +94,12 @@ public class IntakeMenu extends AbstractContainerMenu {
         });
         this.addStandardInventorySlots(inventory, 8, INVENTORY_Y);
         this.addDataSlots(data);
+        this.tabs.enable(MachineTab.SETTINGS);
+    }
+
+    @Override
+    public MenuTabs tabs() {
+        return this.tabs;
     }
 
     public HopperStatus status() {
@@ -114,6 +125,9 @@ public class IntakeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (this.tabs.clickMenuButton(player, id)) {
+            return true;
+        }
         if (id == BUTTON_REDSTONE && this.intake != null) {
             this.intake.setRedstoneMode(this.intake.redstoneMode().next());
             return true;

@@ -105,12 +105,12 @@ abstract class BalerBlockMixin extends HorizontalDirectionalBlock implements Ent
         return level.getBlockEntity(pos) instanceof BalerBlockEntity baler ? baler.comparatorSignal() : 0;
     }
 
-    /** Its power kept in its item however it goes - mined, taken up by a Wrench, blown up (BalerBlockEntity#keepPower). */
+    /** Its power and its name kept in its item however it goes - mined, taken up by a Wrench, blown up (BalerBlockEntity#keepOnItem). */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = super.getDrops(state, params);
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof BalerBlockEntity baler) {
-            baler.keepPower(drops);
+            baler.keepOnItem(drops);
         }
         return drops;
     }

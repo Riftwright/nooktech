@@ -1,0 +1,665 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "normal": "z",
+        "slope": "cross"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_heart"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "a_lo": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_lo"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "z",
+            "slope": "rising|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "z",
+            "slope": "rising|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "a_lo": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_hi"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "z",
+            "slope": "falling|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "z",
+            "slope": "falling|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "a_hi": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_lo"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "z",
+            "slope": "falling|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "z",
+            "slope": "falling|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "falling|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_lo"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "a_hi": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_hi"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "z",
+            "slope": "rising|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "z",
+            "slope": "rising|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "z",
+        "slope": "rising|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_hi"
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "cross"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_heart",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "a_lo": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "x",
+            "slope": "rising|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "x",
+            "slope": "rising|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "a_lo": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "x",
+            "slope": "falling|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "x",
+            "slope": "falling|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "a_hi": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "x",
+            "slope": "falling|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "x",
+            "slope": "falling|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "falling|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_lo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "a_hi": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "x",
+            "slope": "rising|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "x",
+            "slope": "rising|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "x",
+        "slope": "rising|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_hi",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "cross"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_heart",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "a_lo": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "y",
+            "slope": "falling|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "y",
+            "slope": "falling|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "a_lo": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_lo_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "y",
+            "slope": "rising|cross",
+            "a_lo": "flush|web"
+          },
+          {
+            "normal": "y",
+            "slope": "rising|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_lo_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "a_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_lo_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_lo_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "a_hi": "none",
+        "b_hi": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "y",
+            "slope": "rising|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "y",
+            "slope": "rising|cross",
+            "b_hi": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "rising|cross",
+        "b_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_lo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "a_hi": "none",
+        "b_lo": "none"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_run_hi_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "normal": "y",
+            "slope": "falling|cross",
+            "a_hi": "flush|web"
+          },
+          {
+            "normal": "y",
+            "slope": "falling|cross",
+            "b_lo": "flush|web"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_bolted_hi_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "a_hi": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_a_hi_hi",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "normal": "y",
+        "slope": "falling|cross",
+        "b_lo": "web"
+      },
+      "apply": {
+        "model": "nooktech:block/steel_brace_web_b_hi_hi",
+        "x": 90
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import dev.nooktech.hopper.LongHopperOutletBlockEntity;
 import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.block.entity.Named;
 import dev.nookworks.machine.RedstoneMode;
 import dev.nookworks.sorter.SorterSettings;
 import dev.nookworks.sorter.SorterTags;
@@ -68,7 +69,7 @@ import dev.nooktech.registry.TecItems;
  * holds back and why, so the client carries what it turns aside round its way out and holds at its entrance what it
  * holds.
  */
-public class SortingTunnelBlockEntity extends ConveyorBeltBlockEntity implements MenuProvider {
+public class SortingTunnelBlockEntity extends ConveyorBeltBlockEntity implements MenuProvider, Named {
     /**
      * Entries in each list, on both tunnels: nine, the Item Sorter's filter - two lists hold the Precision Sorter's
      * eighteen between them, and the Precision's tag and mod entries reach further than an item's. Two lists of eighteen
@@ -482,7 +483,7 @@ public class SortingTunnelBlockEntity extends ConveyorBeltBlockEntity implements
 
     @Override
     public Component getDisplayName() {
-        return this.getBlockState().getBlock().getName();
+        return this.getName();
     }
 
     @Override

@@ -60,14 +60,14 @@ public class TransporterMenu extends AbstractContainerMenu implements TabbedMenu
     public static final int HEAD = 9;
     private static final int PER = 4;
     public static final int DATA = HEAD + PER * CoordinateTransporterBlockEntity.TARGETS;
-    public static final int SLOTS_Y = 40;
-    public static final int ROWS_Y = 62;
-    public static final int ROW_H = 19;
+    public static final int SLOTS_Y = 38;
+    public static final int ROWS_Y = 57;
+    public static final int ROW_H = 18;
     /** Coordinates shown at once: one page of four, the other four on the second (the screen's page buttons). */
     public static final int PAGE = 4;
     /** The page after the coordinates' two: where a new one is set, on three sliders (the screen's "+" button). */
     public static final int ADD_PAGE = CoordinateTransporterBlockEntity.TARGETS / PAGE;
-    public static final int INVENTORY_Y = 167;
+    public static final int INVENTORY_Y = 158;
     public static final int GHOST_START = CoordinateTransporterBlockEntity.SLOTS;
     public static final int INVENTORY_START = GHOST_START + CoordinateTransporterBlockEntity.TARGETS;
 
@@ -80,7 +80,7 @@ public class TransporterMenu extends AbstractContainerMenu implements TabbedMenu
     public int page;
 
     public static void open(Player player, CoordinateTransporterBlockEntity transporter) {
-        Component title = transporter.getBlockState().getBlock().getName();
+        Component title = transporter.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, transporter), title),
                 buf -> buf.writeBlockPos(transporter.getBlockPos()));
     }
@@ -221,7 +221,7 @@ public class TransporterMenu extends AbstractContainerMenu implements TabbedMenu
             int i = slotId - GHOST_START;
             if (i < this.count() && this.mayChange(player)) {
                 ItemStack carried = this.getCarried();
-                this.filters.setItem(i, carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
+                this.filters.setItem(i, dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
             }
             return;
         }

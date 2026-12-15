@@ -42,10 +42,6 @@ public record BaleContents(ItemStack item, int count) {
         return ItemStack.isSameItemSameComponents(this.item, stack);
     }
 
-    public BaleContents withCount(int count) {
-        return new BaleContents(this.item, count);
-    }
-
     @Override
     public boolean equals(Object other) {
         return other instanceof BaleContents that && this.count == that.count && ItemStack.matches(this.item, that.item);

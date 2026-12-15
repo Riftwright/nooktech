@@ -299,6 +299,11 @@ final class ChunkLoaderTests {
             ChunkLoaderMenu seconds = ChunkLoaderMenu.server(0, second.getInventory(), loader, first.getGameProfile().name(), false);
             check(helper, !loader.mayChange(second) && !seconds.clickMenuButton(second, ChunkLoaderMenu.CLEAR + east()),
                     "and no one else chooses for it");
+            RedstoneMode mode = loader.redstoneMode();
+            check(helper, !seconds.clickMenuButton(second, ChunkLoaderMenu.BUTTON_REDSTONE) && loader.redstoneMode() == mode,
+                    "nor turns its redstone mode, which lets every chunk go (the review of 2026-12-14)");
+            check(helper, firsts.clickMenuButton(first, ChunkLoaderMenu.BUTTON_REDSTONE) && loader.redstoneMode() != mode, "its owner does");
+            loader.setRedstoneMode(mode);
             check(helper, !firsts.clickMenuButton(first, ChunkLoaderMenu.CHOOSE + ChunkLoaderBlockEntity.CELLS),
                     "a button past the map is nothing");
             helper.runAfterDelay(2, () -> {

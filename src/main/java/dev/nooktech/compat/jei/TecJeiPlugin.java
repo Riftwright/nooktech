@@ -179,7 +179,9 @@ public class TecJeiPlugin implements IModPlugin {
         if (TecParts.enabled(TecItems.DYE_WORKS.get())) {
             registration.addCraftingStation(ProcessCategory.DYE_WORKS, TecItems.DYE_WORKS.get());
         }
-        registration.addCraftingStation(ProcessCategory.STIRRING, dev.nookworks.registry.ModItems.STIRRING_TANK.get());
+        if (dev.nookworks.feature.Features.enabled(TecParts.NOOKWORKS_STIRRING_TANK)) {
+            registration.addCraftingStation(ProcessCategory.STIRRING, dev.nookworks.registry.ModItems.STIRRING_TANK.get());
+        }
         if (dev.nookworks.feature.Features.enabled(TecParts.NOOKWORKS_RECYCLING)) {
             registration.addCraftingStation(ProcessCategory.PRESSING, dev.nookworks.registry.ModRecycling.COMPRESSOR_ITEM.get());
         }

@@ -17,7 +17,6 @@ import dev.nooktech.woodcutting.WoodcutterMenu;
 import dev.nooktech.woodcutting.Woodcutting;
 import dev.nooktech.woodcutting.Woodcutting.Shape;
 import dev.nooktech.woodcutting.Woodcutting.Side;
-import dev.nooktech.woodcutting.WoodcutterBlock;
 import dev.nookworks.registry.ModItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;

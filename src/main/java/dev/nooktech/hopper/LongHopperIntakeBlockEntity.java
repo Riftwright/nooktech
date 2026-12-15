@@ -787,10 +787,10 @@ public class LongHopperIntakeBlockEntity extends BlockEntity implements WorldlyC
     }
 
     /**
-     * Everything it holds - its buffer, its gear and what it has on its way along its line - taken out of it, for the
+     * Everything it holds - its buffer, its gear, what it has on its way along its line and what came back - taken out of it, for the
      * Wrench to give to the player who makes it a pipe or an outlet (LongHopperRoles): nothing is dropped or lost.
      */
-    List<ItemStack> takeEverything() {
+    public List<ItemStack> takeEverything() {
         List<ItemStack> taken = new ArrayList<>();
         for (int i = 0; i < BUFFER; i++) {
             if (!this.items.get(i).isEmpty()) {
@@ -806,6 +806,8 @@ public class LongHopperIntakeBlockEntity extends BlockEntity implements WorldlyC
             taken.add(transit.stack);
         }
         this.transits.clear();
+        taken.addAll(this.givenBack); // come back along its line with no room for it
+        this.givenBack.clear();
         this.setChanged();
         return taken;
     }

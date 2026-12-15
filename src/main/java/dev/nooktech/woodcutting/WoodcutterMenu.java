@@ -49,7 +49,7 @@ public class WoodcutterMenu extends TecMachineMenu {
             return;
         }
         List<Woodcutting.Made> made = Woodcutting.of(level.getServer()).made();
-        Component title = cutter.getBlockState().getBlock().getName();
+        Component title = cutter.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new WoodcutterMenu(id, inventory, cutter.slots(),
                 TecMachineMenu.data(cutter), cutter, cutter.getBlockPos(), made), title), buf -> {
                     TecMachineMenu.write(buf, TecLayout.WOODCUTTER, cutter.getBlockPos());

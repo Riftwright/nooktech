@@ -559,8 +559,11 @@ public class LoadingArmBlockEntity extends BlockEntity implements Readout {
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-        this.saveAdditional(output);
-        output.store("wanted_kinds", ItemStack.CODEC.listOf(), List.copyOf(this.wanted));
+        output.putInt("swing", this.swing.ordinal());
+        output.putLong("swing_at", this.swingAt);
+        // each one's look alone if heavy with data, as a ghost's: a box of written books was more than a client takes in
+        output.store("held_item", ItemStack.OPTIONAL_CODEC, dev.nooktech.GhostSlots.of(this.held, registries));
+        output.store("wanted_kinds", ItemStack.CODEC.listOf(), this.wanted.stream().map(kind -> dev.nooktech.GhostSlots.of(kind, registries)).toList());
         return output.buildResult();
     }
 

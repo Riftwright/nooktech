@@ -50,6 +50,8 @@ public final class TecInfoPages {
         on(page, "large_quarry", TecItems.LARGE_QUARRY);
         on(page, "block_breaker", TecItems.BLOCK_BREAKER);
         on(page, "block_placer", TecItems.BLOCK_PLACER);
+        on(page, "coordinate_transporter", TecItems.COORDINATE_TRANSPORTER);
+        on(page, "bulkhead_node", TecItems.BULKHEAD_NODE);
         on(page, "power_meter", TecItems.POWER_METER);
         on(page, "conveyor_belt", TecItems.CONVEYOR_BELT);
         on(page, "loading_arm", TecItems.LOADING_ARM);
@@ -99,6 +101,7 @@ public final class TecInfoPages {
                 TecItems.FORGED_ROTOR, TecItems.ARMATURE, TecItems.MAGNETIC_TAPE);
         on(page, "large_experience_tank", TecItems.LARGE_EXPERIENCE_TANK);
         on(page, "h_beam", TecItems.H_BEAM, TecItems.PRIMED_H_BEAM);
+        on(page, "steel_brace", TecItems.STEEL_BRACE);
         on(page, "catwalk", TecItems.CATWALK);
         on(page, "catwalk_wrench", TecItems.CATWALK);
         on(page, "steel_stairs", TecItems.STEEL_STAIRS);

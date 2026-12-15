@@ -120,6 +120,10 @@ public class BrickFurnaceBlock extends TecMachineBlock {
      * its screen as anything else does - its tar is drawn off by a pipe, or at its gauge (the rule of 2026-11-08: nothing
      * drawn by a click on a machine). Not built, the door used shows its user where it falls short, on their own client
      * ({@link FurnaceGuide}).
+     *
+     * <p>Built, the door is not the Wrench's to turn (the user, 2026-12-14: 「まわらないようにして」): turned in its wall it
+     * left the furnace unbuilt, for somebody who only meant to open it. The click is taken here, before the Wrench turns
+     * it: a plain one opens the screen as anything else held does, a sneaking one does nothing. Not built, it turns.
      */
     @Override
     protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -129,6 +133,10 @@ public class BrickFurnaceBlock extends TecMachineBlock {
         }
         if (level.getBlockEntity(pos) instanceof CokeOvenBlockEntity oven && Liquids.poursLiquid(stack)) {
             return Liquids.click(level, pos, player, hand, oven.fluids());
+        }
+        if (state.getValue(FORMED) && stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH)) {
+            return player.isSecondaryUseActive() ? net.minecraft.world.InteractionResult.CONSUME
+                    : net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }

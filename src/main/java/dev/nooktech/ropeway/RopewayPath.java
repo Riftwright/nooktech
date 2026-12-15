@@ -44,11 +44,6 @@ public final class RopewayPath {
         return this.length;
     }
 
-    /** How far along the way node {@code i}'s rope point is. */
-    public double startOf(int i) {
-        return this.start[Math.clamp(i, 0, this.start.length - 1)];
-    }
-
     /** The span (from node {@code i} to node {@code i + 1}) the point {@code along} the way is on. */
     public int spanAt(double along) {
         for (int i = this.start.length - 2; i > 0; i--) {

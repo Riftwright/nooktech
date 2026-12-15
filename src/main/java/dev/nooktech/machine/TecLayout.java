@@ -35,6 +35,8 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
         boolean generates, boolean powerSetting, int extra) {
     public static final int WIDTH = 176;
     public static final int HEIGHT = 186;
+    /** The least height the game lays a screen out for (its window of 854 x 480 at scale 2): no screen is taller. */
+    public static final int LEAST_WINDOW = 240;
     public static final int INVENTORY_Y = 104;
     public static final int BAY_TOP = 16;
     public static final int BAY_BOTTOM = 76;
@@ -152,9 +154,9 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
             List.of(fitting(104, 28), fitting(122, 28), fitting(140, 28)), List.of(), false, false, 20);
     // The Large Quarry (a prototype): its 65 x 65 chunk map beside its power (LargeQuarryScreen), how its drops are set
     // written under the map (no books: its settings tab sets them), its discard filter's six ghosts two by three at the
-    // right (LargeQuarryMenu). Its bay as deep as when three books stood under the map.
+    // right (LargeQuarryMenu). Its bay no deeper than leaves the screen whole in the smallest window (240 high).
     public static final TecLayout LARGE_QUARRY = new TecLayout("large_quarry", Gauge.NONE, 0, 0, -1, -1,
-            List.of(), List.of(), false, false, 70);
+            List.of(), List.of(), false, false, 54);
     // The Block Breaker: the block in front of it, shown in a window where an input would stand (TecMachineScreen), the
     // arrow of its breaking, what it broke in nine result slots (into the container below, as the Fishing Machine lays out
     // its catch). Nothing goes in: it digs for power alone, as the Quarry.

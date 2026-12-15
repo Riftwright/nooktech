@@ -16,6 +16,7 @@ import dev.nooktech.registry.TecItems;
 import dev.nooktech.upgrade.Upgrades;
 import dev.nookworks.block.BlockSounds;
 import dev.nookworks.fluid.Tanks;
+import dev.nookworks.machine.MachineAlerts;
 import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -69,7 +70,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * Jade say so ({@link #guiExtra}). The groups are walked again every {@link #OUTLETS_EVERY} ticks, at once when a block at
  * one of its sides or its Condenser's changes or a tar inlet is found or forgotten.
  */
-public class TarStillBlockEntity extends TecMachineBlockEntity {
+public class TarStillBlockEntity extends TecMachineBlockEntity implements MachineAlerts.Tower {
     public static final int PITCH = 0;
     public static final int FE_PER_TICK = 40;
     public static final int TICKS = 100;
@@ -394,6 +395,17 @@ public class TarStillBlockEntity extends TecMachineBlockEntity {
             }
         }
         return level.getBlockState(base.above(COLUMNS + 1)).is(ModBlocks.CONDENSER.get());
+    }
+
+    /** A Machine Bell beside a column or the Condenser of its whole tower rings for it, as for Nookworks' Vacuum Distiller. */
+    @Override
+    public int blocksOver() {
+        return COLUMNS + 1;
+    }
+
+    @Override
+    public boolean towerStands() {
+        return this.level != null && towerComplete(this.level, this.worldPosition);
     }
 
     /** The game time its tower was last heard topping out, or -1 for none since it was loaded (for tests). */

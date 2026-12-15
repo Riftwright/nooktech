@@ -14,16 +14,6 @@ T = {
                                      "Arar: sim"),
     "gui.nooktech.planter.till.off": ("Till: off", "耕す：オフ", "翻耕：关", "翻耕：關", "땅 갈기: 꺼짐", "Arar: no", "Вспашка: выкл.",
                                       "Arar: não"),
-    "gui.nooktech.planter.till.tooltip": (
-        "Tills its field before planting, where the space above is clear",
-        "植える前に、上が空いた範囲の地面を耕します",
-        "种植前翻耕范围内上方空着的地面",
-        "種植前翻耕範圍內上方空著的地面",
-        "심기 전에 위가 빈 범위의 땅을 갑니다",
-        "Ara su campo antes de plantar, donde el espacio de encima está vacío",
-        "Перед посадкой вспахивает поле там, где сверху пусто",
-        "Ara o seu campo antes de plantar, onde o espaço acima está vazio",
-    ),
     "jei.nooktech.info.planter_till": (
         "With Nook Technology installed its screen's Settings tab has a Till switch: switched on, it tills the ground of its field before planting. Dirt and grass become farmland, coarse dirt becomes dirt.",
         "Nook Technologyを入れていると、画面の「調整」タブに「耕す」の切り替えがあります。オンにすると、植える前に、植える範囲の地面を耕します。土や草ブロックは耕地に、粗い土は土になります。",

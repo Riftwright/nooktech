@@ -349,6 +349,9 @@ public final class TecBlocks {
     public static final DeferredBlock<dev.nooktech.deco.SteelLadderBlock> STEEL_LADDER = BLOCKS.registerBlock("steel_ladder",
             dev.nooktech.deco.SteelLadderBlock::new, p -> metal(p).mapColor(MapColor.COLOR_GRAY).strength(1.5F, 6.0F).noOcclusion().forceSolidOn()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+    // the brace across a bay between H-beams (the user, 2026-12-13), of the beams' steel, as quick to take up as the catwalk
+    public static final DeferredBlock<dev.nooktech.deco.SteelBraceBlock> STEEL_BRACE = BLOCKS.registerBlock("steel_brace",
+            dev.nooktech.deco.SteelBraceBlock::new, p -> metal(p).mapColor(MapColor.COLOR_GRAY).strength(2.0F, 6.0F).noOcclusion().forceSolidOn());
     // the Large Experience Tank: a steel vessel of liquid experience, a keeper as Nookworks' tanks are (what it holds
     // kept in its item, no explosion breaking it), its windows lit by the liquid as theirs are
     public static final DeferredBlock<dev.nooktech.tank.LargeExperienceTankBlock> LARGE_EXPERIENCE_TANK = BLOCKS.registerBlock(

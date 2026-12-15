@@ -50,7 +50,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * signal picks a mob: strength 1 the first of its list, 2 the second. A comparator reads the song playing as off a
  * jukebox. 5 FE/t while it plays; no gear - a tape runs at its one speed. It counts as one of its bank's uses.
  */
-public class TapeDeckBlockEntity extends TecMachineBlockEntity implements BankUser, SongSource {
+public class TapeDeckBlockEntity extends TecMachineBlockEntity implements BankUser, SongSource, dev.nookworks.carry.CarryAware {
     public static final int DISC = 0;
     public static final int FE_PER_TICK = 5;
     public static final int CAPACITY = 10_000;
@@ -106,12 +106,7 @@ public class TapeDeckBlockEntity extends TecMachineBlockEntity implements BankUs
 
     @Override
     public boolean drawForBank(long cost) {
-        if (this.energyStored() < cost) {
-            return false;
-        }
-        this.addEnergy((int) -cost);
-        this.setChanged();
-        return true;
+        return this.payBank(cost);
     }
 
     public Mode mode() {
@@ -386,6 +381,19 @@ public class TapeDeckBlockEntity extends TecMachineBlockEntity implements BankUs
         if (this.playing && this.level != null && !this.level.isClientSide()) {
             this.level.levelEvent(LevelEvent.SOUND_STOP_JUKEBOX_SONG, pos, 0);
         }
+    }
+
+    /** Carried off, its song stops where it stood (it is not broken, so {@link #preRemoveSideEffects} is not asked), and is not taken up where it is put. */
+    @Override
+    public void beforeCarried(ServerLevel level) {
+        if (this.playing) {
+            level.levelEvent(LevelEvent.SOUND_STOP_JUKEBOX_SONG, this.worldPosition, 0);
+        }
+    }
+
+    @Override
+    public void afterPut(ServerLevel level, net.minecraft.world.level.block.Rotation rotation) {
+        this.playing = false;
     }
 
     @Override

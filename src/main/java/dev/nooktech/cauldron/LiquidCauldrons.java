@@ -165,7 +165,7 @@ public final class LiquidCauldrons {
             Fluid fluid = source(bucket.getContent());
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
             player.awardStat(Stats.FILL_CAULDRON);
-            player.awardStat(Stats.ITEM_USED.get(held.getItem()));
+            player.awardStat(Stats.ITEM_USED.get(bucket)); // not the hand's: its bucket is spent by now
             fill(level, pos, fluid);
             level.playSound(null, pos, sound(fluid, true), SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(null, GameEvent.FLUID_PLACE, pos);

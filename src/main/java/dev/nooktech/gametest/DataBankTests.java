@@ -15,7 +15,6 @@ import dev.nooktech.TecStartupConfig;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.databank.Collected;
 import dev.nooktech.databank.DataBankExtension;
-import dev.nooktech.databank.DataBankKills;
 import dev.nooktech.databank.DataBankNetwork;
 import dev.nooktech.databank.GridScroll;
 import dev.nooktech.databank.MobBook;
@@ -72,6 +71,7 @@ final class DataBankTests {
         TecGameTests.test("data_bank_loses_its_data_after_ten_hours_unpowered", 80, DataBankTests::lose);
         TecGameTests.test("data_bank_comparator_reads_its_power_and_hours_left", DataBankTests::comparator);
         TecGameTests.test("data_bank_clock_stands_while_its_chunk_lies_unloaded_with_power", 40, DataBankTests::unloadedPowered);
+        TecGameTests.test("data_bank_whose_power_stopped_just_before_its_chunk_is_saved_with_power", DataBankTests::unloadedJustAfter);
         TecGameTests.test("data_bank_draws_its_power_from_the_receiver", 60, DataBankTests::drawsPower);
         TecGameTests.test("data_bank_page_server_side_slot_numbers_buttons", 60, DataBankTests::page);
         TecGameTests.test("data_bank_keeps_its_book_in_its_item", DataBankTests::item);
@@ -479,6 +479,30 @@ final class DataBankTests {
                     "no power now: its ten hours start from its load, " + loaded.dataLeft(then) + " left");
             helper.succeed();
         });
+    }
+
+    /**
+     * Its power gone only moments before its chunk went - the chunk its generators stand in goes first, and an Enchanter's
+     * store lasts it ten seconds - it is saved as one with power, and ten hours elsewhere take nothing (the review of
+     * 2026-12-14). Without power longer than that, it is not.
+     */
+    static void unloadedJustAfter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Rig rig = rig(helper, new BlockPos(3, 1, 3), 100_000, null, false);
+        MobDataBankBlockEntity bank = rig.bank();
+        bank.registerForTest(EntityTypes.ZOMBIE);
+        power(helper, bank);
+        rig.receiver().energy().set(0);
+        power(helper, bank);
+        check(helper, !bank.powered(), "its power's source went first");
+        long now = level.getGameTime();
+        bank.setLastPoweredForTest(now - 6_001);
+        MobDataBankBlockEntity long_ago = SaveTests.reload(helper, new BlockPos(4, 1, 3), MobDataBankBlockEntity.class);
+        check(helper, !long_ago.resumesPowered(), "over five minutes without it: saved as without it");
+        long_ago.setLastPoweredForTest(now - 400);
+        check(helper, SaveTests.reload(helper, new BlockPos(4, 1, 3), MobDataBankBlockEntity.class).resumesPowered(),
+                "twenty seconds without it: saved as with it");
+        helper.succeed();
     }
 
     /** Beside a receiver with power: 100 FE a tick taken from it, the reels turning; with none, they stop. */

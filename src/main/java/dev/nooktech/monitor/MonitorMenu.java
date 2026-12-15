@@ -6,6 +6,9 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.registry.TecMenus;
 import dev.nookworks.machine.RedstoneMode;
+import dev.nookworks.menu.tab.MachineTab;
+import dev.nookworks.menu.tab.MenuTabs;
+import dev.nookworks.menu.tab.TabbedMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -27,11 +30,13 @@ import net.minecraft.world.item.ItemStack;
  * click with an empty hand clears it; nothing is ever moved into or out of them), and the controller's figures sent as
  * data (its power, its screen's size, what it is doing, the photo up now). Its settings are sent as the screen opens and
  * come back whole, as the player changes them, in a packet of their own (MonitorNetwork); the redstone mode is a button
- * press. The photo places are shown only on the photo page, the stock items only on the stock page, the inventory on
+ * press, in the Settings tab. The photo places are shown only on the photo page, the stock items only on the stock page, the inventory on
  * either ({@link #photosShown}, {@link #stockShown}, the client's alone).
  */
-public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.GhostSlots {
+public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.GhostSlots, TabbedMenu {
     public static final int BUTTON_REDSTONE = 0;
+    /** The panel's width. */
+    public static final int PANEL_W = 176;
     /** The photo places' row: under the page buttons, in the inventory's columns. */
     public static final int SLOT_X = 8;
     public static final int SLOT_Y = 110;
@@ -52,6 +57,8 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
     public static final int STOCK_SLOT = MonitorControllerBlockEntity.SLOTS + 36;
 
     private final ContainerData data;
+    /** Nookworks' machine tabs: Settings, its redstone mode in it. */
+    private final MenuTabs tabs = new MenuTabs(PANEL_W);
     private final @Nullable MonitorControllerBlockEntity controller;
     private final BlockPos pos;
     private MonitorSettings settings;
@@ -70,7 +77,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
 
     /** Opens the screen of {@code controller} for {@code player}. */
     public static void open(Player player, MonitorControllerBlockEntity controller) {
-        Component title = controller.getBlockState().getBlock().getName();
+        Component title = controller.getName();
         BlockPos pos = controller.getBlockPos();
         MonitorSettings settings = controller.settings();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> server(id, inventory, controller), title), buf -> {
@@ -104,6 +111,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
         this.controller = controller;
         this.pos = pos;
         this.settings = settings;
+        this.tabs.enable(MachineTab.SETTINGS);
         for (int i = 0; i < MonitorControllerBlockEntity.SLOTS; i++) {
             this.addSlot(new Slot(slots, i, SLOT_X + i * 18, SLOT_Y, Slot.Section.CONTAINER) {
                 @Override
@@ -259,7 +267,15 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
     }
 
     @Override
+    public MenuTabs tabs() {
+        return this.tabs;
+    }
+
+    @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (this.tabs.clickMenuButton(player, id)) {
+            return true;
+        }
         if (id == BUTTON_REDSTONE && this.controller != null) {
             this.controller.setRedstoneMode(this.controller.redstoneMode().next());
             return true;
@@ -287,7 +303,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
             if (input == net.minecraft.world.inventory.ContainerInput.PICKUP) {
                 ItemStack carried = this.getCarried();
                 if (!carried.isEmpty()) {
-                    this.slots.get(slotIndex).set(carried.copyWithCount(1));
+                    this.slots.get(slotIndex).set(dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
                 } else if (button == 1) {
                     this.slots.get(slotIndex).set(ItemStack.EMPTY);
                 }
@@ -336,7 +352,7 @@ public class MonitorMenu extends AbstractContainerMenu implements dev.nooktech.G
             for (int i = 0; i < MonitorSettings.STOCK_LINES; i++) {
                 Slot line = this.slots.get(STOCK_SLOT + i);
                 if (!line.hasItem()) {
-                    line.set(stack.copyWithCount(1));
+                    line.set(dev.nooktech.GhostSlots.of(stack, player.level().registryAccess()));
                     break;
                 }
             }

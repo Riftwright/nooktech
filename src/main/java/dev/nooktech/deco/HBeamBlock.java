@@ -197,7 +197,6 @@ public class HBeamBlock extends Block implements SimpleWaterloggedBlock {
             boolean on = !state.getValue(mine);
             level.setBlockAndUpdate(pos, state.setValue(mine, on));
             level.setBlockAndUpdate(otherPos, other.setValue(theirs, on));
-            player.sendOverlayMessage(Component.translatable(on ? "message.nooktech.h_beam.splice_on" : "message.nooktech.h_beam.splice_off"));
             level.playSound(null, pos, TecSounds.MACHINE_WRENCH_SET.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             stack.hurtAndBreak(1, player, hand);
         }

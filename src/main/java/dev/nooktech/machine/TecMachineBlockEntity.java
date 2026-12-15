@@ -47,17 +47,35 @@ public abstract class TecMachineBlockEntity extends MachineBlockEntity implement
      * What a working tick at {@code exact} FE a tick costs now: whole FE, with the fraction the ticks before left
      * (Nookworks' MachineTuning#due, as its workCost), so that on average it pays exactly what its screen and Jade show.
      * Each tick rounded up on its own, a Pumpkin Carver with a gold gear showed 19 FE/t and paid 20 (the self-check of
-     * 2026-11-28), as would any machine at a Nookworks energyUse or workTime setting that left a fraction.
+     * 2026-11-28), as would any machine at a Nookworks energyUse or workTime setting that left a fraction. Never more than
+     * it holds: an Arc Furnace at x16 on a server with energyUse at 8 wanted more for a tick than its store could ever
+     * have, and stood "without power" with it full (the review of 2026-12-14).
      */
     protected int tickCost(double exact) {
-        return MachineTuning.due(this.owed, exact);
+        return (int) Math.min(this.energy().getCapacityAsLong(), MachineTuning.due(this.owed, exact));
     }
 
     /** Pays a working tick at {@code exact} FE a tick, {@link #tickCost}, and carries the fraction on. */
     protected void payTick(double exact) {
+        int due = MachineTuning.due(this.owed, exact);
         int cost = this.tickCost(exact);
-        this.owed += exact - cost;
+        this.owed = cost < due ? 0 : this.owed + exact - cost; // what its store cannot hold is let go, not owed
         this.addEnergy(-cost);
+    }
+
+    /**
+     * Pays {@code fe} of a Data Bank's standing power from its store: whether it held it. One whose whole store is less than
+     * that - a deck at a bank of two uses, on a server with energyUse at 10 - pays with a full store: it never held the sum,
+     * and the bank beside two full machines stood unpowered until its book was lost (the review of 2026-12-14).
+     */
+    protected boolean payBank(long fe) {
+        long due = Math.min(fe, this.energy().getCapacityAsLong());
+        if (this.energyStored() < due) {
+            return false;
+        }
+        this.addEnergy((int) -due);
+        this.setChanged();
+        return true;
     }
 
     @Override
@@ -100,9 +118,13 @@ public abstract class TecMachineBlockEntity extends MachineBlockEntity implement
 
     /**
      * Keeps, to give back, what the save being read held in slot {@code slot}: one the machine had once and has no more
-     * (its save names slots by number, and one out of range is skipped without a word).
+     * (its save names slots by number). One past the machine's slots Nookworks' base keeps itself ({@code leftovers}, put
+     * out by {@link #giveBackRetired}): kept here too, it came back twice (the review of 2026-12-14).
      */
     protected void retireSlot(ValueInput input, int slot) {
+        if (slot >= this.getContainerSize()) {
+            return;
+        }
         for (ItemStackWithSlot saved : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
             if (saved.slot() == slot && !saved.stack().isEmpty()) {
                 this.retired.add(saved.stack());
@@ -110,8 +132,14 @@ public abstract class TecMachineBlockEntity extends MachineBlockEntity implement
         }
     }
 
-    /** Gives back on top of the machine what {@link #retireSlot} kept; its ticks call this, as the save is read with no level. */
+    /**
+     * Gives back on top of the machine what {@link #retireSlot} kept, and what the base kept of slots past its own; its ticks
+     * call this, as the save is read with no level.
+     */
     protected void giveBackRetired(Level level, BlockPos pos) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            this.putOutLeftovers(server, pos);
+        }
         if (!this.retired.isEmpty()) {
             for (ItemStack stack : this.retired) {
                 Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);

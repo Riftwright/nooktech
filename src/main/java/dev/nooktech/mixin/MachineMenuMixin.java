@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.machine.SoulStirring;
-import dev.nooktech.registry.TecAttachments;
 import dev.nooktech.upgrade.MachineContext;
 import dev.nooktech.upgrade.PlanterTilling;
 import dev.nooktech.upgrade.PowerDataSlot;
@@ -181,6 +180,7 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
         BlockEntity machine = this.nooktech$machine;
         if (id == TILL_BUTTON && this.nooktech$till != null && machine instanceof PlanterBlockEntity planter) {
             PlanterTilling.set(planter, !PlanterTilling.set(planter));
+            this.sendAllDataToRemote(); // as the Auto Brewer's lids: two players' clicks in one tick leave it as it was, unsent
             cir.setReturnValue(true);
             return;
         }

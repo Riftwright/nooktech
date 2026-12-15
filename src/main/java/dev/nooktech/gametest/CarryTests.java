@@ -91,7 +91,7 @@ final class CarryTests {
             "precision_splitter_tunnel", "loading_arm", "conveyor_trestle", "shaft",
             "bevel_gearbox", "clutch", "reversing_gear", "hobson_joint", "utility_pole", "zipline_anchor", "ropeway_station", "ropeway_tower",
             "ropeway_pier", "furnace_works", "desulfurizer", "brine_cauldron", "liquid_cauldron", "coal_tar_cauldron", "creosote_oil_cauldron",
-            "benzene_cauldron", "h_beam", "primed_h_beam", "fine_glass_pane", "catwalk", "steel_stairs", "steel_ladder", "storage_cable",
+            "benzene_cauldron", "h_beam", "primed_h_beam", "steel_brace", "fine_glass_pane", "catwalk", "steel_stairs", "steel_ladder", "storage_cable",
             "audio_cable", "stock_sensor", "coal_tar", "creosote_oil", "benzene", "coke_pusher",
             // the Coordinate Transporter keeps exits open at its coordinates, each found from where it stands; and an exit
             "coordinate_transporter", "transporter_exit",

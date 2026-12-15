@@ -20,6 +20,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -83,9 +84,9 @@ public class TecMachineMenu extends AbstractContainerMenu implements TabbedMenu 
     private final int inventoryStart;
 
     /** Opens the screen of {@code machine} for {@code player}. */
-    public static <T extends BlockEntity & TecMachineInfo> void open(Player player, T machine) {
+    public static <T extends BlockEntity & TecMachineInfo & Nameable> void open(Player player, T machine) {
         TecLayout layout = machine.layout();
-        Component title = machine.getBlockState().getBlock().getName();
+        Component title = machine.getName();
         TecMenus.open(player, new SimpleMenuProvider((id, inventory, p) -> new TecMachineMenu(id, inventory, layout, machine.slots(), data(machine),
                 machine), title), buf -> write(buf, layout, machine.getBlockPos()));
     }

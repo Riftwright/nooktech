@@ -179,7 +179,7 @@ public class StockSensorMenu extends AbstractContainerMenu implements dev.nookte
         if (slotIndex == 0) {
             if (input == ContainerInput.PICKUP) {
                 ItemStack carried = this.getCarried();
-                this.slots.get(0).set(carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
+                this.slots.get(0).set(dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
             }
             return;
         }
@@ -200,7 +200,7 @@ public class StockSensorMenu extends AbstractContainerMenu implements dev.nookte
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         if (index > 0 && index < this.slots.size() && this.slots.get(index).hasItem()) {
-            this.slots.get(0).set(this.slots.get(index).getItem().copyWithCount(1));
+            this.slots.get(0).set(dev.nooktech.GhostSlots.of(this.slots.get(index).getItem(), player.level().registryAccess()));
         }
         return ItemStack.EMPTY;
     }
