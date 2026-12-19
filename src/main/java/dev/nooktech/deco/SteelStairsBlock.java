@@ -2,6 +2,8 @@ package dev.nooktech.deco;
 
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +43,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>
  * Its rails go up of themselves, as the catwalk's do: along each side but against a wall (a solid face) or a flight
  * beside it facing the same way, so two set side by side make one wide stair railed only at its outer sides.
+ * <p>
+ * Set as its item says (SteelStairsItem, the user, 2026-12-18): a stair clicked with another carries its flight on, up
+ * or down it or beside it; its outline is kept to its block, the rails' tops standing over it left out of it.
  */
 public class SteelStairsBlock extends StairBlock {
     /** A handrail along its left side, walking up it. */
@@ -59,8 +64,10 @@ public class SteelStairsBlock extends StairBlock {
 
     static {
         for (int rails = 0; rails < 4; rails++) {
-            Map<Direction, VoxelShape> outline = Shapes.rotateHorizontal(shape((rails & 1) != 0, (rails & 2) != 0, 15));
-            Map<Direction, VoxelShape> body = Shapes.rotateHorizontal(shape((rails & 1) != 0, (rails & 2) != 0, 22));
+            // the outline kept to its block (the user, 2026-12-18): a rail's top standing over it took a click aimed at the
+            // place above, setting a stair a step low or aside; the body keeps the rails' full height, not to be stepped over
+            Map<Direction, VoxelShape> outline = Shapes.rotateHorizontal(shape((rails & 1) != 0, (rails & 2) != 0, 15, 16));
+            Map<Direction, VoxelShape> body = Shapes.rotateHorizontal(shape((rails & 1) != 0, (rails & 2) != 0, 22, 38));
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 OUTLINES[facing.get2DDataValue() * 4 + rails] = outline.get(facing);
                 BODIES[facing.get2DDataValue() * 4 + rails] = body.get(facing);
@@ -81,21 +88,23 @@ public class SteelStairsBlock extends StairBlock {
     }
 
     /**
-     * Its treads, climbing north (rotated to its facing), as a solid flight of four steps, and a rail {@code over} pixels
-     * over each tread along each railed side - west the left, east the right.
+     * Its treads, climbing north (rotated to its facing), as a solid flight of four steps, and a rail along each railed
+     * side - west the left, east the right - {@code over} pixels over each tread, or up to {@code top} pixels where that
+     * is lower.
      */
-    private static VoxelShape shape(boolean left, boolean right, double over) {
+    private static VoxelShape shape(boolean left, boolean right, double over, double top) {
         VoxelShape shape = Shapes.empty();
         for (int i = 0; i < 16 / RISE; i++) {
-            double top = RISE * (i + 1);
+            double tread = RISE * (i + 1);
             double z0 = 16 - RISE * (i + 1);
             double z1 = 16 - RISE * i;
-            shape = Shapes.or(shape, Block.box(0, 0, z0, 16, top, z1));
+            double rail = Math.min(tread + over, top);
+            shape = Shapes.or(shape, Block.box(0, 0, z0, 16, tread, z1));
             if (left) {
-                shape = Shapes.or(shape, Block.box(0, 0, z0, 1, top + over, z1));
+                shape = Shapes.or(shape, Block.box(0, 0, z0, 1, rail, z1));
             }
             if (right) {
-                shape = Shapes.or(shape, Block.box(15, 0, z0, 16, top + over, z1));
+                shape = Shapes.or(shape, Block.box(15, 0, z0, 16, rail, z1));
             }
         }
         return shape.optimize();
@@ -132,11 +141,36 @@ public class SteelStairsBlock extends StairBlock {
         return true;
     }
 
+    /**
+     * Facing as the click settled (SteelStairsItem), else up to the one catwalk a block up beside it, if just one is
+     * (the first stair down from a catwalk's edge, set looking away from it), else the way its player looks; sneaking,
+     * always that way.
+     */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
+        Direction facing = context instanceof SteelStairsItem.Placed placed ? placed.facing
+                : context.isSecondaryUseActive() ? null : toCatwalk(context.getLevel(), context.getClickedPos());
+        if (facing != null) {
+            state = state.setValue(FACING, facing);
+        }
         return fitted(state.setValue(HALF, Half.BOTTOM).setValue(SHAPE, StairsShape.STRAIGHT), context.getLevel(), context.getClickedPos());
     }
+
+    /** The way to the one catwalk a block up and beside {@code pos}; null where there is none, or more than one. */
+    static @Nullable Direction toCatwalk(BlockGetter level, BlockPos pos) {
+        Direction toward = null;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(pos.relative(direction).above()).getBlock() instanceof CatwalkBlock) {
+                if (toward != null) {
+                    return null;
+                }
+                toward = direction;
+            }
+        }
+        return toward;
+    }
+
 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,

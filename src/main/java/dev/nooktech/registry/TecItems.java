@@ -138,7 +138,9 @@ public final class TecItems {
     public static final DeferredItem<dev.nooktech.deco.SteelBraceItem> STEEL_BRACE = ITEMS.registerItem("steel_brace",
             p -> new dev.nooktech.deco.SteelBraceItem(TecBlocks.STEEL_BRACE.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> CATWALK = ITEMS.registerSimpleBlockItem(TecBlocks.CATWALK);
-    public static final DeferredItem<BlockItem> STEEL_STAIRS = ITEMS.registerSimpleBlockItem(TecBlocks.STEEL_STAIRS);
+    /** Steel Stairs: used on a stair they carry its flight on, up, down or beside it. */
+    public static final DeferredItem<dev.nooktech.deco.SteelStairsItem> STEEL_STAIRS = ITEMS.registerItem("steel_stairs",
+            p -> new dev.nooktech.deco.SteelStairsItem(TecBlocks.STEEL_STAIRS.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> STEEL_LADDER = ITEMS.registerSimpleBlockItem(TecBlocks.STEEL_LADDER);
     /** The Large Experience Tank: its item says what it still holds (a tank broken keeps it). */
     public static final DeferredItem<dev.nooktech.tank.LargeExperienceTankItem> LARGE_EXPERIENCE_TANK = ITEMS.registerItem("large_experience_tank",

@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * What a big factory was measured to cost (2026-12-06: the filming world's 339 machines of the add-on and 271 of
  * Nookworks') made cheaper, and what three renderers were found to draw outside the boxes they are culled by:
  * <ul>
- * <li>a pole's wires drawn from each cord's section worked out with its strand, a second at a time, not again each
+ * <li>a pole's wires drawn from each cord's section worked out with its strand, not again each
  * frame (WireRenderer.section): still a square cord a pixel thick round its line, one pair of faces level;</li>
  * <li>which parts an item is of, and what is under it, looked up by the item (TecParts), not by going down every part's
  * list and naming it by its id - the same answers;</li>
@@ -74,7 +74,7 @@ final class DrawCostTests {
             points[i] = WireSpans.at(a, b, (double) i / steps);
             lights[i] = i;
         }
-        WireRenderer.Strand strand = WireRenderer.section(points, lights);
+        WireRenderer.Strand strand = WireRenderer.section(points, new long[steps + 1], lights);
         check(helper, strand.points() == steps + 1 && strand.lights()[steps] == steps, "a point and a light for each point");
         float half = 0.5F / 16;
         for (int i = 0; i <= steps; i++) {
@@ -118,7 +118,7 @@ final class DrawCostTests {
             for (int i = 0; i < points.length; i++) {
                 lights[i] = i * 7;
             }
-            WireRenderer.Strand strand = WireRenderer.section(points, lights);
+            WireRenderer.Strand strand = WireRenderer.section(points, new long[points.length], lights);
             List<float[]> drawn = CordDrawn.of(strand);
             check(helper, drawn.size() == (points.length - 1) * 16, "four faces of four corners between each two points: " + drawn.size());
             for (int i = 0; i < points.length - 1; i++) {

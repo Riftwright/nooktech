@@ -13,12 +13,14 @@ import com.google.gson.JsonObject;
 import dev.nooktech.deco.CatwalkBlock;
 import dev.nooktech.deco.SteelLadderBlock;
 import dev.nooktech.deco.SteelStairsBlock;
+import dev.nooktech.deco.SteelStairsItem;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecItems;
 import dev.nooktech.registry.TecTabs;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.tags.BlockTags;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -51,6 +54,8 @@ final class DecoTests {
         test("a_catwalks_rail_turns_over_under_the_wrench_and_stays_so", DecoTests::catwalkWrench);
         test("steel_stairs_climb_rail_their_open_sides_and_join_catwalks_and_flights", DecoTests::stairs);
         test("steel_stairs_rails_meet_a_catwalks_rail_at_both_ends", DecoTests::stairRails);
+        test("steel_stairs_used_on_a_flight_carry_it_up_down_and_beside_and_set_nothing_where_blocked", DecoTests::stairsCarryOn);
+        test("a_steel_stair_under_a_catwalks_edge_climbs_to_it_and_its_outline_stays_in_its_block", DecoTests::stairsToCatwalk);
         test("a_steel_ladder_climbs_as_a_ladder_and_opens_a_catwalks_rail", DecoTests::ladder);
         test("steel_stairs_and_ladders_are_made_dropped_mined_and_listed_beside_the_catwalk", DecoTests::data);
     }
@@ -184,6 +189,141 @@ final class DecoTests {
 
     private static boolean solid(VoxelShape shape, double x0, double y0, double z0, double x1, double y1, double z1) {
         return Shapes.joinIsNotEmpty(shape, Shapes.box(x0, y0, z0, x1, y1, z1), BooleanOp.AND);
+    }
+
+    /**
+     * Steel Stairs used on a stair (the user, 2026-12-18: 「全然思った位置に設置できない」): its upper half carries the flight on a
+     * block up and on past its head, its lower half a block down and back past its foot, climbing the way the stair
+     * clicked does though the player looks the other way; a rail's inner face is the stair's body, its outer side sets one
+     * beside it; where the next place is taken nothing is set, not even over the tread clicked (2026-12-19 review: the
+     * stair's own use of the click setting nothing, the game went on to the item's placement there); sneaking, the
+     * stairs are set against the face clicked as any block is. Each click goes the game's whole way
+     * (ServerPlayerGameMode#useItemOn), and the preview's reckoning (SteelStairsItem#placing) names the place it fills.
+     */
+    static void stairsCarryOn(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.snapTo(helper.absoluteVec(new Vec3(0.5, 1.0, 0.5)), 0.0F, 0.0F); // looking south, against the flight
+        ItemStack stack = new ItemStack(TecItems.STEEL_STAIRS.get(), 16);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos first = new BlockPos(2, 3, 4);
+        place(helper, first, TecBlocks.STEEL_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+        // its top tread: a block up and on; then again, past that one to the next
+        stairClick(helper, player, stack, first, new Vec3(0.5, 1.0, 0.1), Direction.UP, first.north().above());
+        stairClick(helper, player, stack, first, new Vec3(0.5, 1.0, 0.1), Direction.UP, first.north(2).above(2));
+        // its first tread: a block down and back
+        stairClick(helper, player, stack, first, new Vec3(0.5, 0.25, 0.9), Direction.UP, first.south().below());
+        // high on the left rail's inner face: the stair's own, so up the flight past the two, not beside it
+        stairClick(helper, player, stack, first, new Vec3(1 / 16.0, 0.8, 0.3), Direction.EAST, first.north(3).above(3));
+        check(helper, helper.getBlockState(first.east()).isAir(), "nothing set beside it for a rail's inner face");
+        // its right side's outer face: one beside it, climbing as it does, the two one wide stair
+        stairClick(helper, player, stack, first, new Vec3(1.0, 0.5, 0.5), Direction.EAST, first.east());
+        check(helper, !helper.getBlockState(first).getValue(SteelStairsBlock.RIGHT), "the two side by side, one wide stair");
+        // the place past the flight's head taken: nothing set, and not over the tread clicked either
+        helper.setBlock(first.north(4).above(4), Blocks.STONE);
+        BlockPos at = helper.absolutePos(first);
+        BlockHitResult top = new BlockHitResult(Vec3.atLowerCornerOf(at).add(0.5, 1.0, 0.1), Direction.UP, at, false);
+        SteelStairsItem item = (SteelStairsItem) stack.getItem();
+        check(helper, item.placing(player, InteractionHand.MAIN_HAND, stack, top) == null, "no preview where nothing would be set");
+        int count = stack.getCount();
+        InteractionResult blocked = player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, top);
+        check(helper, !blocked.consumesAction() && stack.getCount() == count, "the click comes to nothing: " + blocked);
+        check(helper, helper.getBlockState(first.above()).isAir() && helper.getBlockState(first.north(4).above(4)).is(Blocks.STONE),
+                "nothing over the tread, the stone left as it was");
+        // the lower half with the ground under the flight's foot: nothing either, not over the first tread
+        helper.setBlock(first.south(2).below(2), Blocks.STONE);
+        BlockHitResult low = new BlockHitResult(Vec3.atLowerCornerOf(at).add(0.5, 0.25, 0.9), Direction.UP, at, false);
+        check(helper, !player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, low).consumesAction()
+                && helper.getBlockState(first.south(2).below(2)).is(Blocks.STONE) && helper.getBlockState(first.above()).isAir()
+                && stack.getCount() == count, "past the foot into the ground: nothing set");
+        // someone standing where the next goes: nothing set, nothing foreseen
+        helper.setBlock(first.north(4).above(4), Blocks.AIR);
+        net.minecraft.world.entity.animal.pig.Pig pig = helper.spawn(EntityTypes.PIG, first.north(4).above(4));
+        check(helper, item.placing(player, InteractionHand.MAIN_HAND, stack, top) == null, "no preview with a pig in the place");
+        check(helper, !player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, top).consumesAction()
+                && helper.getBlockState(first.north(4).above(4)).isAir() && stack.getCount() == count, "nor a stair");
+        pig.discard();
+        // sneaking, the stairs are used on the face clicked as any block is: over its tread, as the player looks
+        player.setShiftKeyDown(true);
+        BlockPlaceContext foreseen = item.placing(player, InteractionHand.MAIN_HAND, stack, top);
+        check(helper, foreseen != null && foreseen.getClickedPos().equals(at.above()), "sneaking, the preview shows it over the tread");
+        player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, top);
+        BlockState over = helper.getBlockState(first.above());
+        check(helper, over.is(TecBlocks.STEEL_STAIRS.get()) && over.getValue(StairBlock.FACING) == Direction.SOUTH,
+                "sneaking, set over the tread clicked, facing the way the player looks");
+        helper.succeed();
+    }
+
+    /**
+     * {@code stack} used on the stair at {@code stair} at {@code local} on {@code face}, the game's whole way: one stair set
+     * at {@code expected}, foreseen there.
+     */
+    private static void stairClick(GameTestHelper helper, ServerPlayer player, ItemStack stack, BlockPos stair, Vec3 local, Direction face,
+            BlockPos expected) {
+        BlockPos at = helper.absolutePos(stair);
+        BlockHitResult hit = new BlockHitResult(Vec3.atLowerCornerOf(at).add(local), face, at, false);
+        BlockPlaceContext foreseen = ((SteelStairsItem) stack.getItem()).placing(player, InteractionHand.MAIN_HAND, stack, hit);
+        check(helper, foreseen != null && foreseen.getClickedPos().equals(helper.absolutePos(expected)),
+                "the preview shows " + expected + ": " + (foreseen == null ? null : helper.relativePos(foreseen.getClickedPos())));
+        int count = stack.getCount();
+        Direction climbs = helper.getBlockState(stair).getValue(StairBlock.FACING);
+        InteractionResult result = player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, hit);
+        BlockState set = helper.getBlockState(expected);
+        check(helper, result.consumesAction() && set.is(TecBlocks.STEEL_STAIRS.get()) && set.getValue(StairBlock.FACING) == climbs,
+                "a stair set at " + expected + " climbing as the one clicked: " + result + ", " + set);
+        check(helper, stack.getCount() == count - 1, "one stair used for it");
+    }
+
+    /**
+     * A stair set where one catwalk stands a block up beside it climbs to that catwalk though set looking away from it,
+     * as from the catwalk's edge, and its head meets it; with a catwalk a block up on two sides, or sneaking, it faces the
+     * way its player looks. Its outline stays in its block (a click aimed over it is not taken by a rail's top), while its
+     * body keeps the rails too high to step over.
+     */
+    static void stairsToCatwalk(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.snapTo(helper.absoluteVec(new Vec3(6.5, 1.0, 6.5)), 0.0F, 0.0F); // looking south
+        ItemStack stack = new ItemStack(TecItems.STEEL_STAIRS.get(), 8);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockState catwalk = TecBlocks.CATWALK.get().defaultBlockState();
+        // one catwalk a block up to the north
+        place(helper, new BlockPos(2, 2, 2), catwalk);
+        BlockPos foot = new BlockPos(2, 1, 3);
+        check(helper, floorClick(helper, player, stack, foot) == Direction.NORTH, "the preview has it climb to the catwalk");
+        BlockState set = helper.getBlockState(foot);
+        check(helper, set.getValue(StairBlock.FACING) == Direction.NORTH && !set.getValue(SteelStairsBlock.HEAD),
+                "set looking away, it climbs to the catwalk and meets it: " + set);
+        check(helper, !helper.getBlockState(new BlockPos(2, 2, 2)).getValue(CatwalkBlock.SOUTH), "the catwalk opens its rail to it");
+        // a catwalk a block up to the north and to the south: as the player looks
+        place(helper, new BlockPos(4, 2, 2), catwalk);
+        place(helper, new BlockPos(4, 2, 4), catwalk);
+        floorClick(helper, player, stack, new BlockPos(4, 1, 3));
+        check(helper, helper.getBlockState(new BlockPos(4, 1, 3)).getValue(StairBlock.FACING) == Direction.SOUTH,
+                "two catwalks round it: set as the player looks");
+        // sneaking: as the player looks, the one catwalk notwithstanding
+        place(helper, new BlockPos(1, 2, 4), catwalk);
+        player.setShiftKeyDown(true);
+        floorClick(helper, player, stack, new BlockPos(1, 1, 5));
+        check(helper, helper.getBlockState(new BlockPos(1, 1, 5)).getValue(StairBlock.FACING) == Direction.SOUTH,
+                "sneaking, set as the player looks");
+        // its outline within its block, its body still railed high
+        BlockPos at = helper.absolutePos(foot);
+        check(helper, set.getShape(helper.getLevel(), at, CollisionContext.empty()).max(Direction.Axis.Y) <= 1.0,
+                "its outline kept to its block");
+        check(helper, set.getCollisionShape(helper.getLevel(), at, CollisionContext.empty()).max(Direction.Axis.Y) > 1.5,
+                "its rails still too high to step over");
+        helper.succeed();
+    }
+
+    /** {@code stack} used on the floor's top under {@code pos}, the game's whole way: the facing the preview foresees for the stair set there. */
+    private static @org.jspecify.annotations.Nullable Direction floorClick(GameTestHelper helper, ServerPlayer player, ItemStack stack, BlockPos pos) {
+        BlockPos floor = helper.absolutePos(pos.below());
+        BlockHitResult hit = new BlockHitResult(Vec3.atLowerCornerOf(floor).add(0.5, 1.0, 0.5), Direction.UP, floor, false);
+        SteelStairsItem item = (SteelStairsItem) stack.getItem();
+        BlockPlaceContext foreseen = item.placing(player, InteractionHand.MAIN_HAND, stack, hit);
+        BlockState state = foreseen == null ? null : item.getBlock().getStateForPlacement(foreseen);
+        player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND, hit);
+        check(helper, helper.getBlockState(pos).is(TecBlocks.STEEL_STAIRS.get()), "a stair set at " + pos);
+        return state == null ? null : state.getValue(StairBlock.FACING);
     }
 
     /**

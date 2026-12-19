@@ -109,16 +109,23 @@ public class SortingTunnelBlock extends ConveyorBeltBlock {
     }
 
     /**
-     * A click opens its screen, whatever is held, as a machine's does - but a Conveyor Belt or a tunnel in hand, which
+     * A click opens its screen, whatever is held, as a machine's does - a tunnel in hand too, which is set or laid on from it
+     * crouching (the user, 2026-12-17: 「手に分割トンネルをもっていると、分割トンネルのGUI開けないの、地味に不便だな」; until
+     * then it was let by as a belt is, and the screen opened only with the hand emptied) - but a Conveyor Belt in hand, which
      * lays its run's next belt on from it, and Nookworks' Wrench, which turns it.
      */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
             BlockHitResult hit) {
-        if (stack.getItem() instanceof ConveyorBeltItem || stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH)) {
+        if (laysFrom(stack) || stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH)) {
             return InteractionResult.PASS;
         }
         return this.useWithoutItem(state, level, pos, player, hit);
+    }
+
+    /** Whether {@code stack} in hand lays its run's next belt on from a tunnel clicked without crouching: a Conveyor Belt, not a tunnel. */
+    public static boolean laysFrom(ItemStack stack) {
+        return stack.getItem() instanceof ConveyorBeltItem && !(stack.getItem() instanceof SortingTunnelItem);
     }
 
     @Override

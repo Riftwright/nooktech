@@ -66,6 +66,8 @@ final class LargeQuarryTests {
 
     static void register() {
         TecGameTests.test("large_quarry_clears_two_cells_in_one_tick_into_the_chest_below", 40, LargeQuarryTests::clears);
+        TecGameTests.test("large_quarry_at_its_chunks_edge_leaves_the_cable_and_the_barrel_set_against_it", 40,
+                LargeQuarryTests::leavesWhatServesIt);
         TecGameTests.test("large_quarry_keeps_what_it_digs_and_waits_with_its_store_full", 60, LargeQuarryTests::keeps);
         TecGameTests.test("large_quarry_waits_with_64_kinds_of_things_with_data_held", 40, LargeQuarryTests::dataKinds);
         TecGameTests.test("large_quarry_hands_on_sixteen_kinds_a_time", 20, LargeQuarryTests::flushKinds);
@@ -196,6 +198,40 @@ final class LargeQuarryTests {
         check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(helper.absolutePos(BlockPos.ZERO),
                         helper.absolutePos(new BlockPos(6, 9, 6)))).isEmpty(),
                 "nothing dropped on the ground");
+        helper.succeed();
+    }
+
+    /**
+     * At its own cell's corner, an Energy Cable (a block with no block entity) set against it in the one cell it digs and a
+     * barrel in the other are left where they are; the cable a block further on is dug, as everything else of the cells is.
+     */
+    static void leavesWhatServesIt(GameTestHelper helper) {
+        BlockPos at = AT.east(); // its own cell is x 2 and 3, z 2 and 3: the next ones begin right beside it, east and north
+        BlockPos cable = at.east();
+        BlockPos barrel = at.north();
+        helper.setBlock(at, TecBlocks.LARGE_QUARRY.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+        LargeQuarryBlockEntity quarry = helper.getBlockEntity(at, LargeQuarryBlockEntity.class);
+        quarry.setOwner(UUID.randomUUID());
+        quarry.energy().set((int) quarry.energy().getCapacityAsLong());
+        BlockPos corner = helper.absolutePos(CENTRE);
+        quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(at), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        helper.setBlock(at.below(), Blocks.CHEST);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        helper.setBlock(barrel.above(), Blocks.STONE);
+        helper.setBlock(barrel, Blocks.BARREL);
+        helper.setBlock(cable, ModBlocks.ENERGY_CABLE.get());
+        helper.setBlock(cable.east(), ModBlocks.ENERGY_CABLE.get());
+        check(helper, quarry.choose(EAST, true) && quarry.choose(LargeQuarryBlockEntity.CENTRE - LargeQuarryBlockEntity.SIDE, true), "the cells east and north of it are chosen");
+        check(helper, quarry.start(), "it starts");
+        tick(helper, quarry, 4);
+        check(helper, quarry.machineStatus() == TecStatus.CLEARED, "it has dug both: " + quarry.machineStatus());
+        check(helper, helper.getBlockState(cable).is(ModBlocks.ENERGY_CABLE.get()), "the cable set against it is left: " + helper.getBlockState(cable));
+        check(helper, helper.getBlockState(barrel).is(Blocks.BARREL) && helper.getBlockState(barrel.above()).isAir(),
+                "the barrel set against it is left, the stone over that dug: " + helper.getBlockState(barrel));
+        check(helper, emptied(helper, 4, cable), "the rest of the cell is dug, the next cable with it");
+        check(helper, countIn(helper.getBlockEntity(at.below(), ChestBlockEntity.class), ModBlocks.ENERGY_CABLE.get().asItem()) == 1,
+                "the one cable dug is in the chest");
         helper.succeed();
     }
 

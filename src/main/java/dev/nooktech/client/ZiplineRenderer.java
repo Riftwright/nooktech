@@ -1,6 +1,7 @@
 package dev.nooktech.client;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -27,11 +28,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -44,8 +44,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * its top to the middle, so a cable shows whichever end the client has loaded, and the halves meet in the middle where
  * both are - pulled taut, sagging a little ({@link ZiplineAnchorBlockEntity#at}, the curve ridden). A cable is a wire
  * rope a pixel thick, its three strands twisted round it, as Nookworks draws its rope's twist (a face to a column of
- * {@code textures/entity/zipline_cable.png}, a turn of the lay down it), lit as the air it passes through (looked up
- * once a second, as Nookworks lights its rope). While a player holds a Wire Rope started at this anchor, the cable is
+ * {@code textures/entity/zipline_cable.png}, a turn of the lay down it), lit as the air it passes through
+ * ({@link LineLight}, as Nookworks lights its rope). While a player holds a Wire Rope started at this anchor, the cable is
  * drawn from its eye to their hand, as Nookworks' chain is paid out. Drawn off its own block: never culled with it
  * (Nookworks' Drive Wheel and Laser are not), seen from as far as its reach beyond a block's distance.
  */
@@ -59,22 +59,35 @@ public final class ZiplineRenderer implements BlockEntityRenderer<ZiplineAnchorB
     /** Corners of the square section, as (side, up), and the way each face looks; face k runs from corner k to k + 1. */
     private static final float[][] CORNERS = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
     private static final float[][] NORMALS = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
-    /** How often a cable's light along it is looked up again, in ticks. */
-    private static final int RELIGHT = 20;
 
-    /** A strand of cable: its points, relative to the anchor's block, and the light at each. */
-    record Strand(Vec3[] points, int[] lights) {}
-
-    public static class State extends BlockEntityRenderState {
-        final List<Strand> strands = new ArrayList<>();
+    /**
+     * A strand of cable: its points, relative to the block it is drawn from, the block each lies in (as
+     * {@link BlockPos#asLong}) and the light there. Public for tests.
+     */
+    public record Strand(Vec3[] points, long[] blocks, int[] lights) {
+        /** With its light as it is now: itself, where none of it has changed. */
+        Strand relit(Level level) {
+            int[] now = LineLight.along(level, this.blocks);
+            return Arrays.equals(now, this.lights) ? this : new Strand(this.points, this.blocks, now);
+        }
     }
 
-    /** An anchor's half-cables as last worked out: to where, when lit, the strands. */
-    private record Drawn(List<BlockPos> cables, long lit, List<Strand> strands) {}
+    public static class State extends BlockEntityRenderState {
+        /** What is drawn this frame. Public for tests. */
+        public final List<Strand> strands = new ArrayList<>();
+    }
+
+    /** An anchor's half-cables as last worked out: to where, when last lit (by the clock, in milliseconds), the strands. */
+    private record Drawn(List<BlockPos> cables, long lit, List<Strand> strands) {
+        Drawn relit(Level level, long now) {
+            return new Drawn(this.cables, now, this.strands.stream().map(strand -> strand.relit(level)).toList());
+        }
+    }
 
     private final Map<ZiplineAnchorBlockEntity, Drawn> drawn = new WeakHashMap<>();
 
-    ZiplineRenderer(BlockEntityRendererProvider.Context context) {}
+    /** Public for tests. */
+    public ZiplineRenderer(BlockEntityRendererProvider.@Nullable Context context) {}
 
     @SubscribeEvent
     static void renderers(RegisterEvent event) {
@@ -98,15 +111,18 @@ public final class ZiplineRenderer implements BlockEntityRenderer<ZiplineAnchorB
         }
         BlockPos pos = anchor.getBlockPos();
         List<BlockPos> cables = List.copyOf(anchor.cables());
-        long now = level.getGameTime();
+        long now = Util.getMillis();
         Drawn last = this.drawn.get(anchor);
-        if (last == null || !last.cables().equals(cables) || now - last.lit() >= RELIGHT || now < last.lit()) {
+        if (last == null || !last.cables().equals(cables)) {
             List<Strand> strands = new ArrayList<>();
             Vec3 tie = ZiplineAnchorBlockEntity.tie(pos);
             for (BlockPos far : cables) {
                 strands.add(strand(level, pos, tie, ZiplineAnchorBlockEntity.tie(far), 0.5));
             }
             last = new Drawn(cables, now, strands);
+            this.drawn.put(anchor, last);
+        } else if (now - last.lit() >= LineLight.RELIGHT_MILLIS) {
+            last = last.relit(level, now);
             this.drawn.put(anchor, last);
         }
         state.strands.addAll(last.strands());
@@ -126,21 +142,20 @@ public final class ZiplineRenderer implements BlockEntityRenderer<ZiplineAnchorB
     }
 
     /**
-     * The cable from {@code a} to {@code b}, as far as {@code upTo} of the way along, as points from the anchor's block:
-     * one a turn of its lay.
+     * The cable from {@code a} to {@code b}, as far as {@code upTo} of the way along, as points from the block at
+     * {@code pos}: one a turn of its lay. A ropeway's ropes are the same (RopewayRenderer).
      */
-    private static Strand strand(Level level, BlockPos pos, Vec3 a, Vec3 b, double upTo) {
+    static Strand strand(Level level, BlockPos pos, Vec3 a, Vec3 b, double upTo) {
         int steps = Math.max(2, (int) Math.ceil(a.distanceTo(b) * upTo / LAY));
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         Vec3[] points = new Vec3[steps + 1];
-        int[] lights = new int[steps + 1];
+        long[] blocks = new long[steps + 1];
         for (int i = 0; i <= steps; i++) {
             Vec3 point = ZiplineAnchorBlockEntity.at(a, b, upTo * i / steps);
             points[i] = point.subtract(origin);
-            BlockPos at = BlockPos.containing(point);
-            lights[i] = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, at), level.getBrightness(LightLayer.SKY, at));
+            blocks[i] = BlockPos.containing(point).asLong();
         }
-        return new Strand(points, lights);
+        return new Strand(points, blocks, LineLight.along(level, blocks));
     }
 
     @Override

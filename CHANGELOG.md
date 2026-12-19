@@ -4,6 +4,34 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.5.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.15.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later, 26.4.1 included (the 26.4 file a beta). JEI and Jade are optional.
+
+### Added
+
+- The Hand Truck takes the chest off a chest boat or a chest minecart, and puts its chest into a plain one: park it beside, crouch and use the boat or cart with an empty hand, then use the truck.
+
+### Changed
+
+- The Hand Truck carries a block whatever it holds: a chest full of full shulker boxes too.
+- Steel Stairs used on Steel Stairs carry the flight on: the upper half a block up and on, the lower half a block down and back, the outer side beside it. Where the stair will go is shown before you place it. Sneak to place them as before.
+- A Steel Stair placed a block below and beside a catwalk climbs up to it, and its outline no longer reaches above its block.
+- Clicking a Sorting or Splitter Tunnel with a tunnel in hand opens its screen. Crouch to place the tunnel next to it, as before.
+- A Conveyor Belt run may be up to 1,024 belts by default (was 64). The server setting is now conveyorBelt.beltsPerRun; a server that had set its own sets it again.
+- The Centrifuge's velarium runs (Slag and crushed gravel) take 10 seconds instead of 30: three times as fast, for the same yield and power draw.
+- For packs and worlds that switch off parts of Nookworks: the Bulkhead Node goes with Nookworks' wrench part, as only the Wrench takes one up again, and the Precision Sorting Tunnel with its redstone part.
+
+### Fixed
+
+- A Utility Pole's wires, ziplines and ropeways go bright and dark with the room they hang in. When a light beside them was switched, they stayed as they were for up to a second.
+- A Quarry or a Large Quarry at the edge of its chunk no longer digs the Energy Cable connected to it.
+- A very long belt run laid in rows beside itself could slow a server down.
+- The Hand Truck took on and set down blocks and chests in adventure mode.
+- Machines no longer fill the chest of a chest boat or chest minecart tied up with Nookworks' Rope: they leave it be, as hoppers do.
+- The text boxes of the settings screen take a click on their frame too, not only on their text.
+
 ## 1.4.0
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.14.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

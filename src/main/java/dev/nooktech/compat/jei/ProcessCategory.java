@@ -255,7 +255,7 @@ public class ProcessCategory extends AbstractRecipeCategory<ProcessCategory.Reci
     }
 
     /**
-     * What the Centrifuge spins, a page each, at its own time (a velarium run thirty seconds): its products, the Velarium
+     * What the Centrifuge spins, a page each, at its own time (a velarium run ten seconds): its products, the Velarium
      * Dust or the Limestone Powder a run builds up shown as one with how many runs it takes said under it, the vegetable
      * oil as a liquid. Public for tests.
      */

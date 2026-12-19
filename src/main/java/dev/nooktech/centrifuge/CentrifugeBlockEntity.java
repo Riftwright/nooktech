@@ -41,8 +41,9 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
  * The Centrifuge (遠心分離機): the add-on's end-game separator, a rotor spun fast on its lid ({@link Spin} says what it
  * takes and gives). One item a job at {@link #FE_PER_TICK} FE/t - the heaviest steady draw of the add-on's one-block
  * machines (the Wire Drawer 20, Nookworks' Vacuum Distiller 60), a rotor at speed being what it is: {@link Spin#TICKS}
- * ticks a Scrap, a Crude Salt or an Oil Cake, {@link Spin#VELARIUM_TICKS} a velarium run (Slag or a gravel; 48,000 FE),
- * Nookworks' session's bound, so one machine makes an ingot's dust in about two hours. Its rotor turns, so a speed gear
+ * ticks a Scrap, a Crude Salt or an Oil Cake, {@link Spin#VELARIUM_TICKS} a velarium run (Slag or a gravel; 16,000 FE),
+ * a third of the thirty seconds once Nookworks' session's bound (the user, 2026-12-19), so one machine makes an ingot's
+ * dust in about forty minutes. Its rotor turns, so a speed gear
  * spins it faster at the gears' power, a fast gear doing several jobs a tick, as the Wire Drawer does - a velarium run
  * too, at the gear's full speed (the user, 2026-11-03: no cap).
  * <p>
@@ -111,7 +112,7 @@ public class CentrifugeBlockEntity extends TecMachineBlockEntity {
         return this.gear().speed();
     }
 
-    /** Items it spins a tick, working, of what is in it now: a velarium run a six-hundredth of one with no gear. */
+    /** Items it spins a tick, working, of what is in it now: a velarium run a two-hundredth of one with no gear. */
     public double itemsPerTick() {
         return this.pace() / job(this.spinning());
     }
@@ -234,7 +235,7 @@ public class CentrifugeBlockEntity extends TecMachineBlockEntity {
 
     /**
      * {@code ticks} ungeared ticks of work on what is in it, and every item's worth done spun. Public for tests: the runs
-     * of a velarium rate, thirty seconds each, are counted without waiting them out.
+     * of a velarium rate, ten seconds each, are counted without waiting them out.
      */
     public void advance(ServerLevel level, BlockPos pos, double ticks) {
         this.progress += ticks;

@@ -1235,9 +1235,9 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         return top;
     }
 
-    /** Whether {@code pos} is its own block, or a block entity beside it (its containers, its power): never dug. */
+    /** Whether {@code pos} is its own block, or what serves it beside it ({@link Quarries#serves}: its containers, its power): never dug. */
     private boolean ownOrBeside(Level level, BlockPos pos) {
-        return pos.equals(this.worldPosition) || pos.distManhattan(this.worldPosition) == 1 && level.getBlockEntity(pos) != null;
+        return pos.equals(this.worldPosition) || Quarries.serves(level, this.worldPosition, pos);
     }
 
     /**

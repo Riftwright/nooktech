@@ -101,6 +101,8 @@ public final class TecParts {
     public static final String NOOKWORKS_RETORT = "retort";
     public static final String NOOKWORKS_STORAGE = "storage";
     public static final String NOOKWORKS_STIRRING_TANK = "stirring_tank";
+    public static final String NOOKWORKS_REDSTONE = "redstone";
+    public static final String NOOKWORKS_WRENCH = "wrench";
 
     /**
      * What a thing of the add-on needs of Nookworks' parts to be had: with one of them switched off - by a pack's
@@ -223,8 +225,10 @@ public final class TecParts {
         needs.put(TecItems.LOADING_ARM, List.of(NOOKWORKS_MOTOR));
         // a length of belt: it sorts only what its run carries
         needs.put(TecItems.SORTING_TUNNEL, List.of(NOOKWORKS_MOTOR));
-        // either way to it takes a thing of Nookworks' sorting part (Hub Stones and its Item Sorter, or its Precision Sorter)
-        needs.put(TecItems.PRECISION_SORTING_TUNNEL, List.of(NOOKWORKS_MOTOR, "sorting"));
+        // either way to it takes a thing of Nookworks' sorting part (Hub Stones and its Item Sorter, or its Precision Sorter),
+        // and since Nookworks 1.15 of its redstone part: the Hub Stones are of it, and its part graph finds the Precision
+        // Sorter out of reach without it (the CLI team's review of 2026-12-19)
+        needs.put(TecItems.PRECISION_SORTING_TUNNEL, List.of(NOOKWORKS_MOTOR, NOOKWORKS_SORTING, NOOKWORKS_REDSTONE));
         needs.put(TecItems.SPLITTER_TUNNEL, List.of(NOOKWORKS_MOTOR));
         needs.put(TecItems.PRECISION_SPLITTER_TUNNEL, List.of(NOOKWORKS_MOTOR));
         // a line of shafts carries a Motor's turning, and nothing else turns it
@@ -285,6 +289,8 @@ public final class TecParts {
         needs.put(TecItems.PACKED_STORAGE_BARREL, List.of(NOOKWORKS_STORAGE));
         // baled only by a Ropeway Station with Nookworks' Baler (its recycling part) beside it
         needs.put(TecItems.BALE, List.of(NOOKWORKS_RECYCLING));
+        // nothing breaks it: only the Nookworks Wrench's Recover mode takes it up (the CLI team's review of 2026-12-19)
+        needs.put(TecItems.BULKHEAD_NODE, List.of(NOOKWORKS_WRENCH));
         return needs;
     }
 

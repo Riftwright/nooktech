@@ -184,6 +184,14 @@ public final class Kinetics {
             return this.conflict;
         }
 
+        /** How many times a belt's run was walked out and keyed in reckoning it (a test's count: Builder#run). */
+        int keyed;
+
+        /** How many times a belt's run was walked out and keyed in reckoning it, each over the whole walk: a test's count. */
+        public int keyed() {
+            return this.keyed;
+        }
+
         /** Whether it holds a belt run. */
         public boolean drivesRun() {
             for (Node node : this.nodes) {
@@ -431,13 +439,17 @@ public final class Kinetics {
         /**
          * The run {@code belt} is in. One in this reckoning already is not walked, keyed and mapped again: belts side by
          * side ask it of the run beside them for every belt of it, and each asking went over the whole run - two lanes of
-         * a few hundred (longestRun raised) took milliseconds a tick (the review of 2026-12-14).
+         * a few hundred (longestRun raised) took milliseconds a tick (the review of 2026-12-14). A run found too long is
+         * kept as found too: its belts all belong to one too long a run, which turns for none of them, and walked again
+         * from each belt beside it, each walk keyed as a run of its own, a long run lying beside itself was reckoned again
+         * and again - millions of belts looked at a tick, a run of 1,025 laid in rows (the CLI team's review of 2026-12-19).
          */
         RunNode run(ConveyorBeltBlockEntity belt) {
             RunNode had = this.net.runs.get(belt.getBlockPos());
-            if (had != null && !had.tooLong()) {
+            if (had != null) {
                 return had;
             }
+            this.net.keyed++;
             List<ConveyorBeltBlockEntity> belts = belt.run(this.level);
             RunNode node = (RunNode) this.add(keyOf(new RunNode(belts)), new RunNode(belts));
             for (ConveyorBeltBlockEntity one : node.belts) {

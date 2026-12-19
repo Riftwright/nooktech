@@ -6,6 +6,10 @@
     },
     {
       "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
+      "type": "nookworks:feature",
       "feature": "machine_chassis"
     },
     {

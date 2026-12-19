@@ -21,8 +21,11 @@ public final class TecServerConfig {
     public static final ModConfigSpec.IntValue ENERGY_PER_CHUNK;
     /**
      * The belts one Conveyor Belt run holds at most, its Motors turning it whole (the user, 2026-11-08: 「設定でもう少し長くても
-     * 動くようにできないかな。あれで長距離輸送とか、ロマンがあっていいと思うんだ」): 64 by default, as it always was. What
-     * grows with it is linear in the run's belts and bounded by this: the coupled set's reckoning walks every belt of a
+     * 動くようにできないかな。あれで長距離輸送とか、ロマンがあっていいと思うんだ」): 1,024 by default, the most it may be
+     * (the user, 2026-12-17: 「初期値1024でいいよ。64とか意味わかんない」; 64 until then). Its key was {@code longestRun} while
+     * 64 was the default: it is {@code beltsPerRun} since, so every server's file, which had 64 written in it, takes the new
+     * default - NeoForge drops a key its spec no longer has and writes the new one's default - and a server that had set its
+     * own sets it again. What grows with it is linear in the run's belts and bounded by this: the coupled set's reckoning walks every belt of a
      * driven run once a tick (its sides looked at for drives, its speed handed to each), and the run is walked again
      * from its driven belt whenever a belt is set down, taken away or turned anywhere in the dimension, or every second
      * or two; a Long Hopper outlet or a machine dropping onto it follows its way to where it piles. Read through loaded
@@ -51,10 +54,10 @@ public final class TecServerConfig {
         builder.pop();
         builder.comment("The Conveyor Belt: how long one run may be.").translation("nooktech.configuration.conveyorBelts").push("conveyorBelt");
         LONGEST_RUN = builder.comment("The belts one run holds at most - its belts round corners and every belt carrying into it - for",
-                "its Motors to turn it; a longer one stands and says it is too long. 64 by default. A longer run asks a little more",
-                "of the server each tick, in step with its length, and runs only through loaded chunks (a Chunk Loader keeps a long",
-                "line's chunks loaded).")
-                .translation("nooktech.configuration.longestRun").defineInRange("longestRun", 64, 1, LONGEST_RUN_MOST);
+                "its Motors to turn it; a longer one stands and says it is too long. 1024 by default, the most it may be. A longer",
+                "run asks a little more of the server each tick, in step with its length, and runs only through loaded chunks (a",
+                "Chunk Loader keeps a long line's chunks loaded).")
+                .translation("nooktech.configuration.longestRun").defineInRange("beltsPerRun", LONGEST_RUN_MOST, 1, LONGEST_RUN_MOST);
         builder.pop();
         SPEC = builder.build();
     }

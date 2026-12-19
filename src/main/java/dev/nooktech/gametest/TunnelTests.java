@@ -94,6 +94,7 @@ final class TunnelTests {
         test("sorting_tunnel_s_item_never_says_it_covers_a_belt", TunnelTests::picked);
         test("sorting_tunnel_taken_up_by_the_wrench_leaves_its_belt", 20, TunnelTests::wrenched);
         test("sorting_tunnel_is_aimed_at_from_its_side_under_its_roof", TunnelTests::aimed);
+        test("sorting_tunnel_opens_to_a_tunnel_in_hand_and_lays_one_on_crouching", TunnelTests::tunnelInHand);
     }
 
     private static BlockState belt(Direction facing) {
@@ -1030,6 +1031,68 @@ final class TunnelTests {
         ConveyorBeltBlockEntity first = helper.getBlockEntity(new BlockPos(1, 1, 2), ConveyorBeltBlockEntity.class);
         check(helper, first.run(helper.getLevel()).size() == 4, "its run whole: " + first.run(helper.getLevel()).size());
         helper.succeed();
+    }
+
+    /**
+     * Any of the four tunnels in hand, a tunnel clicked on its top, its front end or its side opens its screen and nothing
+     * is set (the user, 2026-12-17: 「手に分割トンネルをもっていると、分割トンネルのGUI開けないの、地味に不便だな」 - until
+     * then it laid the run's next tunnel on, or set one against it, and the screen opened only with the hand emptied).
+     * Crouching, a tunnel is laid on from its top as before; a Conveyor Belt in hand still lays the run's next belt on from it.
+     * Clicked as the game does (ServerPlayerGameMode), so that crouching passes the block by as a player's click does.
+     */
+    static void tunnelInHand(GameTestHelper helper) {
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos splitter = new BlockPos(1, 1, 2);
+        BlockPos sorting = new BlockPos(1, 1, 5);
+        place(helper, splitter, tunnel(TecBlocks.SPLITTER_TUNNEL.get(), Direction.EAST));
+        place(helper, sorting, tunnel(TecBlocks.SORTING_TUNNEL.get(), Direction.EAST));
+        List<Item> tunnels = List.of(TecItems.SORTING_TUNNEL.get(), TecItems.PRECISION_SORTING_TUNNEL.get(), TecItems.SPLITTER_TUNNEL.get(),
+                TecItems.PRECISION_SPLITTER_TUNNEL.get());
+        for (Item item : tunnels) {
+            for (BlockPos at : List.of(splitter, sorting)) {
+                for (Direction face : List.of(Direction.UP, Direction.EAST, Direction.NORTH)) {
+                    ItemStack stack = new ItemStack(item);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                    String what = item + " clicked onto " + helper.getBlockState(at).getBlock() + "'s " + face;
+                    check(helper, opens(helper, player, at, face), what + " should open its screen");
+                    check(helper, stack.getCount() == 1 && helper.getBlockState(at.east()).isAir() && helper.getBlockState(at.north()).isAir(),
+                            what + " should set nothing: " + helper.getBlockState(at.east()) + ", " + helper.getBlockState(at.north()));
+                }
+            }
+        }
+        player.setShiftKeyDown(true);
+        ItemStack stack = new ItemStack(TecItems.SPLITTER_TUNNEL.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        check(helper, !opens(helper, player, splitter, Direction.UP), "crouching, no screen");
+        BlockState laid = helper.getBlockState(splitter.east());
+        check(helper, laid.is(TecBlocks.SPLITTER_TUNNEL.get()) && laid.getValue(ConveyorBeltBlock.FACING) == Direction.EAST && stack.isEmpty(),
+                "crouching, the tunnel laid on as the run's next: " + laid);
+        player.setShiftKeyDown(false);
+        ItemStack belt = new ItemStack(TecItems.CONVEYOR_BELT.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, belt);
+        check(helper, !opens(helper, player, sorting, Direction.UP), "a belt in hand opens no screen");
+        BlockState next = helper.getBlockState(sorting.east());
+        check(helper, next.is(TecBlocks.CONVEYOR_BELT.get()) && next.getValue(ConveyorBeltBlock.FACING) == Direction.EAST && belt.isEmpty(),
+                "a belt in hand lays the run's next belt on from the tunnel, as before: " + next);
+        helper.succeed();
+    }
+
+    /**
+     * Whether {@code player} clicking the block at {@code pos} on its {@code face} with its main hand, as the game takes a
+     * player's click, opens a screen: the test's stand-in player cannot be sent one, which says it was opened (as
+     * ScreenTests#motorAfterItems asks).
+     */
+    private static boolean opens(GameTestHelper helper, ServerPlayer player, BlockPos pos, Direction face) {
+        player.closeContainer();
+        BlockPos abs = helper.absolutePos(pos);
+        try {
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(abs).relative(face, 0.5), face, abs, false));
+            return player.containerMenu != player.inventoryMenu;
+        } catch (RuntimeException refused) {
+            return String.valueOf(refused.getMessage()).contains("open_screen");
+        }
     }
 
     /**

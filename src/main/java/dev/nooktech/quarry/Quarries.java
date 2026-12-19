@@ -11,6 +11,7 @@ import dev.nooktech.NookTech;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
@@ -73,6 +75,22 @@ public final class Quarries {
     /** The Large Quarries loaded now, a copy. */
     public static List<LargeQuarryBlockEntity> largeLoaded() {
         return List.copyOf(LARGE);
+    }
+
+    /**
+     * Whether what stands at {@code pos} is set against the quarry at {@code quarry} to serve it, in the next chunk when it
+     * stands at its own chunk's edge: a block entity (its chest, its battery), or a block that carries power and has none,
+     * as Nookworks' Energy Cable (2026-12-16: it dug the cable it ran on). Neither Quarry digs those.
+     */
+    static boolean serves(Level level, BlockPos quarry, BlockPos pos) {
+        if (pos.distManhattan(quarry) != 1) {
+            return false;
+        }
+        if (level.getBlockEntity(pos) != null) {
+            return true;
+        }
+        Direction toQuarry = Direction.getApproximateNearest(quarry.getX() - pos.getX(), quarry.getY() - pos.getY(), quarry.getZ() - pos.getZ());
+        return level.getCapability(Capabilities.Energy.BLOCK, pos, toQuarry) != null;
     }
 
     @SubscribeEvent

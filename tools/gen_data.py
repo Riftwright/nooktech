@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.14.0.jar"  # the published jar the add-on is built against (build.gradle)
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.15.0.jar"  # the published jar the add-on is built against (build.gradle)
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
@@ -145,8 +145,10 @@ NEEDS = {
     "loading_arm": ("motor",),
     # a length of belt: it sorts only what its run carries
     "sorting_tunnel": ("motor",),
-    # either way to it takes a thing of Nookworks' sorting part (Hub Stones and its Item Sorter, or its Precision Sorter)
-    "precision_sorting_tunnel": ("motor", "sorting"),
+    # either way to it takes a thing of Nookworks' sorting part (Hub Stones and its Item Sorter, or its Precision Sorter),
+    # and since Nookworks 1.15 of its redstone part: the Hub Stones are of it, and its part graph finds the Precision Sorter
+    # out of reach without it (the CLI team's review of 2026-12-19: each recipe takes one, so neither part was found)
+    "precision_sorting_tunnel": ("motor", "sorting", "redstone"),
     "splitter_tunnel": ("motor",),
     "precision_splitter_tunnel": ("motor",),
     # a line of shafts carries a Motor's turning, and nothing else turns it
@@ -210,6 +212,9 @@ NEEDS = {
     "packed_storage_barrel": ("storage",),
     # baled only by a Ropeway Station with Nookworks' Baler (its recycling part) beside it
     "bale": ("recycling",),
+    # nothing breaks it: only the Nookworks Wrench's Recover mode takes it up, and with Nookworks' wrench part off a node set
+    # down stayed for good (the CLI team's review of 2026-12-19)
+    "bulkhead_node": ("wrench",),
 }
 # the recipe book's tab for a recipe, by what it makes (vanilla's category names); misc for the rest. Nookworks' Energy
 # Cable and its sorters are redstone, its Wrench equipment, its machines, pipes and drives misc

@@ -5,15 +5,23 @@ import static dev.nooktech.gametest.TecGameTests.countIn;
 import static dev.nooktech.gametest.TecGameTests.serverPlayer;
 import static dev.nooktech.gametest.TecGameTests.test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.nooktech.cart.HandTruck;
 import dev.nooktech.cart.HandTrucks;
 import dev.nooktech.registry.TecEntities;
 import dev.nooktech.registry.TecItems;
+import dev.nookworks.carry.CarriedBlock;
+import dev.nookworks.carry.Carrying;
+import dev.nookworks.rope.ChestVehicles;
 import dev.nookworks.rope.TiedLoadEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -21,11 +29,20 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
+import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +51,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -44,7 +62,8 @@ import net.minecraft.world.phys.Vec3;
  * The Hand Truck (dev.nooktech.cart): choosing only with a truck parked beside, a refused block saying why with no frame,
  * a full barrel loaded whole leaving air and set down whole with its facing (turned with the truck), its load through a
  * save, its load set down when it is broken or killed - never lost - and its pusher taking hold and letting go: used, by
- * sneaking, left behind, or gone.
+ * sneaking, left behind, or gone. And a chest boat's or chest minecart's chest taken on and put back (Nookworks'
+ * ChestVehicles), chosen by the same sneaking click on the vehicle.
  */
 final class HandTruckTests {
     private HandTruckTests() {}
@@ -57,11 +76,18 @@ final class HandTruckTests {
         test("hand_truck_sets_its_load_down_with_its_contents_and_facing", HandTruckTests::unloads);
         test("hand_truck_turns_its_load_with_it", HandTruckTests::turns);
         test("hand_truck_keeps_its_load_through_a_save", HandTruckTests::saved);
+        test("hand_truck_carries_a_chest_too_big_to_be_an_item_and_sets_it_down_whole", HandTruckTests::oversize);
         test("hand_truck_broken_sets_its_load_down_and_gives_itself_back", HandTruckTests::broken);
         test("hand_truck_killed_with_nowhere_to_set_its_load_ties_it_up", HandTruckTests::nowhere);
         test("hand_truck_is_taken_hold_of_and_let_go", 100, HandTruckTests::holds);
         test("hand_truck_is_let_go_when_left_behind_or_its_pusher_goes", 100, HandTruckTests::letGo);
         test("hand_truck_climbs_a_slab_not_a_block_and_its_pusher_cannot_jump", 100, HandTruckTests::steps);
+        test("hand_truck_takes_a_chest_boats_chest_and_leaves_a_plain_boat", HandTruckTests::boatOut);
+        test("hand_truck_puts_its_chest_into_a_plain_boat_and_takes_it_out_again", HandTruckTests::boatIn);
+        test("hand_truck_takes_a_chest_minecarts_chest_and_puts_it_back", HandTruckTests::cart);
+        test("hand_truck_leaves_a_tied_chest_a_lead_and_a_boat_with_no_truck_beside_to_the_game_and_refuses_a_ridden_cart", HandTruckTests::vehicleRefused);
+        test("hand_truck_picks_the_truck_with_a_chest_and_drops_a_vehicle_gone_or_drifted_off", 60, HandTruckTests::vehicleChoice);
+        test("hand_truck_takes_and_sets_down_nothing_for_one_in_adventure_mode", HandTruckTests::adventure);
     }
 
     /** A truck standing at {@code cell}'s bottom middle, facing {@code facing}. */
@@ -212,6 +238,56 @@ final class HandTruckTests {
         check(helper, loaded.loadedFacing() == Direction.EAST && loaded.facing() == Direction.EAST && loaded.loaded(), "its facings");
         check(helper, loaded.carried().parts().get(0).data() != null && loaded.carried().parts().get(0).data().getListOrEmpty("Items").size() == 3,
                 "the barrel's three stacks in it");
+        helper.succeed();
+    }
+
+    /**
+     * A chest of 27 shulker boxes, each full of named stacks: its data well over the 64 KB Nookworks keeps for a carried
+     * block made an item, so its sized check refuses it. The truck, which makes no item of its load, takes it all the same
+     * (Nookworks' any-size pair; the user, 2026-12-19), keeps it through a save, and sets it down with every box and stack.
+     */
+    static void oversize(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 1, 3);
+        helper.setBlock(at, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
+        ChestBlockEntity chest = helper.getBlockEntity(at, ChestBlockEntity.class);
+        for (int box = 0; box < 27; box++) {
+            List<ItemStack> inside = new ArrayList<>();
+            for (int slot = 0; slot < 27; slot++) {
+                ItemStack paper = new ItemStack(Items.PAPER, 64);
+                paper.set(DataComponents.CUSTOM_NAME, Component.literal("Ledger " + box + "-" + slot + " " + "x".repeat(200)));
+                inside.add(paper);
+            }
+            ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
+            shulker.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(inside));
+            chest.setItem(box, shulker);
+        }
+        check(helper, !Carrying.check(level, helper.absolutePos(at), null).isOk(), "too big for an item: Nookworks' sized check refuses it");
+        HandTruck truck = truck(helper, new BlockPos(3, 1, 2), Direction.SOUTH);
+        check(helper, truck.load(level, helper.absolutePos(at), null), "the truck loads it all the same");
+        check(helper, truck.carried() != null && truck.carried().bytes() > CarriedBlock.MAX_BYTES,
+                "its load over the 64 KB: " + (truck.carried() == null ? 0 : truck.carried().bytes()));
+        check(helper, helper.getBlockState(at).isAir(), "the chest gone from its place");
+        ProblemReporter.Collector problems = new ProblemReporter.Collector();
+        TagValueOutput output = TagValueOutput.createWithContext(problems, level.registryAccess());
+        check(helper, truck.save(output), "saved");
+        HandTruck read = TecEntities.HAND_TRUCK.get().create(level, EntitySpawnReason.LOAD);
+        check(helper, read != null, "a truck to read it into");
+        read.load(TagValueInput.create(problems, level.registryAccess(), output.buildResult()));
+        check(helper, !problems.hasAnyProblems() && truck.carried().equals(read.carried()), "read back whole: " + problems.getTreeReport());
+        BlockPos spot = new BlockPos(2, 1, 2);
+        check(helper, truck.unload(level, helper.absolutePos(spot), null), "set down");
+        ChestBlockEntity down = helper.getBlockEntity(spot, ChestBlockEntity.class);
+        int boxes = 0;
+        for (int box = 0; box < 27; box++) {
+            ItemStack shulker = down.getItem(box);
+            List<ItemStack> inside = shulker.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList();
+            if (shulker.is(Items.SHULKER_BOX) && inside.size() == 27
+                    && inside.get(26).getHoverName().getString().startsWith("Ledger " + box + "-26 ")) {
+                boxes++;
+            }
+        }
+        check(helper, boxes == 27, "every box set down full, its stacks named as they were: " + boxes);
         helper.succeed();
     }
 
@@ -400,6 +476,288 @@ final class HandTruckTests {
                         "a whole block's step, it stops against it: " + block.position());
                 block.discard();
                 check(helper, !HandTruck.pushing(player), "the truck gone, they jump again");
+                helper.succeed();
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------- a vehicle's chest
+
+    /** A chest boat named Ferry at {@code (x, 1, z)}, facing south, a stack of diamonds and some iron in its chest. */
+    static ChestBoat chestBoat(GameTestHelper helper, double x, double z) {
+        ChestBoat boat = helper.spawn(EntityTypes.OAK_CHEST_BOAT, new Vec3(x, 1, z));
+        boat.setCustomName(Component.literal("Ferry"));
+        boat.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        boat.setItem(26, new ItemStack(Items.IRON_INGOT, 32));
+        return boat;
+    }
+
+    /** A truck facing east parked a block west and a block north of {@code vehicle}'s chest, or where its chest would ride: beside it. */
+    static HandTruck truckBeside(GameTestHelper helper, Entity vehicle) {
+        BlockPos chest = ChestVehicles.chestCell(vehicle);
+        HandTruck truck = HandTruck.standing(helper.getLevel(), Vec3.atBottomCenterOf(chest.offset(-1, 0, -1)), Direction.EAST.toYRot());
+        helper.getLevel().addFreshEntity(truck);
+        return truck;
+    }
+
+    /** {@code player} sneaks and uses {@code vehicle} with an empty hand, as a click does (Nookworks' and the game's handlers after the truck's). */
+    static InteractionResult sneakUse(ServerPlayer player, Entity vehicle) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        InteractionResult result = player.interactOn(vehicle, InteractionHand.MAIN_HAND, vehicle.position());
+        player.setShiftKeyDown(false);
+        return result;
+    }
+
+    /** The {@code type}s of entity standing in the arena. */
+    static <T extends Entity> java.util.List<T> all(GameTestHelper helper, Class<T> type) {
+        return helper.getLevel().getEntitiesOfClass(type, new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(8, 6, 8), e -> !e.isRemoved());
+    }
+
+    /** The one {@code type} of entity in the arena, or null for none or more than one. */
+    static <T extends Entity> T only(GameTestHelper helper, Class<T> type) {
+        java.util.List<T> found = all(helper, type);
+        return found.size() == 1 ? found.get(0) : null;
+    }
+
+    private static boolean holds(ContainerEntity box, int diamonds, int iron) {
+        int d = 0;
+        int i = 0;
+        for (int slot = 0; slot < box.getContainerSize(); slot++) {
+            ItemStack stack = box.getItem(slot);
+            d += stack.is(Items.DIAMOND) ? stack.getCount() : 0;
+            i += stack.is(Items.IRON_INGOT) ? stack.getCount() : 0;
+        }
+        return d == diamonds && i == iron;
+    }
+
+    /** A chest named Strongbox at {@code pos}, a stack of diamonds and some iron in it. */
+    private static ChestBlockEntity strongbox(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, Blocks.CHEST);
+        ChestBlockEntity chest = helper.getBlockEntity(pos, ChestBlockEntity.class);
+        ItemStack named = new ItemStack(Items.CHEST);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Strongbox"));
+        chest.applyComponentsFromItemStack(named);
+        chest.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        chest.setItem(26, new ItemStack(Items.IRON_INGOT, 32));
+        return chest;
+    }
+
+    /**
+     * One who may not build (adventure mode) takes nothing on and sets nothing down: a sneaking bare-handed click on a
+     * barrel beside a truck, or on a chest boat beside one, chooses nothing for it - the click is the game's - and a
+     * choice made in survival, then used in adventure mode, takes nothing (the CLI team's review of 2026-12-19, as
+     * Nookworks' rope asks mayBuild).
+     */
+    static void adventure(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.ADVENTURE);
+        BlockPos at = new BlockPos(3, 1, 3);
+        barrel(helper, at, Direction.UP);
+        HandTruck truck = truck(helper, new BlockPos(3, 1, 2), Direction.SOUTH);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        BlockPos clicked = helper.absolutePos(at);
+        player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(clicked), Direction.NORTH, clicked, false));
+        player.setShiftKeyDown(false);
+        player.closeContainer();
+        check(helper, truck.chooserId() < 0, "in adventure mode a click beside the truck chooses nothing");
+        ChestBoat boat = chestBoat(helper, 4.5, 5.7);
+        HandTruck other = truckBeside(helper, boat);
+        sneakUse(player, boat);
+        player.closeContainer();
+        check(helper, other.chosenVehicleId() < 0 && truck.chosenVehicleId() < 0 && !boat.isRemoved(), "nor a click on a chest boat beside one");
+        player.setGameMode(GameType.SURVIVAL);
+        check(helper, truck.choose(player, clicked), "chosen in survival");
+        player.setGameMode(GameType.ADVENTURE);
+        check(helper, !truck.useChoice(player), "and used in adventure mode, nothing is done");
+        check(helper, helper.getBlockState(at).is(Blocks.BARREL) && truck.carried() == null, "the barrel stands, the truck empty");
+        helper.succeed();
+    }
+
+    /**
+     * A chest boat beside an empty truck, sneak-used with an empty hand: its chest is chosen on the truck - framed round
+     * the chest, not opened; the truck used: the chest on it, one plain chest with all it held, and the boat a plain oak
+     * boat still named Ferry where it was. Set down, the chest stands full.
+     */
+    static void boatOut(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        ChestBoat boat = chestBoat(helper, 4.5, 3.7);
+        Vec3 where = boat.position();
+        HandTruck truck = truckBeside(helper, boat);
+        check(helper, HandTrucks.besideVehicle(level, boat, false) == truck, "the truck beside the boat's chest is picked");
+        check(helper, sneakUse(player, boat) == InteractionResult.SUCCESS, "the click is taken");
+        check(helper, player.containerMenu == player.inventoryMenu, "the boat's chest is not opened");
+        check(helper, truck.chooserId() == player.getId() && truck.chosenVehicleId() == boat.getId(), "its chest chosen on the truck, framed");
+        check(helper, truck.interact(player, InteractionHand.MAIN_HAND, truck.position()) == InteractionResult.SUCCESS, "the truck used");
+        check(helper, truck.carried() != null && truck.carried().state().is(Blocks.CHEST)
+                && truck.carried().state().getValue(ChestBlock.TYPE) == ChestType.SINGLE && truck.carried().parts().size() == 1,
+                "the truck carries one plain chest");
+        check(helper, boat.isRemoved() && all(helper, AbstractChestBoat.class).isEmpty(), "no chest boat is left");
+        AbstractBoat plain = only(helper, AbstractBoat.class);
+        check(helper, plain != null && plain.getType() == EntityTypes.OAK_BOAT, "one plain oak boat: " + all(helper, AbstractBoat.class));
+        check(helper, plain.position().distanceTo(where) < 0.01 && "Ferry".equals(plain.getCustomName().getString()), "where it was, still named Ferry");
+        check(helper, truck.chooserId() < 0 && truck.chosenVehicleId() < 0 && !truck.held(), "the choice used up, the truck not taken hold of");
+        check(helper, lyingAround(helper) == 0, "nothing spilt or dropped");
+        BlockPos spot = new BlockPos(1, 1, 1);
+        check(helper, truck.unload(level, helper.absolutePos(spot), player), "set down");
+        check(helper, helper.getBlockState(spot).is(Blocks.CHEST), "a chest stands there");
+        ChestBlockEntity chest = helper.getBlockEntity(spot, ChestBlockEntity.class);
+        check(helper, countIn(chest, Items.DIAMOND) == 64 && countIn(chest, Items.IRON_INGOT) == 32, "holding what the boat's did");
+        helper.succeed();
+    }
+
+    /**
+     * A loaded truck beside a plain boat, sneak-used: the boat chosen, the truck used: the boat a chest boat holding what
+     * the chest held, the truck empty. Taken out again the same way and set down, the chest has its name and all it held.
+     */
+    static void boatIn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos at = new BlockPos(1, 1, 6);
+        strongbox(helper, at);
+        AbstractBoat boat = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(4.5, 1, 3.7));
+        HandTruck truck = truckBeside(helper, boat);
+        check(helper, truck.load(level, helper.absolutePos(at), player), "the chest loaded from where it stood");
+        check(helper, HandTrucks.besideVehicle(level, boat, true) == truck, "the loaded truck beside the boat is picked");
+        check(helper, sneakUse(player, boat) == InteractionResult.SUCCESS, "the click is taken");
+        check(helper, truck.chooserId() == player.getId() && truck.chosenVehicleId() == boat.getId(), "the boat chosen on the truck");
+        check(helper, truck.interact(player, InteractionHand.MAIN_HAND, truck.position()) == InteractionResult.SUCCESS, "the truck used");
+        check(helper, truck.carried() == null && !truck.loaded(), "the truck empty");
+        AbstractChestBoat chestBoat = only(helper, AbstractChestBoat.class);
+        check(helper, boat.isRemoved() && chestBoat != null && chestBoat.getType() == EntityTypes.OAK_CHEST_BOAT
+                && all(helper, AbstractBoat.class).size() == 1, "one oak chest boat now: " + all(helper, AbstractBoat.class));
+        check(helper, holds(chestBoat, 64, 32), "holding what the chest held");
+        check(helper, !ChestVehicles.isTied(chestBoat), "not tied");
+        check(helper, lyingAround(helper) == 0, "nothing spilt or dropped");
+        // and out again: the truck takes the same chest back, and set down it is the Strongbox it was
+        check(helper, sneakUse(player, chestBoat) == InteractionResult.SUCCESS && truck.chosenVehicleId() == chestBoat.getId(), "chosen again");
+        check(helper, truck.useChoice(player) && truck.loaded(), "taken back on");
+        check(helper, all(helper, AbstractChestBoat.class).isEmpty() && all(helper, AbstractBoat.class).size() == 1, "the boat plain again");
+        BlockPos spot = new BlockPos(1, 1, 1);
+        check(helper, truck.unload(level, helper.absolutePos(spot), player), "set down");
+        ChestBlockEntity chest = helper.getBlockEntity(spot, ChestBlockEntity.class);
+        check(helper, chest.getCustomName() != null && "Strongbox".equals(chest.getCustomName().getString()), "its name came back with it: " + chest.getCustomName());
+        check(helper, countIn(chest, Items.DIAMOND) == 64 && countIn(chest, Items.IRON_INGOT) == 32, "and all it held");
+        helper.succeed();
+    }
+
+    /** The same with a chest minecart standing on rails: its chest on the truck, a plain minecart left; and back in. */
+    static void cart(GameTestHelper helper) {
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos rail = new BlockPos(4, 1, 3);
+        helper.setBlock(rail, Blocks.RAIL);
+        MinecartChest chestCart = helper.spawn(EntityTypes.CHEST_MINECART, Vec3.atBottomCenterOf(rail));
+        chestCart.setItem(0, new ItemStack(Items.DIAMOND, 64));
+        chestCart.setItem(26, new ItemStack(Items.IRON_INGOT, 32));
+        HandTruck truck = truckBeside(helper, chestCart);
+        check(helper, sneakUse(player, chestCart) == InteractionResult.SUCCESS, "the click is taken");
+        check(helper, player.containerMenu == player.inventoryMenu, "the cart's chest is not opened");
+        check(helper, truck.chosenVehicleId() == chestCart.getId() && truck.useChoice(player), "chosen, and taken on");
+        check(helper, truck.carried() != null && truck.carried().state().is(Blocks.CHEST), "the truck carries the chest");
+        Minecart cart = only(helper, Minecart.class);
+        check(helper, chestCart.isRemoved() && cart != null && all(helper, MinecartChest.class).isEmpty(), "one plain minecart left");
+        check(helper, sneakUse(player, cart) == InteractionResult.SUCCESS && truck.chosenVehicleId() == cart.getId(), "the plain cart chosen");
+        check(helper, truck.useChoice(player) && !truck.loaded(), "and the chest put back");
+        MinecartChest again = only(helper, MinecartChest.class);
+        check(helper, again != null && all(helper, Minecart.class).isEmpty() && holds(again, 64, 32), "one chest minecart again, holding it all");
+        check(helper, lyingAround(helper) == 0, "nothing spilt or dropped");
+        helper.succeed();
+    }
+
+    /**
+     * What stays the game's, or Nookworks': a tied chest is not chosen - the sneaking click unties it (Nookworks'); with an
+     * animal on a lead, the click ties it to the boat (the game's), truck or none; a loaded truck does not choose a chest
+     * boat, nor does a truck too far off - the click opens the boat's chest as ever. And a cart someone rides beside a
+     * loaded truck: the click is the truck's, but the cart is not chosen (Nookworks says why), the load kept.
+     */
+    static void vehicleRefused(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        ChestBoat tied = chestBoat(helper, 4.5, 2.7);
+        ChestVehicles.tie(level, tied, player);
+        HandTruck truck = truckBeside(helper, tied);
+        check(helper, ChestVehicles.isTied(tied), "tied");
+        sneakUse(player, tied);
+        check(helper, truck.chooserId() < 0 && !truck.loaded(), "a tied chest is not chosen");
+        check(helper, !ChestVehicles.isTied(tied), "the click untied it, as Nookworks has it");
+        check(helper, player.containerMenu == player.inventoryMenu, "and opened nothing");
+        // an animal on a lead: tied to the boat, as the game does, though an empty truck is beside
+        var sheep = helper.spawn(EntityTypes.SHEEP, new Vec3(2.5, 1, 5.5));
+        sheep.setLeashedTo(player, true);
+        sneakUse(player, tied);
+        check(helper, sheep.getLeashHolder() == tied && truck.chooserId() < 0, "the sheep's lead tied to the boat, nothing chosen: " + sheep.getLeashHolder());
+        sheep.discard();
+        // a boat with no truck beside it: the game's click
+        ChestBoat far = chestBoat(helper, 6.5, 6.7);
+        check(helper, HandTrucks.besideVehicle(level, far, false) == null, "no truck beside the far boat");
+        sneakUse(player, far);
+        check(helper, player.containerMenu != player.inventoryMenu && truck.chooserId() < 0, "its chest opens, as ever");
+        player.closeContainer();
+        // a loaded truck beside a chest boat: the game's click too
+        BlockPos at = new BlockPos(1, 1, 6);
+        helper.setBlock(at, Blocks.CHEST);
+        check(helper, truck.load(level, helper.absolutePos(at), player), "loaded");
+        sneakUse(player, tied);
+        check(helper, player.containerMenu != player.inventoryMenu && truck.chooserId() < 0, "a loaded truck takes no chest: the boat's opens");
+        player.closeContainer();
+        // a ridden cart beside the loaded truck
+        tied.discard();
+        BlockPos rail = new BlockPos(4, 1, 2);
+        helper.setBlock(rail, Blocks.RAIL);
+        Minecart cart = helper.spawn(EntityTypes.MINECART, Vec3.atBottomCenterOf(rail));
+        var pig = helper.spawn(EntityTypes.PIG, Vec3.atBottomCenterOf(rail));
+        check(helper, pig.startRiding(cart, true, false) && cart.getPassengers().contains(pig), "a pig rides the cart");
+        check(helper, HandTrucks.besideVehicle(level, cart, true) == truck, "the loaded truck is beside the cart");
+        check(helper, sneakUse(player, cart) == InteractionResult.SUCCESS, "the click is the truck's");
+        check(helper, truck.chooserId() < 0 && truck.loaded(), "the ridden cart is not chosen, the load kept");
+        check(helper, !cart.isRemoved() && all(helper, MinecartChest.class).isEmpty(), "the cart as it was");
+        helper.succeed();
+    }
+
+    /**
+     * Two loaded trucks beside a plain boat, the nearer carrying a barrel: the one with the chest is picked. A boat chosen
+     * that is then gone, or drifts off out of reach of the truck, leaves no choice and no frame on it a tick later.
+     */
+    static void vehicleChoice(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 stand = helper.absoluteVec(new Vec3(2.5, 1, 5.5)); // within reach of every choice, as a chooser stands (8 blocks)
+        player.snapTo(stand.x, stand.y, stand.z, 0.0F, 0.0F);
+        AbstractBoat plain = helper.spawn(EntityTypes.OAK_BOAT, new Vec3(4.5, 1, 3.7));
+        BlockPos chestCell = ChestVehicles.chestCell(plain);
+        HandTruck barrelTruck = HandTruck.standing(level, Vec3.atBottomCenterOf(chestCell.west()), Direction.EAST.toYRot());
+        level.addFreshEntity(barrelTruck);
+        HandTruck chestTruck = HandTruck.standing(level, Vec3.atBottomCenterOf(chestCell.offset(-1, 0, -1)), Direction.EAST.toYRot());
+        level.addFreshEntity(chestTruck);
+        barrel(helper, new BlockPos(1, 1, 6), Direction.UP);
+        helper.setBlock(new BlockPos(1, 1, 7), Blocks.CHEST);
+        check(helper, barrelTruck.load(level, helper.absolutePos(new BlockPos(1, 1, 6)), player)
+                && chestTruck.load(level, helper.absolutePos(new BlockPos(1, 1, 7)), player), "both loaded");
+        check(helper, HandTrucks.besideVehicle(level, plain, true) == chestTruck, "the truck with the chest is picked, though the barrel's is nearer");
+        check(helper, sneakUse(player, plain) == InteractionResult.SUCCESS && chestTruck.chosenVehicleId() == plain.getId()
+                && barrelTruck.chooserId() < 0, "and the boat chosen on it");
+        // gone: the choice drops
+        plain.discard();
+        ChestBoat drifting = chestBoat(helper, 6.5, 6.7);
+        HandTruck empty = truckBeside(helper, drifting);
+        check(helper, sneakUse(player, drifting) == InteractionResult.SUCCESS && empty.chosenVehicleId() == drifting.getId(), "a chest boat chosen");
+        helper.runAfterDelay(2, () -> {
+            check(helper, chestTruck.chooserId() < 0 && chestTruck.chosenVehicleId() < 0 && chestTruck.chosen() == null,
+                    "the boat gone, its choice is dropped");
+            check(helper, empty.chosenVehicleId() == drifting.getId(), "the other still stands");
+            drifting.setPos(drifting.getX(), drifting.getY(), drifting.getZ() - 4.0); // its chest three blocks off the truck
+            helper.runAfterDelay(2, () -> {
+                check(helper, empty.chooserId() < 0 && empty.chosenVehicleId() < 0, "drifted off, its choice is dropped");
+                check(helper, chestTruck.loaded() && barrelTruck.loaded() && holds(drifting, 64, 32), "nothing taken or lost");
                 helper.succeed();
             });
         });

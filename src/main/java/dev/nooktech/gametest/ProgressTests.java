@@ -96,6 +96,7 @@ final class ProgressTests {
         test("fitting_building_and_powering_earn_their_advancements", ProgressTests::advancements);
         test("every_part_recipe_and_unlock_carries_its_condition", ProgressTests::conditions);
         test("a_nookworks_part_left_out_takes_what_needs_it", ProgressTests::nookworksParts);
+        test("a_bulkhead_node_goes_with_nookworks_wrench_and_the_precision_tunnel_with_its_redstone", ProgressTests::wrenchAndRedstone);
         test("a_client_shows_the_parts_its_server_has", ProgressTests::partsFollowTheServer);
         test("every_page_and_advancement_is_written_in_every_language", ProgressTests::texts);
         test("the_advancement_tab_is_twenty_one_points_under_its_root", ProgressTests::tab);
@@ -413,6 +414,28 @@ final class ProgressTests {
             default -> book;
         };
         return "/data/nooktech/advancement/recipes/" + folder + "/" + name + ".json";
+    }
+
+    /**
+     * Two things of ours that need a part of Nookworks' no recipe of theirs names (the CLI team's review of 2026-12-19): a
+     * Bulkhead Node, which nothing breaks, is taken up only by the Nookworks Wrench's Recover mode - with Nookworks'
+     * wrench part off one set down stayed for good - so it goes with that part; and a Precision Sorting Tunnel goes with
+     * Nookworks' redstone part, whose Hub Stones one way to it takes and without which its part graph finds the other's
+     * Precision Sorter out of reach. Each needs the part, and its recipes carry it.
+     */
+    static void wrenchAndRedstone(GameTestHelper helper) {
+        check(helper, TecParts.nookworksNeeds(TecItems.BULKHEAD_NODE.get()).contains(TecParts.NOOKWORKS_WRENCH),
+                "the Bulkhead Node needs Nookworks' wrench: " + TecParts.nookworksNeeds(TecItems.BULKHEAD_NODE.get()));
+        check(helper, TecParts.nookworksNeeds(TecItems.PRECISION_SORTING_TUNNEL.get()).contains(TecParts.NOOKWORKS_REDSTONE),
+                "the Precision Sorting Tunnel needs Nookworks' redstone: " + TecParts.nookworksNeeds(TecItems.PRECISION_SORTING_TUNNEL.get()));
+        for (String name : new String[] {"bulkhead_node", "precision_sorting_tunnel", "precision_sorting_tunnel_from_sorter"}) {
+            JsonObject recipe = read("/data/nooktech/recipe/" + name + ".json");
+            check(helper, recipe != null, "the recipe " + name + " is there");
+            Set<String> carried = featuresOf(recipe);
+            check(helper, carried.contains(name.startsWith("bulkhead") ? TecParts.NOOKWORKS_WRENCH : TecParts.NOOKWORKS_REDSTONE),
+                    "the recipe " + name + " carries the part: " + carried);
+        }
+        helper.succeed();
     }
 
     /**

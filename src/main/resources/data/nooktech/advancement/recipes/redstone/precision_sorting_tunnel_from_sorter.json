@@ -13,6 +13,10 @@
       "feature": "motor"
     },
     {
+      "type": "nookworks:feature",
+      "feature": "redstone"
+    },
+    {
       "type": "nookworks:available",
       "items": [
         "nookworks:precision_sorter"

@@ -21,6 +21,10 @@
       "feature": "electrolytic_cell"
     },
     {
+      "type": "nookworks:feature",
+      "feature": "wrench"
+    },
+    {
       "type": "nookworks:available",
       "items": [
         "nookworks:brass_ingot",

@@ -680,15 +680,15 @@ final class PlayFixTests {
     // ---- 6. a run longer than 64
 
     /**
-     * A run of 99 belts - three floors of combs, each coming down onto the one under it on a slope - stands at the default
-     * longest run, saying it is too long and how long a run may be; with the server's longestRun raised to 128 it turns
-     * whole, an apple from its upper floor carried into the chest at its end, and says nothing of being too long; set
-     * back to 64, it stands again at once.
+     * A run of 99 belts - three floors of combs, each coming down onto the one under it on a slope - stands with the
+     * longest run set to 64 (ConveyorTests#TEST_RUN, the default until 2026-12-17), saying it is too long and how long a
+     * run may be; with the server's setting raised to 128 it turns whole, an apple from its upper floor carried into the
+     * chest at its end, and says nothing of being too long; set back to 64, it stands again at once.
      */
     static void longRun(GameTestHelper helper) {
         int was = TecServerConfig.longestRun();
         afterTest(helper, () -> TecServerConfig.LONGEST_RUN.set(was));
-        TecServerConfig.LONGEST_RUN.set(ConveyorBeltBlockEntity.RUN);
+        TecServerConfig.LONGEST_RUN.set(ConveyorTests.TEST_RUN);
         helper.setBlock(new BlockPos(0, 1, 0), Blocks.CHEST);
         int placed = 0;
         // the lowest floor: a row west into the chest, columns north into it; the column at x 1 comes down a slope at z 3
@@ -736,14 +736,14 @@ final class PlayFixTests {
         int belts = placed;
         ConveyorBeltBlockEntity end = helper.getBlockEntity(new BlockPos(1, 1, 0), ConveyorBeltBlockEntity.class);
         int walked = end.run(helper.getLevel()).size();
-        check(helper, walked == ConveyorBeltBlockEntity.RUN + 1, "at the default the walk stops one past " + ConveyorBeltBlockEntity.RUN + ": " + walked);
+        check(helper, walked == ConveyorTests.TEST_RUN + 1, "at 64 the walk stops one past " + ConveyorTests.TEST_RUN + ": " + walked);
         motor(helper, new BlockPos(0, 1, 1), Direction.EAST);
         ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(0, 1, 0), ChestBlockEntity.class);
         ItemEntity[] apple = new ItemEntity[1];
         helper.startSequence()
                 .thenExecuteAfter(10, () -> {
-                    check(helper, !end.running() && readout(end).equals("gui.nooktech.conveyor_belt.too_long|" + ConveyorBeltBlockEntity.RUN),
-                            "at the default it stands, too long at 64: " + readout(end));
+                    check(helper, !end.running() && readout(end).equals("gui.nooktech.conveyor_belt.too_long|" + ConveyorTests.TEST_RUN),
+                            "at 64 it stands, too long: " + readout(end));
                     TecServerConfig.LONGEST_RUN.set(128);
                     int now = end.run(helper.getLevel()).size();
                     check(helper, now == belts, "raised to 128, the walk takes in all " + belts + " belts: " + now);
@@ -752,7 +752,7 @@ final class PlayFixTests {
                 .thenWaitUntil(() -> check(helper, countIn(chest, Items.APPLE) == 1, "the run of " + belts + " turns: the apple carried into the chest"))
                 .thenExecute(() -> {
                     check(helper, !readout(end).contains("too_long"), "and says nothing of being too long: " + readout(end));
-                    TecServerConfig.LONGEST_RUN.set(ConveyorBeltBlockEntity.RUN);
+                    TecServerConfig.LONGEST_RUN.set(ConveyorTests.TEST_RUN);
                 })
                 .thenWaitUntil(() -> check(helper, !end.running(), "set back to 64, it stands"))
                 .thenSucceed();

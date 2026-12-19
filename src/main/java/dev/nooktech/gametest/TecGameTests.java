@@ -149,6 +149,7 @@ public final class TecGameTests {
         BlockFixTests.register();
         StatTests.register();
         DrawCostTests.register();
+        LineLightTests.register();
         if (ModList.get().isLoaded("jade")) {
             JadeTests.register();
         }

@@ -55,14 +55,14 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 /**
  * The Centrifuge: Velarium Dust built up at exactly a Slag's sixth and a crushed gravel's third, a whole one given when
  * the count reaches it and none at all with Nookworks' velarium off, no gravel with its Crusher off, no amalgam at all;
- * a velarium run thirty seconds and a gear speeding it at most twice, while Scrap and the rest take a gear's full speed;
+ * a velarium run ten seconds and every gear speeding it fully, as Scrap and the rest;
  * nine dust a Velarium Nugget; Scrap, Crude Salt and Oil Cake; its oil out by pipe, bucket and bottle; its rotor spinning
  * up while it works and down after; and the count kept through a save, an old save's eighteenths taken as sixths.
  */
 final class CentrifugeTests {
     static void register() {
         test("centrifuge_builds_up_velarium_dust_at_an_exact_rate", 20, CentrifugeTests::rate);
-        test("centrifuge_velarium_runs_take_thirty_seconds_and_every_gear_its_full_speed", 100, CentrifugeTests::velariumPace);
+        test("centrifuge_velarium_runs_take_ten_seconds_and_every_gear_its_full_speed", 100, CentrifugeTests::velariumPace);
         testAlone("centrifuge_gives_no_velarium_with_nookworks_velarium_off", 40, CentrifugeTests::velariumOff);
         testAlone("centrifuge_takes_no_gravel_with_nookworks_crusher_off", 40, CentrifugeTests::crusherOff);
         test("nine_velarium_dust_craft_into_a_velarium_nugget", CentrifugeTests::nugget);
@@ -99,7 +99,7 @@ final class CentrifugeTests {
     /** The gravels the Centrifuge spins for velarium: Nookworks' Deepslate Gravel, Nether Grit and End Gravel. */
     private static final List<Spin> GRAVELS = List.of(Spin.DEEPSLATE_GRAVEL, Spin.NETHER_GRIT, Spin.END_GRAVEL);
 
-    /** Every run of what is in it, one after another, each its whole ungeared time (no thirty seconds waited out). */
+    /** Every run of what is in it, one after another, each its whole ungeared time (no ten seconds waited out). */
     private static void runAll(GameTestHelper helper, BlockPos pos, CentrifugeBlockEntity centrifuge) {
         int runs = centrifuge.getItem(CentrifugeBlockEntity.INPUT).getCount();
         for (int run = 0; run < runs; run++) {
@@ -159,10 +159,10 @@ final class CentrifugeTests {
     }
 
     /**
-     * A velarium run is thirty seconds at no gear and 80 FE/t (48,000 FE a run); a speed gear speeds it fully, as any run
-     * (the user, 2026-11-03: no cap): the gold twice at 2.4 times the power, the velarium sixteen times at its 32 - a gravel
-     * run in under two seconds, so an ingot's 243 gravel runs in about 7.6 minutes. Scrap under the velarium gear the same
-     * sixteen times.
+     * A velarium run is ten seconds at no gear and 80 FE/t (16,000 FE a run; thirty seconds until the user's 2026-12-19); a
+     * speed gear speeds it fully, as any run (the user, 2026-11-03: no cap): the gold twice at 2.4 times the power, the
+     * velarium sixteen times at its 32 - a gravel run in under a second, so an ingot's 243 gravel runs in about 2.5 minutes.
+     * Scrap under the velarium gear the same sixteen times.
      */
     static void velariumPace(GameTestHelper helper) {
         CentrifugeBlockEntity plain = centrifuge(helper, new BlockPos(1, 2, 1), true, true);
@@ -177,24 +177,24 @@ final class CentrifugeTests {
         scrap.setItem(CentrifugeBlockEntity.GEAR, new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()));
         gold.setItem(CentrifugeBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
         for (Spin spin : List.of(Spin.SLAG, Spin.DEEPSLATE_GRAVEL, Spin.NETHER_GRIT, Spin.END_GRAVEL)) {
-            check(helper, CentrifugeBlockEntity.job(spin) == 600, spin + " runs thirty seconds: " + CentrifugeBlockEntity.job(spin));
+            check(helper, CentrifugeBlockEntity.job(spin) == 200, spin + " runs ten seconds: " + CentrifugeBlockEntity.job(spin));
         }
         check(helper, CentrifugeBlockEntity.job(Spin.SCRAP) == 80 && CentrifugeBlockEntity.job(Spin.CRUDE_SALT) == 80
                 && CentrifugeBlockEntity.job(Spin.OIL_CAKE) == 80, "the rest four seconds");
-        check(helper, Math.abs(plain.itemsPerTick() - 1.0 / 600) < 1e-12 && plain.guiEnergyRate() == 80
-                && Math.round(plain.energyPerTick() * CentrifugeBlockEntity.job(Spin.SLAG)) == 48_000,
-                "a Slag in six hundred ticks at 80 FE/t, 48,000 FE: " + plain.itemsPerTick() + ", " + plain.guiEnergyRate());
-        check(helper, Math.abs(fast.itemsPerTick() - 16.0 / 600) < 1e-12 && Math.abs(gold.itemsPerTick() - 2.0 / 600) < 1e-12,
+        check(helper, Math.abs(plain.itemsPerTick() - 1.0 / 200) < 1e-12 && plain.guiEnergyRate() == 80
+                && Math.round(plain.energyPerTick() * CentrifugeBlockEntity.job(Spin.SLAG)) == 16_000,
+                "a Slag in two hundred ticks at 80 FE/t, 16,000 FE: " + plain.itemsPerTick() + ", " + plain.guiEnergyRate());
+        check(helper, Math.abs(fast.itemsPerTick() - 16.0 / 200) < 1e-12 && Math.abs(gold.itemsPerTick() - 2.0 / 200) < 1e-12,
                 "the velarium gear sixteen times as fast on velarium, the gold twice: " + fast.itemsPerTick() + ", " + gold.itemsPerTick());
         check(helper, Math.abs(fast.energyPerTick() - 80 * 32) < 0.01 && Math.abs(gold.energyPerTick() - 80 * 2.4) < 0.01,
                 "each gear at its own power, 2,560 and 192 FE/t: " + fast.energyPerTick() + ", " + gold.energyPerTick());
         check(helper, Math.abs(scrap.itemsPerTick() - 16.0 / 80) < 1e-12 && Math.abs(scrap.energyPerTick() - 80 * 32) < 0.01,
                 "Scrap takes the velarium gear's full speed and power: " + scrap.itemsPerTick() + ", " + scrap.energyPerTick());
         double fastestIngot = 243.0 * CentrifugeBlockEntity.job(Spin.DEEPSLATE_GRAVEL) / 16 / 20 / 60;
-        check(helper, Math.abs(fastestIngot - 7.59) < 0.01, "an ingot from gravel in about 7.6 minutes at x16: " + fastestIngot + " min");
+        check(helper, Math.abs(fastestIngot - 2.53) < 0.01, "an ingot from gravel in about 2.5 minutes at x16: " + fastestIngot + " min");
         helper.runAfterDelay(60, () -> {
             int slow = plain.guiProgress();
-            check(helper, slow > 40 && gold.guiProgress() == 2 * slow && plain.guiProgressMax() == 600,
+            check(helper, slow > 40 && gold.guiProgress() == 2 * slow && plain.guiProgressMax() == 200,
                     "after three seconds the gold-geared run is twice the plain one along: " + slow + ", " + gold.guiProgress());
             check(helper, plain.getItem(CentrifugeBlockEntity.INPUT).getCount() == 4 && gold.getItem(CentrifugeBlockEntity.INPUT).getCount() == 4,
                     "no plain or gold velarium run done in three seconds");

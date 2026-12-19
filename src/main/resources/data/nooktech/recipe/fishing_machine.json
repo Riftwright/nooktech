@@ -5,6 +5,10 @@
       "part": "fishing_machine"
     },
     {
+      "type": "nookworks:feature",
+      "feature": "motor"
+    },
+    {
       "type": "nookworks:available",
       "items": [
         "nookworks:drive_wheel",
