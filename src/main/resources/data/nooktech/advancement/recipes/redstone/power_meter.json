@@ -5,6 +5,10 @@
       "part": "power_meter"
     },
     {
+      "type": "nookworks:feature",
+      "feature": "machine_chassis"
+    },
+    {
       "type": "nookworks:available",
       "items": [
         "nookworks:energy_cable",

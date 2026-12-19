@@ -12,6 +12,7 @@ import dev.nooktech.registry.TecItems;
 import dev.nookworks.carry.CarriedBlock;
 import dev.nookworks.carry.CarriedLook;
 import dev.nookworks.carry.Carrying;
+import dev.nookworks.rope.ChestVehicles;
 import dev.nookworks.rope.TiedLoads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -68,6 +69,11 @@ import net.minecraft.world.phys.Vec3;
  * takes it on. A block that may not go says why, and no frame. Set down the same way: the spot beside the truck chosen,
  * its frame where the load will stand, the truck used. A choice lasts until used, until its player chooses elsewhere,
  * goes more than 8 blocks off, or half a minute passes.</li>
+ * <li>A chest boat's or chest minecart's chest, the same way (the user, 2026-12-18: 「チェスト付きボートからチェストだけを
+ * 直接台車へ」): the truck parked beside it, the vehicle chosen by sneaking and using it with an empty hand, its chest framed
+ * instead of opened, and the truck used takes the chest on whole, the vehicle left a plain one. Back the same way, a
+ * truck's one plain chest into a plain boat or minecart. Nookworks' rules, as its rope's (ChestVehicles: not a tied
+ * chest, not into a boat with both seats taken nor a cart someone rides), told by it when it says no.</li>
  * </ul>
  * Its load keeps its turn on it: a chest facing north loaded on a truck facing north, and set down from it turned to
  * face east, faces east.
@@ -101,6 +107,8 @@ public class HandTruck extends VehicleEntity {
     private static final EntityDataAccessor<BlockPos> DATA_FRAME_FROM = SynchedEntityData.defineId(HandTruck.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<BlockPos> DATA_FRAME_TO = SynchedEntityData.defineId(HandTruck.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Direction> DATA_LOADED_FACING = SynchedEntityData.defineId(HandTruck.class, EntityDataSerializers.DIRECTION);
+    /** The vehicle whose chest is chosen - to take out, or to put its load into - by its entity id, or -1 (the frame drawn round its chest). */
+    private static final EntityDataAccessor<Integer> DATA_CHOSEN_VEHICLE = SynchedEntityData.defineId(HandTruck.class, EntityDataSerializers.INT);
 
     /** What it carries (server side; a client has only its look). */
     private @Nullable CarriedBlock carried;
@@ -108,6 +116,8 @@ public class HandTruck extends VehicleEntity {
     private net.minecraft.core.@Nullable GlobalPos loadedFrom;
     /** The block or spot chosen, its chooser and when (server side). */
     private @Nullable BlockPos chosen;
+    /** A vehicle chosen instead of a block (its chest's cell then in {@link #chosen}); a new entity once its chest goes in or out. */
+    private @Nullable UUID chosenVehicle;
     private @Nullable UUID chooser;
     private long chosenAt;
     /** How far it rolled flat in its last tick pushed, and the ticks running it has stood stuck behind (server side). */
@@ -143,6 +153,7 @@ public class HandTruck extends VehicleEntity {
         builder.define(DATA_FRAME_FROM, BlockPos.ZERO);
         builder.define(DATA_FRAME_TO, BlockPos.ZERO);
         builder.define(DATA_LOADED_FACING, Direction.NORTH);
+        builder.define(DATA_CHOSEN_VEHICLE, -1);
     }
 
     // ---------------------------------------------------------------- what it carries
@@ -160,6 +171,13 @@ public class HandTruck extends VehicleEntity {
     /** Whether it carries anything (either side). */
     public boolean loaded() {
         return !this.look().isEmpty();
+    }
+
+    /** Whether its load is one plain chest, the one thing a boat or minecart takes in (either side: by its look). */
+    public boolean carriesOneChest() {
+        CarriedLook look = this.look();
+        return look.parts().size() == 1 && look.state().is(net.minecraft.world.level.block.Blocks.CHEST)
+                && look.state().getValue(net.minecraft.world.level.block.ChestBlock.TYPE) == net.minecraft.world.level.block.state.properties.ChestType.SINGLE;
     }
 
     /** The way it faced when its load went on: the load keeps its turn against it. */
@@ -451,6 +469,11 @@ public class HandTruck extends VehicleEntity {
         return this.entityData.get(DATA_FRAME_TO);
     }
 
+    /** The entity id of the vehicle whose chest is chosen, or -1 (either side: a client frames that chest). */
+    public int chosenVehicleId() {
+        return this.entityData.get(DATA_CHOSEN_VEHICLE);
+    }
+
     /** What is chosen on it, or null (server side; for tests). */
     public @Nullable BlockPos chosen() {
         return this.chosen;
@@ -458,7 +481,8 @@ public class HandTruck extends VehicleEntity {
 
     /**
      * {@code player} chooses {@code cell} beside it (server side): empty, the block there to load - asked of Nookworks as
-     * the rope asks, and told why not; loaded, the spot to set its load down at - asked whether it would stand there.
+     * the rope asks, whatever its size (load), and told why not; loaded, the spot to set its load down at - asked whether
+     * it would stand there.
      * Whether it was chosen, the frame shown.
      */
     public boolean choose(ServerPlayer player, BlockPos cell) {
@@ -466,7 +490,7 @@ public class HandTruck extends VehicleEntity {
         BlockPos from;
         BlockPos to;
         if (this.carried == null) {
-            Carrying.Check check = Carrying.check(level, cell, player);
+            Carrying.Check check = Carrying.checkAnySize(level, cell, player);
             if (!check.isOk()) {
                 this.clearChoice();
                 tell(player, reason(check));
@@ -505,12 +529,41 @@ public class HandTruck extends VehicleEntity {
             }
         }
         this.chosen = cell.immutable();
+        this.chosenVehicle = null;
         this.chooser = player.getUUID();
         this.chosenAt = level.getGameTime();
         this.entityData.set(DATA_FRAME_FROM, from);
         this.entityData.set(DATA_FRAME_TO, to);
+        this.entityData.set(DATA_CHOSEN_VEHICLE, -1);
         this.entityData.set(DATA_CHOOSER, player.getId());
         player.sendOverlayMessage(Component.translatable(this.carried == null ? "message.nooktech.hand_truck.chosen" : "message.nooktech.hand_truck.spot_chosen"));
+        level.playSound(null, cell, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.25F, 1.6F);
+        return true;
+    }
+
+    /**
+     * {@code player} chooses {@code vehicle}, its chest beside it (server side): empty, the chest boat's or chest minecart's
+     * chest to take on; loaded, the plain boat or minecart to put its chest into - asked of Nookworks, which tells why not.
+     * Whether it was chosen, the frame shown round the chest, or where it will ride.
+     */
+    public boolean chooseVehicle(ServerPlayer player, Entity vehicle) {
+        ServerLevel level = (ServerLevel) this.level();
+        boolean may = this.carried == null ? ChestVehicles.mayTakeOut(level, vehicle, player)
+                : ChestVehicles.mayPutIn(level, vehicle, this.carried, player);
+        if (!may) {
+            this.clearChoice();
+            return false;
+        }
+        BlockPos cell = ChestVehicles.chestCell(vehicle);
+        this.chosen = cell;
+        this.chosenVehicle = vehicle.getUUID();
+        this.chooser = player.getUUID();
+        this.chosenAt = level.getGameTime();
+        this.entityData.set(DATA_FRAME_FROM, cell);
+        this.entityData.set(DATA_FRAME_TO, cell);
+        this.entityData.set(DATA_CHOSEN_VEHICLE, vehicle.getId());
+        this.entityData.set(DATA_CHOOSER, player.getId());
+        player.sendOverlayMessage(Component.translatable(this.carried == null ? "message.nooktech.hand_truck.chosen" : "message.nooktech.hand_truck.vehicle_chosen"));
         level.playSound(null, cell, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.25F, 1.6F);
         return true;
     }
@@ -523,9 +576,13 @@ public class HandTruck extends VehicleEntity {
     /** No choice on it any more. */
     public void clearChoice() {
         this.chosen = null;
+        this.chosenVehicle = null;
         this.chooser = null;
         if (this.entityData.get(DATA_CHOOSER) >= 0) {
             this.entityData.set(DATA_CHOOSER, -1);
+        }
+        if (this.entityData.get(DATA_CHOSEN_VEHICLE) >= 0) {
+            this.entityData.set(DATA_CHOSEN_VEHICLE, -1);
         }
     }
 
@@ -534,10 +591,21 @@ public class HandTruck extends VehicleEntity {
         return this.chosen != null && player.getUUID().equals(this.chooser);
     }
 
-    /** A choice lasts until used, its player gone off (8 blocks), half a minute, or the truck pushed or moved off it. */
+    /**
+     * A choice lasts until used, its player gone off (8 blocks), half a minute, or the truck pushed or moved off it; a
+     * vehicle's, while the vehicle is there and its chest beside the truck (a boat drifts).
+     */
     private void keepChoice(ServerLevel level) {
         if (this.chosen == null) {
             return;
+        }
+        if (this.chosenVehicle != null) {
+            Entity vehicle = level.getEntity(this.chosenVehicle);
+            if (vehicle == null || vehicle.isRemoved()) {
+                this.clearChoice();
+                return;
+            }
+            this.chosen = ChestVehicles.chestCell(vehicle);
         }
         Player player = this.chooser == null ? null : level.getPlayerByUUID(this.chooser);
         if (player == null || player.level() != level || this.held() || !this.beside(this.chosen)
@@ -554,9 +622,17 @@ public class HandTruck extends VehicleEntity {
     public boolean useChoice(ServerPlayer player) {
         ServerLevel level = (ServerLevel) this.level();
         BlockPos at = this.chosen;
+        UUID vehicleId = this.chosenVehicle;
         this.clearChoice();
-        if (at == null) {
-            return false;
+        if (at == null || !player.mayBuild()) {
+            return false; // chosen, then gone over to adventure mode: nothing taken or set down (HandTrucks#clickBlock)
+        }
+        if (vehicleId != null) {
+            Entity vehicle = level.getEntity(vehicleId);
+            if (vehicle == null || vehicle.isRemoved()) {
+                return false;
+            }
+            return this.carried == null ? this.loadFrom(level, vehicle, player) : this.unloadInto(level, vehicle, player);
         }
         if (this.carried == null) {
             return this.load(level, at, player);
@@ -564,17 +640,22 @@ public class HandTruck extends VehicleEntity {
         return this.unload(level, at, player);
     }
 
-    /** Takes the block at {@code pos} on (server side): whether it went. Public for tests. */
+    /**
+     * Takes the block at {@code pos} on (server side): whether it went. Whatever its size (Nookworks' any-size check and
+     * take, its main 6c73d153; the user, 2026-12-19: 「いいよ」): the 64 KB Nookworks keeps for a carried block is for one
+     * made an item, whose data goes whole to every player who sees it, and a truck makes none of its load - it shows only
+     * its look, and broken it sets its load down. Public for tests.
+     */
     public boolean load(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player) {
         if (this.carried != null) {
             return false;
         }
-        Carrying.Check check = Carrying.check(level, pos, player);
+        Carrying.Check check = Carrying.checkAnySize(level, pos, player);
         if (!check.isOk()) {
             tell(player, reason(check));
             return false;
         }
-        Optional<CarriedBlock> taken = Carrying.take(level, pos, player);
+        Optional<CarriedBlock> taken = Carrying.takeAnySize(level, pos, player);
         if (taken.isEmpty()) {
             tell(player, Carrying.Why.NOT_CARRIABLE.text());
             return false;
@@ -605,6 +686,43 @@ public class HandTruck extends VehicleEntity {
         }
         this.setCarried(null, this.facing());
         level.playSound(null, spot, load.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
+        return true;
+    }
+
+    /**
+     * Takes {@code vehicle}'s chest on (server side), the vehicle left a plain one: whether it went. Not where it came from
+     * a house: set down full elsewhere it is no move. Public for tests.
+     */
+    public boolean loadFrom(ServerLevel level, Entity vehicle, @Nullable ServerPlayer player) {
+        if (this.carried != null || !ChestVehicles.mayTakeOut(level, vehicle, player)) {
+            return false;
+        }
+        Vec3 at = ChestVehicles.chestMiddle(vehicle);
+        Optional<CarriedBlock> taken = ChestVehicles.takeOut(level, vehicle, player);
+        if (taken.isEmpty()) {
+            tell(player, Carrying.Why.NOT_CARRIABLE.text());
+            return false;
+        }
+        this.setCarried(taken.get(), this.facing());
+        this.loadedFrom = null;
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+        level.playSound(null, this.getX(), this.getY(), this.getZ(), taken.get().state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.7F, 0.9F);
+        return true;
+    }
+
+    /** Puts its load, one plain chest, into {@code vehicle}, a plain boat or minecart (server side): whether it went. Public for tests. */
+    public boolean unloadInto(ServerLevel level, Entity vehicle, @Nullable ServerPlayer player) {
+        CarriedBlock load = this.carried;
+        if (load == null || !ChestVehicles.mayPutIn(level, vehicle, load, player)) {
+            return false;
+        }
+        Vec3 at = ChestVehicles.chestMiddle(vehicle);
+        if (!ChestVehicles.putIn(level, vehicle, load, player)) {
+            tell(player, Carrying.Why.BLOCKED.text());
+            return false;
+        }
+        this.setCarried(null, this.facing());
+        level.playSound(null, at.x, at.y, at.z, load.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
         return true;
     }
 

@@ -74,8 +74,13 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // LiquidTab.Tanks#makes; a Motor with nothing on its shaft. Built against its published 26.3 jar, nookworks-1.14.0-mc26.3.jar (its
 // 057b01a1), run with libs/nookworks-dev-1.14.0-mc26.3.jar - the same commit's dev jar, made by Nookworks' session
 // (mine_mod_work/round_1215). On 1.13.0 the Tar Still would not load.
-def nookworksJar = files('libs/nookworks-1.14.0-mc26.3.jar')
-def nookworksDevJar = files('libs/nookworks-dev-1.14.0-mc26.3.jar')
+// 1.5.0 needs Nookworks 1.15.0, which goes out with it on 26.3 and 26.4 (the user, 2026-12-19): ChestVehicles' takeOut and
+// putIn, a chest boat's chest onto the Hand Truck and back, and isTied (NEEDS section 46); Carrying's any-size check and
+// take, the Hand Truck's; its parts wrench and redstone. Built against its published 26.3 jar, nookworks-1.15.0-mc26.3.jar
+// (its 9c42953e), run with libs/nookworks-dev-1.15.0-mc26.3.jar - the same commit's dev jar, made by Nookworks' session
+// (mine_mod_work/round_1219/final).
+def nookworksJar = files('libs/nookworks-1.15.0-mc26.3.jar')
+def nookworksDevJar = files('libs/nookworks-dev-1.15.0-mc26.3.jar')
 
 // JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
 repositories {

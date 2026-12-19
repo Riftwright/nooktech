@@ -68,7 +68,7 @@ public final class BeltPreview {
      * (which strip, flatten and till what they can - taken as taking it). Anything else - a pickaxe, a sword, a stick -
      * lets the off hand's belt be laid, and it is shown (U7-4: hidden whenever the main hand held anything).
      */
-    private static boolean takesClick(ItemStack stack) {
+    static boolean takesClick(ItemStack stack) {
         Item item = stack.getItem();
         return item instanceof BlockItem || item instanceof ProjectileItem || item instanceof BucketItem || item instanceof FishingRodItem
                 || item instanceof SpawnEggItem || stack.is(Tags.Items.TOOLS_WRENCH) || stack.getUseAnimation() != ItemUseAnimation.NONE
@@ -76,19 +76,36 @@ public final class BeltPreview {
                 || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES);
     }
 
-    private static @Nullable Placed placed(Minecraft minecraft) {
+    /**
+     * The block the player aims at, where a click with a block in hand could set one (the Steel Stairs' preview too,
+     * client StairsPreview); null where none is aimed at, the player may not build, or the block clicked takes the click
+     * for its screen.
+     */
+    static @Nullable BlockHitResult aimed(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null || !(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
                 || player.isSpectator() || !player.mayBuild()) {
             return null;
         }
         BlockPos target = hit.getBlockPos();
-        // a Sorting Tunnel's click is its screen's but with a belt in hand, which lays the run's next belt on from it
+        // a tunnel's click is its screen's but with a Conveyor Belt in the main hand, which lays the run's next belt on from
+        // it: a tunnel there, or a belt in the off hand only, opens the screen (SortingTunnelBlock#useItemOn)
         boolean tunnel = minecraft.level.getBlockState(target).getBlock() instanceof dev.nooktech.conveyor.SortingTunnelBlock;
-        if (!player.isSecondaryUseActive() && !tunnel && (minecraft.level.getBlockState(target).getMenuProvider(minecraft.level, target) != null
-                || minecraft.level.getBlockEntity(target) instanceof net.minecraft.world.MenuProvider)) {
+        if (!player.isSecondaryUseActive() && (tunnel ? !dev.nooktech.conveyor.SortingTunnelBlock.laysFrom(player.getMainHandItem())
+                : minecraft.level.getBlockState(target).getMenuProvider(minecraft.level, target) != null
+                        || minecraft.level.getBlockEntity(target) instanceof net.minecraft.world.MenuProvider)) {
             return null;
         }
+        return hit;
+    }
+
+    private static @Nullable Placed placed(Minecraft minecraft) {
+        BlockHitResult hit = aimed(minecraft);
+        if (hit == null) {
+            return null;
+        }
+        LocalPlayer player = minecraft.player;
+        BlockPos target = hit.getBlockPos();
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
             if (hand == InteractionHand.MAIN_HAND && !stack.isEmpty() && !(stack.getItem() instanceof ConveyorBeltItem)

@@ -9,6 +9,10 @@
       "feature": "generators"
     },
     {
+      "type": "nookworks:feature",
+      "feature": "piping"
+    },
+    {
       "type": "nookworks:available",
       "items": [
         "nookworks:copper_pipe"

@@ -121,8 +121,8 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * ({@link #mayHandInto}).
  */
 public class ConveyorBeltBlockEntity extends BlockEntity implements Crankable, Readout {
-    /** Belts one drive runs at most by default: the server's setting's default ({@link #longestRun}). */
-    public static final int RUN = 64;
+    /** Belts one drive runs at most by default: the server's setting's default ({@link #longestRun}), the most it may be. */
+    public static final int RUN = dev.nooktech.TecServerConfig.LONGEST_RUN_MOST;
     /** Blocks a tick it carries things at a bare Motor's speed (kinetic.Spin#BARE): a block in eight ticks, as its texture moves. */
     public static final double SPEED = 0.125;
     /** Blocks a tick at most it pushes what lives: its feet slip on a faster belt (x4 a bare Motor's pace). */
@@ -261,7 +261,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements Crankable, R
 
     /**
      * The belts one run holds at most, its Motors turning it whole: the server's setting (TecServerConfig#LONGEST_RUN,
-     * {@link #RUN} by default, up to 1,024 - why that much and no more, there).
+     * {@link #RUN}, 1,024, by default and at most - why that much and no more, there).
      */
     public static int longestRun() {
         return dev.nooktech.TecServerConfig.longestRun();

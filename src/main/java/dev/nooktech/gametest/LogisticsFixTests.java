@@ -23,6 +23,7 @@ import dev.nooktech.steel.FurnacePorts;
 import dev.nooktech.storage.GridFill;
 import dev.nooktech.storage.StorageMenu;
 import dev.nooktech.storage.StorageTerminalBlockEntity;
+import dev.nookworks.rope.ChestVehicles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -60,6 +61,7 @@ final class LogisticsFixTests {
         test("logifix_outlet_sets_nothing_down_until_the_entities_are_in", 240, LogisticsFixTests::outletFloor);
         test("logifix_iron_tap_waits_for_the_entities_beside_it_then_runs_once", 300, LogisticsFixTests::tapWaits);
         test("logifix_furnace_port_waits_for_a_cart_unseen_then_fills_it", 20, LogisticsFixTests::portCart);
+        test("logifix_a_tied_chest_vehicle_is_not_filled_by_our_machines", 240, LogisticsFixTests::tiedChests);
         test("logifix_grid_fill_plans_the_most_sets", 20, LogisticsFixTests::plans);
         test("logifix_jei_fill_with_shift_makes_seven_chests_of_birch", 40, LogisticsFixTests::mostChests);
         test("logifix_jei_fill_one_set_where_a_tag_cell_overlaps_an_item_cell", 40, LogisticsFixTests::overlap);
@@ -213,6 +215,57 @@ final class LogisticsFixTests {
         check(helper, FurnacePorts.give(level, open, Direction.EAST, slag, Vec3.atCenterOf(open)).isEmpty()
                 && lyingInArena(helper, TecItems.SLAG.get()) == 3, "in, dropped once: " + lyingInArena(helper, TecItems.SLAG.get()));
         helper.succeed();
+    }
+
+    // ---- a chest tied up with Rope
+
+    /**
+     * A chest boat before a Long Hopper outlet and a chest minecart beside a furnace's port, each chest tied up with Rope
+     * (Nookworks' ChestVehicles): neither is filled, as Nookworks' machines and hoppers leave one be - and nothing is set
+     * down or dropped where it stands instead: all of it comes back, the intake's four wait in the line. Untied, each is
+     * filled again. The 1.21.1 port's review before 1.5.0: the add-on's own lookup (CartContainers#at) filled a tied one.
+     */
+    static void tiedChests(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos front = HopperTests.line(helper, 1, 4);
+        helper.setBlock(front, Blocks.AIR);
+        helper.setBlock(front.below(), Blocks.STONE);
+        ChestBoat boat = helper.spawn(EntityTypes.OAK_CHEST_BOAT, Vec3.atBottomCenterOf(front));
+        afterTest(helper, boat::discard);
+        ChestVehicles.tie(level, boat, null);
+        LongHopperOutletBlockEntity outlet = helper.getBlockEntity(new BlockPos(4, 2, 1), LongHopperOutletBlockEntity.class);
+        LongHopperIntakeBlockEntity intake = helper.getBlockEntity(new BlockPos(1, 2, 1), LongHopperIntakeBlockEntity.class);
+        check(helper, outlet.target(level) != null, "the tied boat is there to the outlet, full - not nothing, when it would set down there");
+        check(helper, outlet.wouldTake(level, new ItemStack(Items.COBBLESTONE, 4), Map.of()) == 0, "it would take none");
+        ItemStack back = outlet.handOver(level, new ItemStack(Items.COBBLESTONE, 4));
+        check(helper, back.getCount() == 4 && countIn(boat, Items.COBBLESTONE) == 0 && lyingInArena(helper, Items.COBBLESTONE) == 0,
+                "an arrival comes back whole, nothing in the boat or set down: " + back);
+
+        BlockPos cartAt = new BlockPos(2, 2, 4);
+        helper.setBlock(cartAt.below(), Blocks.STONE);
+        MinecartChest cart = helper.spawn(EntityTypes.CHEST_MINECART, Vec3.atBottomCenterOf(cartAt));
+        afterTest(helper, cart::discard);
+        ChestVehicles.tie(level, cart, null);
+        BlockPos out = helper.absolutePos(cartAt);
+        ItemStack coke = new ItemStack(TecItems.COKE.get(), 5);
+        check(helper, !FurnacePorts.canGive(level, out, Direction.EAST, coke), "the furnace's port can give nothing into the tied cart");
+        ItemStack left = FurnacePorts.give(level, out, Direction.EAST, coke, Vec3.atCenterOf(out));
+        check(helper, left.getCount() == 5 && countIn(cart, TecItems.COKE.get()) == 0 && lyingInArena(helper, TecItems.COKE.get()) == 0,
+                "all of it comes back, none dropped beside the cart: " + left);
+        ChestVehicles.untie(level, cart);
+        left = FurnacePorts.give(level, out, Direction.EAST, coke, Vec3.atCenterOf(out));
+        check(helper, left.isEmpty() && countIn(cart, TecItems.COKE.get()) == 5, "untied, into the cart: " + countIn(cart, TecItems.COKE.get()));
+
+        intake.setItem(0, new ItemStack(Items.COBBLESTONE, 4));
+        helper.startSequence().thenExecuteAfter(40, () -> {
+            check(helper, countIn(boat, Items.COBBLESTONE) == 0 && lyingInArena(helper, Items.COBBLESTONE) == 0, "nothing out while it is tied");
+            check(helper, countIn(intake, Items.COBBLESTONE) + intake.inTransit() == 4, "the four wait in the line: " + countIn(intake, Items.COBBLESTONE));
+            ChestVehicles.untie(level, boat);
+        }).thenWaitUntil(() -> check(helper, countIn(boat, Items.COBBLESTONE) == 4, "untied, the four into the boat: " + countIn(boat, Items.COBBLESTONE)))
+                .thenIdle(20)
+                .thenExecute(() -> check(helper, countIn(boat, Items.COBBLESTONE) == 4 && lyingInArena(helper, Items.COBBLESTONE) == 0,
+                        "none lying, none doubled"))
+                .thenSucceed();
     }
 
     // ---- JEI's + on the Storage Terminal

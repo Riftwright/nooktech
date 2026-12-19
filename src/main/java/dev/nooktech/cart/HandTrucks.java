@@ -3,16 +3,19 @@ package dev.nooktech.cart;
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.NookTech;
+import dev.nookworks.rope.ChestVehicles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
@@ -25,6 +28,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * block could be placed into it, as grass), instead of what the click would do - a barrel is opened only by a plain
  * click. Without a truck beside, the click is the game's as ever, and a choice its player had made is dropped. Asked on
  * both sides alike, so a client does not open what the server keeps shut.
+ * <p>
+ * A chest boat or chest minecart the same: sneaking, an empty hand used on it with an empty truck parked beside its chest
+ * chooses its chest instead of opening it (ahead of Nookworks' own click, which ties and unties; a tied chest is not
+ * chosen, so that click still unties it); a plain boat or minecart with a loaded truck beside it, to put the load in.
+ * Not a vehicle with no plain or chest version to become (another mod's that Nookworks cannot swap), nor while the
+ * player leads an animal on a lead: that click is the game's, tying it to the boat.
  * <p>
  * And a pusher's jump: none while they push (HandTruck#NO_JUMP), taken off them once they push nothing.
  */
@@ -60,10 +69,16 @@ public final class HandTrucks {
         }
     }
 
+    /**
+     * A sneaking bare-handed click beside a truck chooses for it. Not for one who may not build (adventure mode): the
+     * click is the game's then, as Nookworks' rope asks mayBuild before it ties or frees a chest (the CLI team's review
+     * of 2026-12-19: a chest came out of a boat, a block onto a truck, in adventure mode).
+     */
     @SubscribeEvent
     static void clickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
-        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || player.isSpectator()) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || player.isSpectator()
+                || !player.mayBuild()) {
             return;
         }
         Level level = event.getLevel();
@@ -80,6 +95,61 @@ public final class HandTrucks {
             dropChoices(level, player, truck);
             truck.choose(server, cellFor(truck, level, event.getPos(), event.getFace()));
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    static void clickEntity(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
+        Entity vehicle = event.getTarget();
+        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || player.isSpectator()
+                || !player.mayBuild()) {
+            return;
+        }
+        boolean full = ChestVehicles.holdsChest(vehicle);
+        if (full ? ChestVehicles.isTied(vehicle) : !ChestVehicles.carriesNoChest(vehicle)) {
+            return;
+        }
+        if (ChestVehicles.counterpart(vehicle, !full) == null
+                || !net.minecraft.world.entity.Leashable.leashableInArea(vehicle, l -> l.getLeashHolder() == player).isEmpty()) {
+            return;
+        }
+        Level level = event.getLevel();
+        HandTruck truck = besideVehicle(level, vehicle, !full);
+        if (truck == null) {
+            if (player instanceof ServerPlayer) {
+                dropChoices(level, player, null);
+            }
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (player instanceof ServerPlayer server) {
+            dropChoices(level, player, truck);
+            truck.chooseVehicle(server, vehicle);
+        }
+    }
+
+    /**
+     * The nearest truck parked beside {@code vehicle}'s chest, or where its chest would ride, loaded ({@code loaded}: to
+     * put its load in - one carrying a plain chest before any other, which would only be told no) or empty (to take the
+     * chest on); null when none is.
+     */
+    public static @Nullable HandTruck besideVehicle(Level level, Entity vehicle, boolean loaded) {
+        BlockPos cell = ChestVehicles.chestCell(vehicle);
+        HandTruck best = null;
+        double nearest = Double.MAX_VALUE;
+        boolean bestFits = false;
+        for (HandTruck truck : level.getEntitiesOfClass(HandTruck.class, new AABB(cell).inflate(HandTruck.BESIDE + 2.0),
+                t -> !t.isRemoved() && !t.held() && t.loaded() == loaded && t.beside(cell))) {
+            boolean fits = !loaded || truck.carriesOneChest();
+            double far = truck.distanceToSqr(Vec3.atCenterOf(cell));
+            if (fits && !bestFits || fits == bestFits && far < nearest) {
+                nearest = far;
+                best = truck;
+                bestFits = fits;
+            }
+        }
+        return best;
     }
 
     /**

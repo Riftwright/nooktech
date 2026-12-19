@@ -446,6 +446,12 @@ public abstract class SettingsScreen extends ListScreen {
         this.bays(g);
     }
 
+    /** The search box's frame takes a click as the box does (ListScreen#framed). */
+    @Override
+    protected @Nullable EditBox framed(double x, double y) {
+        return this.search != null && within(x, y, this.left + 6, this.top + 6, this.groupW - 12, 15) ? this.search : super.framed(x, y);
+    }
+
     /** The rows made again where an arrow back came or went; the setting that had the keyboard keeps it. */
     private void freshen() {
         GuiEventListener focused = this.getFocused();

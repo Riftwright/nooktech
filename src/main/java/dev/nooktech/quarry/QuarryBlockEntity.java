@@ -895,12 +895,12 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     }
 
     /**
-     * Whether {@code pos} is its own block, or a block entity beside it - its chest, its battery or cable, which may stand in
-     * the next chunk when it stands at its own chunk's edge: those are never dug (r21 review, T10-4: it dug its chest and
-     * cable away).
+     * Whether {@code pos} is its own block, or what serves it beside it - its chest, its battery or cable, which may stand in
+     * the next chunk when it stands at its own chunk's edge ({@link Quarries#serves}): those are never dug (r21 review,
+     * T10-4: it dug its chest and cable away).
      */
     private boolean ownOrBeside(Level level, BlockPos pos) {
-        return pos.equals(this.worldPosition) || pos.distManhattan(this.worldPosition) == 1 && level.getBlockEntity(pos) != null;
+        return pos.equals(this.worldPosition) || Quarries.serves(level, this.worldPosition, pos);
     }
 
     /**

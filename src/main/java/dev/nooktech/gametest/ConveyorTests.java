@@ -140,7 +140,9 @@ final class ConveyorTests {
         test("loading_arm_brass_is_nookworks_turned_brass_face_for_face", ConveyorTests::armBrass);
         test("conveyor_belt_slope_knees_are_spliced_where_they_join", ConveyorTests::kneesSpliced);
         test("loading_arm_item_stands_its_turret_and_funnel_on_one_plate", ConveyorTests::armItemPlate);
-        test("conveyor_belt_run_of_64_turns_and_65_stands", 200, ConveyorTests::runOf64);
+        testAlone("conveyor_belt_run_of_64_turns_and_65_stands", 200, ConveyorTests::runOf64);
+        testAlone("conveyor_belt_run_too_long_in_rows_is_reckoned_once_a_part", 100, ConveyorTests::tooLongInRows);
+        test("conveyor_belt_runs_up_to_1024_by_default_under_its_new_key", ConveyorTests::runDefault);
         test("conveyor_belt_leaves_an_arrow_flying", 60, ConveyorTests::arrowFlies);
         test("loading_arm_never_refeeds_on_a_run_driven_back", 900, ConveyorTests::armRunBack);
         test("conveyor_belt_clicked_says_its_status", 200, ConveyorTests::clickedSays);
@@ -223,13 +225,55 @@ final class ConveyorTests {
     }
 
     /**
-     * A run of exactly {@link ConveyorBeltBlockEntity#RUN} belts turns: an apple set on it goes into the chest at its end,
-     * and it says nothing of being too long. One belt more and it stands, saying it is too long - a run of 64 stood, its
-     * walk stopping at 64 and taking that for too many. The arena is seven blocks square, so the run is a comb on two
-     * floors: a row west into the chest, columns north into it, and over them a floor of rows into a column that comes
-     * down a slope onto it; the Motor at the lower column's side.
+     * The longest run the run tests set while they run: 64, the default until 2026-12-17, so that a run as long as it and
+     * one a belt longer fit the arena. Set server-wide, so those tests run alone.
+     */
+    static final int TEST_RUN = 64;
+
+    /**
+     * A run too long laid in rows, its lanes side by side, is reckoned no more than once a part: a belt asking for the run
+     * beside it is given the one already found, not walked again from itself and keyed as a run of its own - a run of
+     * 1,025 laid in rows was looked at millions of times a tick (the CLI team's review of 2026-12-19). With the longest run
+     * set to eight, one belt of 42 laid back and forth in seven lanes, each walk of it nine belts along the line, is
+     * walked out at most once for every two of its belts (17 times; 65 before, more than once a belt); and it stands,
+     * saying it is too long.
+     */
+    static void tooLongInRows(GameTestHelper helper) {
+        int was = dev.nooktech.TecServerConfig.longestRun();
+        TecGameTests.afterTest(helper, () -> dev.nooktech.TecServerConfig.LONGEST_RUN.set(was));
+        dev.nooktech.TecServerConfig.LONGEST_RUN.set(8);
+        for (int z = 0; z <= 6; z++) {
+            boolean east = z % 2 == 0;
+            for (int x = 1; x <= 6; x++) {
+                boolean turn = z < 6 && x == (east ? 6 : 1);
+                place(helper, new BlockPos(x, 1, z), belt(turn ? Direction.SOUTH : east ? Direction.EAST : Direction.WEST));
+            }
+        }
+        ConveyorBeltBlockEntity middle = beltAt(helper, new BlockPos(3, 1, 3));
+        check(helper, middle.run(helper.getLevel()).size() == 9, "the run is too long: its walk stops one past eight");
+        dev.nooktech.kinetic.Kinetics.Net net = dev.nooktech.kinetic.Kinetics.netFor(helper.getLevel(), middle);
+        check(helper, net.keyed() <= 21, "42 belts walked out once for every two of them at most, not again for each belt beside another: " + net.keyed());
+        motor(helper, new BlockPos(0, 1, 3), Direction.EAST);
+        ConveyorBeltBlockEntity driven = beltAt(helper, new BlockPos(1, 1, 3));
+        helper.startSequence()
+                .thenWaitUntil(() -> check(helper, readout(driven).equals("gui.nooktech.conveyor_belt.too_long")
+                        && readout(middle).equals("gui.nooktech.conveyor_belt.too_long"),
+                        "it stands, saying it is too long at its Motor and amid it: " + readout(driven) + ", " + readout(middle)))
+                .thenExecute(() -> check(helper, !helper.getBlockState(new BlockPos(3, 1, 3)).getValue(ConveyorBeltBlock.RUNNING), "not running"))
+                .thenSucceed();
+    }
+
+    /**
+     * With the longest run set to {@link #TEST_RUN}, a run of exactly that many belts turns: an apple set on it goes into
+     * the chest at its end, and it says nothing of being too long. One belt more and it stands, saying it is too long - a
+     * run of 64 stood, its walk stopping at 64 and taking that for too many. The arena is seven blocks square, so the run
+     * is a comb on two floors: a row west into the chest, columns north into it, and over them a floor of rows into a
+     * column that comes down a slope onto it; the Motor at the lower column's side.
      */
     static void runOf64(GameTestHelper helper) {
+        int was = dev.nooktech.TecServerConfig.longestRun();
+        TecGameTests.afterTest(helper, () -> dev.nooktech.TecServerConfig.LONGEST_RUN.set(was));
+        dev.nooktech.TecServerConfig.LONGEST_RUN.set(TEST_RUN);
         helper.setBlock(new BlockPos(0, 1, 0), Blocks.CHEST);
         for (int x = 1; x <= 6; x++) {
             place(helper, new BlockPos(x, 1, 0), belt(Direction.WEST));
@@ -251,7 +295,7 @@ final class ConveyorTests {
         place(helper, new BlockPos(0, 2, 4), belt(Direction.EAST));
         ConveyorBeltBlockEntity end = beltAt(helper, new BlockPos(1, 1, 0));
         int size = end.run(helper.getLevel()).size();
-        check(helper, size == ConveyorBeltBlockEntity.RUN, "the run is " + ConveyorBeltBlockEntity.RUN + " belts: " + size);
+        check(helper, size == TEST_RUN, "the run is " + TEST_RUN + " belts: " + size);
         motor(helper, new BlockPos(0, 1, 1), Direction.EAST);
         ChestBlockEntity chest = helper.getBlockEntity(new BlockPos(0, 1, 0), ChestBlockEntity.class);
         helper.spawnItem(Items.APPLE, new Vec3(2.5, ON_BELT, 0.5));
@@ -262,8 +306,7 @@ final class ConveyorTests {
                     check(helper, !readout(end).contains("too_long"), "and it says nothing of being too long: " + readout(end));
                     place(helper, new BlockPos(0, 2, 5), belt(Direction.EAST));
                     int longer = end.run(helper.getLevel()).size();
-                    check(helper, longer == ConveyorBeltBlockEntity.RUN + 1, "one belt more, its walk finds one past " + ConveyorBeltBlockEntity.RUN
-                            + ": " + longer);
+                    check(helper, longer == TEST_RUN + 1, "one belt more, its walk finds one past " + TEST_RUN + ": " + longer);
                     carrot[0] = helper.spawnItem(Items.CARROT, new Vec3(2.5, ON_BELT, 0.5));
                 })
                 .thenWaitUntil(() -> check(helper, !helper.getBlockState(new BlockPos(1, 1, 0)).getValue(ConveyorBeltBlock.RUNNING),
@@ -272,6 +315,20 @@ final class ConveyorTests {
                 .thenExecuteAfter(20, () -> check(helper, carrot[0].isAlive() && countIn(chest, Items.CARROT) == 0,
                         "what is set on it goes nowhere"))
                 .thenSucceed();
+    }
+
+    /**
+     * A run may be 1,024 belts by default, the most it may be (the user, 2026-12-17: 「初期値1024でいいよ。64とか意味わかんない」),
+     * under the key beltsPerRun: longestRun, under which every server's file had 64 written, is gone from the setting, so
+     * NeoForge drops it from those files and writes the new key's default.
+     */
+    static void runDefault(GameTestHelper helper) {
+        var setting = dev.nooktech.TecServerConfig.LONGEST_RUN;
+        check(helper, setting.getDefault() == 1024 && ConveyorBeltBlockEntity.RUN == 1024 && dev.nooktech.TecServerConfig.LONGEST_RUN_MOST == 1024,
+                "1,024 by default and at most: " + setting.getDefault() + ", " + ConveyorBeltBlockEntity.RUN);
+        check(helper, setting.getPath().equals(List.of("conveyorBelt", "beltsPerRun")), "under beltsPerRun: " + setting.getPath());
+        check(helper, !dev.nooktech.TecServerConfig.SPEC.getValues().contains("conveyorBelt.longestRun"), "the old key gone from the setting");
+        helper.succeed();
     }
 
     /**

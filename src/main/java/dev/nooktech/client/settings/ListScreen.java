@@ -224,7 +224,33 @@ public abstract class ListScreen extends Screen {
             this.drag(event.y());
             return true;
         }
+        EditBox box = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? this.framed(event.x(), event.y()) : null;
+        if (box != null && !box.isMouseOver(event.x(), event.y())) {
+            this.setFocused(box); // on its frame, drawn a few pixels wider than the box that takes the click
+            return true;
+        }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    /**
+     * The text box whose frame {@code x}, {@code y} is in: of a row in sight, or none. A click on a box's frame took it only
+     * on its text's height, not on the frame's edge round it (seen at 1.4.0; Nookworks' screen the same, mended there for its
+     * 1.15.0 in its aa19c7f5, and here as it is there).
+     */
+    protected @Nullable EditBox framed(double x, double y) {
+        if (y < this.listTop || y >= this.listBottom) {
+            return null;
+        }
+        for (Line line : this.lines) {
+            if (line.widget() instanceof EditBox box && within(x, y, box.getX() - 4, box.getY() - 3, CONTROL, 14)) {
+                return box;
+            }
+        }
+        return null;
+    }
+
+    protected static boolean within(double x, double y, int left, int top, int w, int h) {
+        return x >= left && x < left + w && y >= top && y < top + h;
     }
 
     @Override

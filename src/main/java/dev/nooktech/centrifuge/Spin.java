@@ -51,8 +51,12 @@ public enum Spin {
     public static final int SCRAP_COPPER_NUGGETS = 2;
     /** The Salt a Crude Salt gives: more than Nookworks' Sifter's 1.25 on average. */
     public static final int SALT = 2;
-    /** A run's length at no gear, in ticks: the velarium runs thirty seconds (Nookworks' session's bound), the rest four. */
-    public static final int VELARIUM_TICKS = 600;
+    /**
+     * A run's length at no gear, in ticks: the velarium runs ten seconds, the rest four. Thirty seconds at first, Nookworks'
+     * session's bound; a third of that since (the user, 2026-12-19: 「遠心分離機でヴェラリウム集めるのが遅すぎるかな。さすがに、三倍
+     * くらい早くしていいと思う」), the yields and the power as they were.
+     */
+    public static final int VELARIUM_TICKS = 200;
     public static final int TICKS = 80;
 
     private final Supplier<? extends Item> input;
@@ -87,7 +91,7 @@ public enum Spin {
         return velariumHad() ? this.velarium : 0;
     }
 
-    /** Whether this is a velarium run (Slag or a gravel): thirty seconds. */
+    /** Whether this is a velarium run (Slag or a gravel): ten seconds. */
     public boolean velariumRun() {
         return this.velarium > 0;
     }

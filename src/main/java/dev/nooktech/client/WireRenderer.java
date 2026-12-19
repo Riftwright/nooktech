@@ -1,6 +1,7 @@
 package dev.nooktech.client;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -28,11 +29,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +45,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  * The wires strung from a Utility Pole: each pole draws its own half of each of its spans - both conductors, insulator
  * to insulator ({@link WireSpans#conductors}), hanging a little slack - so a span shows whichever end the client has
  * loaded, and the halves meet in the middle where both are. A conductor is a black insulated cord a pixel thick, lit as
- * the air it passes through (looked up once a second, as Nookworks lights its rope). While a player holds a Wire Coil
+ * the air it passes through ({@link LineLight}, as Nookworks lights its rope). While a player holds a Wire Coil
  * whose wire was started at this pole's stack, the wire is drawn from the pole's nearer insulator to their hand, as Nookworks'
  * rope is paid out. Drawn off its own block: never culled with it (Nookworks' Drive Wheel and Laser are not), seen from
  * as far as a block is.
@@ -58,32 +58,45 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
     /** Corners of the square section, as (side, up), and the way each face looks; face k runs from corner k to k + 1. */
     private static final float[][] CORNERS = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
     private static final float[][] NORMALS = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
-    /** How often a span's light along it is looked up again, in ticks. */
-    private static final int RELIGHT = 20;
 
     /**
      * A conductor as drawn: at each of its points, relative to the pole's block, the four corners of the cord's section
      * ({@code corners}, x y z each, corner k of point i at (4i + k) * 3), the way each face from it looks ({@code normals},
-     * the same) and the light there. Worked out with the strand, a second at a time, not again each frame: the cords of
-     * a factory's poles were most of what it cost to draw (2026-12-06, measured).
+     * the same), the block it lies in ({@code blocks}, as {@link BlockPos#asLong}) and the light there. Worked out with the
+     * strand, not again each frame: the cords of a factory's poles were most of what it cost to draw (2026-12-06, measured).
      */
-    public record Strand(float[] corners, float[] normals, int[] lights) {
+    public record Strand(float[] corners, float[] normals, long[] blocks, int[] lights) {
         /** How many points it runs through. */
         public int points() {
             return this.lights.length;
         }
+
+        /** With its light as it is now: itself, where none of it has changed. */
+        Strand relit(Level level) {
+            int[] now = LineLight.along(level, this.blocks);
+            return Arrays.equals(now, this.lights) ? this : new Strand(this.corners, this.normals, this.blocks, now);
+        }
     }
 
     public static class State extends BlockEntityRenderState {
-        final List<Strand> strands = new ArrayList<>();
+        /** What is drawn this frame. Public for tests. */
+        public final List<Strand> strands = new ArrayList<>();
     }
 
-    /** A pole's half-spans as last worked out: from what (its state and its far poles' states), when lit, the strands. */
-    private record Drawn(BlockState state, List<BlockPos> wires, List<BlockState> far, long lit, List<Strand> strands) {}
+    /**
+     * A pole's half-spans as last worked out: from what (its state and its far poles' states), when their light was last
+     * looked up (by the clock, in milliseconds), the strands.
+     */
+    private record Drawn(BlockState state, List<BlockPos> wires, List<BlockState> far, long lit, List<Strand> strands) {
+        Drawn relit(Level level, long now) {
+            return new Drawn(this.state, this.wires, this.far, now, this.strands.stream().map(strand -> strand.relit(level)).toList());
+        }
+    }
 
     private final Map<UtilityPoleBlockEntity, Drawn> drawn = new WeakHashMap<>();
 
-    WireRenderer(BlockEntityRendererProvider.Context context) {}
+    /** Public for tests. */
+    public WireRenderer(BlockEntityRendererProvider.@Nullable Context context) {}
 
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -110,10 +123,9 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
         for (BlockPos to : wires) {
             far.add(level.isLoaded(to) ? level.getBlockState(to) : null);
         }
-        long now = level.getGameTime();
+        long now = Util.getMillis();
         Drawn last = this.drawn.get(pole);
-        if (last == null || last.state() != pole.getBlockState() || !last.wires().equals(wires) || !last.far().equals(far)
-                || now - last.lit() >= RELIGHT || now < last.lit()) {
+        if (last == null || last.state() != pole.getBlockState() || !last.wires().equals(wires) || !last.far().equals(far)) {
             List<Strand> strands = new ArrayList<>();
             for (int i = 0; i < wires.size(); i++) {
                 for (Vec3[] wire : WireSpans.conductors(pos, pole.getBlockState(), wires.get(i), far.get(i))) {
@@ -121,6 +133,9 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
                 }
             }
             last = new Drawn(pole.getBlockState(), wires, far, now, strands);
+            this.drawn.put(pole, last);
+        } else if (now - last.lit() >= LineLight.RELIGHT_MILLIS) {
+            last = last.relit(level, now);
             this.drawn.put(pole, last);
         }
         state.strands.addAll(last.strands());
@@ -155,22 +170,21 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
         int steps = Math.max(3, (int) Math.ceil(a.distanceTo(b) * upTo * 2));
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         Vec3[] points = new Vec3[steps + 1];
-        int[] lights = new int[steps + 1];
+        long[] blocks = new long[steps + 1];
         for (int i = 0; i <= steps; i++) {
             Vec3 point = WireSpans.at(a, b, upTo * i / steps);
             points[i] = point.subtract(origin);
-            BlockPos at = BlockPos.containing(point);
-            lights[i] = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, at), level.getBrightness(LightLayer.SKY, at));
+            blocks[i] = BlockPos.containing(point).asLong();
         }
-        return section(points, lights);
+        return section(points, blocks, LineLight.along(level, blocks));
     }
 
     /**
      * A square cord a pixel thick through {@code points}: at each, its section square to the way the cord runs there
      * (the line from the point before to the point after), one side level - so the cord does not twist as it droops.
-     * Public for tests.
+     * The blocks the points lie in and the light there go with it as they are. Public for tests.
      */
-    public static Strand section(Vec3[] points, int[] lights) {
+    public static Strand section(Vec3[] points, long[] blocks, int[] lights) {
         int n = points.length;
         float[] corners = new float[n * 12];
         float[] normals = new float[n * 12];
@@ -191,7 +205,7 @@ public final class WireRenderer implements BlockEntityRenderer<UtilityPoleBlockE
                 normals[at + 2] = (float) normal.z;
             }
         }
-        return new Strand(corners, normals, lights);
+        return new Strand(corners, normals, blocks, lights);
     }
 
     @Override

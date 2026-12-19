@@ -17,7 +17,6 @@ import dev.nooktech.ropeway.RopewayLine;
 import dev.nooktech.ropeway.RopewayNode;
 import dev.nooktech.ropeway.RopewayStationBlockEntity;
 import dev.nooktech.ropeway.RopewayTowerBlock;
-import dev.nooktech.zipline.ZiplineAnchorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,11 +30,10 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -50,23 +48,23 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 /**
  * A ropeway's node drawn beyond its block model: the two ropes of each of its cables, from it to the cable's middle (the
  * far node draws the other half, so a cable shows whichever end the client has loaded) - the zipline's wire rope
- * (ZiplineRenderer#rope), sagging as a gondola rides it; at a station the bull wheel lying flat on top, turning while its
- * line runs (models/item/ropeway_station_wheel); at a tower's top the crossarm and its two sheaves, turned square to the
- * line along the bisector of its two cables (models/item/ropeway_tower_arm). While a player holds the Wire Rope started
- * here, a rope is drawn from it to their hand. Never culled with its block, and seen as far as a cable reaches beyond it.
+ * (ZiplineRenderer#strand and #rope), sagging as a gondola rides it; at a station the bull wheel lying flat on top,
+ * turning while its line runs (models/item/ropeway_station_wheel); at a tower's top the crossarm and its two sheaves,
+ * turned square to the line along the bisector of its two cables (models/item/ropeway_tower_arm). While a player holds
+ * the Wire Rope started here, a rope is drawn from it to their hand. Never culled with its block, and seen as far as a
+ * cable reaches beyond it.
  */
 @EventBusSubscriber(modid = NookTech.MODID, value = Dist.CLIENT)
 public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implements BlockEntityRenderer<T, RopewayRenderer.State> {
     static final StandaloneModelKey<BlockStateModelPart> WHEEL = new StandaloneModelKey<>(() -> NookTech.MODID + ":ropeway_station_wheel");
     static final StandaloneModelKey<BlockStateModelPart> ARM = new StandaloneModelKey<>(() -> NookTech.MODID + ":ropeway_tower_arm");
-    private static final int RELIGHT = 20;
-    private static final double LAY = 3.0 / 16;
+    /** How often the ropes are worked out again, in ticks: they turn at the far node with its other cables too. */
+    private static final int RESHAPE = 20;
     private static final int[] NO_TINTS = new int[0];
 
-    record Strand(Vec3[] points, int[] lights) {}
-
     public static final class State extends BlockEntityRenderState {
-        final List<Strand> strands = new ArrayList<>();
+        /** What is drawn this frame. Public for tests. */
+        public final List<ZiplineRenderer.Strand> strands = new ArrayList<>();
         boolean station;
         boolean top;
         float wheel;
@@ -75,11 +73,17 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
         float armStretch = 1.0F;
     }
 
-    private record Drawn(List<BlockPos> links, long lit, List<Strand> strands) {}
+    /** A node's half-cables as last worked out: to where, in what tick, when last lit (by the clock, in milliseconds), the strands. */
+    private record Drawn(List<BlockPos> links, long shaped, long lit, List<ZiplineRenderer.Strand> strands) {
+        Drawn relit(Level level, long now) {
+            return new Drawn(this.links, this.shaped, now, this.strands.stream().map(strand -> strand.relit(level)).toList());
+        }
+    }
 
     private final Map<T, Drawn> drawn = new WeakHashMap<>();
 
-    RopewayRenderer(BlockEntityRendererProvider.Context context) {}
+    /** Public for tests. */
+    public RopewayRenderer(BlockEntityRendererProvider.@Nullable Context context) {}
 
     @SubscribeEvent
     static void models(ModelEvent.RegisterStandalone event) {
@@ -124,10 +128,11 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
             state.armStretch = (float) Math.max(1.0, right.horizontalDistance() / RopewayLine.GAUGE);
         }
         List<BlockPos> cables = List.copyOf(node.links());
-        long now = level.getGameTime();
+        long tick = level.getGameTime();
+        long now = Util.getMillis();
         Drawn last = this.drawn.get(node);
-        if (last == null || !last.links().equals(cables) || now - last.lit() >= RELIGHT || now < last.lit()) {
-            List<Strand> strands = new ArrayList<>();
+        if (last == null || !last.links().equals(cables) || tick - last.shaped() >= RESHAPE || tick < last.shaped()) {
+            List<ZiplineRenderer.Strand> strands = new ArrayList<>();
             Vec3[] mine = RopewayLine.ropesAt(here, links);
             for (int i = 0; i < cables.size(); i++) {
                 Vec3 there = links.get(i);
@@ -135,17 +140,20 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
                 for (Vec3 a : mine) {
                     int side = RopewayLine.side(here, there, a);
                     Vec3 b = RopewayLine.side(here, there, theirs[0]) == side ? theirs[0] : theirs[1];
-                    strands.add(strand(level, pos, a, b, 0.5));
+                    strands.add(ZiplineRenderer.strand(level, pos, a, b, 0.5));
                 }
             }
-            last = new Drawn(cables, now, strands);
+            last = new Drawn(cables, tick, now, strands);
+            this.drawn.put(node, last);
+        } else if (now - last.lit() >= LineLight.RELIGHT_MILLIS) {
+            last = last.relit(level, now);
             this.drawn.put(node, last);
         }
         state.strands.addAll(last.strands());
         if (level instanceof ClientLevel client) {
             for (Player player : client.players()) {
                 if (startedHere(player.getMainHandItem(), level, pos) || startedHere(player.getOffhandItem(), level, pos)) {
-                    state.strands.add(strand(level, pos, here, player.getRopeHoldPosition(partialTicks), 1.0));
+                    state.strands.add(ZiplineRenderer.strand(level, pos, here, player.getRopeHoldPosition(partialTicks), 1.0));
                 }
             }
         }
@@ -174,20 +182,6 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
         GlobalPos start = stack.get(TecComponents.WIRE_START.get());
         return start != null && start.pos().equals(pos) && start.dimension().equals(level.dimension())
                 && stack.getItem() instanceof dev.nooktech.zipline.ZiplineCableItem;
-    }
-
-    private static Strand strand(Level level, BlockPos pos, Vec3 a, Vec3 b, double upTo) {
-        int steps = Math.max(2, (int) Math.ceil(a.distanceTo(b) * upTo / LAY));
-        Vec3 origin = Vec3.atLowerCornerOf(pos);
-        Vec3[] points = new Vec3[steps + 1];
-        int[] lights = new int[steps + 1];
-        for (int i = 0; i <= steps; i++) {
-            Vec3 point = ZiplineAnchorBlockEntity.at(a, b, upTo * i / steps);
-            points[i] = point.subtract(origin);
-            BlockPos at = BlockPos.containing(point);
-            lights[i] = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, at), level.getBrightness(LightLayer.SKY, at));
-        }
-        return new Strand(points, lights);
     }
 
     @Override
@@ -219,7 +213,7 @@ public final class RopewayRenderer<T extends BlockEntity & RopewayNode> implemen
             return;
         }
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(ZiplineRenderer.TEXTURE), (p, buffer) -> {
-            for (Strand strand : state.strands) {
+            for (ZiplineRenderer.Strand strand : state.strands) {
                 ZiplineRenderer.rope(p, buffer, strand.points(), strand.lights());
             }
         });

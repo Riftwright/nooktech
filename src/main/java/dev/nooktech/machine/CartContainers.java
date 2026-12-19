@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
 import dev.nookworks.machine.MachineIO;
+import dev.nookworks.rope.ChestVehicles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
@@ -59,13 +61,18 @@ public final class CartContainers {
     /**
      * The slots of an entity holding items in the space at {@code pos}, reached through its {@code side}; null with none
      * there - and while the entities there are not in ({@link #entitiesIn}), when one there would not be found: a caller
-     * then waits rather than drop or set down instead.
+     * then waits rather than drop or set down instead. A chest tied up with Rope where it rides (Nookworks' ChestVehicles,
+     * 1.15.0) takes nothing, as Nookworks' MachineIO#itemsAt has it: slots that take none, not null - with null a caller
+     * would drop or set down beside it - so what would have gone in waits (the 1.21.1 port's review before 1.5.0).
      */
     public static @Nullable ResourceHandler<ItemResource> at(ServerLevel level, BlockPos pos, Direction side) {
         if (!level.isLoaded(pos) || !entitiesIn(level, pos)) {
             return null;
         }
         var found = VanillaInventoryCodeHooks.getEntityContainerOrHandler(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, side);
+        if (found.container() instanceof Entity entity && ChestVehicles.isTied(entity)) {
+            return EmptyResourceHandler.instance();
+        }
         return found.container() != null ? VanillaContainerWrapper.of(found.container()) : found.itemHandler();
     }
 
