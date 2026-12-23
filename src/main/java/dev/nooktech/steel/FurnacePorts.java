@@ -133,6 +133,16 @@ public final class FurnacePorts {
      * loaded before its entities, a cart or boat there unseen - it waits for them (the r25 check of 2026-11-28).
      */
     public static boolean canGive(ServerLevel level, BlockPos out, Direction from, ItemStack stack) {
+        return canGive(level, out, from, stack, null);
+    }
+
+    /**
+     * {@link #canGive(ServerLevel, BlockPos, Direction, ItemStack)} for what the furnace at {@code furnace} made: nor
+     * dropped into the open while another mod's pipe, funnel or arm set on the furnace draws it - it waits in the furnace
+     * for that (Nookworks' ForeignOutlets, as {@code machine.OutputBuffer}; the user's word of 2026-12-20). A container or
+     * a cart out there still comes first.
+     */
+    public static boolean canGive(ServerLevel level, BlockPos out, Direction from, ItemStack stack, @Nullable BlockPos furnace) {
         ResourceHandler<ItemResource> handler = containerAt(level, out, from);
         if (handler == null && open(level, out)) {
             if (!CartContainers.entitiesIn(level, out)) {
@@ -140,7 +150,7 @@ public final class FurnacePorts {
             }
             BlockPos rail = dev.nookworks.machine.MachineIO.railBelow(level, out);
             if (rail == null) {
-                return true;
+                return furnace == null || !dev.nookworks.machine.ForeignOutlets.takes(level, furnace, stack);
             }
             handler = dev.nookworks.machine.MachineIO.entitiesLoaded(level, rail) ? dev.nookworks.machine.MachineIO.itemsAt(level, rail, Direction.UP) : null;
             if (handler == null) {
@@ -156,6 +166,15 @@ public final class FurnacePorts {
      * it, with no block there that takes it, while the entities there are not in ({@link #canGive}).
      */
     public static ItemStack give(ServerLevel level, BlockPos out, Direction from, ItemStack stack, Vec3 at) {
+        return give(level, out, from, stack, at, null);
+    }
+
+    /**
+     * {@link #give(ServerLevel, BlockPos, Direction, ItemStack, Vec3)} for what the furnace at {@code furnace} made: all of
+     * it comes back as well where it would be dropped while another mod's outlet set on the furnace draws it
+     * ({@link #canGive(ServerLevel, BlockPos, Direction, ItemStack, BlockPos)}).
+     */
+    public static ItemStack give(ServerLevel level, BlockPos out, Direction from, ItemStack stack, Vec3 at, @Nullable BlockPos furnace) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -170,6 +189,9 @@ public final class FurnacePorts {
         ItemStack onto = dev.nookworks.machine.MachineIO.ontoRail(level, out, stack);
         if (onto != null) {
             return onto;
+        }
+        if (furnace != null && dev.nookworks.machine.ForeignOutlets.takes(level, furnace, stack)) {
+            return stack;
         }
         ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, stack.copy(), 0.0, 0.0, 0.0);
         item.setDefaultPickUpDelay();

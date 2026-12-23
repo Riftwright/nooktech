@@ -186,8 +186,10 @@ abstract class StirringTankMixin extends MercuryMachineBlockEntity implements So
         ItemStack catalyst = this.items.get(StirringTankBlockEntity.CATALYST);
         Supplier<AttachmentType<Integer>> counter = stir == Renewables.Stir.NETHER_GRIT ? TecAttachments.MAGMA_LEFT : TecAttachments.SULFUR_LEFT;
         int left = stir.catalyst() == null ? 1 : this.getData(counter.get());
-        // stopped by redstone Nookworks' flush hands nothing out (its next db2bc0ab), and what waits says so
-        MachineStatus blocked = !this.flush(level, pos) ? this.outputWaits()
+        // stopped by redstone Nookworks' flush hands nothing out (its next db2bc0ab), and what waits says so; what waits for
+        // another mod's pipe set on the tank is piled, the tank working on while this job's fits with it (its flushFor,
+        // as Nookworks' own stirring since its 2df6c585)
+        MachineStatus blocked = !this.flushFor(level, pos, java.util.List.of(stir.result())) ? this.outputWaits()
                 : input.getCount() < stir.takes() ? MachineStatus.IDLE
                 : stir.catalyst() != null && left <= 0 && !catalyst.is(stir.catalyst()) ? MachineStatus.NO_REAGENT
                 : dry ? MachineStatus.NO_REAGENT

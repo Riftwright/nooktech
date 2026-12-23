@@ -21,6 +21,7 @@ import dev.nooktech.machine.TecMachineBlock;
 import dev.nooktech.machine.TecMachineBlockEntity;
 import dev.nooktech.monitor.MonitorControllerBlockEntity;
 import dev.nooktech.registry.TecBlocks;
+import dev.nooktech.registry.TecItems;
 import dev.nookworks.photo.Photo;
 import dev.nookworks.photo.PhotoPrints;
 import dev.nookworks.poster.Posters;
@@ -61,7 +62,7 @@ import net.minecraft.world.level.block.Blocks;
  * with a few that are more than their id (enchanted books, a potion, photos), is asked of every one of the machine's
  * slots on both, as a click or a hand at the screen asks: with each slot holding one of something it takes, with each
  * holding a full stack, and in the states some machines have besides - a brewer's place closed, a crafter's pattern set,
- * an Enchanter's choice made, a Quarry's book in place - and each shift-click again with each of the screen's tabs open
+ * an Enchanter's choice made, a Quarry's unit in place - and each shift-click again with each of the screen's tabs open
  * (Nookworks' machine tabs: the Liquid tab's two slots, the Add-on tab's parts). A screen looser than its machine shows a click putting something
  * in that the next sync takes back out - the flash the user saw (2026-11-06) - and a stricter one refuses what goes in.
  */
@@ -341,7 +342,7 @@ public final class FilledScreenTests {
                 }));
                 case "enchanter" -> states.add(Map.entry("a choice made", machine ->
                         ((EnchanterBlockEntity) machine).chooseForTest(Identifier.withDefaultNamespace("sharpness"), 3)));
-                case "quarry" -> states.add(Map.entry("a Silk Touch book in", machine -> machine.setItem(0, book(level, Enchantments.SILK_TOUCH, 1))));
+                case "quarry" -> states.add(Map.entry("a Cutting Unit in", machine -> machine.setItem(0, new ItemStack(TecItems.CUTTING_UNIT.get()))));
                 case "monitor" -> states.add(Map.entry("a photo in", machine -> machine.setItem(0,
                         Posters.item(PhotoPrints.id(1, new Photo.Size(2, 2))))));
                 case "dye_works" -> states.add(Map.entry("colours chosen, copper in", machine -> {

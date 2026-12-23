@@ -76,7 +76,8 @@ public final class TecItems {
     public static final DeferredItem<BlockItem> CLUTCH = ITEMS.registerSimpleBlockItem(TecBlocks.CLUTCH);
     public static final DeferredItem<BlockItem> REVERSING_GEAR = ITEMS.registerSimpleBlockItem(TecBlocks.REVERSING_GEAR);
     public static final DeferredItem<BlockItem> HOBSON_JOINT = ITEMS.registerSimpleBlockItem(TecBlocks.HOBSON_JOINT);
-    public static final DeferredItem<BlockItem> UTILITY_POLE = ITEMS.registerSimpleBlockItem(TecBlocks.UTILITY_POLE);
+    public static final DeferredItem<dev.nooktech.wire.UtilityPoleItem> UTILITY_POLE = ITEMS.registerItem("utility_pole",
+            p -> new dev.nooktech.wire.UtilityPoleItem(TecBlocks.UTILITY_POLE.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<WireCoilItem> WIRE_COIL = ITEMS.registerItem("wire_coil", WireCoilItem::new);
     public static final DeferredItem<BlockItem> ZIPLINE_ANCHOR = ITEMS.registerItem("zipline_anchor",
             p -> new BlockItem(TecBlocks.ZIPLINE_ANCHOR.get(), p), p -> p.useBlockDescriptionPrefix());
@@ -202,6 +203,15 @@ public final class TecItems {
     public static final DeferredItem<Item> ARMATURE = ITEMS.registerSimpleItem("armature");
     /** Iron Dust bound with Pitch on Nookworks' Fine Paper: what the Mob Data Bank records on. */
     public static final DeferredItem<Item> MAGNETIC_TAPE = ITEMS.registerSimpleItem("magnetic_tape");
+    // ---- what the Quarry's drops are set with (dev.nooktech.quarry): a unit in its Add-on tab, in place of enchanted books ----
+    /** Steel Wire set with a diamond's grit by hand, the grit loose on it until it is plated. */
+    public static final DeferredItem<Item> UNPLATED_DIAMOND_WIRE = ITEMS.registerSimpleItem("unplated_diamond_wire");
+    /** The grit plated fast in Nookworks' Electrolytic Cell (electrolysis.json): a wire that saws stone. */
+    public static final DeferredItem<Item> DIAMOND_WIRE = ITEMS.registerSimpleItem("diamond_wire");
+    /** Fitted in a Quarry, it cuts blocks out whole: their drops with Silk Touch. */
+    public static final DeferredItem<Item> CUTTING_UNIT = ITEMS.registerSimpleItem("cutting_unit", p -> p.stacksTo(1));
+    /** Fitted in a Quarry, it dresses the ore it digs: drops with Fortune V. */
+    public static final DeferredItem<Item> ORE_DRESSING_UNIT = ITEMS.registerSimpleItem("ore_dressing_unit", p -> p.stacksTo(1));
     // what the Centrifuge spins out (dev.nooktech.centrifuge): velarium built up from slag and Nookworks' crushed gravels,
     // nine to Nookworks' Velarium Nugget
     public static final DeferredItem<Item> VELARIUM_DUST = ITEMS.registerSimpleItem("velarium_dust");

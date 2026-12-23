@@ -10,9 +10,9 @@ import com.mojang.math.Quadrant;
 
 import dev.nooktech.NookTech;
 import dev.nooktech.conveyor.BeltJoints;
+import dev.nooktech.conveyor.BeltSlide;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorSupports;
-import dev.nooktech.kinetic.Spin;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -43,9 +43,9 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
  * <p>
  * And its moving belt as fast as its run goes, and the way ({@link ConveyorBeltBlockEntity#MOTION}, its model data): a
  * running belt's model has the belt, its corner and its drums' lagging slid a bare Motor's pace the way it was laid; at
- * another speed or driven backward, those quads are drawn with the texture slid at that speed, that way (the same frame
- * size, so each quad's place in it is the same) - tools/textures/gen_tec.py's conveyor motions, fourteen of each. The belt
- * is plain but for its splice, the same either way, as a belt run backward is.
+ * another speed or driven backward, those quads are drawn with the texture slid at that speed, that way (each quad at
+ * the same place in it) - tools/textures/gen_tec.py's conveyor motions, fourteen of each. The belt is plain but for its
+ * splice, the same either way, as a belt run backward is. Between two ticks the textures are slid on by {@link BeltSurface}.
  */
 @EventBusSubscriber(modid = NookTech.MODID, value = Dist.CLIENT)
 public final class ConveyorSupportModel extends DelegateBlockStateModel {
@@ -65,53 +65,22 @@ public final class ConveyorSupportModel extends DelegateBlockStateModel {
         }
     }
 
-    /** The moving textures, each at a bare Motor's pace the way it was laid (what the running models have). */
-    static final List<String> MOVING = List.of("conveyor_belt_moving", "conveyor_belt_corner_moving", "conveyor_drum_moving");
     /**
-     * The speeds a moving texture is drawn at, each forward and backward, in half turns as a run's number (kinetic.Spin):
-     * x1, x1.5, x2, x3, x4 - a Motor's gears - and x8, x16.
+     * Each moving texture's motions (conveyor.BeltSlide: which they are, and how they are named) as particle-only models,
+     * to have their sprites (tools/gen_models.py's conveyor_motions).
      */
-    static final int[] SPEEDS = {2, 3, 4, 6, 8, 16, 32};
-    /** Each moving texture's motions as particle-only models, to have their sprites (tools/gen_models.py's conveyor_motions). */
     private static final Map<String, StandaloneModelKey<BlockStateModelPart>> MOTIONS = new HashMap<>();
 
     static {
-        for (String moving : MOVING) {
-            for (String name : motionNames(moving)) {
+        for (BeltSlide.Kind moving : BeltSlide.Kind.values()) {
+            for (String name : BeltSlide.motionNames(moving.texture)) {
                 MOTIONS.put(name, new StandaloneModelKey<>(() -> NookTech.MODID + ":conveyor_motion/" + name));
             }
         }
     }
 
-    /** A moving texture's motions' names, in the order {@link #motionIndex} counts them: forward x1 is the texture itself. */
-    static List<String> motionNames(String moving) {
-        List<String> names = new ArrayList<>();
-        for (int speed : SPEEDS) {
-            names.add(speed == Spin.BARE ? moving : moving + "_f" + tag(speed));
-            names.add(moving + "_r" + tag(speed));
-        }
-        return names;
-    }
-
-    /** A speed (half turns) as the textures name it: "2" for x2, "1_5" for x1.5. */
-    private static String tag(int speed) {
-        return speed % Spin.BARE == 0 ? String.valueOf(speed / Spin.BARE) : (speed / Spin.BARE) + "_5";
-    }
-
-    /** Which of the motions a run's is drawn with: its speed (rounded down to one drawn) and way. */
-    static int motionIndex(int motion) {
-        int speed = Math.abs(motion);
-        int at = 0;
-        for (int i = 0; i < SPEEDS.length; i++) {
-            if (speed >= SPEEDS[i]) {
-                at = i;
-            }
-        }
-        return at * 2 + (motion < 0 ? 1 : 0);
-    }
-
     private final Map<Direction, Map<String, BlockStateModelPart>> parts;
-    /** Each moving texture's sprite at a bare Motor's pace, to its ten motions' sprites. */
+    /** Each moving texture's sprite at a bare Motor's pace, to its motions' sprites. */
     private final Map<TextureAtlasSprite, TextureAtlasSprite[]> motions;
     /** Parts drawn at a motion, by the part and the motion: made as first asked, from any meshing thread. */
     private final Map<BlockStateModelPart, BlockStateModelPart[]> moved = new ConcurrentHashMap<>();
@@ -152,8 +121,8 @@ public final class ConveyorSupportModel extends DelegateBlockStateModel {
             parts.put(byFacing.getKey(), baked);
         }
         Map<TextureAtlasSprite, TextureAtlasSprite[]> motions = new HashMap<>();
-        for (String moving : MOVING) {
-            List<String> names = motionNames(moving);
+        for (BeltSlide.Kind moving : BeltSlide.Kind.values()) {
+            List<String> names = BeltSlide.motionNames(moving.texture);
             TextureAtlasSprite[] sprites = new TextureAtlasSprite[names.size()];
             boolean all = true;
             for (int i = 0; i < names.size(); i++) {
@@ -177,14 +146,14 @@ public final class ConveyorSupportModel extends DelegateBlockStateModel {
             return;
         }
         Integer motion = state.getValue(ConveyorBeltBlock.RUNNING) ? level.getModelData(pos).get(ConveyorBeltBlockEntity.MOTION) : null;
-        int index = motion == null ? 0 : motionIndex(motion);
+        int index = motion == null ? 0 : BeltSlide.motionIndex(motion);
         if (index == 0 || this.motions.isEmpty()) {
             super.collectParts(level, pos, state, random, out);
         } else {
             List<BlockStateModelPart> own = new ArrayList<>();
             super.collectParts(level, pos, state, random, own);
             for (BlockStateModelPart part : own) {
-                BlockStateModelPart[] made = this.moved.computeIfAbsent(part, p -> new BlockStateModelPart[SPEEDS.length * 2]);
+                BlockStateModelPart[] made = this.moved.computeIfAbsent(part, p -> new BlockStateModelPart[BeltSlide.MOTIONS]);
                 BlockStateModelPart drawn = made[index];
                 out.add(drawn != null ? drawn : this.move(part, made, index));
             }

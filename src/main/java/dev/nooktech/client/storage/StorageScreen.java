@@ -154,7 +154,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private int dragging;
     /** A stack picked up from a slot with the button still held: let go over a tile or the list, it goes in there. */
     private boolean carryingFromSlot;
-    private String pushedToJei = "";
+    private final StorageList.JeiLink jei = new StorageList.JeiLink();
     /** The settings drawer's labels cut short this frame (drawn before the tooltip is chosen). */
     private final List<Cut> cuts = new ArrayList<>();
     /** What the pointer rests on (a key for each control, item and container), and since when. */
@@ -203,31 +203,23 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         box.setResponder(text -> {
             StorageList.search = text;
             this.listScroll = 0;
-            this.pushToJei(text);
+            this.jei.typed(text);
         });
         this.search = this.addRenderableWidget(box);
-        this.pushToJei(StorageList.search);
+        this.jei.open(StorageList.search);
         this.addRenderableWidget(new RedstoneButton(this.leftPos + W - 7 - RedstoneButton.SIZE, this.topPos + STATUS_Y - 1, this.menu::redstoneMode,
                 () -> this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 0)));
     }
 
-    // ---- JEI's search box, kept saying the same as ours
-
-    private void pushToJei(String text) {
-        if (StorageList.jeiSetText != null && !text.equals(this.pushedToJei)) {
-            this.pushedToJei = text;
-            StorageList.jeiSetText.accept(text);
-        }
-    }
+    // ---- JEI's search box, kept saying the same as ours once either is typed in (StorageList.JeiLink)
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (StorageList.jeiText != null && this.search != null) {
-            String theirs = StorageList.jeiText.get();
-            if (theirs != null && !theirs.equals(this.pushedToJei) && !theirs.equals(this.search.getValue())) {
-                this.pushedToJei = theirs; // typed in JEI's box: ours follows
-                this.search.setValue(theirs);
+        if (this.search != null) {
+            String theirs = this.jei.theirs(this.search.getValue());
+            if (theirs != null) {
+                this.search.setValue(theirs); // typed in JEI's box: ours follows
             }
         }
         int maxList = this.maxListScroll();

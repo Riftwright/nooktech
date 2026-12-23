@@ -4,14 +4,12 @@ import java.util.List;
 import java.util.Optional;
 
 import dev.nooktech.NookTech;
-import dev.nooktech.TecParts;
 import dev.nooktech.client.monitor.MonitorScreen;
 import dev.nooktech.client.storage.StockSensorScreen;
 import dev.nooktech.client.storage.StorageList;
 import dev.nooktech.client.storage.StorageScreen;
-import dev.nooktech.machine.TecText;
-import dev.nooktech.registry.TecItems;
-import dev.nooktech.storage.StorageTerminalBlockEntity;
+import dev.nooktech.compat.recipes.TecInfoPages;
+import dev.nooktech.compat.recipes.TecPages;
 import dev.nookworks.compat.jei.CjkLines;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -35,7 +33,7 @@ import net.minecraft.world.item.ItemStack;
  * grid from the network (StorageTransfer); the items in its list answer JEI's keys - R for recipes, U for uses - as any
  * slot's do; JEI keeps clear of its side panel and tabs; its search box and JEI's say the same; it is a crafting station;
  * its things have their information pages; and an item dragged from JEI sets the Stock Sensor's item or a Monitor's
- * stock line (StockGhosts).
+ * stock line (TecGhosts).
  */
 @JeiPlugin
 public class StorageJeiPlugin implements IModPlugin {
@@ -48,20 +46,12 @@ public class StorageJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        if (!TecParts.enabled(TecParts.STORAGE)) {
-            return;
-        }
-        registration.addIngredientInfo(TecItems.STORAGE_TERMINAL.get(), fitted(Component.translatable("jei.nooktech.info.storage_terminal",
-                TecText.number(StorageTerminalBlockEntity.cost()))));
-        registration.addIngredientInfo(TecItems.STORAGE_CABLE.get(), fitted(Component.translatable("jei.nooktech.info.storage_cable")));
-        registration.addIngredientInfo(TecItems.STOCK_SENSOR.get(), fitted(Component.translatable("jei.nooktech.info.stock_sensor")));
+        TecInfoPages.storage((item, text) -> registration.addIngredientInfo(item, fitted(text)));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        if (TecParts.enabled(TecParts.STORAGE)) {
-            registration.addCraftingStation(RecipeTypes.CRAFTING, TecItems.STORAGE_TERMINAL.get());
-        }
+        TecPages.storageStations((page, station) -> registration.addCraftingStation(TecJeiPlugin.type(page), station));
     }
 
     @Override
@@ -71,9 +61,9 @@ public class StorageJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-        registration.addGhostIngredientHandler(StockSensorScreen.class, StockGhosts.sensor());
-        registration.addGhostIngredientHandler(MonitorScreen.class, StockGhosts.monitor());
-        registration.addGhostIngredientHandler(dev.nooktech.client.SortingTunnelScreen.class, StockGhosts.tunnel());
+        registration.addGhostIngredientHandler(StockSensorScreen.class, new TecGhosts<>());
+        registration.addGhostIngredientHandler(MonitorScreen.class, new TecGhosts<>());
+        registration.addGhostIngredientHandler(dev.nooktech.client.SortingTunnelScreen.class, new TecGhosts<>());
         registration.addGuiContainerHandler(StorageScreen.class, new IGuiContainerHandler<StorageScreen>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(StorageScreen screen) {

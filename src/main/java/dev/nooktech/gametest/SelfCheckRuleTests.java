@@ -3,7 +3,7 @@ package dev.nooktech.gametest;
 import static dev.nooktech.gametest.TecGameTests.check;
 import static dev.nooktech.gametest.TecGameTests.test;
 
-import dev.nooktech.compat.jei.ProcessCategory;
+import dev.nooktech.compat.recipes.ProcessPages;
 import dev.nooktech.machine.TecLayout;
 import dev.nooktech.registry.TecFluids;
 import dev.nooktech.steel.CokeOvenBlockEntity;
@@ -98,7 +98,7 @@ final class SelfCheckRuleTests {
         check(helper, CokeOvenBlockEntity.keepsTar(), "with the coal tar part on and a Tar Still to be had, it keeps its tar");
         check(helper, TecLayout.COKE_OVEN.shownTanks().equals(TecLayout.COKE_OVEN.tanks()) && !TecLayout.COKE_OVEN.shownTanks().isEmpty(),
                 "its tar gauge shown");
-        var pages = ProcessCategory.cokeOven();
+        var pages = ProcessPages.cokeOven();
         check(helper, pages.size() == 2 && pages.stream().allMatch(page -> page.liquidsOut().size() == 1
                 && page.liquidsOut().get(0).fluid() == TecFluids.COAL_TAR.get()), "its JEI pages give coal tar: " + pages);
         check(helper, pages.get(1).liquidsOut().get(0).amount() == 9 * CokeOvenBlockEntity.TAR_PER_COAL, "a block of coal nine coals' tar");

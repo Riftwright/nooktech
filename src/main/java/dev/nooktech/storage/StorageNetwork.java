@@ -18,6 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -94,6 +95,33 @@ public final class StorageNetwork {
      * cables touching it that are not joined are one network to it), each container found once.
      */
     public static Scan scan(Level level, java.util.Collection<BlockPos> starts) {
+        return walk(level, starts, null);
+    }
+
+    /**
+     * What a cable says of its network when looked at (Jade): whether a Storage Terminal is on it, and how many containers
+     * it joins, those past a terminal's most counted too; {@code whole} unless the walk ran long or a cable of it goes on
+     * into a chunk not loaded - a terminal may stand further on than was seen.
+     */
+    public record Reach(boolean terminal, int containers, boolean whole) {
+        /** Whether there is a thing to say: a terminal found, or all of the network seen and none on it. */
+        public boolean sure() {
+            return this.terminal || this.whole;
+        }
+    }
+
+    /**
+     * The network of the cable or terminal at {@code start}, for one looking at it (the user, 2026-12-22: chests joined by
+     * cable alone showed in no terminal, and nothing said what was missing).
+     */
+    public static Reach reach(Level level, BlockPos start) {
+        boolean[] terminal = new boolean[1];
+        Scan scan = walk(level, List.of(start), terminal);
+        return new Reach(terminal[0], scan.members().size() + scan.leftOut(), !scan.cut() && !scan.tooLong());
+    }
+
+    /** {@link #scan}; {@code terminal}, when given, is told whether a Storage Terminal is among what was walked. */
+    private static Scan walk(Level level, java.util.Collection<BlockPos> starts, boolean @Nullable [] terminal) {
         if (starts.isEmpty()) {
             return Scan.EMPTY;
         }
@@ -112,6 +140,9 @@ public final class StorageNetwork {
         while (!queue.isEmpty()) {
             BlockPos node = queue.poll();
             BlockState nodeState = level.getBlockState(node);
+            if (terminal != null && nodeState.getBlock() instanceof StorageTerminalBlock) {
+                terminal[0] = true;
+            }
             for (Direction dir : Direction.values()) {
                 if (!StorageCableBlock.openTowards(nodeState, dir)) {
                     continue;
@@ -139,7 +170,8 @@ public final class StorageNetwork {
                     continue;
                 }
                 Member member = member(level, next, dir.getOpposite());
-                if (member == null || !member.ender() && voids(level.getCapability(Capabilities.Item.BLOCK, next, dir.getOpposite()))) {
+                if (member == null || !member.ender() && !unopened(level, next)
+                        && voids(level.getCapability(Capabilities.Item.BLOCK, next, dir.getOpposite()))) {
                     continue;
                 }
                 if (!keys.add(member.key())) {
@@ -381,6 +413,15 @@ public final class StorageNetwork {
 
     /** A probe for {@link #voids}: something any store takes. */
     private static final ItemResource PROBE = ItemResource.of(net.minecraft.world.item.Items.COBBLESTONE);
+
+    /**
+     * A container whose loot is not rolled yet: {@link #voids} is not asked of it. Its probe would roll the loot with no
+     * player there - for a cable only looked at beside a dungeon's chest (the review of 2026-12-22) - and it is no trash
+     * can.
+     */
+    private static boolean unopened(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof RandomizableContainer loot && loot.getLootTable() != null;
+    }
 
     /**
      * Whether {@code handler} takes things in and keeps nothing - a trash can of a mod #not_storage does not name: asked

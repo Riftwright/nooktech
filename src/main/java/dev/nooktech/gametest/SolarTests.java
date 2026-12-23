@@ -69,10 +69,10 @@ final class SolarTests {
         test("a_solar_troughs_sweep_reaches_beside_and_over_it_and_no_further", SolarTests::cells);
         test("a_solar_trough_is_stopped_by_what_its_trough_would_hit_and_by_nothing_else", SolarTests::inTheWay);
         test("a_solar_trough_with_a_block_in_its_way_makes_nothing_and_says_why", 40, SolarTests::blocked);
-        test("a_roofed_solar_trough_makes_nothing_and_pushes_what_it_has_into_a_machine_under_it", 40, SolarTests::roofed);
+        test("a_roofed_solar_trough_makes_nothing_and_pushes_what_it_has_into_a_machine_under_it", 80, SolarTests::roofed);
         test("a_solar_troughs_trough_is_solid_as_it_stands", 40, SolarTests::solid);
         test("a_broken_solar_trough_keeps_its_power_in_its_item", SolarTests::keeps);
-        test("a_row_of_solar_troughs_gives_its_power_through_any_trough_of_it", 40, SolarTests::row);
+        test("a_row_of_solar_troughs_gives_its_power_through_any_trough_of_it", 80, SolarTests::row);
         test("an_energy_cable_is_drawn_up_to_a_solar_troughs_pedestal", SolarTests::cableReaches);
     }
 
@@ -159,24 +159,39 @@ final class SolarTests {
      * that none makes anything while the test looks.
      */
     static void row(GameTestHelper helper) {
-        List<SolarTroughBlockEntity> row = new ArrayList<>();
+        List<BlockPos> places = new ArrayList<>();
         for (int z = 1; z <= 4; z++) {
-            row.add(roofedTrough(helper, new BlockPos(3, 2, z)));
+            places.add(new BlockPos(3, 2, z));
         }
-        helper.setBlock(new BlockPos(3, 1, 1), TecBlocks.ELECTRIC_SIFTER.get());
-        SolarTroughBlockEntity pastGap = roofedTrough(helper, new BlockPos(3, 2, 6));
-        SolarTroughBlockEntity beside = roofedTrough(helper, new BlockPos(6, 2, 2));
-        helper.runAfterDelay(30, () -> {
-            for (int i = 0; i < row.size(); i++) {
-                check(helper, row.get(i).energy().getAmountAsLong() < 2_000,
-                        "trough " + (i + 1) + " of the row gave its power: " + row.get(i).energy().getAmountAsLong());
+        places.add(new BlockPos(3, 2, 6)); // past a gap
+        places.add(new BlockPos(6, 2, 2)); // beside the row
+        List<SolarTroughBlockEntity> troughs = new ArrayList<>();
+        shadowed(helper, places).thenExecute(() -> {
+            places.forEach(at -> troughs.add(roofedTrough(helper, at)));
+            helper.setBlock(new BlockPos(3, 1, 1), TecBlocks.ELECTRIC_SIFTER.get());
+        }).thenIdle(30).thenExecute(() -> {
+            for (int i = 0; i < 4; i++) {
+                check(helper, troughs.get(i).energy().getAmountAsLong() < 2_000,
+                        "trough " + (i + 1) + " of the row gave its power: " + troughs.get(i).energy().getAmountAsLong());
             }
             ElectricSifterBlockEntity sifter = helper.getBlockEntity(new BlockPos(3, 1, 1), ElectricSifterBlockEntity.class);
             check(helper, sifter.energyStored() > 2_000, "the machine under the first took more than one trough's: " + sifter.energyStored());
-            check(helper, pastGap.energy().getAmountAsLong() == 2_000, "a trough past a gap is not of the row: " + pastGap.energy().getAmountAsLong());
-            check(helper, beside.energy().getAmountAsLong() == 2_000, "nor one beside it: " + beside.energy().getAmountAsLong());
-            helper.succeed();
-        });
+            check(helper, troughs.get(4).energy().getAmountAsLong() == 2_000, "a trough past a gap is not of the row: " + troughs.get(4).energy().getAmountAsLong());
+            check(helper, troughs.get(5).energy().getAmountAsLong() == 2_000, "nor one beside it: " + troughs.get(5).energy().getAmountAsLong());
+        }).thenSucceed();
+    }
+
+    /**
+     * A roof set three blocks over each of {@code places}, and its shadow waited for: what follows runs once none of
+     * them sees the sky. A trough looks up as it is set down and then every twenty ticks, and the level works its light
+     * out on another thread: one set down with its roof saw the sky now and then, and made power until it looked again
+     * (2,330 in the trough past the gap, of 2,000; 2026-12-22).
+     */
+    private static net.minecraft.gametest.framework.GameTestSequence shadowed(GameTestHelper helper, List<BlockPos> places) {
+        places.forEach(at -> helper.setBlock(at.above(3), Blocks.STONE));
+        TecGameTests.lightSettles(helper, () -> places.stream().noneMatch(at -> helper.getLevel().canSeeSky(helper.absolutePos(at.above()))));
+        return helper.startSequence().thenWaitUntil(() -> places.forEach(at -> check(helper,
+                !helper.getLevel().canSeeSky(helper.absolutePos(at.above())), "the roof's shadow over " + at)));
     }
 
     /** A trough at {@code at} under a roof clear of its trough (it makes nothing), holding 2,000 FE. */
@@ -456,17 +471,16 @@ final class SolarTests {
     /** Under a roof clear of its trough it makes nothing, says why, and pushes the power it has into a machine under it. */
     static void roofed(GameTestHelper helper) {
         BlockPos at = new BlockPos(3, 2, 3);
-        helper.setBlock(at.below(), TecBlocks.ELECTRIC_SIFTER.get());
-        helper.setBlock(at, TecBlocks.SOLAR_TROUGH.get());
-        helper.setBlock(at.above(3), Blocks.STONE);
-        SolarTroughBlockEntity trough = helper.getBlockEntity(at, SolarTroughBlockEntity.class);
-        trough.energy().set(5_000);
-        helper.runAfterDelay(25, () -> {
+        shadowed(helper, List.of(at)).thenExecute(() -> {
+            helper.setBlock(at.below(), TecBlocks.ELECTRIC_SIFTER.get());
+            helper.setBlock(at, TecBlocks.SOLAR_TROUGH.get());
+            helper.getBlockEntity(at, SolarTroughBlockEntity.class).energy().set(5_000);
+        }).thenIdle(25).thenExecute(() -> {
+            SolarTroughBlockEntity trough = helper.getBlockEntity(at, SolarTroughBlockEntity.class);
             check(helper, trough.making() == 0 && trough.sky() == Sky.ROOFED, "roofed: nothing, and why: " + trough.sky());
             ElectricSifterBlockEntity sifter = helper.getBlockEntity(at.below(), ElectricSifterBlockEntity.class);
             check(helper, sifter.energyStored() > 0 && trough.energy().getAmountAsLong() < 5_000,
                     "its power pushed into the machine under it: " + sifter.energyStored() + ", " + trough.energy().getAmountAsLong());
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 }

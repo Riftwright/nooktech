@@ -40,6 +40,7 @@ final class FurnaceSteelworkTests {
         test("structure_a_coke_ovens_back_has_a_door_and_its_gooseneck_a_blind_flange", FurnaceSteelworkTests::ovenBack);
         test("structure_a_furnaces_steelwork_is_left_out_only_where_a_whole_face_has_no_room", 100, FurnaceSteelworkTests::room);
         test("structure_a_blast_furnaces_tuyere_sights_glow_on_the_course_left_out_with_them", FurnaceSteelworkTests::glowCourse);
+        test("structure_a_coke_ovens_steelwork_shares_no_plane_with_a_pipes_fittings", FurnaceSteelworkTests::pipesClear);
     }
 
     /**
@@ -417,6 +418,195 @@ final class FurnaceSteelworkTests {
                         front + ": its middle where its hollow is " + middle);
             }
         });
+    }
+
+    /** A model's faces by where they look, as {@link #sharedPlanes} asks them: an axis' low side, then its high one. */
+    private static final String[] LOOKS = {"west", "east", "down", "up", "north", "south"};
+
+    /**
+     * A pipe joins any brick of a built Coke Oven (each draws its tar): its arm ends in a collar two pixels deep against
+     * the brick and, set to pull, in a wider fitting as deep. No part of the oven's steelwork has a face lying in the plane
+     * of one of theirs and looking the same way where the two overlap - drawn so, the two flickered (the user, 2026-12-22,
+     * with a picture of a pipe set to pull beside a buckstay, which stood two pixels proud). The pipe's shapes are read
+     * from Nookworks' own models, set against every brick of every side and of the roof; the lid's boss and bail are not
+     * asked, being left out under a block on the roof's middle. A Coke Pusher on a side is asked with it: its beam and
+     * braces reach over the bricks either side of it and below.
+     */
+    static void pipesClear(GameTestHelper helper) {
+        List<JsonObject> fittings = new java.util.ArrayList<>();
+        for (String name : List.of("copper_pipe_side", "copper_pipe_pull")) {
+            List<JsonObject> elements = nookworksElements(name);
+            check(helper, !elements.isEmpty(), "Nookworks' " + name + " has its shapes");
+            fittings.addAll(elements);
+        }
+        List<String> models = new java.util.ArrayList<>(List.of("top", "glow_top", "glow_front", "glow_back", "glow_left", "glow_right"));
+        for (String side : List.of("front", "back", "left", "right", "front_left", "front_right", "back_left", "back_right")) {
+            for (int course = 0; course < BrickStructure.COKE_OVEN.height; course++) {
+                for (String tag : List.of("", "_stay", "_doorway", "_door", "_opening")) {
+                    models.add(side + "_" + course + tag);
+                }
+            }
+        }
+        int parts = 0;
+        List<String> shared = new java.util.ArrayList<>();
+        for (String model : models) {
+            JsonObject there = SteelTests.model("block/furnace_dressing/coke_oven_" + model);
+            if (there == null || !there.has("transform")) {
+                continue; // no such model, or nothing in it
+            }
+            for (JsonObject part : placed("coke_oven_" + model)) {
+                parts++;
+                for (String face : List.of("front", "back", "left", "right", "top")) {
+                    for (int a = 0; a < 48; a += 16) {
+                        for (int b = 0; b < 48; b += 16) {
+                            against(shared, model, part, face, a, b, fittings);
+                        }
+                    }
+                }
+            }
+        }
+        check(helper, parts > 40, "the oven's steelwork read: " + parts + " parts");
+        // the Coke Pusher: out from the middle of a side at the chamber's course, so a pipe stands on any brick but that one
+        int pusher = 0;
+        for (JsonElement element : SteelTests.model("block/coke_pusher").getAsJsonArray("elements")) {
+            JsonObject part = onASide(element.getAsJsonObject());
+            pusher++;
+            for (int a = 0; a < 48; a += 16) {
+                for (int b = 0; b < 48; b += 16) {
+                    if (a != 16 || b != 16) {
+                        against(shared, "the Coke Pusher", part, "front", a, b, fittings);
+                    }
+                }
+            }
+        }
+        check(helper, pusher > 10, "the Coke Pusher read: " + pusher + " parts");
+        check(helper, shared.isEmpty(), shared.size() + " faces share a plane with a pipe's, the first: " + (shared.isEmpty() ? "" : shared.get(0)));
+        helper.succeed();
+    }
+
+    private static void against(List<String> shared, String whose, JsonObject part, String face, int a, int b, List<JsonObject> fittings) {
+        for (JsonObject fitting : fittings) {
+            String look = sharedPlanes(part, face, a, b, fitting);
+            if (look != null) {
+                shared.add(whose + "'s " + named(part) + " and a pipe's " + named(fitting) + " on the " + face + " at " + a + ", " + b + " looking " + look);
+            }
+        }
+    }
+
+    /**
+     * A part of the Coke Pusher's model - drawn facing south, the oven's brick at its z 16 - as it stands out from the
+     * middle of a side at the chamber's course, in the pixels {@link #sharedPlanes} reads a front in: across the side,
+     * up it, and out from the brick past 48. Turned half round, so its north is that frame's south and its east its west.
+     */
+    private static JsonObject onASide(JsonObject element) {
+        double[] f = SteelTests.xyz(element, "from");
+        double[] t = SteelTests.xyz(element, "to");
+        JsonObject out = new JsonObject();
+        out.addProperty("name", named(element));
+        com.google.gson.JsonArray from = new com.google.gson.JsonArray();
+        com.google.gson.JsonArray to = new com.google.gson.JsonArray();
+        for (double v : new double[] {32 - t[0], 16 + f[1], 64 - t[2]}) {
+            from.add(v);
+        }
+        for (double v : new double[] {32 - f[0], 16 + t[1], 64 - f[2]}) {
+            to.add(v);
+        }
+        out.add("from", from);
+        out.add("to", to);
+        JsonObject faces = new JsonObject();
+        java.util.Map<String, String> turned = java.util.Map.of("north", "south", "south", "north", "east", "west", "west", "east", "up", "up", "down", "down");
+        for (String face : element.getAsJsonObject("faces").keySet()) {
+            faces.add(turned.get(face), element.getAsJsonObject("faces").get(face));
+        }
+        out.add("faces", faces);
+        return out;
+    }
+
+    private static String named(JsonObject element) {
+        return element.has("name") ? element.get("name").getAsString() : "part";
+    }
+
+    /** The shapes of Nookworks' block model {@code name}, its own or its parent's. */
+    private static List<JsonObject> nookworksElements(String name) {
+        List<JsonObject> out = new java.util.ArrayList<>();
+        for (int depth = 0; depth < 4 && name != null; depth++) {
+            JsonObject model;
+            try (java.io.InputStream in = dev.nookworks.registry.ModItems.class.getResourceAsStream("/assets/nookworks/models/block/" + name + ".json")) {
+                if (in == null) {
+                    return out;
+                }
+                model = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            } catch (java.io.IOException e) {
+                return out;
+            }
+            if (model.has("elements")) {
+                model.getAsJsonArray("elements").forEach(e -> out.add(e.getAsJsonObject()));
+                return out;
+            }
+            String parent = model.has("parent") ? model.get("parent").getAsString() : "";
+            name = parent.startsWith("nookworks:block/") ? parent.substring("nookworks:block/".length()) : null;
+        }
+        return out;
+    }
+
+    /**
+     * Where a face of {@code part} (in the structure's pixels) lies in the plane of a face of {@code fitting} looking the
+     * same way, the two overlapping: that way, or null. The fitting is a pipe's, drawn toward the block it joins (its
+     * model's north), set against the brick at {@code a} along {@code face} and {@code b} up it (the roof's: across and back).
+     */
+    private static String sharedPlanes(JsonObject part, String face, int a, int b, JsonObject fitting) {
+        double[] f = SteelTests.xyz(fitting, "from");
+        double[] t = SteelTests.xyz(fitting, "to");
+        double[] from;
+        double[] to;
+        java.util.Map<String, String> turned; // the fitting's own word for a way, by the way it looks once set there
+        switch (face) {
+            case "front" -> {
+                from = new double[] {a + f[0], b + f[1], 48 + f[2]};
+                to = new double[] {a + t[0], b + t[1], 48 + t[2]};
+                turned = java.util.Map.of("north", "north", "south", "south", "west", "west", "east", "east", "down", "down", "up", "up");
+            }
+            case "back" -> {
+                from = new double[] {a + f[0], b + f[1], -t[2]};
+                to = new double[] {a + t[0], b + t[1], -f[2]};
+                turned = java.util.Map.of("north", "south", "south", "north", "west", "west", "east", "east", "down", "down", "up", "up");
+            }
+            case "left" -> {
+                from = new double[] {-t[2], b + f[1], a + f[0]};
+                to = new double[] {-f[2], b + t[1], a + t[0]};
+                turned = java.util.Map.of("west", "south", "east", "north", "north", "west", "south", "east", "down", "down", "up", "up");
+            }
+            case "right" -> {
+                from = new double[] {48 + f[2], b + f[1], a + f[0]};
+                to = new double[] {48 + t[2], b + t[1], a + t[0]};
+                turned = java.util.Map.of("east", "south", "west", "north", "north", "west", "south", "east", "down", "down", "up", "up");
+            }
+            default -> {
+                from = new double[] {a + f[0], 48 + f[2], b + f[1]};
+                to = new double[] {a + t[0], 48 + t[2], b + t[1]};
+                turned = java.util.Map.of("up", "south", "down", "north", "north", "down", "south", "up", "west", "west", "east", "east");
+            }
+        }
+        double[] pf = SteelTests.xyz(part, "from");
+        double[] pt = SteelTests.xyz(part, "to");
+        for (int look = 0; look < LOOKS.length; look++) {
+            int axis = look / 2;
+            boolean high = look % 2 == 1;
+            if (!part.getAsJsonObject("faces").has(LOOKS[look]) || !fitting.getAsJsonObject("faces").has(turned.get(LOOKS[look]))
+                    || Math.abs((high ? pt : pf)[axis] - (high ? to : from)[axis]) > 1.0e-4) {
+                continue;
+            }
+            double area = 1;
+            for (int other = 0; other < 3; other++) {
+                if (other != axis) {
+                    area *= Math.max(0, Math.min(pt[other], to[other]) - Math.max(pf[other], from[other]));
+                }
+            }
+            if (area > 1.0e-6) {
+                return LOOKS[look];
+            }
+        }
+        return null;
     }
 
     private FurnaceSteelworkTests() {}

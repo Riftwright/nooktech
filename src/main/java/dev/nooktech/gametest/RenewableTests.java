@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -40,6 +41,7 @@ final class RenewableTests {
         test("the_compressor_presses_nine_limestone_powder_into_a_lump", 200,
                 helper -> pressed(helper, TecItems.LIMESTONE_POWDER.get(), TecItems.LIMESTONE_LUMP.get(), 1));
         test("the_stirring_tank_stirs_gravel_and_magma_cream_into_nether_grit", 900, RenewableTests::netherGrit);
+        test("the_stirring_tank_stirs_nether_grit_on_while_another_mods_pipe_has_no_room", 900, RenewableTests::netherGritPiles);
         test("the_stirring_tank_stirs_nether_grit_sulfur_and_water_into_end_gravel", 900, RenewableTests::endGravel);
         test("the_stirring_tank_washes_four_gunpowder_down_to_a_sulfur_dust", 900, RenewableTests::sulfur);
         test("the_stirring_tank_broken_keeps_what_its_catalysts_still_serve", RenewableTests::keepsCatalysts);
@@ -112,6 +114,29 @@ final class RenewableTests {
             check(helper, tank.getItem(StirringTankBlockEntity.CATALYST).isEmpty(), "both creams taken");
             check(helper, tank.getData(TecAttachments.MAGMA_LEFT.get()) == Renewables.GRIT_PER_CREAM - 1, "the second serving seven more");
         });
+    }
+
+    /**
+     * With no chest under the tank and another mod's pipe on it that has no room (machine.ForeignOutlets, as OutletTests),
+     * the tank stirs on, its Nether Grit piled in it for the pipe and none dropped: the add-on's stirring asks Nookworks'
+     * flushFor as its own does. On its flush alone it stood at the first grit that waited.
+     */
+    static void netherGritPiles(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 4, 3);
+        helper.setBlock(pos, ModBlocks.STIRRING_TANK.get());
+        StirringTankBlockEntity tank = helper.getBlockEntity(pos, StirringTankBlockEntity.class);
+        OutletTests.Pipe pipe = new OutletTests.Pipe(helper, pos, Direction.UP).jammed();
+        helper.onEachTick(() -> tank.energy().set(10_000));
+        OutletTests.every(helper, 20, () -> pipe.draw(64));
+        helper.startSequence().thenExecuteAfter(25, () -> {
+            tank.setItem(StirringTankBlockEntity.INPUT, new ItemStack(Items.GRAVEL, 9));
+            tank.setItem(StirringTankBlockEntity.CATALYST, new ItemStack(Items.MAGMA_CREAM, 2));
+        }).thenWaitUntil(() -> {
+            check(helper, countIn(tank, ModItems.NETHER_GRIT.get()) == 9 && tank.getItem(StirringTankBlockEntity.INPUT).isEmpty(),
+                    "nine grit piled in the tank: " + countIn(tank, ModItems.NETHER_GRIT.get()));
+            check(helper, OutletTests.lying(helper, pos, ModItems.NETHER_GRIT.get()) == 0, "none dropped: "
+                    + OutletTests.lying(helper, pos, ModItems.NETHER_GRIT.get()));
+        }).thenSucceed();
     }
 
     /**

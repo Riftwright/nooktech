@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Containers;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -142,7 +142,12 @@ public abstract class TecMachineBlockEntity extends MachineBlockEntity implement
         }
         if (!this.retired.isEmpty()) {
             for (ItemStack stack : this.retired) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
+                // it lies there until it is fetched: nobody dropped it, and a machine may give it back with no one near - a
+                // Quarry that digs on keeps its own chunk loaded, and its old books were gone five minutes after the
+                // world opened, its owner still at home (2026-12-22)
+                ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
+                item.setUnlimitedLifetime();
+                level.addFreshEntity(item);
             }
             this.retired.clear();
             this.setChanged();

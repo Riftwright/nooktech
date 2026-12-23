@@ -1,0 +1,92 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:or",
+        "values": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "nooktech:part",
+              "part": "coal_tar"
+            }
+          },
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "nookworks:available",
+              "items": [
+                "nookworks:condenser",
+                "nookworks:copper_pipe",
+                "nookworks:distillation_column",
+                "nookworks:machine_chassis"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "recycling"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sifter"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_mesh",
+        "nookworks:compressor",
+        "nookworks:condenser",
+        "nookworks:copper_pipe",
+        "nookworks:distillation_column",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt",
+        "nookworks:velarium_ingot"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VOV",
+    "BRB",
+    "SMS"
+  ],
+  "key": {
+    "O": "nooktech:creosote_oil_bucket",
+    "V": "#c:ingots/velarium",
+    "B": "nooktech:precision_bearing",
+    "R": "nooktech:forged_rotor",
+    "S": "nookworks:brass_mesh",
+    "M": "nooktech:armature"
+  },
+  "result": {
+    "id": "nooktech:ore_dressing_unit",
+    "count": 1
+  }
+}

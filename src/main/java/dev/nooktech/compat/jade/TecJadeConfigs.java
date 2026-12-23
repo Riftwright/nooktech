@@ -18,7 +18,11 @@ public final class TecJadeConfigs {
     public static final Identifier GONDOLA = NookTech.id("gondola");
     /** A Hand Truck looked at: what it carries, how full, and how it is used. */
     public static final Identifier HAND_TRUCK = NookTech.id("hand_truck");
-    public static final List<Identifier> ALL = List.of(BATTERY_FACE, GONDOLA, HAND_TRUCK);
+    /** A Storage Cable looked at: whether its network reaches a Storage Terminal, and how many containers it joins. */
+    public static final Identifier STORAGE_CABLE = NookTech.id("storage_cable");
+    /** The tanks of the add-on's machines, told to Jade by name (machine.TankReadout): no switch of its own, Jade's liquids' one. */
+    public static final Identifier TANKS = NookTech.id("tanks");
+    public static final List<Identifier> ALL = List.of(BATTERY_FACE, GONDOLA, HAND_TRUCK, STORAGE_CABLE);
 
     public static String translationKey(Identifier id) {
         return "config.jade.plugin_" + id.getNamespace() + "." + id.getPath();

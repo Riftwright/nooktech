@@ -41,6 +41,11 @@ public final class ZiplineSpans {
     static final double LIFT = 1.3;
     /** A cable whose ends are no further apart in height than this is level: ridden the way the rider faces. */
     static final double LEVEL = 0.25;
+    /**
+     * On a sloping cable, the least of a ride there must be left, in blocks, for a catch to be one: with less the rider
+     * is by its lower anchor, and is told so (half the whole ride on a cable too short for this).
+     */
+    static final double LOWER_END = 2.0;
     /** How near a look has to pass a cable for shears to cut it: a little more than its thickness, as a wire's. */
     static final double CUT_NEAR = 0.25;
     private static final int SAMPLES = 96;
@@ -251,7 +256,16 @@ public final class ZiplineSpans {
         }
         double start = Math.max(over(a, b, feet), ZiplineTrolley.END / across);
         double stop = 1 - ZiplineTrolley.END / across;
-        if ((stop - start) * across < 0.5) {
+        double left = (stop - start) * across;
+        // a sloping cable is ridden down only: by its lower anchor a catch was a ride of a moment, its rider set down again
+        // with nothing said (the user, 2026-12-22) - they are told it is the lower end. Reckoned along the cable, not
+        // across the ground: a steep one's last two blocks across are a long way down yet
+        double slope = a.distanceTo(b) / across;
+        if (Math.abs(a.y - b.y) > LEVEL
+                && (left < 0.5 || left * slope < Math.max(0.5, Math.min(LOWER_END, (across - 2 * ZiplineTrolley.END) / 2 * slope)))) {
+            return Reach.refused("lower_end");
+        }
+        if (left < 0.5) {
             return Reach.refused("at_end");
         }
         Vec3 point = ZiplineAnchorBlockEntity.at(a, b, start);

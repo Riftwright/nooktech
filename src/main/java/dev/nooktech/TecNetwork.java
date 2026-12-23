@@ -179,7 +179,8 @@ public final class TecNetwork {
         // number a 1.3.x client or server would not have (1.4.0)
         // "11": the Hand Truck's chosen chest boat or cart, a synced entity datum a 1.4.x client or server would not have
         // (1.5.0)
-        var registrar = event.registrar("11");
+        // "12": the Quarry's screen, a unit's and a gear's slots where a 1.5 client has three for books
+        var registrar = event.registrar("12");
         registrar.playToClient(Parts.TYPE, Parts.STREAM_CODEC, (payload, context) -> heard(payload, context.connection().isMemoryConnection(),
                 message -> context.player().sendSystemMessage(message)));
         // only into the player's own open Auto Crafter screen, still in reach; an item the world has switched off (an

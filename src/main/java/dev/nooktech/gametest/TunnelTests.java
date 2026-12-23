@@ -395,7 +395,9 @@ final class TunnelTests {
     /**
      * In turn, half left and half right, nothing at its sides: the eight cobblestone it drops there lie four a side, let go
      * once out of it - merging and despawning as any (the 2026-11-26 review: kept for good, they lay out of every hand's
-     * and magnet's reach); while it keeps them, on its belt, they may still be picked up.
+     * and magnet's reach), with a dropped item's five minutes from there and not the game's ten (the user, 2026-12-22);
+     * while it keeps them, on its belt, they may still be picked up. One dropped onto a pile let go long before keeps its
+     * own five minutes, as on any pile.
      */
     static void splitDropsLetGo(GameTestHelper helper) {
         SplitterTunnelBlockEntity tunnel = splitLine(helper, TecBlocks.PRECISION_SPLITTER_TUNNEL.get(), 50, 0, 50);
@@ -409,15 +411,36 @@ final class TunnelTests {
                 seenKept[0] |= !item.hasPickUpDelay(); // a drop's own short delay aside
             }
         });
-        helper.succeedWhen(() -> {
+        ItemEntity[] dropped = {null};
+        helper.startSequence().thenWaitUntil(() -> {
             check(helper, seenKept[0], "it kept them going their ways, and one kept could be picked up");
             check(helper, lyingIn(helper, LEFT, Items.COBBLESTONE) == 4 && lyingIn(helper, RIGHT, Items.COBBLESTONE) == 4,
                     "four dropped at each side: " + lyingIn(helper, LEFT, Items.COBBLESTONE) + " / " + lyingIn(helper, RIGHT, Items.COBBLESTONE));
             for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), ItemEntity::isAlive)) {
                 check(helper, !item.getPersistentData().contains("nooktech_split") && item.getAge() != -32768 && !tunnel.keeps(item),
                         "each let go, out of it: " + item);
+                int left = item.lifespan - item.getAge();
+                check(helper, left > 0 && left <= 6000, "each let go has a dropped item's five minutes, no more: " + left + " ticks");
             }
-        });
+        }).thenExecute(() -> {
+            // the piles let go four minutes ago, and one more dropped onto one of them now
+            List<ItemEntity> piles = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), ItemEntity::isAlive);
+            for (ItemEntity pile : piles) {
+                ((dev.nooktech.mixin.ItemEntityAccess) pile).nooktech$setAge(4800);
+            }
+            ItemEntity on = piles.get(0);
+            dropped[0] = new ItemEntity(helper.getLevel(), on.getX(), on.getY(), on.getZ(), new ItemStack(Items.COBBLESTONE));
+            dropped[0].setDeltaMovement(0.0, 0.0, 0.0);
+            helper.getLevel().addFreshEntity(dropped[0]);
+        }).thenIdle(40).thenExecute(() -> {
+            List<ItemEntity> there = helper.getLevel().getEntitiesOfClass(ItemEntity.class, dropped[0].getBoundingBox().inflate(0.75), ItemEntity::isAlive);
+            check(helper, !there.isEmpty() && lyingIn(helper, LEFT, Items.COBBLESTONE) + lyingIn(helper, RIGHT, Items.COBBLESTONE) == 9,
+                    "the one dropped lies with the pile: " + there);
+            for (ItemEntity pile : there) {
+                int left = pile.lifespan - pile.getAge();
+                check(helper, left > 5000, "a pile let go and dropped onto has the newcomer's time, as any pile: " + left + " ticks for " + pile.getItem());
+            }
+        }).thenSucceed();
     }
 
     /**

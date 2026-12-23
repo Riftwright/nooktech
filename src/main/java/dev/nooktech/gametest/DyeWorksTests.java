@@ -106,8 +106,14 @@ final class DyeWorksTests {
      * the Block of Copper besides, and no other page with it. Never black, white or a grey.
      */
     static void pages(GameTestHelper helper) {
-        List<dev.nooktech.compat.jei.ProcessCategory.Recipe> pages = dev.nooktech.compat.jei.ProcessCategory.dyeWorks();
+        List<dev.nooktech.compat.recipes.ProcessPages.Recipe> pages = dev.nooktech.compat.recipes.ProcessPages.dyeWorks();
         check(helper, pages.size() == 12, "twelve pages: " + pages.size());
+        // found from what a player holds, a bucket or a bottle of either liquid, given to the page unseen (the user, 2026-12-22)
+        List<net.minecraft.world.item.ItemStack> held = dev.nooktech.compat.recipes.ProcessPages.heldBy(pages.getFirst().liquidsIn());
+        check(helper, held.size() == 4 && held.stream().anyMatch(stack -> stack.is(TecFluids.BENZENE_BUCKET.get()))
+                && held.stream().anyMatch(stack -> stack.is(TecFluids.BENZENE_BOTTLE.get()))
+                && held.stream().anyMatch(stack -> stack.is(ModOil.METHANOL_BUCKET.get()))
+                && held.stream().anyMatch(stack -> stack.is(ModOil.METHANOL.get())), "a page is looked up from benzene's and methanol's bucket and bottle: " + held);
         for (int i = 0; i < pages.size(); i++) {
             var page = pages.get(i);
             Dye dye = Dye.ALL[i];

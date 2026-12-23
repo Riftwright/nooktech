@@ -26,11 +26,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 
 /**
- * The Large Quarry's screen (a prototype): the Quarry's without books, with its map 65 x 65 chunks in 99 pixels (a chunk one or two), the land
+ * The Large Quarry's screen (a prototype): the Quarry's with nothing to fit, with its map 65 x 65 chunks in 99 pixels (a chunk one or two), the land
  * under them as the Quarry's map draws it (dark where the client has not loaded it). A press on the map and a drag
  * choose the rectangle between - or let it go, when the chunk pressed was chosen - shown edged white as it is dragged;
  * a click is a rectangle of one. Chunks chosen are tinted amber, cleared steel blue, skipped for a claim red, the one it
- * digs green. How its drops are set is written under the map (its settings tab sets them: no books), its discard filter
+ * digs green. How its drops are set is written under the map (its settings tab sets them), its discard filter
  * at the right over the count of chunks cleared.
  */
 public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
@@ -41,7 +41,7 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     public static final int MAP_Y = 19;
     private static final int COLUMN_X = 129;
     private static final int COLUMN_W = 176 - 7 - COLUMN_X;
-    /** Where how its drops are set is written: under the map, where its books stood. */
+    /** Where how its drops are set is written: under the map. */
     private static final int DROPS_Y = 120;
     private static final int DROPS_BUTTON_W = 70;
     private static final int COUNT_Y = 86;
@@ -92,7 +92,7 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         this.allOn = this.setting(MapButtons.allOn(this.press(LargeQuarryMenu.ALL_ON)), MapButtons.ON);
         this.allOff = this.setting(MapButtons.allOff(this.press(LargeQuarryMenu.ALL_OFF)), MapButtons.OFF);
         this.clear = this.setting(MapButtons.withoutMachines(CLEAR, this.press(LargeQuarryMenu.CLEAR_OF_MACHINES)), CLEAR);
-        // how its drops are worked out: a button naming the way, plain, Silk Touch, Fortune III in turn (no books)
+        // how its drops are worked out: a button naming the way, plain, Silk Touch, Fortune V in turn
         SteelButton drops = this.addRenderableWidget(new FittedButton(0, 0, DROPS_BUTTON_W, 14, this.menu.drops().label(),
                 this.press(LargeQuarryMenu.NEXT_DROPS)) {
             @Override
@@ -301,6 +301,10 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
     @Override
     protected @Nullable Component statusDetail() {
         Component detail = super.statusDetail();
+        Component holds = dev.nooktech.quarry.QuarryBlockEntity.stillHolds(this.menu.status(), this.menu.heldItems());
+        if (holds != null) {
+            detail = detail == null ? holds : detail.copy().append(CommonComponents.NEW_LINE).append(holds);
+        }
         Component letGo = dev.nooktech.quarry.QuarryBlockEntity.letGoLine(this.menu.letGo(), this.menu.status(), this.menu.goOnAt());
         if (letGo == null) {
             return detail;

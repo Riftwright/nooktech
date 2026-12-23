@@ -68,6 +68,8 @@ final class TabTests {
 
     static void register() {
         test("tabs_liquid_tab_pours_coal_tar_into_the_tar_still_and_fills_from_any_of_its_tanks", TabTests::tarStill);
+        test("tabs_liquid_tab_opens_on_what_the_tar_still_makes_not_on_its_tar", TabTests::madeFirst);
+        test("jade_names_an_empty_tank_by_the_liquid_it_takes", TabTests::jadeTanks);
         test("tabs_liquid_tab_pours_benzene_and_methanol_into_the_dye_works_and_draws_them_back", TabTests::dyeWorks);
         test("tabs_liquid_tab_pours_experience_into_the_enchanter_and_draws_it_back_and_turns_water_away", TabTests::enchanter);
         test("tabs_liquid_tab_fills_from_the_centrifuge_the_coke_oven_and_the_fishing_machine_and_pours_into_none", TabTests::drawOnly);
@@ -157,6 +159,42 @@ final class TabTests {
                 "then filled with benzene: " + back + ", " + still.benzeneStored());
         back = work(player, menu, LiquidTab.DRAW, new ItemStack(Items.BUCKET));
         check(helper, back.is(Items.BUCKET) && still.benzeneStored() == 500 - TecFluids.BOTTLE, "a bucket waits for a bucket's worth: " + back);
+        helper.succeed();
+    }
+
+    /**
+     * The Tar Still's tab opened with tar and what it made in it: the top slot draws what it made (the user, 2026-12-22:
+     * it stood on the coal tar, what was put in), the first of them that holds some; its tar while that is all there is;
+     * and the one the player picks at a button, the tar too, from then on.
+     */
+    static void madeFirst(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, TecBlocks.TAR_STILL.get());
+        TarStillBlockEntity still = helper.getBlockEntity(pos, TarStillBlockEntity.class);
+        ServerPlayer player = player(helper);
+        TecMachineMenu menu = menu(player, still);
+        LiquidTab liquid = liquid(helper, menu);
+        work(player, menu, LiquidTab.POUR, new ItemStack(TecFluids.COAL_TAR_BUCKET.get()));
+        menu.tabs().tick(player);
+        check(helper, liquid.drawableCount() == 1 && liquid.chosen() == 0, "with tar alone, its tar: " + liquid.chosen());
+        still.primeBenzene(500);
+        menu.tabs().tick(player);
+        check(helper, liquid.drawableCount() == 2 && liquid.chosen() == 2, "benzene made: the benzene, not the tar: " + liquid.chosen());
+        still.primeCreosote(500);
+        menu.tabs().tick(player);
+        check(helper, liquid.drawableCount() == 3 && liquid.chosen() == 1, "both made: the first of them, creosote oil: " + liquid.chosen());
+        ItemStack back = work(player, menu, LiquidTab.DRAW, new ItemStack(Items.GLASS_BOTTLE));
+        check(helper, back.is(TecFluids.CREOSOTE_OIL_BOTTLE.get()) && still.tarStored() == 1_000, "a bottle put in fills with creosote oil: " + back);
+        check(helper, menu.clickMenuButton(player, MenuTabs.BUTTON_LIQUID_CHOICE), "the tar picked at its button");
+        menu.tabs().tick(player);
+        check(helper, liquid.chosen() == 0, "then the tar, as picked: " + liquid.chosen());
+        // a machine that only takes liquids in is as it was: the first that holds some
+        helper.setBlock(pos.east(2), TecBlocks.DYE_WORKS.get());
+        DyeWorksBlockEntity works = helper.getBlockEntity(pos.east(2), DyeWorksBlockEntity.class);
+        TecMachineMenu dye = menu(player, works);
+        work(player, dye, LiquidTab.POUR, new ItemStack(ModOil.METHANOL_BUCKET.get()));
+        dye.tabs().tick(player);
+        check(helper, dye.tabs().liquid().chosen() == 1, "the Dye Works with methanol alone: its methanol: " + dye.tabs().liquid().chosen());
         helper.succeed();
     }
 
@@ -386,6 +424,53 @@ final class TabTests {
             wrong.add("crusher: its gear not shown in the Add-on tab");
         }
         check(helper, wrong.isEmpty(), "parts lost or misplaced: " + wrong);
+        helper.succeed();
+    }
+
+    /**
+     * What Jade is told of a block's tanks (machine.TankReadout; the user, 2026-12-22): a machine's by the liquid each
+     * takes, with nothing in it too - a Fishing Machine that has caught nothing its liquid experience, a Stirring Tank
+     * its six, the 21,000 mB that were one nameless bar; a Coordinate Transporter's, which takes any liquid, not while it
+     * is empty and Jade's own way once it holds one, nor an empty Large Experience Tank's, which says so in its own line;
+     * a block without tanks of ours left to Jade. Here and not with the Jade tests, which run only where Jade is loaded:
+     * it asks nothing of Jade.
+     */
+    static void jadeTanks(GameTestHelper helper) {
+        var experience = dev.nookworks.experience.ExperienceFluids.SOURCE.get();
+        net.minecraft.core.BlockPos fishing = new net.minecraft.core.BlockPos(1, 1, 1);
+        helper.setBlock(fishing, dev.nooktech.registry.TecBlocks.FISHING_MACHINE.get());
+        var caught = dev.nooktech.machine.TankReadout.of(helper.getBlockEntity(fishing, dev.nooktech.fishing.FishingMachineBlockEntity.class));
+        check(helper, caught != null && caught.size() == 1 && caught.getFirst().fluid() == experience && caught.getFirst().amount() == 0
+                && caught.getFirst().capacity() > 0, "an empty Fishing Machine's tank is named liquid experience, at nothing: " + caught);
+
+        net.minecraft.core.BlockPos stirring = new net.minecraft.core.BlockPos(3, 1, 1);
+        helper.setBlock(stirring, dev.nookworks.registry.ModBlocks.STIRRING_TANK.get());
+        var six = dev.nooktech.machine.TankReadout.of(helper.getBlockEntity(stirring, dev.nookworks.mercury.StirringTankBlockEntity.class));
+        check(helper, six != null && six.stream().map(dev.nooktech.machine.TankReadout.Tank::fluid).toList().equals(List.of(
+                net.minecraft.world.level.material.Fluids.WATER, dev.nookworks.oil.OilFluids.BIODIESEL.get(), dev.nookworks.oil.OilFluids.SOURCE.get(),
+                dev.nookworks.oil.OilFluids.METHANOL.get(), dev.nooktech.registry.TecFluids.CREOSOTE_OIL.get(), experience)),
+                "a Stirring Tank's six by name, Nookworks' four and the add-on's two: " + six);
+        check(helper, six.stream().allMatch(tank -> tank.amount() == 0)
+                && six.stream().mapToLong(dev.nooktech.machine.TankReadout.Tank::capacity).sum() == 21_000, "all empty, 21,000 mB between them");
+
+        net.minecraft.core.BlockPos tower = new net.minecraft.core.BlockPos(5, 1, 1);
+        helper.setBlock(tower, dev.nooktech.registry.TecBlocks.LARGE_EXPERIENCE_TANK.get());
+        var column = dev.nooktech.machine.TankReadout.of(helper.getBlockEntity(tower, dev.nooktech.tank.LargeExperienceTankBlockEntity.class));
+        check(helper, column != null && column.isEmpty(), "an empty Large Experience Tank, which says so in its own line, has no bar beside it: " + column);
+
+        net.minecraft.core.BlockPos sender = new net.minecraft.core.BlockPos(1, 1, 3);
+        helper.setBlock(sender, dev.nooktech.registry.TecBlocks.COORDINATE_TRANSPORTER.get());
+        var transporter = helper.getBlockEntity(sender, dev.nooktech.transport.CoordinateTransporterBlockEntity.class);
+        var none = dev.nooktech.machine.TankReadout.of(transporter);
+        check(helper, none != null && none.isEmpty(), "a Coordinate Transporter's empty tank, which takes any liquid, is not told of: " + none);
+        int went = dev.nookworks.experience.Move.insert(transporter.intakeTank(),
+                net.neoforged.neoforge.transfer.fluid.FluidResource.of(net.minecraft.world.level.material.Fluids.WATER), 500);
+        check(helper, went == 500 && dev.nooktech.machine.TankReadout.of(transporter) == null, "with water in it Jade reads it its own way: " + went);
+
+        net.minecraft.core.BlockPos chest = new net.minecraft.core.BlockPos(3, 1, 3);
+        helper.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
+        check(helper, dev.nooktech.machine.TankReadout.of(helper.getLevel().getBlockEntity(helper.absolutePos(chest))) == null
+                && dev.nooktech.machine.TankReadout.of(null) == null, "a block with no tank of ours is left to Jade");
         helper.succeed();
     }
 }

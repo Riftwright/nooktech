@@ -85,6 +85,7 @@ final class LinesLit {
         BlockPos lamp = middle.above();
         check(helper, level.getBlockState(lamp).isAir() && level.getBrightness(LightLayer.BLOCK, middle) < LAMP, "a dark line, room for a lamp over it");
         level.setBlock(lamp, Blocks.GLOWSTONE.defaultBlockState(), Block.UPDATE_ALL);
+        TecGameTests.lightSettles(helper, () -> level.getBrightness(LightLayer.BLOCK, middle) == LAMP);
         helper.startSequence()
                 .thenWaitUntil(() -> check(helper, level.getBrightness(LightLayer.BLOCK, middle) == LAMP, "the lamp should light the line's middle"))
                 .thenExecute(() -> {
@@ -95,6 +96,7 @@ final class LinesLit {
                         check(helper, lit.get(i).shape() == first.get(i).shape(), "line " + i + "'s shape kept, not worked out again");
                     }
                     level.setBlock(lamp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    TecGameTests.lightSettles(helper, () -> level.getBrightness(LightLayer.BLOCK, middle) < LAMP);
                 })
                 .thenWaitUntil(() -> check(helper, level.getBrightness(LightLayer.BLOCK, middle) < LAMP, "the line's middle should go dark with the lamp"))
                 .thenExecute(() -> asTheLevel(helper, draw, "dark"))

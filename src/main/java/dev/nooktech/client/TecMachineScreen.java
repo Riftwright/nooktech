@@ -168,9 +168,18 @@ public class TecMachineScreen<M extends TecMachineMenu> extends TecScreen<M> imp
         return true;
     }
 
-    /** Whether its arrow is on the screen now, for JEI's click on it: only on the machine's own page. */
+    /** Whether its arrow is on the screen now, for a recipe viewer's click on it: only on the machine's own page. */
     public boolean arrowShown() {
         return this.workShown();
+    }
+
+    /** Where the screen stands, for a recipe viewer: REI's click on its arrow, a drag onto a cell of the Auto Crafter's pattern. */
+    public int left() {
+        return this.leftPos;
+    }
+
+    public int top() {
+        return this.topPos;
     }
 
     protected TecLayout layout() {
@@ -291,9 +300,15 @@ public class TecMachineScreen<M extends TecMachineMenu> extends TecScreen<M> imp
         return slot.index < this.layout().slotCount() ? TecHints.hint(this.layout(), slot.index, this.menu) : ItemStack.EMPTY;
     }
 
-    /** A gear's fitting takes any speed gear, not only the gold one shown faded in it. */
+    /**
+     * A gear's fitting takes any speed gear, not only the gold one shown faded in it. The Sinter Machine's third slot says
+     * what its Coke Breeze is for, and that it runs without (the user, 2026-12-22: "Takes Coke Breeze" read as needed).
+     */
     @Override
     protected Component takes(Slot slot, ItemStack hint) {
+        if (this.layout() == TecLayout.SINTER_MACHINE && slot.index == dev.nooktech.steel.SinterMachineBlockEntity.BREEZE) {
+            return Component.translatable("gui.nooktech.sinter_machine.slot.breeze").withStyle(ChatFormatting.GRAY);
+        }
         return SpeedGear.of(hint) != null ? UpgradeScreenParts.takes(Upgrades.Kind.GEAR) : super.takes(slot, hint);
     }
 

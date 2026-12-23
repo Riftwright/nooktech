@@ -77,4 +77,16 @@ T = {
         "Оставлено защищённых блоков: %s",
         "Blocos protegidos deixados de pé: %s",
     ),
+    # ---- under "Done", on a quarry's screen and in Jade (quarry.QuarryBlockEntity#stillHolds; the user, 2026-12-22: it said Done over
+    # 584 dirt it never gave up): what it dug and still holds
+    "gui.nooktech.quarry.still_holds": (
+        "It still holds %s items it could not hand on: give it somewhere with room, below or beside it",
+        "出せなかった物をまだ%s個持っています。下か横に、空きのある出力先を置いてください",
+        "还留有 %s 个送不出去的物品：请在下方或旁边放上有空位的输出目标",
+        "還留有 %s 個送不出去的物品：請在下方或旁邊放上有空位的輸出目標",
+        "내보내지 못한 것을 아직 %s개 가지고 있습니다. 아래나 옆에 빈자리가 있는 출력처를 놓으세요",
+        "Aún guarda %s objetos que no pudo entregar: ponle debajo o al lado un destino con sitio",
+        "Всё ещё держит предметов, которые некуда отдать: %s. Поставьте под ним или рядом то, где есть место",
+        "Ainda guarda %s itens que não pôde entregar: ponha embaixo ou ao lado um destino com espaço",
+    ),
 }

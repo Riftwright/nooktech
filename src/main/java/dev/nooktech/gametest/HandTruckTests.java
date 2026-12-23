@@ -72,6 +72,8 @@ final class HandTruckTests {
         test("hand_truck_chooses_a_block_only_with_a_truck_beside", HandTruckTests::chooses);
         test("hand_truck_rolls_heard_by_its_pace", HandTruckTests::rollHeard);
         test("hand_truck_refuses_a_block_that_may_not_go_and_says_why", HandTruckTests::refuses);
+        test("hand_truck_pushed_up_against_a_chest_takes_it", HandTruckTests::againstChest);
+        test("hand_truck_a_little_too_far_from_a_chest_says_to_come_closer", HandTruckTests::comeCloser);
         test("hand_truck_loads_a_full_barrel_and_leaves_air", HandTruckTests::loads);
         test("hand_truck_sets_its_load_down_with_its_contents_and_facing", HandTruckTests::unloads);
         test("hand_truck_turns_its_load_with_it", HandTruckTests::turns);
@@ -155,6 +157,108 @@ final class HandTruckTests {
         HandTruck on = truck(helper, new BlockPos(1, 2, 1), Direction.SOUTH);
         check(helper, !on.choose(player, helper.absolutePos(new BlockPos(1, 1, 1))), "the barrel it stands on is not chosen");
         helper.succeed();
+    }
+
+    /**
+     * Pushed up against a chest until it stops, a truck's edge is in the chest's cell - a chest's sides stand a
+     * sixteenth inside it - and it stands on nothing of the chest: it takes it. One standing on a chest still may not.
+     */
+    static void againstChest(GameTestHelper helper) {
+        ServerPlayer player = serverPlayer(helper);
+        BlockPos at = new BlockPos(3, 1, 3);
+        helper.setBlock(at, Blocks.CHEST);
+        BlockPos chest = helper.absolutePos(at);
+        HandTruck truck = truck(helper, new BlockPos(3, 1, 2), Direction.SOUTH);
+        // as near as the chest's side lets it come: its edge 0.06 inside the chest's cell
+        Vec3 toward = Vec3.atBottomCenterOf(chest).subtract(truck.position());
+        truck.setPos(truck.position().add(toward.scale(0.07)));
+        check(helper, truck.getBoundingBox().intersects(new AABB(chest)), "the truck's edge is in the chest's cell");
+        check(helper, truck.choose(player, chest), "pushed up against the chest, it chooses it");
+        check(helper, truck.load(helper.getLevel(), chest, player), "and takes it");
+        check(helper, helper.getBlockState(at).isAir(), "the chest's cell is air");
+        // and puts it back where it stood, without being drawn back first: its edge is in that cell, not in the chest
+        Vec3 stood = truck.position();
+        truck.setPos(stood.add(toward.scale(0.1)));
+        check(helper, !truck.choose(player, chest), "pushed on into where the chest stood, it does not set the chest down into itself");
+        truck.setPos(stood);
+        check(helper, truck.choose(player, chest) && truck.useChoice(player), "where it stopped against the chest, it sets it down again");
+        check(helper, helper.getBlockState(at).is(Blocks.CHEST) && !truck.loaded(), "the chest stands in its cell again");
+        check(helper, truck.choose(player, chest) && truck.load(helper.getLevel(), chest, player), "and is taken again");
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CHEST);
+        HandTruck on = truck(helper, new BlockPos(1, 2, 1), Direction.SOUTH);
+        BlockPos below = helper.absolutePos(new BlockPos(1, 1, 1));
+        check(helper, !on.choose(player, below), "the chest it stands on is not chosen");
+        // hanging over the chest's edge, its middle a quarter of a block past the chest's cell: it stands on it still
+        Vec3 side = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 1))).subtract(Vec3.atBottomCenterOf(below));
+        on.setPos(on.position().add(side.scale(0.75)));
+        check(helper, !new AABB(below).contains(on.position().add(0.0, -0.5, 0.0)) && !on.choose(player, below),
+                "nor is it when the truck hangs over its edge");
+        helper.succeed();
+    }
+
+    /**
+     * An empty truck parked a little too far from a chest - two and a half blocks, middle to middle - and the chest
+     * sneak-used with an empty hand: the chest does not open, nothing is chosen, and its player is told to bring the truck
+     * closer (the user, 2026-12-22: it opened, and nothing said why). A fence there, which no truck takes, a truck four
+     * blocks off and a loaded one leave the click to the game: the chest opens as ever.
+     */
+    static void comeCloser(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        BlockPos at = new BlockPos(3, 1, 4);
+        helper.setBlock(at, Blocks.CHEST);
+        BlockPos chest = helper.absolutePos(at);
+        HandTruck truck = truck(helper, new BlockPos(3, 1, 2), Direction.SOUTH);
+        truck.setPos(truck.position().add(0.0, 0.0, -0.5));
+        check(helper, HandTrucks.beside(level, chest, Direction.NORTH) == null && HandTrucks.justOutOfReach(level, chest),
+                "two and a half blocks off it is not beside the chest, and nearly is");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(helper, sneakUseBlock(player, level, chest, Direction.NORTH).contains("message.nooktech.hand_truck.closer"), "its player is told to bring it closer");
+        check(helper, player.containerMenu == player.inventoryMenu && truck.chooserId() < 0, "the chest is not opened, and nothing is chosen");
+        helper.setBlock(at.east(), Blocks.OAK_FENCE);
+        check(helper, !HandTrucks.justOutOfReach(level, helper.absolutePos(at.east())), "a fence, which no truck takes, asks nothing");
+        // Nookworks' Iron Pot: a truck carries it, and a sneaking empty hand takes its dish out - that click stays the pot's
+        helper.setBlock(at.west(), dev.nookworks.registry.ModCooking.IRON_POT.get());
+        BlockPos pot = helper.absolutePos(at.west());
+        check(helper, dev.nookworks.carry.Carrying.couldCarry(level.getBlockState(pot)) && truck.nearly(pot) && !HandTrucks.justOutOfReach(level, pot),
+                "an Iron Pot as far off asks nothing: its own sneaking click is left to it");
+        check(helper, !sneakUseBlock(player, level, pot, Direction.NORTH).contains("message.nooktech.hand_truck.closer"), "and it is not said at it");
+        truck.setPos(truck.position().add(0.0, 0.0, -1.5));
+        check(helper, !HandTrucks.justOutOfReach(level, chest), "four blocks off it is not nearly beside");
+        check(helper, sneakUseBlock(player, level, chest, Direction.NORTH).isEmpty() && player.containerMenu != player.inventoryMenu, "the chest opens, as ever");
+        player.closeContainer();
+        truck.setPos(truck.position().add(0.0, 0.0, 1.5));
+        barrel(helper, new BlockPos(4, 1, 1), Direction.UP);
+        check(helper, truck.choose(player, helper.absolutePos(new BlockPos(4, 1, 1))) && truck.useChoice(player) && truck.loaded(), "the truck loaded with a barrel");
+        check(helper, !HandTrucks.justOutOfReach(level, chest), "a loaded truck asks nothing");
+        // on the chest's far face: the spot that face looks into is out of the loaded truck's reach, so the click is the game's
+        check(helper, sneakUseBlock(player, level, chest, Direction.SOUTH).isEmpty() && player.containerMenu != player.inventoryMenu, "the chest opens");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    /** {@code player} sneak-uses the block at {@code pos} on its {@code face} with what they hold, as the game does it: the keys of what they are told over the hotbar. */
+    private static List<String> sneakUseBlock(ServerPlayer player, ServerLevel level, BlockPos pos, Direction face) {
+        io.netty.channel.embedded.EmbeddedChannel channel = (io.netty.channel.embedded.EmbeddedChannel) player.connection.getConnection().channel();
+        channel.runPendingTasks();
+        channel.flushOutbound();
+        while (channel.readOutbound() != null) {
+            // what was sent before the click
+        }
+        player.setShiftKeyDown(true);
+        player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
+        player.setShiftKeyDown(false);
+        channel.runPendingTasks();
+        channel.flushOutbound();
+        List<String> told = new ArrayList<>();
+        for (Object out = channel.readOutbound(); out != null; out = channel.readOutbound()) {
+            if (out instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat && chat.overlay()
+                    && chat.content().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words) {
+                told.add(words.getKey());
+            }
+        }
+        return told;
     }
 
     /** A full barrel loaded: its cell is air, nothing spilt or dropped, the truck carries it whole and shows it. */

@@ -32,7 +32,7 @@ import dev.nooktech.TecStartupConfig;
 import dev.nooktech.advancement.PartCondition;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.brewing.AutoBrewerBlockEntity;
-import dev.nooktech.compat.jei.TecInfoPages;
+import dev.nooktech.compat.recipes.TecInfoPages;
 import dev.nooktech.crafting.AutoCrafterBlockEntity;
 import dev.nooktech.crafting.AutoCrafterMenu;
 import dev.nooktech.machine.TecMachineMenu;
@@ -224,7 +224,8 @@ final class ProgressTests {
 
     /** Things made in a Nookworks machine by its data map rather than by a recipe of ours: the map's file. */
     private static final Map<String, String> MADE_BY_MAPS = Map.of("graphite", "/data/nookworks/data_maps/item/retorting.json",
-            "fine_glass", "/data/nookworks/data_maps/item/retorting.json");
+            "fine_glass", "/data/nookworks/data_maps/item/retorting.json",
+            "diamond_wire", "/data/nookworks/data_maps/item/electrolysis.json");
     /**
      * Things made by a machine of the add-on's own part, by its map (the Wire Drawer's wires): made by nothing while the
      * part is off, since the machine is not had then and its map draws nothing of a part switched off (WireDrawing.of).
@@ -274,7 +275,7 @@ final class ProgressTests {
                     JsonObject file = read(map);
                     boolean entry = file != null && file.getAsJsonObject("values").entrySet().stream().anyMatch(e -> {
                         JsonObject value = e.getValue().getAsJsonObject();
-                        return value.get("byproduct").getAsString().equals(NookTech.MODID + ":" + name)
+                        return value.get(value.has("byproduct") ? "byproduct" : "result").getAsString().equals(NookTech.MODID + ":" + name)
                                 && value.get("neoforge:conditions").toString().contains("\"" + part + "\"");
                     });
                     if (!entry) {

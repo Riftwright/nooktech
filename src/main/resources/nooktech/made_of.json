@@ -109,11 +109,23 @@
     "nookworks:distillation_column",
     "nookworks:machine_chassis"
   ],
+  "nooktech:cutting_unit": [
+    "nookworks:drive_wheel",
+    "nookworks:electrolytic_cell",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt"
+  ],
   "nooktech:desulfurizer": [
     "nookworks:copper_pipe"
   ],
   "nooktech:diamond_electrode": [
     "nookworks:brass_ingot"
+  ],
+  "nooktech:diamond_wire": [
+    "nookworks:drive_wheel",
+    "nookworks:electrolytic_cell",
+    "nookworks:machine_chassis"
   ],
   "nooktech:dye_works": [
     "nookworks:copper_pipe",
@@ -203,9 +215,16 @@
     "nookworks:machine_chassis"
   ],
   "nooktech:large_quarry": [
+    "nookworks:brass_mesh",
+    "nookworks:compressor",
+    "nookworks:drive_wheel",
+    "nookworks:electrolytic_cell",
     "nookworks:machine_chassis",
+    "nookworks:retort",
     "nookworks:salt",
-    "nookworks:tempered_velarium_ingot"
+    "nookworks:tempered_velarium_ingot",
+    "nookworks:velarium_ingot",
+    "nookworks:velarium_pickaxe"
   ],
   "nooktech:lime_kiln": [
     "nookworks:machine_chassis"
@@ -224,6 +243,14 @@
     "nookworks:machine_chassis",
     "nookworks:retort",
     "nookworks:salt"
+  ],
+  "nooktech:ore_dressing_unit": [
+    "nookworks:brass_mesh",
+    "nookworks:compressor",
+    "nookworks:machine_chassis",
+    "nookworks:retort",
+    "nookworks:salt",
+    "nookworks:velarium_ingot"
   ],
   "nooktech:packed_storage_barrel": [
     "nookworks:iron_storage_barrel",
@@ -352,6 +379,10 @@
   ],
   "nooktech:tempered_velarium_block": [
     "nookworks:tempered_velarium_ingot"
+  ],
+  "nooktech:unplated_diamond_wire": [
+    "nookworks:drive_wheel",
+    "nookworks:machine_chassis"
   ],
   "nooktech:velarium_dust": [
     "nookworks:compressor",

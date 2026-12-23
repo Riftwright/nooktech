@@ -73,6 +73,7 @@ final class ZiplineTests {
         test("zipline_catch_is_no_way_through_a_barrier", 40, ZiplineTests::barrier);
         test("zipline_catch_is_no_way_past_an_anchor_post", 40, ZiplineTests::post);
         test("zipline_rider_rides_down_and_is_let_off_by_the_far_anchor", 200, ZiplineTests::rides);
+        test("zipline_handle_by_the_lower_anchor_says_it_is_the_lower_end", 40, ZiplineTests::lowerEnd);
         test("zipline_rider_lets_go_by_sneaking", 100, ZiplineTests::letsGo);
         test("zipline_rider_falls_when_the_cable_is_cut", 100, ZiplineTests::cut);
         test("zipline_rider_leaving_the_game_is_let_off_standing", 100, ZiplineTests::leaves);
@@ -258,6 +259,38 @@ final class ZiplineTests {
                 "the rider hangs the handle's length under the cable: " + (trolley.getY() - player.getY()));
         check(helper, player.getMainHandItem().is(TecItems.ZIPLINE_HANDLE.get()), "the handle stays in hand");
         return player;
+    }
+
+    /**
+     * By a sloping cable's lower anchor a handle hooks nobody on, and says why (the user, 2026-12-22: a catch there was a
+     * ride of a moment, the rider set down again with nothing said): with a block and a quarter of the ride left it is
+     * the lower end; further up, with most of it left, a ride as ever. What is left is reckoned along the rope.
+     */
+    static void lowerEnd(GameTestHelper helper) {
+        helper.setBlock(HIGH.below(), Blocks.STONE);
+        helper.setBlock(HIGH.below(2), Blocks.STONE);
+        helper.setBlock(HIGH.below(3), Blocks.STONE);
+        anchor(helper, HIGH);
+        anchor(helper, LOW);
+        check(helper, anchorAt(helper, HIGH).connect(anchorAt(helper, LOW)) == ZiplineAnchorBlockEntity.Tie.TIED, "the anchors should take a cable");
+        Player low = helper.makeMockPlayer(GameType.SURVIVAL);
+        Vec3 point = cable(helper, HIGH, LOW, 0.6);
+        low.snapTo(point.x, point.y - ZiplineTrolley.HANG - 0.5, point.z, 0, -90);
+        ZiplineSpans.Reach reach = ZiplineSpans.reach(helper.getLevel(), low, ZiplineSpans.NEAR_SERVER);
+        check(helper, reach != null && reach.ride() == null && "lower_end".equals(reach.refusal()), "by its lower anchor it is the lower end: " + reach);
+        Player high = helper.makeMockPlayer(GameType.SURVIVAL);
+        point = cable(helper, HIGH, LOW, 0.3);
+        high.snapTo(point.x, point.y - ZiplineTrolley.HANG - 0.5, point.z, 0, -90);
+        reach = ZiplineSpans.reach(helper.getLevel(), high, ZiplineSpans.NEAR_SERVER);
+        check(helper, reach != null && reach.ride() != null && reach.ride().to().equals(helper.absolutePos(LOW)), "further up it is a ride down: " + reach);
+        // what is left is reckoned along the rope (the review of 2026-12-22): here 1.80 across the ground, under half this
+        // short rope's ride (1.83), and on its slope 2.04 along it, over the two blocks
+        Player between = helper.makeMockPlayer(GameType.SURVIVAL);
+        point = cable(helper, HIGH, LOW, 0.505);
+        between.snapTo(point.x, point.y - ZiplineTrolley.HANG - 0.5, point.z, 0, -90);
+        reach = ZiplineSpans.reach(helper.getLevel(), between, ZiplineSpans.NEAR_SERVER);
+        check(helper, reach != null && reach.ride() != null, "with over two blocks of rope left, under two across the ground, a ride yet: " + reach);
+        helper.succeed();
     }
 
     static void rides(GameTestHelper helper) {

@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": {
+    "nooktech:unplated_diamond_wire": {
+      "neoforge:conditions": [
+        {
+          "type": "nooktech:part",
+          "part": "quarry"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "steelworks"
+        },
+        {
+          "type": "nooktech:part",
+          "part": "wire_drawer"
+        },
+        {
+          "type": "nookworks:feature",
+          "feature": "electrolytic_cell"
+        }
+      ],
+      "result": "nooktech:diamond_wire",
+      "water": 250
+    }
+  }
+}

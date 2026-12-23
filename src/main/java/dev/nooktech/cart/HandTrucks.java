@@ -3,9 +3,11 @@ package dev.nooktech.cart;
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.NookTech;
+import dev.nookworks.carry.Carrying;
 import dev.nookworks.rope.ChestVehicles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -13,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -72,7 +75,9 @@ public final class HandTrucks {
     /**
      * A sneaking bare-handed click beside a truck chooses for it. Not for one who may not build (adventure mode): the
      * click is the game's then, as Nookworks' rope asks mayBuild before it ties or frees a chest (the CLI team's review
-     * of 2026-12-19: a chest came out of a boat, a block onto a truck, in adventure mode).
+     * of 2026-12-19: a chest came out of a boat, a block onto a truck, in adventure mode). With an empty truck parked a
+     * little too far from a block it could take ({@link #justOutOfReach}), the click is taken too and its player told to
+     * bring the truck closer (the user, 2026-12-22: the chest opened, and nothing said why it was not chosen).
      */
     @SubscribeEvent
     static void clickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -84,8 +89,16 @@ public final class HandTrucks {
         Level level = event.getLevel();
         HandTruck truck = beside(level, event.getPos(), event.getFace());
         if (truck == null) {
-            if (player instanceof ServerPlayer) {
+            boolean nearly = justOutOfReach(level, event.getPos());
+            if (nearly) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
+            if (player instanceof ServerPlayer server) {
                 dropChoices(level, player, null);
+                if (nearly) {
+                    HandTruck.tell(server, Component.translatable("message.nooktech.hand_truck.closer"));
+                }
             }
             return;
         }
@@ -95,6 +108,22 @@ public final class HandTrucks {
             dropChoices(level, player, truck);
             truck.choose(server, cellFor(truck, level, event.getPos(), event.getFace()));
         }
+    }
+
+    /**
+     * Whether an empty truck is parked a little too far from the block at {@code clicked} to take it
+     * ({@link HandTruck#nearly}), that block one a truck carries by its shape and tags (Nookworks' Carrying#couldCarry,
+     * the same on both sides). Not a loaded truck, whose click would pick a spot and opens nothing; and not a block that
+     * gives something back to a sneaking empty hand (Nookworks' SneakEmptyHand: an Iron Pot, a Hand Quern), whose click
+     * out of a truck's reach is that taking back.
+     */
+    public static boolean justOutOfReach(Level level, BlockPos clicked) {
+        BlockState state = level.getBlockState(clicked);
+        if (!Carrying.couldCarry(state) || dev.nookworks.feature.SneakEmptyHand.takesWithSneak(state.getBlock())) {
+            return false;
+        }
+        AABB around = new AABB(clicked).inflate(HandTruck.BESIDE + HandTruck.NEARLY + 1.0);
+        return !level.getEntitiesOfClass(HandTruck.class, around, t -> !t.isRemoved() && !t.held() && !t.loaded() && t.nearly(clicked)).isEmpty();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)

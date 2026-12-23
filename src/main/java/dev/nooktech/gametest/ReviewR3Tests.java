@@ -20,7 +20,7 @@ import dev.nooktech.TecServerConfig;
 import dev.nooktech.brewing.AutoBrewerBlockEntity;
 import dev.nooktech.chunk.ChunkLoaderBlockEntity;
 import dev.nooktech.client.ConveyorBeltRenderer;
-import dev.nooktech.compat.jei.UpgradeCategory;
+import dev.nooktech.compat.recipes.UpgradePages;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.conveyor.SortingTunnelBlockEntity;
@@ -313,7 +313,7 @@ final class ReviewR3Tests {
             helper.succeed(); // a run without JEI (26.4's, till it has a build) has no page to read
             return;
         }
-        check(helper, UpgradeCategory.recipes().stream().anyMatch(recipe -> recipe.machines().stream().anyMatch(stack -> stack.is(ModItems.WATER_PUMP.get()))),
+        check(helper, UpgradePages.recipes().stream().anyMatch(recipe -> recipe.machines().stream().anyMatch(stack -> stack.is(ModItems.WATER_PUMP.get()))),
                 "the Water Pump is on a gear's page");
         helper.succeed();
     }

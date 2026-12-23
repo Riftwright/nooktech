@@ -28,8 +28,8 @@ import dev.nooktech.automation.BlockPlacerBlockEntity;
  * A machine that hands its results down (into the container below, or out of it with none there) has Nookworks' mark
  * for it under them ({@code belowX}, {@code belowY}: four pixels in from a lone result's left edge or centred under a
  * pair, three pixels under the lowest one's frame); -1 for none - one that hands nothing down, or whose results have
- * no room under them (the Electric Sifter's, the Fishing Machine's and the Block Breaker's grids of nine fill the bay to
- * its foot, as the Enchantment Extractor's row does).
+ * no room under them (the Electric Sifter's and the Block Breaker's grids of nine fill the bay to its foot, as the
+ * Enchantment Extractor's row does; the Fishing Machine's bay is deeper by the mark's room).
  */
 public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int belowX, int belowY, List<Spot> spots, List<TankSpot> tanks,
         boolean generates, boolean powerSetting, int extra) {
@@ -87,9 +87,11 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
     public static final TecLayout ELECTRIC_SIFTER = new TecLayout("electric_sifter", Gauge.ARROW, 54, 36, -1, -1,
             concat(List.of(in(30, 27), fitting(30, 49)), grid(86, 20, 3, 3, true), List.of(part())), List.of(), false, false);
     // The Fishing Machine: its rod, the nine catches; the experience they gave. No gear: fish bite no sooner for one
-    // (DECISIONS: gears only where gears make sense).
-    public static final TecLayout FISHING_MACHINE = new TecLayout("fishing_machine", Gauge.ARROW, 54, 36, -1, -1,
-            concat(List.of(fitting(30, 36)), grid(86, 20, 3, 3, true)), List.of(tank(TANK_X, Flow.OUT)), false, false);
+    // (DECISIONS: gears only where gears make sense). Its bay five pixels deeper than the usual, for the mark under its
+    // catches (the user, 2026-12-22: its nine places stood empty, the fish lay on the machine, and nothing on its screen
+    // said they are handed down).
+    public static final TecLayout FISHING_MACHINE = new TecLayout("fishing_machine", Gauge.ARROW, 54, 36, 108, 76,
+            concat(List.of(fitting(30, 36)), grid(86, 20, 3, 3, true)), List.of(tank(TANK_X, Flow.OUT)), false, false, 5);
     // The Auto Brewer (the user's mock-up, 2026-10-26): its three bottles (slots 0-2), one each, at the right; the column
     // of four ingredient places (3-6) at the left, listed from the bottom up as they are used (the user, 2026-10-28), each
     // numbered beside it and closed by a click (AutoBrewerScreen); the arrow between, seven pixels before the bottles;
@@ -147,13 +149,14 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
     // the right (ChunkLoaderScreen); the speed gear that sets how far it reaches in the Add-on tab.
     public static final TecLayout CHUNK_LOADER = new TecLayout("chunk_loader", Gauge.NONE, 0, 0, -1, -1, List.of(part()), List.of(),
             false, false, 24);
-    // The Quarry: its chunk map as the Chunk Loader's (QuarryScreen), and at the right its three enchanted books' fittings
-    // over its discard filter's six ghosts (QuarryMenu, the menu's own slots). Its bay is deep enough that the filter's
+    // The Quarry: its chunk map as the Chunk Loader's (QuarryScreen), and at the right how its drops are worked out over its
+    // discard filter's six ghosts (QuarryMenu, the menu's own slots); the unit that sets its drops and its speed gear in
+    // the Add-on tab (enchanted books in the bay until 2026-12-20). Its bay is deep enough that the filter's
     // foot, the map's and the power gauge's end on one line, two pixels over the bay's floor as every slot's.
     public static final TecLayout QUARRY = new TecLayout("quarry", Gauge.NONE, 0, 0, -1, -1,
-            List.of(fitting(104, 28), fitting(122, 28), fitting(140, 28)), List.of(), false, false, 20);
+            List.of(part(), part()), List.of(), false, false, 20);
     // The Large Quarry (a prototype): its 65 x 65 chunk map beside its power (LargeQuarryScreen), how its drops are set
-    // written under the map (no books: its settings tab sets them), its discard filter's six ghosts two by three at the
+    // written under the map (its settings tab sets them), its discard filter's six ghosts two by three at the
     // right (LargeQuarryMenu). Its bay no deeper than leaves the screen whole in the smallest window (240 high).
     public static final TecLayout LARGE_QUARRY = new TecLayout("large_quarry", Gauge.NONE, 0, 0, -1, -1,
             List.of(), List.of(), false, false, 54);

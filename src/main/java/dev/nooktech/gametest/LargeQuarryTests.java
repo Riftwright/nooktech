@@ -79,10 +79,12 @@ final class LargeQuarryTests {
         TecGameTests.test("large_quarry_keeps_only_the_chunks_it_digs_next_loaded", 20, LargeQuarryTests::tickets);
         TecGameTests.test("large_quarry_has_a_chunk_ahead_loaded_off_the_thread_before_it_keeps_it", 20, LargeQuarryTests::ahead);
         TecGameTests.test("large_quarry_voids_what_its_filter_marks", 40, LargeQuarryTests::discard);
+        TecGameTests.test("large_quarry_filter_voids_what_it_already_holds_and_done_says_what_is_left", 40, LargeQuarryTests::filterOnHeld);
         TecGameTests.test("large_quarry_walls_off_liquid_outside_and_takes_liquid_inside", 40, LargeQuarryTests::liquids);
         TecGameTests.test("large_quarry_sets_no_wall_in_another_ones_area_loaded_or_not", 40, LargeQuarryTests::othersArea);
         TecGameTests.test("large_quarry_takes_out_water_run_into_a_cleared_chunk_and_leaves_no_cobblestone", 40, LargeQuarryTests::ranIn);
         TecGameTests.test("large_quarry_stops_a_cave_mouth_one_cell_outside_and_leaves_the_open_air", 40, LargeQuarryTests::mouths);
+        TecGameTests.test("large_quarry_takes_what_a_liquid_would_wash_away_out_of_a_cave_mouth_and_stops_it", 40, LargeQuarryTests::washedMouths);
         TecGameTests.test("large_quarry_leaves_the_air_under_a_branch_or_a_mushroom_cap_and_stops_a_mouth_under_a_tree", 40,
                 LargeQuarryTests::underTrees);
         TecGameTests.test("large_quarry_seals_with_stone_under_silk_touch_and_fine_glass_set_in_creative", 40, LargeQuarryTests::seal);
@@ -102,6 +104,8 @@ final class LargeQuarryTests {
         TecGameTests.test("large_quarry_lets_go_a_chunk_looked_into_late_with_a_machine_in_it", 40, LargeQuarryTests::unseen);
         TecGameTests.test("large_quarry_shares_the_servers_time_between_all_of_them", 20, LargeQuarryTests::budget);
         TecGameTests.test("large_quarry_takes_fixed_item_frames_as_the_quarry_does", 40, LargeQuarryTests::frames);
+        TecGameTests.test("large_quarry_puts_out_a_gate_whose_frame_it_digs", 40, LargeQuarryTests::gate);
+        TecGameTests.test("large_quarry_puts_out_a_gate_half_in_its_area_and_leaves_the_frame_outside", 40, LargeQuarryTests::gateOnEdge);
     }
 
     private static LargeQuarryBlockEntity quarry(GameTestHelper helper, boolean chest) {
@@ -166,6 +170,78 @@ final class LargeQuarryTests {
 
     private static ChestBlockEntity chest(GameTestHelper helper) {
         return helper.getBlockEntity(AT.below(), ChestBlockEntity.class);
+    }
+
+    /**
+     * A lit gate to the Nether set up in the east cell and the one south of it (x 4, z 2 to 5, y 1 to 5): a frame of ten
+     * obsidian, no corners, round six cells of portal, which are returned. A grid five layers deep holds all of it.
+     */
+    static List<BlockPos> litGate(GameTestHelper helper) {
+        for (int z = 3; z <= 4; z++) {
+            helper.setBlock(new BlockPos(4, 1, z), Blocks.OBSIDIAN);
+            helper.setBlock(new BlockPos(4, 5, z), Blocks.OBSIDIAN);
+        }
+        for (int y = 2; y <= 4; y++) {
+            helper.setBlock(new BlockPos(4, y, 2), Blocks.OBSIDIAN);
+            helper.setBlock(new BlockPos(4, y, 5), Blocks.OBSIDIAN);
+        }
+        List<BlockPos> gate = new java.util.ArrayList<>();
+        for (int y = 2; y <= 4; y++) {
+            for (int z = 3; z <= 4; z++) {
+                BlockPos pos = new BlockPos(4, y, z);
+                helper.setBlock(pos, Blocks.NETHER_PORTAL.defaultBlockState().setValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS,
+                        Direction.Axis.Z));
+                gate.add(pos);
+            }
+        }
+        return gate;
+    }
+
+    /**
+     * A lit gate standing in two cells it digs: the frame is dug as any block and taken in, and the gate itself - which no
+     * tool breaks, so it is passed as bedrock is - goes out, as it does when a player breaks its frame (the user,
+     * 2026-12-22, with a picture of a gate left lit in a dug pit, its frame gone).
+     */
+    static void gate(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        BlockPos corner = helper.absolutePos(CENTRE);
+        quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 5);
+        List<BlockPos> gate = litGate(helper);
+        check(helper, gate.stream().allMatch(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)), "the gate is lit");
+        check(helper, quarry.choose(EAST, true) && quarry.choose(EAST + LargeQuarryBlockEntity.SIDE, true) && quarry.start(), "started");
+        tick(helper, quarry, 3);
+        long lit = gate.stream().filter(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)).count();
+        check(helper, lit == 0, "the gate goes out with its frame: " + lit + " of its six cells still lit");
+        long obsidian = quarry.held().getLong(ItemResource.of(Items.OBSIDIAN)) + countIn(chest(helper), Items.OBSIDIAN);
+        check(helper, obsidian == 10, "its frame taken in: " + obsidian + " obsidian of 10");
+        helper.succeed();
+    }
+
+    /**
+     * The same gate with only its north half in the area: the half of the frame in the cell is dug and taken in, the
+     * whole gate goes out - the cells outside the area too, by the game's own telling - and the frame outside stands.
+     * (Where the gate was outside the area, under the frame's top, is then an opening under a roof on the rim: stopped
+     * as any such is, by the cave mouths' rule.)
+     */
+    static void gateOnEdge(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        BlockPos corner = helper.absolutePos(CENTRE);
+        quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 5);
+        List<BlockPos> gate = litGate(helper);
+        check(helper, gate.stream().allMatch(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)), "the gate is lit");
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 3);
+        long lit = gate.stream().filter(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)).count();
+        long open = gate.stream().filter(pos -> pos.getZ() == 3 && helper.getBlockState(pos).isAir()).count();
+        check(helper, lit == 0 && open == 3, "the whole gate goes out, its cells in the area open: " + lit + " lit, " + open + " open");
+        long obsidian = quarry.held().getLong(ItemResource.of(Items.OBSIDIAN)) + countIn(chest(helper), Items.OBSIDIAN);
+        check(helper, obsidian == 5, "the half of the frame in its cell taken in: " + obsidian + " obsidian of 5");
+        int standing = 0;
+        for (BlockPos frame : List.of(new BlockPos(4, 1, 4), new BlockPos(4, 5, 4), new BlockPos(4, 2, 5), new BlockPos(4, 3, 5), new BlockPos(4, 4, 5))) {
+            standing += helper.getBlockState(frame).is(Blocks.OBSIDIAN) ? 1 : 0;
+        }
+        check(helper, standing == 5, "the frame outside its area stands: " + standing + " of 5");
+        helper.succeed();
     }
 
     /**
@@ -534,6 +610,60 @@ final class LargeQuarryTests {
         helper.succeed();
     }
 
+    /**
+     * As the Quarry's (QuarryTests#filterOnHeld; the user, 2026-12-22): with nowhere to send it, it keeps a cell's
+     * cobblestone and coal and says how many under Done - not while a redstone signal holds them; cobblestone marked then,
+     * what it held of it is gone - a named stone with it, a kind with data of its own no longer counted - and the coal stays.
+     */
+    static void filterOnHeld(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, false);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        helper.setBlock(new BlockPos(5, 3, 3), Blocks.COAL_ORE);
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        ItemResource stone = ItemResource.of(Items.COBBLESTONE);
+        ItemResource coal = ItemResource.of(Items.COAL);
+        long cobble = quarry.held().getLong(stone);
+        check(helper, emptied(helper, 4) && cobble > 0 && quarry.held().getLong(coal) == 1 && quarry.heldCount() == cobble + 1,
+                "what it dug kept in it: " + quarry.held() + ", " + quarry.heldCount() + " in all");
+        check(helper, quarry.machineStatus() == TecStatus.CLEARED
+                && dev.nooktech.quarry.QuarryBlockEntity.stillHolds(quarry.machineStatus(), quarry.heldCount()) != null,
+                "Done, and it says what it still holds: " + quarry.machineStatus());
+        RedstoneMode mode = quarry.redstoneMode();
+        check(helper, quarry.unsent() == cobble + 1, "all it holds it could not hand on: " + quarry.unsent());
+        quarry.setRedstoneMode(RedstoneMode.WITH_SIGNAL);
+        check(helper, quarry.unsent() == 0 && quarry.heldCount() == cobble + 1, "stopped by redstone, what it holds is held by that: " + quarry.unsent());
+        quarry.setRedstoneMode(mode);
+        quarry.discard().setItem(0, new ItemStack(Items.COBBLESTONE));
+        check(helper, quarry.held().getLong(stone) == 0 && quarry.held().getLong(coal) == 1 && quarry.heldCount() == 1,
+                "cobblestone marked: what it held of it is voided, the coal stays: " + quarry.held());
+        // named stones, each a kind with data of its own, are voided with the plain and counted no more
+        var registries = helper.getLevel().registryAccess();
+        quarry.discard().setItem(0, ItemStack.EMPTY);
+        CompoundTag saved = quarry.saveWithoutMetadata(registries);
+        ListTag named = new ListTag();
+        for (int i = 0; i < 3; i++) {
+            CompoundTag kind = new CompoundTag();
+            kind.put("resource", ItemResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), ItemResource.of(Items.COBBLESTONE,
+                    net.minecraft.core.component.DataComponentPatch.builder().set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                            net.minecraft.network.chat.Component.literal("stone " + i)).build())).getOrThrow());
+            kind.putLong("count", 2);
+            named.add(kind);
+        }
+        CompoundTag plain = new CompoundTag();
+        plain.put("resource", ItemResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), coal).getOrThrow());
+        plain.putLong("count", 5);
+        named.add(plain);
+        saved.put("held", named);
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        check(helper, quarry.heldCount() == 11 && quarry.dataKinds() == 3, "three named stones, two of each, and five coal held: " + quarry.heldCount()
+                + ", " + quarry.dataKinds() + " kinds with data");
+        quarry.discard().setItem(0, new ItemStack(Items.COBBLESTONE));
+        check(helper, quarry.heldCount() == 5 && quarry.dataKinds() == 0 && quarry.held().getLong(coal) == 5 && quarry.held().size() == 1,
+                "cobblestone marked: the named stones voided and counted no more, the coal stays: " + quarry.held() + ", " + quarry.dataKinds());
+        helper.succeed();
+    }
+
     static void discard(GameTestHelper helper) {
         LargeQuarryBlockEntity quarry = quarry(helper, true);
         fill(helper, 4, Blocks.STONE.defaultBlockState());
@@ -709,6 +839,52 @@ final class LargeQuarryTests {
     }
 
     /**
+     * What stands in a cave's mouth and is no wall to a liquid - a torch, a rose bush two blocks high: what the game's
+     * liquids wash away - is broken as a block dug, taken in with what comes loose with it (the bush's lower half, which
+     * holds its drop), and the mouth stopped (the user, 2026-12-22: 「いいよ、ふさいで」). A rail, which a flow goes round,
+     * stays where it lies; so does a torch under the open sky, which stands in no mouth.
+     */
+    static void washedMouths(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        // east of the cell a torch under a roof of rock and one under the open sky; south of it a rose bush on earth under
+        // rock; in the quarry's own cell a rail under rock
+        BlockPos torch = new BlockPos(6, 2, 3);
+        BlockPos open = new BlockPos(6, 2, 2);
+        BlockPos bush = new BlockPos(4, 1, 4);
+        BlockPos rail = new BlockPos(3, 2, 3);
+        for (BlockPos cave : List.of(torch, rail)) {
+            helper.setBlock(cave.above(), Blocks.STONE);
+            helper.setBlock(cave.below(), Blocks.STONE);
+        }
+        helper.setBlock(open.below(), Blocks.STONE);
+        helper.setBlock(bush.below(), Blocks.DIRT);
+        helper.setBlock(bush.above(2), Blocks.STONE);
+        helper.setBlock(torch, Blocks.TORCH);
+        helper.setBlock(open, Blocks.TORCH);
+        helper.setBlock(rail, Blocks.RAIL);
+        helper.setBlock(bush, Blocks.ROSE_BUSH);
+        helper.setBlock(bush.above(), Blocks.ROSE_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        check(helper, helper.getBlockState(bush).is(Blocks.ROSE_BUSH) && helper.getBlockState(bush.above()).is(Blocks.ROSE_BUSH), "the bush stands");
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "started");
+        tick(helper, quarry, 2);
+        check(helper, leftIn(helper, 4, 2).isEmpty(), "the hole clean:" + leftIn(helper, 4, 2));
+        check(helper, helper.getBlockState(torch).is(Blocks.COBBLESTONE), "the mouth a torch stood in stopped: " + helper.getBlockState(torch));
+        check(helper, helper.getBlockState(bush).is(Blocks.COBBLESTONE) && helper.getBlockState(bush.above()).is(Blocks.COBBLESTONE),
+                "the mouth a rose bush stood in stopped, both its cells: " + helper.getBlockState(bush) + ", " + helper.getBlockState(bush.above()));
+        java.util.function.ToLongFunction<net.minecraft.world.item.Item> got =
+                item -> quarry.held().getLong(ItemResource.of(item)) + countIn(chest(helper), item);
+        check(helper, got.applyAsLong(Items.TORCH) == 1 && got.applyAsLong(Items.ROSE_BUSH) == 1,
+                "the torch and the bush taken in: " + got.applyAsLong(Items.TORCH) + ", " + got.applyAsLong(Items.ROSE_BUSH));
+        check(helper, helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(bush)).inflate(3)).isEmpty(), "nothing left lying by the bush");
+        check(helper, helper.getBlockState(rail).is(Blocks.RAIL), "a rail, which a flow goes round, left: " + helper.getBlockState(rail));
+        check(helper, helper.getBlockState(open).is(Blocks.TORCH), "a torch under the open sky left: " + helper.getBlockState(open));
+        helper.succeed();
+    }
+
+    /**
      * The air under a tree's branch and under a huge mushroom's cap just outside the east cell is left as it is - a tree's
      * parts and the air under them are not the ground (2026-12-09: an oak's branches and a mushroom's cap left cobblestone
      * pillars on a dug area's rim) - while a cave's mouth in the rock a tree stands on is still stopped.
@@ -852,7 +1028,7 @@ final class LargeQuarryTests {
         quarry.setDrops(LargeQuarryBlockEntity.Drops.SILK_TOUCH);
         check(helper, quarry.sealState().is(Blocks.STONE), "stone with Silk Touch: " + quarry.sealState());
         quarry.setDrops(LargeQuarryBlockEntity.Drops.FORTUNE);
-        check(helper, quarry.sealState().is(Blocks.COBBLESTONE), "cobblestone with Fortune III: " + quarry.sealState());
+        check(helper, quarry.sealState().is(Blocks.COBBLESTONE), "cobblestone with Fortune V: " + quarry.sealState());
         check(helper, !survival.isCreative() && !menu.clickMenuButton(survival, LargeQuarryMenu.NEXT_SEAL)
                 && quarry.seal() == LargeQuarryBlockEntity.Seal.DUG, "its owner in survival cannot set it: " + quarry.seal());
         check(helper, !menu.clickMenuButton(creative, LargeQuarryMenu.NEXT_SEAL) && quarry.seal() == LargeQuarryBlockEntity.Seal.DUG,
@@ -904,7 +1080,7 @@ final class LargeQuarryTests {
     /**
      * Blocks whose loot gives one answer for a tool - stone, deepslate, dirt, sand, granite, grass - are plain, their drops
      * worked out once a kind; gravel (its flint), ores (Fortune), leaves (their chances) are rolled every time - gravel dug
-     * with its drops set to Fortune III, rolled as a pickaxe would roll it, gives flint every time.
+     * with its drops set to Fortune V, rolled as a pickaxe would roll it, gives flint every time.
      */
     static void plainDrops(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -927,11 +1103,11 @@ final class LargeQuarryTests {
         fill(helper, 4, Blocks.GRAVEL.defaultBlockState());
         fill(helper, 0, Blocks.GRAVEL.defaultBlockState());
         quarry.setDrops(LargeQuarryBlockEntity.Drops.FORTUNE);
-        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true) && quarry.start(), "started on both cells of gravel, Fortune III");
+        check(helper, quarry.choose(EAST, true) && quarry.choose(WEST, true) && quarry.start(), "started on both cells of gravel, Fortune V");
         tick(helper, quarry, 3);
         int flint = countIn(chest(helper), Items.FLINT);
         int gravel = countIn(chest(helper), Items.GRAVEL);
-        check(helper, flint == 24 && gravel == 0, "gravel rolled with Fortune III: " + flint + " flint and " + gravel + " gravel of 24");
+        check(helper, flint == 24 && gravel == 0, "gravel rolled with Fortune V: " + flint + " flint and " + gravel + " gravel of 24");
         helper.succeed();
     }
 
@@ -969,15 +1145,18 @@ final class LargeQuarryTests {
     }
 
     /**
-     * No book goes in it (no slot takes one), its price is the Quarry's with Unbreaking III (stone 70 FE), and its owner sets
-     * its drops round on its settings tab - plain, Silk Touch, Fortune III - kept through a save: stone dug with Silk Touch
+     * Nothing goes in it (it has no slot), its price is the Quarry's less 30% (stone 70 FE), and its owner sets
+     * its drops round on its settings tab - plain, Silk Touch, Fortune V - kept through a save: stone dug with Silk Touch
      * comes out stone.
      */
     static void drops(GameTestHelper helper) {
         LargeQuarryBlockEntity quarry = quarry(helper, true);
-        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-        check(helper, quarry.getContainerSize() == 0 && !quarry.canPlaceItem(0, book), "no book slots: " + quarry.getContainerSize());
-        check(helper, quarry.cost(1.5F) == QuarryBlockEntity.costOf(1.5F, 0, 3), "stone at the Quarry's price with Unbreaking III: " + quarry.cost(1.5F));
+        check(helper, quarry.getContainerSize() == 0 && !quarry.canPlaceItem(0, new ItemStack(TecItems.CUTTING_UNIT.get())), "no slots: "
+                + quarry.getContainerSize());
+        check(helper, quarry.cost(1.5F) == 70 && quarry.cost(3.0F) == 112, "stone 70 FE, deepslate 112: " + quarry.cost(1.5F) + ", " + quarry.cost(3.0F));
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        check(helper, LargeQuarryBlockEntity.tool(LargeQuarryBlockEntity.Drops.FORTUNE, enchantments::get).getEnchantments()
+                .getLevel(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)) == 5, "its Fortune is V");
         ServerPlayer player = TecGameTests.serverPlayer(helper);
         quarry.setOwner(player.getUUID());
         LargeQuarryMenu menu = LargeQuarryMenu.server(0, player.getInventory(), quarry, "", true);

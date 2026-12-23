@@ -67,6 +67,22 @@
       "steelworks"
     ]
   ],
+  "nooktech:cutting_unit": [
+    [
+      "steelworks"
+    ],
+    [
+      "wire_drawer"
+    ]
+  ],
+  "nooktech:diamond_wire": [
+    [
+      "steelworks"
+    ],
+    [
+      "wire_drawer"
+    ]
+  ],
   "nooktech:fine_glass": [
     [
       "steelworks"
@@ -97,18 +113,29 @@
       "chunk_loader"
     ],
     [
-      "heavy_hammer"
+      "machine_upgrades"
     ],
     [
       "quarry"
     ],
     [
       "steelworks"
+    ],
+    [
+      "wire_drawer"
     ]
   ],
   "nooktech:mob_data_bank": [
     [
       "monitor"
+    ],
+    [
+      "steelworks"
+    ]
+  ],
+  "nooktech:ore_dressing_unit": [
+    [
+      "machine_upgrades"
     ],
     [
       "steelworks"
@@ -157,6 +184,14 @@
   "nooktech:tape_deck": [
     [
       "steelworks"
+    ]
+  ],
+  "nooktech:unplated_diamond_wire": [
+    [
+      "steelworks"
+    ],
+    [
+      "wire_drawer"
     ]
   ],
   "nooktech:velarium_dust": [

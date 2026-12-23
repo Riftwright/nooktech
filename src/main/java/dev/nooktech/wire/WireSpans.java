@@ -114,11 +114,22 @@ public final class WireSpans {
      * is set down in a wire's way once it is strung is let be, as Nookworks' rope lets it be.
      */
     public static @Nullable BlockPos inTheWay(BlockGetter level, BlockPos a, BlockPos b) {
+        List<BlockPos> found = allInTheWay(level, a, b, 1);
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /**
+     * Every block in a span's way, as {@link #inTheWay} finds the first, up to {@code most}: the blocks shown to the
+     * player refused (the user, 2026-12-22: the wire said something was in its way and not what, where the wire rope
+     * lights it).
+     */
+    public static List<BlockPos> allInTheWay(BlockGetter level, BlockPos a, BlockPos b, int most) {
+        java.util.Set<BlockPos> found = new java.util.LinkedHashSet<>();
         Vec3[][] wires = conductors(a, level.getBlockState(a), b, level.getBlockState(b));
         BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
         for (Vec3[] wire : wires) {
             int steps = Math.max(2, Mth.ceil(wire[0].distanceTo(wire[1]) * 16));
-            for (int i = 1; i < steps; i++) {
+            for (int i = 1; i < steps && found.size() < most; i++) {
                 Vec3 point = at(wire[0], wire[1], i / (double) steps);
                 cell.set(Mth.floor(point.x), Mth.floor(point.y), Mth.floor(point.z));
                 if (cell.equals(a) || cell.equals(b)) {
@@ -126,11 +137,11 @@ public final class WireSpans {
                 }
                 VoxelShape shape = level.getBlockState(cell).getCollisionShape(level, cell);
                 if (!shape.isEmpty() && inside(shape, point.subtract(cell.getX(), cell.getY(), cell.getZ()))) {
-                    return cell.immutable();
+                    found.add(cell.immutable());
                 }
             }
         }
-        return null;
+        return List.copyOf(found);
     }
 
     /** Whether {@code point}, in a block's own space, lies inside {@code shape} (not just on its face). */

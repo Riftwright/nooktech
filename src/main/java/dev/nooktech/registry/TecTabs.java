@@ -64,6 +64,7 @@ public final class TecTabs {
             TecItems.RED_HOT_STEEL_INGOT, TecItems.HARDENED_STEEL,
             TecItems.STEEL_WIRE, TecItems.STEEL_BALLS, TecItems.BEARING_RACES, TecItems.PRECISION_BEARING, TecItems.FORGED_ROTOR,
             TecItems.ARMATURE, TecItems.MAGNETIC_TAPE, TecItems.VELARIUM_DUST,
+            TecItems.UNPLATED_DIAMOND_WIRE, TecItems.DIAMOND_WIRE, TecItems.CUTTING_UNIT, TecItems.ORE_DRESSING_UNIT,
             // glass, and the heavy hammer and what it is made of
             TecItems.FINE_GLASS, TecItems.FINE_GLASS_PANE, TecItems.HEAVY_HAMMER, TecItems.WEIGHTED_CORE, TecItems.TEMPERED_VELARIUM_BLOCK,
             TecFluids.COAL_TAR_BUCKET, TecFluids.COAL_TAR_BOTTLE, TecFluids.CREOSOTE_OIL_BUCKET, TecFluids.CREOSOTE_OIL_BOTTLE,

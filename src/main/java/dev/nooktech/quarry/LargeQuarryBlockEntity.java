@@ -44,6 +44,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -86,8 +87,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * The Large Quarry (大型クァーリー; first tried as a prototype, creative only - the user, 2026-12-03: 「クァーリーはおすすめ
  * で試作してみて。とりあえずクリエで使える状態にしてくれればいいから」 - since given its survival recipe and a part of its
  * own): the Quarry's own work - the same map, discard
- * filter, Start and Stop, the same claims and drops, but no books: its drops chosen on its settings tab ({@link Drops}),
- * its price the Quarry's with Unbreaking III - over a 65 x 65 chunk map ({@link #RADIUS} out from its
+ * filter, Start and Stop, the same claims and drops, but nothing fitted in it: its drops chosen on its settings tab
+ * ({@link Drops}), its price 30% under the Quarry's ({@link #PRICE}) - over a 65 x 65 chunk map ({@link #RADIUS} out from its
  * own, against the Quarry's 7 x 7), and as fast as power and the server's time allow (DECISIONS: "A stronger Quarry: the
  * Quarry's own, only wider and faster"). What it digs is kept, every item, in the containers below and beside it; it
  * waits when they are full, nothing thrown away but what its filter marks. Broken, what it holds goes with its item
@@ -112,7 +113,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * <p>
  * Speed: as fast as the server's time allows - the time a tick its share of {@link #TICK_TARGET_NANOS} once the rest of
  * the server's tick is counted out ({@link #budgetNanos}), shared by every Large Quarry working that tick; each block's
- * power the Quarry's with Unbreaking III (stone 70 FE). It takes up to {@link #MAX_INSERT} FE a tick, so the power fed
+ * power {@link #PRICE} of the Quarry's (stone 70 FE). It takes up to {@link #MAX_INSERT} FE a tick, so the power fed
  * in sets how fast it goes. (Until 2026-12-03 it dug 2,048 blocks a tick at most within 10 ms, about 41,000 a second,
  * and stood at that cap with the server's tick at 8.5 ms; the user: 「もっと早くできるならもっと早くして欲しい」.)
  */
@@ -239,6 +240,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         @Override
         public void setChanged() {
             super.setChanged();
+            LargeQuarryBlockEntity.this.voidMarked();
             LargeQuarryBlockEntity.this.setChanged();
         }
     };
@@ -335,12 +337,13 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         return ChunkPos.containing(new BlockPos(grid.minX(cell), 0, grid.minZ(cell)));
     }
 
-    // ---------------------------------------------------------------- how it digs: no books, its drops chosen
+    // ---------------------------------------------------------------- how it digs: nothing fitted, its drops chosen
 
     /**
-     * What its drops are worked out as, chosen on its screen's settings tab - no book slots (the user, 2026-12-03: 「大型は
+     * What its drops are worked out as, chosen on its screen's settings tab - nothing to fit (the user, 2026-12-03: 「大型は
      * エンチャント本なしでいいよ。なくても最高性能出るようにして」「シルクタッチと幸運は調整タブから選べるようにしたらどうかな」):
-     * a netherite pickaxe with neither, with Silk Touch, or with Fortune III (the highest a survival book gives).
+     * a netherite pickaxe with neither, with Silk Touch, or with Fortune V, as the Quarry's units (the user, 2026-12-20:
+     * 「大型も効率5にしてしまえばいい」; III before).
      */
     public enum Drops {
         PLAIN("plain"), SILK_TOUCH("silk_touch"), FORTUNE("fortune");
@@ -368,12 +371,12 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             return PLAIN;
         }
 
-        /** Its name as a player knows it: the game's own Silk Touch and Fortune III, else "Plain". */
+        /** Its name as a player knows it: the game's own Silk Touch and Fortune V, else "Plain". */
         public Component label() {
             return switch (this) {
                 case PLAIN -> Component.translatable("gui.nooktech.large_quarry.drops.plain");
                 case SILK_TOUCH -> Component.translatable("enchantment.minecraft.silk_touch");
-                case FORTUNE -> Component.translatable("enchantment.minecraft.fortune").append(" ").append(Component.translatable("enchantment.level.3"));
+                case FORTUNE -> Component.translatable("enchantment.minecraft.fortune").append(" ").append(Component.translatable("enchantment.level." + FORTUNE_LEVEL));
             };
         }
     }
@@ -422,14 +425,10 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         }
     }
 
-    /** Fortune's level when it digs with Fortune: III, the highest a survival book gives. */
-    public static final int FORTUNE_LEVEL = 3;
-    /**
-     * The Unbreaking its price is always worked out with: III, the best a survival book gives (a block 30% under the
-     * Quarry's price, stone 70 FE) - with no books, it has what its best books gave. Efficiency does not come into it: its
-     * pace is the server's time and the power fed in, not a book.
-     */
-    public static final int BUILT_IN_UNBREAKING = 3;
+    /** Fortune's level when it digs with Fortune, and a Quarry's with an Ore Dressing Unit in. */
+    public static final int FORTUNE_LEVEL = 5;
+    /** A block's power to the Quarry's price with no gear: 30% under it (stone 70 FE). Its pace is the server's time and the power fed in. */
+    public static final double PRICE = 0.7;
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
@@ -445,7 +444,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         this.setChanged();
     }
 
-    /** Its drops set to the next way (plain, Silk Touch, Fortune III, round); the new way. */
+    /** Its drops set to the next way (plain, Silk Touch, Fortune V, round); the new way. */
     public Drops nextDrops() {
         this.setDrops(this.drops.next());
         return this.drops;
@@ -471,7 +470,7 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         return this.seal.state(this.drops, this.level);
     }
 
-    /** The pickaxe its drops are worked out with: netherite, with Silk Touch or Fortune III as its drops are set. */
+    /** The pickaxe its drops are worked out with: netherite, with Silk Touch or Fortune V as its drops are set. */
     private ItemStack tool(ServerLevel level) {
         return tool(this.drops, level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)::get);
     }
@@ -495,9 +494,9 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         return (int) Math.max(1, Math.round(BLOCKS_A_TICK / MachineTuning.factor(NookworksConfig.MACHINE_TIME)));
     }
 
-    /** What a block of {@code hardness} costs: the Quarry's price with Unbreaking III (BUILT_IN_UNBREAKING). */
+    /** What a block of {@code hardness} costs: {@link #PRICE} of the Quarry's. */
     public int cost(float hardness) {
-        return QuarryBlockEntity.costOf(hardness, 0, BUILT_IN_UNBREAKING);
+        return QuarryBlockEntity.costOf(hardness, PRICE);
     }
 
     // ---------------------------------------------------------------- the map
@@ -1297,6 +1296,11 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
      * rounds left nothing, a player walking the rim for ten minutes brought 126 lava down the east wall). A mouth is an
      * opening - air, or what a liquid washes away (grass, vines, glow lichen) - under the ground of its column, so the
      * open air over the rim, under a tree and under anything built over it is left as it is.
+     * <p>
+     * What stands in a mouth and is no wall to a liquid - a torch, a mushroom, a cobweb, redstone dust: what the game's
+     * liquids wash away ({@link #washedAway}) - is broken as a block dug and taken in, and the mouth stopped (the user,
+     * 2026-12-22: 「いいよ、ふさいで」; until then such a cell was left, and a liquid could come in by it: a mineshaft's
+     * torches and cobwebs where it crosses the pit's wall). What a block set there replaces (grass, vines) goes as it did.
      */
     private Step wallOff(ServerLevel level, Grid grid, int cell, BlockPos pos, int budget) {
         BlockState seal = this.sealState();
@@ -1307,11 +1311,13 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             }
             BlockState state = level.getBlockState(next);
             BlockState into;
+            boolean taken = false;
             if (state.getFluidState().isEmpty()) {
                 if (!mouth(level, next, state)) {
                     continue;
                 }
                 into = seal;
+                taken = takenFromMouth(state);
             } else if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 into = state.setValue(BlockStateProperties.WATERLOGGED, false);
             } else if (state.getDestroySpeed(level, next) >= 0 && !state.hasBlockEntity()) {
@@ -1319,7 +1325,8 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             } else {
                 continue;
             }
-            if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner) || this.anotherDigs(level, next)) {
+            if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner) || this.anotherDigs(level, next)
+                    || taken && this.ownOrBeside(level, next)) {
                 continue;
             }
             // its seal set - a mouth stopped, or a liquid turned - is a block placed: asked as a placing too, so a claim
@@ -1334,6 +1341,14 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             if (this.energyStored() < QuarryBlockEntity.LIQUID_FE) {
                 this.rate = QuarryBlockEntity.LIQUID_FE;
                 return Step.OUT_OF_POWER;
+            }
+            if (taken) {
+                // what stands in the mouth - a torch, a mushroom, a cobweb - broken as a block dug is, asked of its owner as
+                // one is (once there is the time and the power), and taken in with what comes loose round it
+                Player actor = Permission.actor(level, this.owner);
+                if (this.owner != null && !Permission.mayBreak(level, next, actor) || !this.breakSlowly(level, next, state, actor, this.tool(level))) {
+                    continue;
+                }
             }
             if (!level.setBlock(next, into, Block.UPDATE_CLIENTS)) {
                 continue;
@@ -1356,8 +1371,10 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, dev.nooktech.NookTech.id("quarry_ground"));
 
     /**
-     * Whether {@code state} at {@code pos}, just outside the area, is a cave's mouth onto it: an opening (air, or what a
-     * liquid would wash away) under the ground of its column - its highest block of natural terrain ({@link #GROUND}), so
+     * Whether {@code state} at {@code pos}, just outside the area, is a cave's mouth onto it: an opening (air, what a block
+     * set there replaces, or what a liquid would wash away - {@link #washedAway}, but for a block with a block entity,
+     * the ground itself and what the machines never dig)
+     * under the ground of its column - its highest block of natural terrain ({@link #GROUND}), so
      * neither the sky over the rim nor the room under a tree, a huge mushroom or anything built counts - or its dimension's
      * own stone (another mod's world's, no tag naming it). The ground was
      * first the highest block in the way with leaves left out, and the air under an oak's branch, a huge mushroom's cap
@@ -1367,7 +1384,12 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
      * for want of a way to tell it from a cave's).
      */
     static boolean mouth(Level level, BlockPos pos, BlockState state) {
-        if (!state.isAir() && !(state.canBeReplaced() && !state.hasBlockEntity())) {
+        // what a liquid washes away, but: a block with a block entity (a skull, a comparator: Nookworks' placing question
+        // sets the seal there and back to ask, and would take it out and in again at each asking); the ground itself
+        // (powder snow is terrain and washed away both: a grove's snow beside the pit stays snow); what is never dug
+        if (!state.isAir() && !(state.canBeReplaced() && !state.hasBlockEntity())
+                && !(washedAway(state) && !state.hasBlockEntity() && !QuarrySeals.ground(level, state) && !NotDug.leaves(state)
+                        && state.getDestroySpeed(level, pos) >= 0)) {
             return false;
         }
         // down from the column's highest block (a GameTest's barrier roof, a tree, a build) to its terrain
@@ -1377,6 +1399,24 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             at.move(Direction.DOWN);
         }
         return pos.getY() < at.getY();
+    }
+
+    /**
+     * Whether a flowing liquid would wash {@code state} away, by the game's own rule (FlowingFluid's canHoldAnyFluid): a
+     * block of its tag that takes no liquid into itself - a torch, a mushroom, a cobweb, a carpet, a lever, redstone dust.
+     * What takes water into itself (a rail, a sign, a ladder, scaffolding) is gone round by a flow: no opening.
+     */
+    static boolean washedAway(BlockState state) {
+        return !state.isAir() && state.getFluidState().isEmpty() && state.is(BlockTags.WASHED_AWAY_BY_FLUIDS)
+                && !(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlockContainer);
+    }
+
+    /**
+     * Whether what stands in a mouth ({@link #mouth}) is broken as a block dug and taken in before its seal is set: all
+     * but air and what a block set there replaces.
+     */
+    static boolean takenFromMouth(BlockState state) {
+        return !state.isAir() && !state.canBeReplaced();
     }
 
     /** Whether cell {@code cell} has outside the area on a side: the map's edge, its own chunk, one not chosen or denied. */
@@ -1450,7 +1490,8 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
 
     /**
      * A place's second pass: whatever is there dug, as the Quarry digs it - bedrock and what no tool breaks passed, its own
-     * block and what stands beside it, and a block its owner may not break, asked of it alone (left standing).
+     * block and what stands beside it, and a block its owner may not break, asked of it alone (left standing). A block of
+     * a gate's frame dug puts the gate out ({@link #tellGate}).
      */
     private Step dig(ServerLevel level, @Nullable LevelChunk chunk, BlockPos pos, int budget, Player actor, ItemStack tool) {
         BlockState state;
@@ -1497,6 +1538,9 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             } else {
                 if (!clear(level, pos, Blocks.AIR.defaultBlockState())) {
                     return Step.PASSED;
+                }
+                if (net.minecraft.world.level.portal.PortalShape.FRAME.test(state)) {
+                    tellGate(level, pos);
                 }
                 ItemStack[] once = this.dropsOnce.get(state);
                 if (once == null) {
@@ -1665,6 +1709,29 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         this.plain.clear();
     }
 
+    /**
+     * A block a gate's frame may be made of was dug at {@code dug}: what stands beside it that no tool breaks - the gate
+     * itself, passed as bedrock is - is told that its neighbour is gone, as the level tells it, so a gate goes out with
+     * its frame, in the area or beside it, as it does when the Quarry digs one (the user, 2026-12-22, with a picture of a
+     * gate left lit in a dug pit, its frame gone: {@link #clear} tells nothing round a block). The rest of the gate goes
+     * out by the game's own telling.
+     */
+    private static void tellGate(ServerLevel level, BlockPos dug) {
+        BlockPos.MutableBlockPos beside = new BlockPos.MutableBlockPos();
+        for (Direction side : Direction.values()) {
+            beside.setWithOffset(dug, side);
+            // only a chunk that is here now: one still coming in would be waited for, on this thread
+            if (level.getChunkSource().getChunkNow(beside.getX() >> 4, beside.getZ() >> 4) == null) {
+                continue;
+            }
+            BlockState state = level.getBlockState(beside);
+            if (!state.isAir() && state.getDestroySpeed(level, beside) < 0) {
+                BlockState now = state.updateShape(level, level, beside, side.getOpposite(), dug, Blocks.AIR.defaultBlockState(), level.getRandom());
+                Block.updateOrDestroy(state, now, level, beside.immutable(), Block.UPDATE_ALL);
+            }
+        }
+    }
+
     /** {@code pos} set to {@code into} with nothing round it updated, the clients told (the chunk's change list, as the level does). */
     private static boolean clear(ServerLevel level, BlockPos pos, BlockState into) {
         if (level.setBlock(pos, into, FAST)) {
@@ -1672,6 +1739,24 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             return true;
         }
         return false;
+    }
+
+    /**
+     * What it holds that its discard filter marks, voided, as the Quarry's (QuarryBlockEntity#voidMarked; the user,
+     * 2026-12-22): as the filter changes, and as it is loaded.
+     */
+    private void voidMarked() {
+        var kinds = this.held.object2LongEntrySet().iterator();
+        while (kinds.hasNext()) {
+            var kind = kinds.next();
+            if (this.discards(kind.getKey().toStack())) {
+                this.heldCount -= kind.getLongValue();
+                if (!kind.getKey().isComponentsPatchEmpty()) {
+                    this.dataKinds--;
+                }
+                kinds.remove();
+            }
+        }
     }
 
     /** Whether {@code stack} is marked in its discard filter. */
@@ -1692,6 +1777,16 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
     /** How many items it holds for want of room. */
     public long heldCount() {
         return this.heldCount;
+    }
+
+    /** How many of them it could not hand on: none while a redstone signal holds what it dug (QuarryBlockEntity#unsent). */
+    public long unsent() {
+        return this.holdsOutput() ? 0 : this.heldCount;
+    }
+
+    /** How many of the kinds it holds have data of their own: at {@link #MAX_DATA_KINDS} its store is full. */
+    public int dataKinds() {
+        return this.dataKinds;
     }
 
     /** What it holds, handed on: below, then at its sides, as much as each takes; with nothing moved, again a hopper's beat later. */
@@ -1952,6 +2047,10 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
         if (waitsFor != null) {
             lines.accept(waitsFor.copy().withColor(TecText.QUIET));
         }
+        Component holds = QuarryBlockEntity.stillHolds(this.machineStatus(), this.unsent());
+        if (holds != null) {
+            lines.accept(holds.copy().withColor(TecText.WARN));
+        }
         if (!this.chosen.isEmpty()) {
             lines.accept(Component.translatable("gui.nooktech.large_quarry.cleared", TecText.number(this.clearedCount()), TecText.number(this.chosenCount()))
                     .withColor(TecText.QUIET));
@@ -2182,5 +2281,6 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
             this.discard.setItem(i, i < filter.size() ? filter.get(i).copyWithCount(1) : ItemStack.EMPTY);
         }
         this.holdOnly(input.read("held", HeldKind.CODEC.listOf()).orElse(List.of()));
+        this.voidMarked(); // held since before the filter looked at what it holds (1.5.0 and older)
     }
 }

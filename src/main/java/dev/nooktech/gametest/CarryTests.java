@@ -273,7 +273,7 @@ final class CarryTests {
 
     /**
      * A Quarry started on a test grid holds its chunks; taken, it lets them go (CarryAware#beforeCarried), and set down
-     * again its job is over - not started, nothing chosen - its power and books with it.
+     * again its job is over - not started, nothing chosen - its power, its unit and its gear with it.
      */
     static void quarry(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -293,7 +293,7 @@ final class CarryTests {
         }
         BlockPos corner = helper.absolutePos(new BlockPos(2, 0, 2));
         quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
-        quarry.setItem(0, new ItemStack(Items.ENCHANTED_BOOK));
+        quarry.setItem(QuarryBlockEntity.UNIT, new ItemStack(dev.nooktech.registry.TecItems.CUTTING_UNIT.get()));
         afterTest(helper, () -> level.setBlock(helper.absolutePos(at), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
         check(helper, quarry.choose(QuarryBlockEntity.CENTRE + 1, true) && quarry.start(), "chosen and started");
         for (int i = 0; i < 3; i++) {
@@ -301,6 +301,8 @@ final class CarryTests {
         }
         ChunkPos own = ChunkPos.containing(quarry.getBlockPos());
         check(helper, quarry.keptCount() > 0 && quarry.keeps(own), "working, it holds its chunks: " + quarry.keptCount());
+        // fitted only now: at a gold gear's pace its cell was dug out, and its chunks let go, in the three ticks above
+        quarry.setItem(QuarryBlockEntity.GEAR, new ItemStack(dev.nookworks.registry.ModItems.GOLD_SORTER_GEAR.get()));
         int energy = quarry.energyStored();
         Optional<CarriedBlock> taken = Carrying.take(level, quarry.getBlockPos(), null);
         check(helper, taken.isPresent(), "a Quarry should be taken");
@@ -312,7 +314,8 @@ final class CarryTests {
         afterTest(helper, () -> level.setBlock(helper.absolutePos(to), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
         QuarryBlockEntity back = helper.getBlockEntity(to, QuarryBlockEntity.class);
         check(helper, !back.started() && back.chosenCells() == 0, "set down, its job is over: started " + back.started() + ", cells " + back.chosenCells());
-        check(helper, back.energyStored() == energy && back.getItem(0).is(Items.ENCHANTED_BOOK), "its power and its book with it");
+        check(helper, back.energyStored() == energy && back.getItem(QuarryBlockEntity.UNIT).is(dev.nooktech.registry.TecItems.CUTTING_UNIT.get())
+                && back.getItem(QuarryBlockEntity.GEAR).is(dev.nookworks.registry.ModItems.GOLD_SORTER_GEAR.get()), "its power, its unit and its gear with it");
         helper.runAfterDelay(3, () -> {
             check(helper, back.keptCount() == 0, "and it holds no chunks till it is started again: " + back.keptCount());
             helper.succeed();

@@ -534,8 +534,9 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
 
     /**
      * Its finished bottles down (see the class), each into the container below, or - with none there - dropped out as
-     * Nookworks' machines drop theirs (OutputBuffer.handDown: below if that is open, else on top if that is); what a full
-     * container below cannot take, or what has nowhere open to drop, waits in its place ({@link #handOut}), tried again a
+     * Nookworks' machines drop theirs (OutputBuffer.handDownMade: below if that is open, else on top if that is); what a full
+     * container below cannot take, what has nowhere open to drop, or what another mod's pipe set on the brewer draws, waits
+     * in its place ({@link #handOut}), tried again a
      * beat later. Stopped by redstone they wait in their places, said so (Nookworks' next db2bc0ab: a stopped machine
      * hands nothing out; a pipe may still draw them).
      */
@@ -564,7 +565,7 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
                 this.finished &= ~(1 << i);
                 continue;
             }
-            ItemStack left = OutputBuffer.handDown(level, pos, bottle);
+            ItemStack left = OutputBuffer.handDownMade(level, pos, bottle);
             if (left.isEmpty()) {
                 this.items.set(i, ItemStack.EMPTY);
                 this.finished &= ~(1 << i);

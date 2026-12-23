@@ -16,7 +16,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
  * set - each item's use (the cells choosing it, times the sets) within what there is of it, and no cell past its item's
  * stack. Of the choices making as many sets, each cell's earliest option, the cells in order: the first-fit pick it was
  * whenever that makes as many. Worked out alike on the server (StorageMenu#fill) and on the client before it asks
- * (compat.jei.StorageTransfer), so the two agree on what is missing.
+ * (compat.recipes.CraftingFills#storage), so the two agree on what is missing.
  * <p>
  * The r25 check of 2026-11-28: each cell took the first option there was some of, so with Shift a chest's eight #planks
  * cells over 4 oak and 60 birch took the oak in four cells and made one set, where all birch makes seven; and a cell of

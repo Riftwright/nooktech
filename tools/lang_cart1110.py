@@ -58,6 +58,17 @@ T = {
     "message.nooktech.hand_truck.under": ("The hand truck stands on that", "台車がその上に乗っています", "手推车正停在它上面", "手推車正停在它上面",
                                           "핸드 트럭이 그 위에 있습니다", "La carretilla está encima de eso", "Тележка стоит на нём",
                                           "O carrinho está em cima disso"),
+    # an empty truck parked a little too far from the block sneak-used (HandTrucks#justOutOfReach; the user, 2026-12-22)
+    "message.nooktech.hand_truck.closer": (
+        "Bring the hand truck closer",
+        "台車をもっと近づけてください",
+        "请把手推车再靠近一些",
+        "請把手推車再靠近一些",
+        "핸드 트럭을 더 가까이 대세요",
+        "Acerca más la carretilla",
+        "Подкатите тележку ближе",
+        "Traga o carrinho mais para perto",
+    ),
     # the add-on's blocks that stay put (dev.nooktech.carry.TecCarry): said to the rope's and the truck's users alike
     "message.nooktech.carry.furnace_built": ("Its furnace is built round it: it stays where it stands", "炉が組み上がっているので、ここから動かせません",
                                              "炉已围绕它建成，无法移动", "爐已圍繞它建成，無法移動", "용광로가 둘러 지어져 있어 옮길 수 없습니다",

@@ -4,6 +4,48 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.6.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.16.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later, 26.4.1 included. JEI, REI and Jade are optional; on 26.4 REI needs NeoForge 26.4.0.28-beta
+or later.
+
+### Added
+
+- Roughly Enough Items (REI) is supported as JEI is. With REI installed the machines have their recipe pages and information pages there, a machine's arrow opens its recipes, items can be dragged from the list onto the Auto Crafter's pattern and the sample slots, and the + sets the Auto Crafter's pattern and fills the Storage Terminal's crafting grid.
+- The Cutting Unit and the Ore Dressing Unit: fitted in a Quarry, one digs with Silk Touch, the other with Fortune V. Diamond Wire, plated in an Electrolytic Cell, goes into the Cutting Unit.
+- A Utility Pole can be raised from the ground: use another pole on its side.
+
+### Changed
+
+- The Quarry takes no enchanted books any more. Its Extra Slots tab has a slot for a speed gear, which makes it faster as it does every other machine, and one for a unit. Both are optional.
+- Books in a Quarry of yours are given back. One that was digging with Silk Touch or Fortune stops where it is: fit a unit and press Start.
+- The Large Quarry digs with Fortune V instead of III, and has a new recipe: both units, a Velarium Pickaxe and Tempered Velarium around a Quarry and a Chunk Loader.
+- The Quarry stops the cave mouths just outside its chunks with cobblestone, in its own chunk too, as the Large Quarry does. Before, a stream in a cave could find a way round the cells it had walled and flood a finished pit.
+- Both quarries also stop a cave mouth that holds something a liquid would wash away - a torch, a mushroom, a cobweb - and take the thing in. Before, such a cell was left open.
+- The Quarry's list of things to discard now also clears what the Quarry already holds. A Quarry that has finished says how many items it still holds that it could not hand on.
+- What a machine makes waits inside it for another mod's pipe, funnel or arm set on it to take it out, and waits on while that has no room: the machine stops once it is full. With nothing set on it, it drops as before.
+- Items lying on a Conveyor Belt despawn after five minutes, like any dropped item. They lasted 27 minutes before. Items a Splitter Tunnel has passed on do too: it was ten.
+- A running Conveyor Belt's surface moves evenly under what it carries, where it went a step every game tick.
+- A machine's Liquids tab opens on what the machine makes (the Tar Still's creosote oil), not on what goes into it.
+- The Fishing Machine's screen has the mark under its catches that says they are handed down, as the other machines'.
+- A Hand Truck parked a little too far from the block you choose says to bring it closer, where the block just opened.
+- A handle used at the lower end of a Zipline says so, where it let go without a word.
+- A Wire that cannot be strung lights the blocks in its way, as a Wire Rope does.
+- Clearer words: the Industrial Blast Furnace's line while it is not built, a full tank's (turn the Copper Pipe's side with the Wrench while sneaking), the Sinter Machine's third slot (Coke Breeze is optional), and the Quarry's when what stands beside it takes no more.
+- JEI: the Conveyor Belt's page is three shorter pages, and the pages that use or make coal tar, creosote oil and benzene are found from their buckets and bottles too.
+- Jade: a Storage Cable says whether it reaches a Storage Terminal and how many containers it joins. An empty tank is named by the liquid it takes, where it was a nameless "Empty" bar.
+
+### Fixed
+
+- The Large Quarry digging the frame of a Nether portal left the portal standing, lit, without its frame. It goes out now, as it does with the Quarry.
+- A Copper Pipe on a Coke Oven's brick flickered where it met the oven's steelwork.
+- A Quarry that had finished dug nothing when it was given the same chunks again.
+- A Quarry stopped partway down, a chunk taken off its map and the world reopened, could leave part of a layer standing in the chunks left.
+- A Hand Truck pushed right up against a chest would not lift it, or set it down again where it stood.
+- The Storage Terminal no longer opens searched by the last word looked up in JEI.
+- JEI: where a recipe has two results, the first one's count was hidden behind the second one's frame.
+
 ## 1.5.0
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.15.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

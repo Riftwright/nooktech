@@ -15,7 +15,10 @@ import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecMachineBlockEntity;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.machine.TecText;
+import dev.nooktech.quarry.LargeQuarryBlockEntity.Drops;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nooktech.registry.TecItems;
+import dev.nooktech.upgrade.SpeedGear;
 import dev.nookworks.rope.RopeKnotEntity;
 import dev.nookworks.NookworksConfig;
 import dev.nookworks.feature.DrawRights;
@@ -23,22 +26,21 @@ import dev.nookworks.feature.Permission;
 import dev.nookworks.machine.MachineTuning;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -81,10 +83,11 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * 「電気で掘ると割り切ったほうがいい」). It works layer by layer over all its chunks together: each layer first has its
  * liquids taken out and, where liquid lies just outside the chosen chunks, that liquid outside replaced with cobblestone
  * (DECISIONS: nothing is left standing in the hole; the cell outside asked of its claims as its owner); then the rest is
- * dug, {@link #BASE_SPEED} blocks a tick (more with Efficiency), each block's power by its hardness. What
- * it digs drops as a block broken by a netherite pickaxe carrying the enchantments of the books in its three slots
- * (Silk Touch, Fortune; Efficiency for speed at more power, Unbreaking for less) - the books are never used up. Bedrock
- * and whatever else no tool breaks is left.
+ * dug, {@link #BASE_SPEED} blocks a tick (more with a speed gear), each block's power by its hardness. What
+ * it digs drops as a block broken by a netherite pickaxe, plain - or with Silk Touch or Fortune V by the unit fitted in
+ * its screen's Add-on tab beside the gear, a Cutting Unit or an Ore Dressing Unit, never used up (the user, 2026-12-20;
+ * enchanted books before, as another mod's quarry takes them: what old worlds' hold is given back). Bedrock and whatever
+ * else no tool breaks is left.
  * <p>
  * What it digs goes into the container below it, or beside it; with none, or all full, it waits ({@link TecStatus#NO_OUTPUT},
  * {@link TecStatus#OUTPUT_BLOCKED}) - a quarry's worth of stone dropped on the ground would bury it. Six ghost slots mark
@@ -115,26 +118,27 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     public static final int SIDE = RADIUS * 2 + 1;
     public static final int CELLS = SIDE * SIDE;
     public static final int CENTRE = CELLS / 2;
-    /** Its enchanted books' slots. */
-    public static final int BOOKS = 3;
+    /** The unit its drops are set with, and its speed gear: both in its screen's Add-on tab, neither needed. */
+    public static final int UNIT = 0;
+    public static final int GEAR = 1;
+    public static final int SLOTS = 2;
+    /** The enchanted books' slots it had in their place until 2026-12-20, the first two numbered as these. */
+    private static final int OLD_BOOKS = 3;
     /** Its discard filter's ghost slots. */
     public static final int DISCARDS = 6;
     public static final int CAPACITY = 200_000;
-    public static final int MAX_INSERT = 10_000;
-    /** Blocks it digs a tick with no Efficiency book; each level of Efficiency adds one. */
+    /** More than deepslate takes at a velarium gear's pace (32 blocks a tick at 320 FE). */
+    public static final int MAX_INSERT = 20_000;
+    /** Blocks it digs a tick with no speed gear. */
     public static final int BASE_SPEED = 2;
     /**
      * A block's power: this, and {@link #FE_PER_HARDNESS} for each point of its hardness (stone 100 FE, deepslate 160) -
-     * four times its first figures (DECISIONS, after a big dig: about 1,000 FE/t at Efficiency V, so fast digging wants
-     * real power).
+     * four times its first figures (DECISIONS, after a big dig: fast digging wants real power).
      */
     public static final int BASE_FE = 40;
     public static final int FE_PER_HARDNESS = 40;
     /** A liquid taken out, or one outside walled off. */
     public static final int LIQUID_FE = 2;
-    /** Each level of Efficiency adds this much to every block's power; each of Unbreaking takes this much off. */
-    public static final double EFFICIENCY_POWER = 0.2;
-    public static final double UNBREAKING_SAVING = 0.1;
     /** Places it looks at a tick at most (empty ones cost nothing else): a whole layer of a few chunks of air at once. */
     public static final int SCAN_CAP = 2048;
     /** What it holds back for want of a container before it stops digging, in stacks. */
@@ -144,6 +148,8 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     /** A hopper's beat: how long a try to hand on that moved nothing waits before the next. */
     private static final int BEAT = 8;
     private static final int NOT_STARTED = Integer.MIN_VALUE;
+    /** {@link #outsideTop}'s answer while a chunk beside the area is still on its way in. */
+    private static final int NOT_IN_YET = Integer.MAX_VALUE;
     /** The fewest ticks between two blocks heard breaking where it digs. */
     private static final int HEARD_EVERY = 4;
     /**
@@ -175,12 +181,19 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     private int layer = NOT_STARTED;
     /** Loaded mid-job: its chunks taken up where its save left off, not from their tops again. Not saved. */
     private boolean resumed;
+    /**
+     * Loaded mid-job: the chunks its saved place in the layer belongs to, those it worked last when it was saved. The
+     * ones it works now, the job is taken up where the save left off; others - a chunk let go or chosen while it was
+     * stopped, the world closed before the next Start - the layer is begun again as it is without a load: the place
+     * in the layer was one of the chunks as they were, and part of a layer stayed standing (2026-12-22).
+     */
+    private long resumedFor;
     /** The layer's pass: 0 its liquids and walls, 1 the rest. */
     private int phase;
     /** Which of the active chunks (in {@link #activeCells} order) and which place in it, row by row. */
     private int at;
     private int step;
-    /** Blocks it may still dig this tick (a part carried, as Efficiency and the workTime setting may give any speed). */
+    /** Blocks it may still dig this tick (a part carried, as a gear and the workTime setting may give any speed). */
     private double budget;
     private final int[] left = new int[CELLS];
     private int recountAt;
@@ -190,6 +203,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         @Override
         public void setChanged() {
             super.setChanged();
+            QuarryBlockEntity.this.voidMarked();
             QuarryBlockEntity.this.setChanged();
         }
     };
@@ -219,9 +233,11 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     private int blockCost;
     /** A small grid for GameTests, in place of the chunks round it; null in play. */
     private @Nullable Grid testGrid;
+    /** With a test's grid: whether a layer of only air is passed over, and the land beside read, as in play ({@link #passOverAirForTest}). */
+    private boolean testPassesAir;
 
     public QuarryBlockEntity(BlockPos pos, BlockState state) {
-        super(TecBlockEntities.QUARRY.get(), pos, state, BOOKS, CAPACITY, MAX_INSERT, 0);
+        super(TecBlockEntities.QUARRY.get(), pos, state, SLOTS, CAPACITY, MAX_INSERT, 0);
         java.util.Arrays.fill(this.left, -1);
     }
 
@@ -272,108 +288,66 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         this.testGrid = new Grid(centre.getX() - RADIUS * size, centre.getZ() - RADIUS * size, size, floor, top);
     }
 
+    /**
+     * For GameTests, after {@link #useTestGrid}: a layer of only air in a cell is passed over, as a chunk's section of
+     * only air is in play, and its job begins from as high as the land beside a cell on the edge, over the grid's own top.
+     */
+    public void passOverAirForTest() {
+        this.testPassesAir = true;
+    }
+
     /** The chunk of cell {@code cell}, for its ticket and the map. */
     public ChunkPos chunkOf(int cell) {
         Grid grid = this.grid();
         return ChunkPos.containing(new BlockPos(grid.minX(cell), 0, grid.minZ(cell)));
     }
 
-    // ---------------------------------------------------------------- the books
-
-    /** Whether {@code stack} goes in a book slot: an enchanted book carrying any of the enchantments it works with. */
-    public static boolean takes(ItemStack stack) {
-        if (!stack.is(Items.ENCHANTED_BOOK)) {
-            return false;
-        }
-        for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(stack).entrySet()) {
-            if (relevant(entry.getKey())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static ItemEnchantments stored(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-    }
-
-    static boolean relevant(Holder<Enchantment> enchantment) {
-        return enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE) || enchantment.is(Enchantments.EFFICIENCY)
-                || enchantment.is(Enchantments.UNBREAKING);
-    }
+    // ---------------------------------------------------------------- its unit and its gear
 
     /**
-     * Whether {@code stack} may go in book slot {@code slot} beside the books in {@code books}: as an anvil has it, no
-     * enchantment of it may clash with one of theirs (Silk Touch and Fortune).
+     * What {@code unit} has its drops worked out as (the user, 2026-12-20, in place of enchanted books: 「ユニットにシルク
+     * タッチ用か幸運用のどちらかが入る」「幸運は問答無用で5」「どちらも入れなくても動く」): the Cutting Unit Silk Touch, the Ore Dressing
+     * Unit Fortune V, nothing plain.
      */
-    public static boolean takes(int slot, ItemStack stack, Container books) {
-        if (!takes(stack)) {
-            return false;
-        }
-        for (int i = 0; i < BOOKS; i++) {
-            if (i == slot) {
-                continue;
-            }
-            for (Holder<Enchantment> other : stored(books.getItem(i)).keySet()) {
-                for (Holder<Enchantment> mine : stored(stack).keySet()) {
-                    if (relevant(other) && relevant(mine) && !other.equals(mine) && !Enchantment.areCompatible(other, mine)) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
+    public static Drops dropsOf(ItemStack unit) {
+        return unit.is(TecItems.CUTTING_UNIT.get()) ? Drops.SILK_TOUCH : unit.is(TecItems.ORE_DRESSING_UNIT.get()) ? Drops.FORTUNE : Drops.PLAIN;
+    }
+
+    /** Whether {@code stack} goes in slot {@code slot}: a unit, a speed gear. */
+    public static boolean takes(int slot, ItemStack stack) {
+        return switch (slot) {
+            case UNIT -> dropsOf(stack) != Drops.PLAIN;
+            case GEAR -> SpeedGear.of(stack) != null;
+            default -> false;
+        };
     }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot < BOOKS && takes(slot, stack, this);
+        return takes(slot, stack);
     }
 
-    /** The level of {@code enchantment} its books give: the highest among them. */
-    public int level(ResourceKey<Enchantment> enchantment) {
-        int level = 0;
-        for (int i = 0; i < BOOKS; i++) {
-            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(this.items.get(i)).entrySet()) {
-                if (entry.getKey().is(enchantment)) {
-                    level = Math.max(level, entry.getIntValue());
-                }
-            }
-        }
-        return level;
+    /** How what it digs drops: as the unit in it says. */
+    public Drops drops() {
+        return dropsOf(this.items.get(UNIT));
     }
 
-    /** Whether its books carry Silk Touch or Fortune: what it digs drops otherwise than plainly. */
-    public boolean digsEnchanted() {
-        return !this.tool().getEnchantments().isEmpty();
+    private SpeedGear gear() {
+        return SpeedGear.orNone(this.items.get(GEAR));
     }
 
-    /** The pickaxe its drops are worked out with: netherite, carrying its books' Silk Touch and Fortune. */
-    private ItemStack tool() {
-        ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
-        for (int i = 0; i < BOOKS; i++) {
-            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stored(this.items.get(i)).entrySet()) {
-                Holder<Enchantment> enchantment = entry.getKey();
-                if ((enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE))
-                        && tool.getEnchantments().getLevel(enchantment) < entry.getIntValue()) {
-                    tool.enchant(enchantment, entry.getIntValue());
-                }
-            }
-        }
-        return tool;
+    /** The pickaxe its drops are worked out with: netherite, with its unit's Silk Touch or Fortune. */
+    private ItemStack tool(ServerLevel level) {
+        return LargeQuarryBlockEntity.tool(this.drops(), level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)::get);
     }
 
     /**
      * The block it turns the liquid just outside its chunks into: the stone it digs ({@link #dugStone}) - stone rather than
-     * cobblestone when its books carry Silk Touch - as the Large Quarry's (the user, 2026-12-09: 「シルクタッチ使ってる場合は、
+     * cobblestone with a Cutting Unit in - as the Large Quarry's (the user, 2026-12-09: 「シルクタッチ使ってる場合は、
      * 埋めるブロックも石にしてもいいかもね」).
      */
     public BlockState sealState() {
-        boolean silkTouch = false;
-        for (Holder<Enchantment> enchantment : this.tool().getEnchantments().keySet()) {
-            silkTouch |= enchantment.is(Enchantments.SILK_TOUCH);
-        }
-        return dugStone(this.level, silkTouch);
+        return dugStone(this.level, this.drops() == Drops.SILK_TOUCH);
     }
 
     /**
@@ -385,20 +359,28 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         return QuarrySeals.dugStone(level, silkTouch);
     }
 
-    /** Blocks it digs a tick: two, and one for each level of Efficiency; the server's workTime setting on it. */
+    /** Blocks it digs a tick: two, times its speed gear's pace; the server's workTime setting on it. */
     public double speed() {
-        return (BASE_SPEED + this.level(Enchantments.EFFICIENCY)) / MachineTuning.factor(NookworksConfig.MACHINE_TIME);
+        return BASE_SPEED * this.gear().speed() / MachineTuning.factor(NookworksConfig.MACHINE_TIME);
     }
 
-    /** What a block of {@code hardness} costs now: by its hardness, Efficiency dearer, Unbreaking cheaper, the energyUse setting on it. */
+    /**
+     * What a block of {@code hardness} costs now: by its hardness, dearer with a speed gear as every machine's work is (its
+     * power a tick over its pace: 1.2 times with a gold one, twice with a velarium one), the energyUse setting on it.
+     */
     public int cost(float hardness) {
-        return costOf(hardness, this.level(Enchantments.EFFICIENCY), this.level(Enchantments.UNBREAKING));
+        SpeedGear gear = this.gear();
+        return costOf(hardness, gear.energy() / gear.speed());
     }
 
-    /** What a block of {@code hardness} costs with {@code efficiency} and {@code unbreaking} books in. Public for tests and JEI. */
-    public static int costOf(float hardness, int efficiency, int unbreaking) {
-        double base = (BASE_FE + FE_PER_HARDNESS * hardness) * (1 + EFFICIENCY_POWER * efficiency) * Math.max(0.5, 1 - UNBREAKING_SAVING * unbreaking);
-        return (int) Math.ceil(base * MachineTuning.factor(NookworksConfig.MACHINE_ENERGY));
+    /** What a block of {@code hardness} costs with no gear: the Block Breaker's price too. Public for tests and JEI. */
+    public static int costOf(float hardness) {
+        return costOf(hardness, 1.0);
+    }
+
+    /** {@link #costOf(float)}, times {@code factor}. */
+    public static int costOf(float hardness, double factor) {
+        return (int) Math.ceil((BASE_FE + FE_PER_HARDNESS * hardness) * factor * MachineTuning.factor(NookworksConfig.MACHINE_ENERGY));
     }
 
     // ---------------------------------------------------------------- the map
@@ -448,6 +430,20 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         this.chosen = now;
         this.done &= ~bit;
         this.left[cell] = -1;
+        // chosen, it is no more one of the chunks it worked last: its top is read as a new chunk's. A cleared chunk let go
+        // and chosen again left the chunks to dig the very ones it had worked last, so the next Start read no top and it
+        // stood "Quarrying" with no layer to dig, holding its chunks (found measuring its load on a server, 2026-12-20).
+        // Let go, it stays one of them until the next Start, which then sees its chunks changed and begins the layer
+        // again: taken out here too, a chunk let go halfway through a layer left the place in the layer pointing into
+        // the next chunk, whose first blocks of that layer were never dug (2026-12-22)
+        if (dig && (this.active & bit) != 0) {
+            this.active &= ~bit;
+            // and the place in the layer was one among the chunks worked with this one: let go, chosen and let go again,
+            // the chunks left were the ones worked last after all, and the place pointed into the wrong one of them
+            this.phase = 0;
+            this.at = 0;
+            this.step = 0;
+        }
         // loaded since it stopped, its map changed: the next Start reads the chunks' tops and starts the layer over, as
         // without a load - taken up where its save left off, a chunk chosen since was dug only from the old layer down,
         // its upper part left standing over the pit (U5-1)
@@ -736,7 +732,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         }
         this.waited = 0;
         this.letGo = true;
-        // a second's digging of the block it came to (stone with its books, before it has come to any), within its store
+        // a second's digging of the block it came to (stone, before it has come to any), within its store
         int block = this.blockCost > 0 ? this.blockCost : this.cost(Blocks.STONE.defaultBlockState().getDestroySpeed(level, pos));
         this.goOnAt = (int) Math.min(CAPACITY, (long) Math.ceil(this.speed() * GO_ON_TICKS) * block);
         this.stop(level, pos);
@@ -761,9 +757,13 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         Grid grid = this.grid();
         if (this.resumed) {
             this.resumed = false;
-            this.active = now;
-            this.askClaims(level);
-            return true;
+            if (this.resumedFor == now) {
+                this.active = now;
+                this.askClaims(level);
+                return true;
+            }
+            // its map changed before it was saved: the chunks it worked then, and on as without a load
+            this.active = this.resumedFor;
         }
         // a job begun afresh (the last one finished, or it was just loaded) reads every chunk's top
         long added = this.layer == NOT_STARTED ? now : now & ~this.active;
@@ -774,16 +774,28 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             }
             if (grid.top() != null) {
                 top = Math.max(top, grid.top());
-                continue;
-            }
-            LevelChunk chunk = level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4);
-            if (chunk == null) {
-                return false;
-            }
-            for (int x = 0; x < 16; x++) {
-                for (int z = 0; z < 16; z++) {
-                    top = Math.max(top, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+                if (!this.testPassesAir) {
+                    continue;
                 }
+            } else {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(grid.minX(cell) >> 4, grid.minZ(cell) >> 4);
+                if (chunk == null) {
+                    return false;
+                }
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        top = Math.max(top, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
+                    }
+                }
+            }
+            // a chunk on the area's edge from as high as the land beside it outside, so a cave's mouth above its own
+            // top is stopped too (as the Large Quarry's)
+            if (this.touchesOutside(cell)) {
+                int outside = this.outsideTop(level, grid, cell);
+                if (outside == NOT_IN_YET) {
+                    return false;
+                }
+                top = Math.max(top, outside);
             }
         }
         if (top != NOT_STARTED) {
@@ -857,6 +869,18 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
                 this.takeEntities(level, grid, cell);
             }
             if (denied || this.step == 0 && this.emptyLayer(level, grid, cell)) {
+                if (!denied && this.phase == 0 && this.touchesOutside(cell)) {
+                    // only air here, passed over - but for its rim on the area's edge, where a cave's mouth or a liquid
+                    // may lie against it outside (beside a big cave, or over its own top under higher land)
+                    Step walled = this.wallRim(level, grid, cell);
+                    scans += 4 * grid.size();
+                    if (walled == Step.OUT_OF_TIME) {
+                        return TecStatus.QUARRYING;
+                    }
+                    if (walled == Step.OUT_OF_POWER) {
+                        return TecStatus.NO_POWER;
+                    }
+                }
                 this.at++;
                 this.step = 0;
                 scans++;
@@ -881,8 +905,22 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         return TecStatus.QUARRYING;
     }
 
-    /** Whether cell {@code cell}'s layer is all air, by its chunk's section (in play): passed over in one look. */
+    /**
+     * Whether cell {@code cell}'s layer is all air, by its chunk's section (in play): passed over in one look. A test's
+     * grid passes over none, unless it asks to ({@link #passOverAirForTest}): then a layer of air, looked at block by block.
+     */
     private boolean emptyLayer(ServerLevel level, Grid grid, int cell) {
+        if (this.testGrid != null) {
+            if (!this.testPassesAir) {
+                return false;
+            }
+            for (int step = 0; step < grid.area(); step++) {
+                if (!level.getBlockState(grid.pos(cell, step, this.layer)).isAir()) {
+                    return false;
+                }
+            }
+            return true;
+        }
         if (grid.size() != 16) {
             return false;
         }
@@ -986,7 +1024,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         BlockEntity entity = level.getBlockEntity(pos);
         List<ItemStack> got = new ArrayList<>();
         if (drops) {
-            got.addAll(Block.getDrops(state, level, pos, entity, Permission.actor(level, this.owner), this.tool()));
+            got.addAll(Block.getDrops(state, level, pos, entity, Permission.actor(level, this.owner), this.tool(level)));
         }
         // What spills as it goes is taken in, not left lying in the hole: a chest's contents, and what breaks beside it
         // for want of it - a door's or a Large Battery's lower half (the upper is dug first, and drops nothing), a torch
@@ -1011,10 +1049,21 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
 
     /**
      * Walls off the liquid lying against {@code pos} from outside the chunks it clears, so none runs into the hole: a
-     * liquid there (source or flowing, water, lava or any other) becomes cobblestone - stone with a Silk Touch book,
+     * liquid there (source or flowing, water, lava or any other) becomes cobblestone - stone with a Cutting Unit,
      * netherrack in the Nether, end stone in the End ({@link #sealState}) - a waterlogged block outside has its
      * water let out instead (the block kept). Nothing is set inside the area - the hole is left clean (DECISIONS). A cell
      * its owner may not break (a claim, spawn protection) is left alone. {@link Step#PASSED} when every side is done.
+     * <p>
+     * A cave's mouth there is stopped with its seal too, the same one cell outside, as the Large Quarry stops it
+     * ({@link LargeQuarryBlockEntity#mouth}: an opening under the natural ground of its column, so the open air over the
+     * rim, under a tree and under anything built is left) - the user, 2026-12-22: 「クァーリーの件はそれでいいよ」, of a pit
+     * that flooded after it was dug: a spring in the Quarry's own chunk, which is never dug, ran out by a small cave in the
+     * pit's wall that was only air while its layer was walled. Liquid that has not moved yet, or has not come that far,
+     * cannot run in by a mouth stopped.
+     * <p>
+     * What stands in a mouth and is no wall to a liquid - a torch, a mushroom, a cobweb: what the game's liquids wash
+     * away ({@link LargeQuarryBlockEntity#washedAway}) - is dug as any block is, its drops taken in, and the mouth
+     * stopped (the user, 2026-12-22: 「いいよ、ふさいで」); it costs what any mouth costs.
      */
     private Step wallOff(ServerLevel level, Grid grid, BlockPos pos) {
         BlockState seal = null;
@@ -1024,11 +1073,18 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
                 continue;
             }
             BlockState state = level.getBlockState(next);
-            if (state.getFluidState().isEmpty()) {
-                continue;
-            }
             BlockState into;
-            if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            boolean taken = false;
+            if (state.getFluidState().isEmpty()) {
+                if (!level.getWorldBorder().isWithinBounds(next) || !LargeQuarryBlockEntity.mouth(level, next, state)) {
+                    continue;
+                }
+                if (seal == null) {
+                    seal = this.sealState();
+                }
+                into = seal;
+                taken = LargeQuarryBlockEntity.takenFromMouth(state);
+            } else if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 into = state.setValue(BlockStateProperties.WATERLOGGED, false);
             } else if (state.getDestroySpeed(level, next) >= 0 && !state.hasBlockEntity()) {
                 if (seal == null) {
@@ -1038,7 +1094,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             } else {
                 continue;
             }
-            if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner)) {
+            if (!this.drawRights().couldBreak(level, this.worldPosition, next, this.owner) || taken && this.ownOrBeside(level, next)) {
                 continue;
             }
             // its seal is a block placed: asked as a placing too, as the Large Quarry's is, so a claim that forbids only
@@ -1053,13 +1109,84 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
                 this.rate = LIQUID_FE;
                 return Step.OUT_OF_POWER;
             }
+            // what stands in the mouth broken as a block dug is, asked of its owner as one is (once there is the time and
+            // the power: each question is a break event other mods hear)
+            if (taken && this.owner != null && !Permission.mayBreak(level, next, Permission.actor(level, this.owner))) {
+                continue;
+            }
             this.budget--;
             this.addEnergy(-LIQUID_FE);
             this.spent += LIQUID_FE;
-            level.setBlock(next, into, Block.UPDATE_ALL);
+            if (taken) {
+                this.dig(level, next, state, into, true);
+            } else {
+                level.setBlock(next, into, Block.UPDATE_ALL);
+            }
             this.setChanged();
         }
         return Step.PASSED;
+    }
+
+    /**
+     * A layer of only air in a cell on the area's edge: the places along the cell's sides looked at as {@link #wallOff}
+     * looks at any, so what lies against it outside - a cave's mouth beside a big cave, or in higher land over the cell's
+     * own top, a liquid - is stopped all the same. Begun again from its first place when its time or power ran out: what
+     * is stopped already is passed.
+     */
+    private Step wallRim(ServerLevel level, Grid grid, int cell) {
+        int size = grid.size();
+        for (int step = 0; step < grid.area(); step++) {
+            int x = step % size;
+            int z = step / size;
+            if (x != 0 && z != 0 && x != size - 1 && z != size - 1) {
+                continue;
+            }
+            Step walled = this.wallOff(level, grid, grid.pos(cell, step, this.layer));
+            if (walled != Step.PASSED) {
+                return walled;
+            }
+        }
+        return Step.PASSED;
+    }
+
+    /** Whether cell {@code cell} has outside the area on a side: the map's edge, its own chunk, one not chosen or denied. */
+    private boolean touchesOutside(int cell) {
+        int column = cell % SIDE;
+        int row = cell / SIDE;
+        return !this.clears(column - 1, row) || !this.clears(column + 1, row) || !this.clears(column, row - 1) || !this.clears(column, row + 1);
+    }
+
+    /** Whether the cell at {@code column}, {@code row} of the map is one it clears: on the map, chosen (done or not), not denied. */
+    private boolean clears(int column, int row) {
+        return column >= 0 && row >= 0 && column < SIDE && row < SIDE && ((this.chosen & ~this.denied) >>> row * SIDE + column & 1L) != 0;
+    }
+
+    /**
+     * The highest land in the columns just outside cell {@code cell} on the area's sides, where loaded; {@link #NOT_STARTED}
+     * for none. {@link #NOT_IN_YET} while a chunk there is on its way in - beside a chunk whose ticket was just taken it
+     * counts as loaded before it is - so it is waited for as the chunks it digs are, never read here: a block or a height
+     * asked of it then holds the server's thread until it has come (the 2026-12-22 reading of this change).
+     */
+    private int outsideTop(ServerLevel level, Grid grid, int cell) {
+        int top = NOT_STARTED;
+        int minX = grid.minX(cell);
+        int minZ = grid.minZ(cell);
+        int size = grid.size();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < size; i++) {
+            int[][] beside = {{minX - 1, minZ + i}, {minX + size, minZ + i}, {minX + i, minZ - 1}, {minX + i, minZ + size}};
+            for (int[] side : beside) {
+                if (this.inArea(grid, side[0], side[1]) || !level.isLoaded(at.set(side[0], level.getMinY(), side[1]))) {
+                    continue;
+                }
+                LevelChunk chunk = level.getChunkSource().getChunkNow(side[0] >> 4, side[1] >> 4);
+                if (chunk == null) {
+                    return NOT_IN_YET;
+                }
+                top = Math.max(top, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, side[0] & 15, side[1] & 15));
+            }
+        }
+        return top;
     }
 
     /**
@@ -1174,6 +1301,40 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         this.buffer.add(stack.copy());
     }
 
+    /**
+     * What it holds that its discard filter marks, voided: the filter is for what it holds as for what it digs (the user,
+     * 2026-12-22: cobblestone marked once its chest had filled, the eighteen stacks it held came out all the same, and the
+     * filter looked broken). As the filter changes, and as it is loaded.
+     */
+    private void voidMarked() {
+        this.buffer.removeIf(this::discards);
+    }
+
+    /** How many items it holds back for want of room. */
+    public int heldItems() {
+        int items = 0;
+        for (ItemStack held : this.buffer) {
+            items += held.getCount();
+        }
+        return items;
+    }
+
+    /**
+     * How many of them it could not hand on: none while a redstone signal holds what it dug - that is not for want of
+     * room, which is what the line under "Done" tells of (the review of 2026-12-22).
+     */
+    public int unsent() {
+        return this.holdsOutput() ? 0 : this.heldItems();
+    }
+
+    /**
+     * Under "Done", for its screen and Jade: what it still holds, dug and not handed on (the user, 2026-12-22: it said
+     * Done over 584 dirt it never gave up); null with nothing held or any other status.
+     */
+    public static @Nullable Component stillHolds(TecStatus status, long held) {
+        return status == TecStatus.CLEARED && held > 0 ? Component.translatable("gui.nooktech.quarry.still_holds", TecText.number(held)) : null;
+    }
+
     /** Whether {@code stack} is marked in its discard filter. */
     public boolean discards(ItemStack stack) {
         for (int i = 0; i < DISCARDS; i++) {
@@ -1240,7 +1401,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
     /**
      * A comparator reads what it holds back for want of room: 0 with nothing held, 1 to 15 as its store fills toward the
      * {@link #BUFFER_STACKS} stacks at which it stops digging - so a comparator can tell a Quarry is waiting on its chest.
-     * Its books are not read: they never change while it digs.
+     * Its unit and gear are not read, as no machine's fittings are.
      */
     @Override
     public int comparatorSignal() {
@@ -1417,7 +1578,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
 
     /**
      * Its status, and under it what it waits for with its chunks let go; the layer it is on and the blocks left; the blocks
-     * it has had to leave standing; the books in it.
+     * it has had to leave standing; how what it digs drops, with a unit in.
      */
     @Override
     public void readout(Consumer<Component> lines) {
@@ -1425,6 +1586,10 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         Component waitsFor = letGoLine(this.letGo, this.machineStatus(), this.goOnAt);
         if (waitsFor != null) {
             lines.accept(waitsFor.copy().withColor(TecText.QUIET));
+        }
+        Component holds = stillHolds(this.machineStatus(), this.unsent());
+        if (holds != null) {
+            lines.accept(holds.copy().withColor(TecText.WARN));
         }
         if (this.layer != NOT_STARTED) {
             int left = 0;
@@ -1439,12 +1604,8 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         if (this.protectedLeft > 0) {
             lines.accept(Component.translatable("gui.nooktech.quarry.protected_left", TecText.number(this.protectedLeft)).withColor(TecText.QUIET));
         }
-        for (int i = 0; i < BOOKS; i++) {
-            ItemStack book = this.items.get(i);
-            if (!book.isEmpty()) {
-                stored(book).entrySet().stream().filter(entry -> relevant(entry.getKey())).forEach(entry -> lines.accept(
-                        Enchantment.getFullname(entry.getKey(), entry.getIntValue()).copy().withColor(TecText.QUIET)));
-            }
+        if (this.drops() != Drops.PLAIN) {
+            lines.accept(Component.translatable("gui.nooktech.large_quarry.drops_now", this.drops().label()).withColor(TecText.QUIET));
         }
     }
 
@@ -1476,7 +1637,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
 
     /**
      * Carried off (Nookworks' carried blocks: the Hand Truck, a rope): it lets go of its chunks, as when broken; what it
-     * held back, its books, its void list and its power go with it, in its data.
+     * held back, its unit and gear, its void list and its power go with it, in its data.
      */
     @Override
     public void beforeCarried(ServerLevel level) {
@@ -1533,6 +1694,9 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             output.putBoolean("let_go", true);
             output.putInt("go_on_at", this.goOnAt);
         }
+        if (this.layer != NOT_STARTED) {
+            output.putLong("working", this.resumed ? this.resumedFor : this.active);
+        }
         output.putInt("layer", this.layer);
         output.putInt("phase", this.phase);
         output.putInt("cell_at", this.at);
@@ -1562,6 +1726,8 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         this.waited = 0;
         this.layer = input.getIntOr("layer", NOT_STARTED);
         this.resumed = this.layer != NOT_STARTED;
+        // saved before it kept them (1.5.0 and older): the chunks it has left, taken up where the save left off as then
+        this.resumedFor = input.getLongOr("working", this.chosen & ~this.done) & cells;
         this.phase = input.getIntOr("phase", 0) == 1 ? 1 : 0;
         this.at = Math.max(0, input.getIntOr("cell_at", 0));
         this.step = Math.max(0, input.getIntOr("step", 0));
@@ -1571,6 +1737,34 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         }
         this.buffer.clear();
         input.read("held", ItemStack.CODEC.listOf()).ifPresent(held -> held.forEach(stack -> this.buffer.add(stack.copy())));
+        this.voidMarked(); // held since before the filter looked at what it holds (1.5.0 and older)
         java.util.Arrays.fill(this.left, -1);
+        this.retireBooks(input);
+    }
+
+    /**
+     * A save from when it took enchanted books: those in the slots its unit and gear have now are kept to be given back
+     * ({@link #retireSlot}; the third's, past its slots, Nookworks' base keeps itself). One digging with Silk Touch or
+     * Fortune among them is stopped where it is, and waits for Start: gone on by itself, it would have dug the rest of its
+     * chunks' ores plain before its owner had a unit to put in.
+     */
+    private void retireBooks(ValueInput input) {
+        boolean enchanted = false;
+        for (ItemStackWithSlot saved : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            if (saved.slot() >= OLD_BOOKS || !saved.stack().is(Items.ENCHANTED_BOOK)) {
+                continue;
+            }
+            for (Holder<Enchantment> enchantment : saved.stack().getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).keySet()) {
+                enchanted |= enchantment.is(Enchantments.SILK_TOUCH) || enchantment.is(Enchantments.FORTUNE);
+            }
+            if (saved.slot() < SLOTS) {
+                this.retireSlot(input, saved.slot());
+                this.items.set(saved.slot(), ItemStack.EMPTY);
+            }
+        }
+        if (enchanted && this.started) {
+            this.started = false;
+            this.goOn();
+        }
     }
 }
