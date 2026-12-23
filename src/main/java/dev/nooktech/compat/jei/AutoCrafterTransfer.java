@@ -6,8 +6,7 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
-import dev.nooktech.TecNetwork;
-import dev.nooktech.crafting.AutoCrafterBlockEntity;
+import dev.nooktech.compat.recipes.CraftingFills;
 import dev.nooktech.crafting.AutoCrafterMenu;
 import dev.nooktech.registry.TecMenus;
 import mezz.jei.api.constants.RecipeTypes;
@@ -21,15 +20,12 @@ import mezz.jei.api.recipe.transfer.RecipeTransferResult;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * JEI's + on a crafting recipe, over the Auto Crafter's screen: the recipe set as its pattern, cell for cell as JEI lays
- * it out. Nothing is moved - a pattern is ghosts - so it is never refused for want of the items. Where a cell takes any
- * of several items (any planks), the one the player has is set, else one its stock holds, else the one JEI shows.
+ * it out (CraftingFills#pattern, which REI's + reads too).
  */
 final class AutoCrafterTransfer implements IRecipeTransferHandler<AutoCrafterMenu, RecipeHolder<CraftingRecipe>> {
     @Override
@@ -69,40 +65,18 @@ final class AutoCrafterTransfer implements IRecipeTransferHandler<AutoCrafterMen
     }
 
     private static void send(AutoCrafterMenu menu, IRecipeSlotsView slots, Player player) {
-        List<ItemStack> cells = pattern(menu, slots.getSlotViews(RecipeIngredientRole.INPUT), player);
-        menu.setPattern(cells); // shown at once; the server's word follows
-        ClientPacketDistributor.sendToServer(new TecNetwork.Pattern(menu.containerId, cells));
+        CraftingFills.setPattern(menu, CraftingFills.pattern(menu, cells(slots.getSlotViews(RecipeIngredientRole.INPUT)), player));
     }
 
     /**
-     * The nine cells from JEI's input slots: its crafting page lays out nine, 3x3, read left to right, top to bottom, as
-     * the pattern's cells are; another mod's page with fewer is set from the first cell on.
+     * JEI's input slots as a crafting page's cells: its crafting page lays out nine, 3x3, read left to right, top to
+     * bottom, as the pattern's cells and a terminal's grid are; each with the item JEI shows in it now.
      */
-    static List<ItemStack> pattern(AutoCrafterMenu menu, List<IRecipeSlotView> inputs, Player player) {
-        List<ItemStack> cells = new ArrayList<>();
-        for (int i = 0; i < AutoCrafterBlockEntity.STOCK; i++) {
-            cells.add(i < inputs.size() ? choose(menu, inputs.get(i), player) : ItemStack.EMPTY);
+    static List<CraftingFills.Cell> cells(List<IRecipeSlotView> inputs) {
+        List<CraftingFills.Cell> cells = new ArrayList<>();
+        for (IRecipeSlotView view : inputs) {
+            cells.add(new CraftingFills.Cell(view.getItemStacks().toList(), view.getDisplayedItemStack().orElse(null)));
         }
         return cells;
-    }
-
-    private static ItemStack choose(AutoCrafterMenu menu, IRecipeSlotView view, Player player) {
-        List<ItemStack> options = view.getItemStacks().toList();
-        if (options.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        for (ItemStack option : options) {
-            if (player.getInventory().hasAnyMatching(held -> ItemStack.isSameItemSameComponents(held, option))) {
-                return option.copyWithCount(1);
-            }
-        }
-        for (ItemStack option : options) {
-            for (int i = 0; i < AutoCrafterBlockEntity.STOCK; i++) {
-                if (ItemStack.isSameItemSameComponents(menu.slots.get(i).getItem(), option)) {
-                    return option.copyWithCount(1);
-                }
-            }
-        }
-        return view.getDisplayedItemStack().orElse(options.get(0)).copyWithCount(1);
     }
 }

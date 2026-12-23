@@ -44,6 +44,13 @@ GLOW_SIDES = ("top", "front", "back", "left", "right")
 WIDE = 48
 FACES = ("north", "east", "south", "west", "up", "down")
 EPS = 1e-6
+# A hair, and how far a buckstay stands off the brick: a hair under two pixels. A pipe joined to a brick of the Coke
+# Oven - any of them draws its tar - has a collar two pixels deep against the block it joins, and set to pull, a wider
+# fitting as deep (Nookworks' copper_pipe_side and copper_pipe_pull). A buckstay two pixels proud had its studded face
+# in the plane of theirs, and where a pipe stood on one the two flickered (the user, 2026-12-22, with a picture). So
+# the pipe's fitting is seen whole, the buckstay under it; FurnaceSteelworkTests holds every part to it.
+HAIR = 0.05
+STAY = 2 - HAIR
 
 
 # ---------------------------------------------------------------- pieces and their faces
@@ -317,7 +324,7 @@ LINTEL_Y = 32
 def coke_side(work, left):
     """A Coke Oven's side: its middle buckstay (tag stay), or its doorway (doorway), door (door) and chamber (opening)."""
     out, against = ("west", "east") if left else ("east", "west")
-    x0, x1 = (-2, 0) if left else (WIDE, WIDE + 2)
+    x0, x1 = (-STAY, 0) if left else (WIDE, WIDE + STAY)
     buckstay(work, x0, 22, x1, 26, 48, out, against, 48, tag="stay")
     for z in DOORWAY_STAYS:
         buckstay(work, x0, z, x1, z + 4, 48, out, against, 48, tag="doorway")
@@ -339,12 +346,12 @@ def coke_oven():
     # its door between two buckstays, front and back alike, risen two pixels over the roof to take the tie rods; a
     # lintel over the door between them
     for x in (12, 32):
-        buckstay(work, x, WIDE, x + 4, WIDE + 2, 50, "south", "north", 48)
-        buckstay(work, x, -2, x + 4, 0, 50, "north", "south", 48)
+        buckstay(work, x, WIDE, x + 4, WIDE + STAY, 50, "south", "north", 48)
+        buckstay(work, x, -STAY, x + 4, 0, 50, "north", "south", 48)
         # the tie rod across the roof between a front buckstay and its back one, a brass nut on each end
         work.add("tie rod", (x + 1.5, 48.5, 0), (x + 2.5, 49.5, WIDE), lying("z", IRON_RUN + 1), skip=("north", "south"))
-        work.add("nut", (x + 1, 48, WIDE + 2), (x + 3, 50, WIDE + 3), solid("brass", 0, 1), skip=("north",))
-        work.add("nut", (x + 1, 48, -3), (x + 3, 50, -2), solid("brass", 0, 1), skip=("south",))
+        work.add("nut", (x + 1, 48, WIDE + STAY), (x + 3, 50, WIDE + STAY + 1), solid("brass", 0, 1), skip=("north",))
+        work.add("nut", (x + 1, 48, -STAY - 1), (x + 3, 50, -STAY), solid("brass", 0, 1), skip=("south",))
     work.add("lintel", (16, 16, WIDE), (32, 18, WIDE + 1), lying("x", BAND, BAND_TOP), skip=("north", "east", "west"))
     # its back, where the ram goes in to push the coke out through the door: a cast door a pixel in from the buckstays
     # either side of it (furnace_pusher_door: its face the sheet's rows and columns 1..14, its edges its rim), under a
@@ -356,8 +363,10 @@ def coke_oven():
     coke_side(work, False)
     # the charging lid on the roof's middle: a cast plate, its boss and a brass bail to lift it by - the boss and bail a
     # model of their own (top_lid), left out under a block set on the roof's middle (a hopper charging it swallowed them)
+    # (the plate a hair inside the ten pixels of a pipe's collar set on the roof's middle: its edges lay in the collar's sides)
     work.models["top_lid"] = []
-    work.add("charging lid", (19, 48, 19), (29, 49, 29), solid("parts", LID[0], LID[1], side_v=LID[1] + 4), skip=("down",))
+    work.add("charging lid", (19 + HAIR, 48, 19 + HAIR), (29 - HAIR, 49, 29 - HAIR), solid("parts", LID[0], LID[1], side_v=LID[1] + 4),
+             skip=("down",))
     work.add("lid boss", (21, 49, 21), (27, 50, 27), solid("parts", BOSS[0], BOSS[1], side_v=BOSS[1] + 2), skip=("down",),
              model="top_lid")
     for x in (22, 25):

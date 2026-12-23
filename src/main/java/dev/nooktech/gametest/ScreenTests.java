@@ -343,7 +343,7 @@ final class ScreenTests {
 
     /**
      * An item dragged from JEI onto the Precision Sorting Tunnel's picker sample (TecNetwork.Ghost; the client's menu takes
-     * it through the same setGhost as it sends it, dev.nooktech.compat.jei.StockGhosts): only while the picker is open, then
+     * it through the same setGhost as it sends it, dev.nooktech.compat.recipes.TecDrops): only while the picker is open, then
      * the sample on both sides - a copy of one, what was ticked for the sample before cleared on both, its tags offered
      * alike - as on Nookworks' Precision Sorter. The lists take no drop while the picker covers them; the picker shut, the
      * sample slot takes none; a plain tunnel's never does.
@@ -367,7 +367,7 @@ final class ScreenTests {
             player.containerMenu = server;
             player.setPos(helper.absoluteVec(Vec3.atCenterOf(pos)));
             int sampleSlot = server.sampleSlot();
-            // a drop as StockGhosts makes it: the client's menu first, then the server from the packet
+            // a drop as TecDrops makes it: the client's menu first, then the server from the packet
             java.util.function.BiPredicate<Integer, ItemStack> drop = (slot, stack) -> {
                 boolean shown = client.picker().takesGhost(slot) || !client.picking() && slot < 2 * dev.nooktech.conveyor.SortingTunnelBlockEntity.LIST;
                 boolean onClient = shown && client.setGhost(slot, stack);
@@ -561,8 +561,8 @@ final class ScreenTests {
                 TecLayout.COKE_OVEN, TecLayout.BLAST_FURNACE, TecLayout.SINTER_MACHINE, TecLayout.LIME_KILN, TecLayout.CONVERTER, TecLayout.ARC_FURNACE, TecLayout.TAR_STILL,
                 TecLayout.CENTRIFUGE, TecLayout.DYE_WORKS, TecLayout.WOODCUTTER, TecLayout.POWERED_SMITHING_TABLE, TecLayout.POWERED_LOOM);
         // the Woodcutter's result stands at the foot of its bay, under its two lists
-        Set<TecLayout> noRoom = Set.of(TecLayout.ELECTRIC_SIFTER, TecLayout.FISHING_MACHINE, TecLayout.BLOCK_BREAKER, TecLayout.ENCHANTMENT_EXTRACTOR,
-                TecLayout.WOODCUTTER);
+        // (the Fishing Machine's grid of nine has its mark, in a bay five pixels deeper: the user, 2026-12-22)
+        Set<TecLayout> noRoom = Set.of(TecLayout.ELECTRIC_SIFTER, TecLayout.BLOCK_BREAKER, TecLayout.ENCHANTMENT_EXTRACTOR, TecLayout.WOODCUTTER);
         List<String> wrong = new ArrayList<>();
         for (TecLayout layout : TecMachineMenu.LAYOUTS) {
             boolean marked = layout.belowX() >= 0;

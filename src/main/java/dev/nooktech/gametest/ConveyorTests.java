@@ -19,6 +19,7 @@ import com.mojang.authlib.GameProfile;
 import dev.nooktech.advancement.TecStats;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.conveyor.BeltJoints;
+import dev.nooktech.conveyor.BeltSlide;
 import dev.nooktech.conveyor.ConveyorBeltBlock;
 import dev.nooktech.conveyor.ConveyorBeltBlockEntity;
 import dev.nooktech.conveyor.LoadingArmBlockEntity;
@@ -89,6 +90,7 @@ import net.minecraft.world.phys.Vec3;
 final class ConveyorTests {
     static void register() {
         test("conveyor_belt_hands_into_the_chest_it_faces", 120, ConveyorTests::intoChest);
+        test("conveyor_belt_jei_page_is_three_pages_in_their_order", ConveyorTests::jeiPages);
         test("conveyor_belt_waits_at_a_rail_and_fills_the_cart_that_comes", 240, ConveyorTests::railEnd);
         test("conveyor_belt_fills_a_chest_boat_at_its_end", 200, ConveyorTests::boatEnd);
         test("conveyor_belt_run_turns_its_corners_on_one_motor", 160, ConveyorTests::roundCorners);
@@ -109,7 +111,8 @@ final class ConveyorTests {
         test("conveyor_belt_keeps_what_a_full_hopper_at_its_end_does_not_take", 240, ConveyorTests::fullHopper);
         test("conveyor_belt_runs_set_head_on_stop_what_meets_at_their_seam", 300, ConveyorTests::headOn);
         test("conveyor_belt_backed_up_keeps_a_long_hopper_outlet_from_setting_more_on_it", 500, ConveyorTests::outletBackedUp);
-        test("conveyor_belt_keeps_what_lies_on_it_from_despawning", ConveyorTests::noDespawn);
+        test("conveyor_belt_lets_what_lies_on_it_despawn_as_anything_dropped", 100, ConveyorTests::despawns);
+        test("conveyor_belt_textures_slid_between_ticks_are_their_own_frames_at_each_tick", ConveyorTests::slidFrames);
         test("conveyor_belt_slopes_are_chosen_as_set_down_and_join_their_run", ConveyorTests::slopesChosen);
         test("conveyor_belt_clicked_on_its_end_lays_the_next_of_its_run", ConveyorTests::layNext);
         test("conveyor_belts_side_by_side_turn_together", 120, ConveyorTests::sideBySide);
@@ -1176,22 +1179,112 @@ final class ConveyorTests {
     }
 
     /**
-     * What lies on a belt, its five minutes up, is given five more (BeltLife): a run backed up or stopped lost all it
-     * carried after five minutes. Beside the belt, an item despawns as ever.
+     * What lies on a belt despawns as anything dropped does, its time up (the user, 2026-12-20: a line out of balance or
+     * backed up loses what it cannot handle sooner or later, so five minutes will do): given no more time, it is gone
+     * with the item lying beside the belt. Each is given two seconds to live in place of five minutes; a belt that gave
+     * its cargo more time at the end of it, as belts did until then, would keep its one.
      */
-    static void noDespawn(GameTestHelper helper) {
+    static void despawns(GameTestHelper helper) {
         place(helper, new BlockPos(1, 1, 3), belt(Direction.EAST));
         ItemEntity on = helper.spawnItem(Items.COBBLESTONE, new Vec3(1.5, ON_BELT, 3.5));
         ItemEntity off = helper.spawnItem(Items.COBBLESTONE, new Vec3(4.5, 1.1, 1.5));
-        helper.runAfterDelay(5, () -> {
-            net.neoforged.neoforge.event.entity.item.ItemExpireEvent onBelt = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                    new net.neoforged.neoforge.event.entity.item.ItemExpireEvent(on));
-            net.neoforged.neoforge.event.entity.item.ItemExpireEvent beside = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                    new net.neoforged.neoforge.event.entity.item.ItemExpireEvent(off));
-            check(helper, onBelt.getExtraLife() >= 6000, "the item on the belt lives on: " + onBelt.getExtraLife());
-            check(helper, beside.getExtraLife() <= 0, "the item beside it does not: " + beside.getExtraLife());
+        on.lifespan = 40;
+        off.lifespan = 40;
+        helper.runAfterDelay(20, () -> check(helper, on.isAlive() && off.isAlive(), "both lie there while their time runs"));
+        helper.runAfterDelay(60, () -> {
+            check(helper, !off.isAlive(), "the item beside the belt is gone, its time up");
+            check(helper, !on.isAlive(), "and the item on the belt with it");
             helper.succeed();
         });
+    }
+
+    /**
+     * The moving textures the client slides on between two ticks (BeltSlide, client.BeltSurface): each motion's belt,
+     * corner and drum, drawn from its first frame alone, is at every whole tick the frame the texture has there - so the
+     * slide shows nothing the frames do not - and comes to the next tick's frame as the tick ends. The frames are the art
+     * four times finer, each of its pixels a whole block of them; a motion drawn as a still smear is left as it was.
+     */
+    static void slidFrames(GameTestHelper helper) {
+        int size = BeltSlide.SIZE;
+        List<String> belts = BeltSlide.motionNames(BeltSlide.Kind.BELT.texture);
+        int slidOnes = 0;
+        for (BeltSlide.Kind kind : BeltSlide.Kind.values()) {
+            List<String> names = BeltSlide.motionNames(kind.texture);
+            check(helper, names.size() == BeltSlide.MOTIONS, kind + " has a texture for every motion");
+            for (int index = 0; index < names.size(); index++) {
+                String name = names.get(index);
+                java.awt.image.BufferedImage strip = beltTexture(name);
+                check(helper, strip != null, name + " is there");
+                boolean animated = ConveyorTests.class.getResource("/assets/nooktech/textures/block/" + name + ".png.mcmeta") != null;
+                if (!animated) {
+                    check(helper, strip.getWidth() == 16 && strip.getHeight() == 16, name + " stands still, one frame of sixteen pixels");
+                    continue;
+                }
+                slidOnes++;
+                check(helper, strip.getWidth() == size && strip.getHeight() % size == 0 && strip.getHeight() > size,
+                        name + " has frames " + size + " pixels a side, one under another: " + strip.getWidth() + "x" + strip.getHeight());
+                int frames = strip.getHeight() / size;
+                int[] own = frame(strip, 0);
+                for (int at = 0; at < own.length; at++) {
+                    int block = at / size / BeltSlide.FINE * BeltSlide.FINE * size + at % size / BeltSlide.FINE * BeltSlide.FINE;
+                    check(helper, own[at] == own[block], name + " is its art drawn finer, each pixel a whole block");
+                }
+                int[] base = own;
+                if (kind == BeltSlide.Kind.CORNER) {
+                    java.awt.image.BufferedImage belt = beltTexture(belts.get(index));
+                    check(helper, belt != null && belt.getWidth() == size, name + " has its belt's texture at the same motion");
+                    base = frame(belt, 0);
+                }
+                int places = BeltSlide.places(kind);
+                int step = BeltSlide.step(kind, index) * BeltSlide.FINE;
+                check(helper, (long) frames * step % places == 0, name + " comes round to its first frame after its last");
+                int[] drawn = new int[size * size];
+                for (int tick = 0; tick < frames; tick++) {
+                    int slid = BeltSlide.slid(kind, index, tick, 0.0F);
+                    check(helper, slid == tick * step % places, name + " has slid a tick's way each tick");
+                    BeltSlide.draw(kind, BeltSlide.back(index), slid, base, kind == BeltSlide.Kind.CORNER ? own : null, drawn);
+                    check(helper, java.util.Arrays.equals(drawn, frame(strip, tick)), name + " slid to tick " + tick + " is its frame there");
+                    check(helper, BeltSlide.slid(kind, index, tick, 1.0F) == BeltSlide.slid(kind, index, tick + 1, 0.0F),
+                            name + " comes to the next tick's place as the tick ends");
+                    int half = BeltSlide.slid(kind, index, tick, 0.5F);
+                    check(helper, Math.floorMod(half - slid, places) == step / 2, name + " is half a tick's way on, half a tick in");
+                }
+                // a tick far on, or before the clock's start, is no further round than its place in the period
+                for (long far : new long[] {1_000_000_007L, 5_000_000_011L, -3L, -1_000_000_007L}) {
+                    check(helper, BeltSlide.slid(kind, index, far, 0.0F) == Math.floorMod(Math.floorMod(far, (long) frames) * step, (long) places),
+                            name + " keeps its place at tick " + far);
+                }
+            }
+        }
+        check(helper, slidOnes == 28, "the belt and its corner slide at five speeds each way, the drum at four: " + slidOnes);
+        // a picture of four flat quarters, halved: each quarter's colour, where it was
+        int[] quarters = new int[16];
+        int[] colours = {0xFF385638, 0xFF101010, 0xFFC0A080, 0xFF2040FF};
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                quarters[y * 4 + x] = colours[y / 2 * 2 + x / 2];
+            }
+        }
+        int[] means = new int[4];
+        for (int i = 0; i < 4; i++) {
+            means[i] = net.minecraft.util.ARGB.meanLinear(colours[i], colours[i], colours[i], colours[i]);
+        }
+        check(helper, java.util.Arrays.equals(BeltSlide.halved(quarters, 4), means), "a picture's quarters halved are its four colours, each in its place");
+        helper.succeed();
+    }
+
+    private static java.awt.image.BufferedImage beltTexture(String name) {
+        try (java.io.InputStream in = ConveyorTests.class.getResourceAsStream("/assets/nooktech/textures/block/" + name + ".png")) {
+            return in == null ? null : javax.imageio.ImageIO.read(in);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    /** The frame {@code index} of a strip of frames one under another, row after row. */
+    private static int[] frame(java.awt.image.BufferedImage strip, int index) {
+        int size = BeltSlide.SIZE;
+        return strip.getRGB(0, index * size, size, size, null, 0, size);
     }
 
     /**
@@ -1403,6 +1496,22 @@ final class ConveyorTests {
         item.setItem(new ItemStack(Items.COBBLESTONE, 16));
         helper.succeedWhen(() -> check(helper, countIn(boat, Items.COBBLESTONE) == 16 && !item.isAlive(),
                 "handed into the boat: " + countIn(boat, Items.COBBLESTONE)));
+    }
+
+    /**
+     * The belt's JEI page, which ran to a scroll, is three (the user, 2026-12-22): how it runs, then sorting and
+     * branching, then slopes, several motors and the comparator - in that order, each with its text in every language
+     * (ProgressTests#texts asks that of every page).
+     */
+    static void jeiPages(GameTestHelper helper) {
+        List<String> pages = new ArrayList<>();
+        dev.nooktech.compat.recipes.TecInfoPages.each((item, key) -> {
+            if (item == TecItems.CONVEYOR_BELT.get()) {
+                pages.add(key);
+            }
+        });
+        check(helper, pages.equals(List.of("conveyor_belt", "conveyor_belt_sorting", "conveyor_belt_slopes")), "the belt's pages: " + pages);
+        helper.succeed();
     }
 
     /**

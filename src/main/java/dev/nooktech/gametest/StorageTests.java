@@ -52,6 +52,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 final class StorageTests {
     static void register() {
         TecGameTests.test("storage_network_joins_containers_by_its_cables", 40, StorageTests::joins);
+        TecGameTests.test("storage_cable_tells_whether_its_network_reaches_a_terminal", 20, StorageTests::reach);
         TecGameTests.test("storage_network_never_joins_machines", 20, StorageTests::machines);
         TecGameTests.test("storage_network_joins_at_most_128_containers", 60, StorageTests::cap);
         TecGameTests.test("storage_list_puts_where_held_then_by_priority_never_locked", 40, StorageTests::insert);
@@ -71,6 +72,7 @@ final class StorageTests {
         TecGameTests.test("storage_barrel_too_full_to_break_is_still_reached_into", 40, StorageTests::fullBarrel);
         TecGameTests.test("storage_trash_that_keeps_nothing_never_joins", 20, StorageTests::trash);
         TecGameTests.test("storage_search_finds_enchantments_tooltips_and_operators", 20, StorageTests::search);
+        TecGameTests.test("storage_search_opens_empty_whatever_jei_searched_last", 20, StorageTests::searchOpensEmpty);
         TecGameTests.test("storage_cable_lies_along_its_item_frame", StorageTests::cableFramed);
         TecGameTests.test("storage_cable_plug_sits_flush_on_a_chest", 20, StorageTests::flush);
         TecGameTests.test("storage_settings_drawer_sets_its_slots_line_clear_of_the_icon", StorageTests::drawer);
@@ -188,6 +190,47 @@ final class StorageTests {
             int split = StorageNetwork.scan(helper.getLevel(), helper.absolutePos(TERMINAL)).members().size();
             check(helper, split == 3, "the barrel beyond a cut run is lost, the large chest still touches the near side: " + split);
             helper.succeed();
+        });
+    }
+
+    /**
+     * A cable looked at (Jade's line, StorageNetwork#reach; the user, 2026-12-22): a chest and a barrel joined by cables
+     * alone reach no terminal; with a terminal set on the run - without power too: it is what was missing - the cable
+     * says so and counts the two; a cable of another run still reaches none. A chest of loot not yet rolled is counted
+     * without rolling it (the review of 2026-12-22: the walk's probe for a trash can rolled it, for a cable only looked at).
+     */
+    static void reach(GameTestHelper helper) {
+        for (int x = 2; x <= 5; x++) {
+            cable(helper, new BlockPos(x, 1, 3));
+        }
+        chest(helper, new BlockPos(2, 2, 3));
+        helper.setBlock(new BlockPos(6, 1, 3), Blocks.BARREL);
+        cable(helper, new BlockPos(4, 1, 6));
+        helper.runAfterDelay(2, () -> {
+            BlockPos middle = helper.absolutePos(new BlockPos(4, 1, 3));
+            StorageNetwork.Reach alone = StorageNetwork.reach(helper.getLevel(), middle);
+            check(helper, !alone.terminal() && alone.containers() == 2 && alone.whole() && alone.sure(), "cables and two containers, no terminal: " + alone);
+            check(helper, !new StorageNetwork.Reach(false, 2, false).sure() && new StorageNetwork.Reach(true, 2, false).sure(),
+                    "a walk that saw no terminal and not all of the network says nothing; one that saw a terminal does");
+            helper.setBlock(TERMINAL, TecBlocks.STORAGE_TERMINAL.get().defaultBlockState().setValue(TecMachineBlock.FACING, Direction.NORTH));
+            helper.runAfterDelay(2, () -> {
+                StorageNetwork.Reach joined = StorageNetwork.reach(helper.getLevel(), middle);
+                check(helper, joined.terminal() && joined.containers() == 2, "a terminal set at the run's end: reached, two containers: " + joined);
+                check(helper, StorageNetwork.scan(helper.getLevel(), helper.absolutePos(TERMINAL)).members().size() == 2, "as the terminal's own walk finds");
+                StorageNetwork.Reach other = StorageNetwork.reach(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 6)));
+                check(helper, !other.terminal() && other.containers() == 0, "a cable of another run reaches none: " + other);
+                // a chest whose loot is not rolled is counted and left as it is: looking at a cable opens no chest
+                BlockPos loot = new BlockPos(4, 2, 6);
+                helper.setBlock(loot, Blocks.CHEST);
+                net.minecraft.world.level.block.entity.ChestBlockEntity unopened = helper.getBlockEntity(loot, net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+                unopened.setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON, 7L);
+                helper.runAfterDelay(2, () -> {
+                    StorageNetwork.Reach beside = StorageNetwork.reach(helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 6)));
+                    check(helper, beside.containers() == 1 && unopened.getLootTable() != null, "a chest of loot not yet rolled is counted and not rolled: "
+                            + beside + ", " + unopened.getLootTable());
+                    helper.succeed();
+                });
+            });
         });
     }
 
@@ -676,6 +719,48 @@ final class StorageTests {
         check(helper, finds.test("@minecraft", iron) && !finds.test("@nooktech", iron), "@ finds by mod");
         check(helper, finds.test("&minecraft:iron_", iron) && !finds.test("&minecraft:gold", iron), "& finds by full id");
         check(helper, finds.test("", cobble) && finds.test("-", cobble) && finds.test("@ |", cobble), "a term typed half-way asks nothing");
+        helper.succeed();
+    }
+
+    /**
+     * The terminal's search box beside JEI's (the user, 2026-12-22: first opened, it was searched by the last word looked
+     * up in JEI and showed nothing): opened with no word of its own it takes none from JEI's box and leaves that as it is;
+     * what is typed into either after that comes over to the other; opened again with its own word kept, JEI's says it.
+     */
+    static void searchOpensEmpty(GameTestHelper helper) {
+        java.util.function.Supplier<String> text = StorageList.jeiText;
+        java.util.function.Consumer<String> setText = StorageList.jeiSetText;
+        String[] jei = {"wire"};
+        StorageList.jeiText = () -> jei[0];
+        StorageList.jeiSetText = typed -> jei[0] = typed;
+        try {
+            StorageList.JeiLink link = new StorageList.JeiLink();
+            link.open("");
+            check(helper, link.theirs("") == null && jei[0].equals("wire"), "opened with no word, it takes none from JEI's box and leaves it: " + jei[0]);
+            jei[0] = "wires";
+            check(helper, "wires".equals(link.theirs("")), "what is typed into JEI's box after that comes over");
+            link.typed("wires");
+            check(helper, jei[0].equals("wires") && link.theirs("wires") == null, "and is not sent back");
+            link.typed("chest");
+            check(helper, jei[0].equals("chest") && link.theirs("chest") == null, "what is typed into the terminal's goes to JEI's: " + jei[0]);
+            link.typed("");
+            check(helper, jei[0].isEmpty(), "cleared, JEI's is cleared with it");
+            jei[0] = "coal";
+            StorageList.JeiLink again = new StorageList.JeiLink();
+            again.open("chest");
+            check(helper, jei[0].equals("chest") && again.theirs("chest") == null, "opened again with its word kept, JEI's box says that word: " + jei[0]);
+            // JEI's box cleared and then given, at once, the word it held as the screen opened: that is typed since
+            jei[0] = "wire";
+            StorageList.JeiLink third = new StorageList.JeiLink();
+            third.open("");
+            jei[0] = "";
+            check(helper, third.theirs("") == null, "JEI's box cleared says what the terminal's empty one does");
+            jei[0] = "wire";
+            check(helper, "wire".equals(third.theirs("")), "the same word put back into JEI's box comes over");
+        } finally {
+            StorageList.jeiText = text;
+            StorageList.jeiSetText = setText;
+        }
         helper.succeed();
     }
 

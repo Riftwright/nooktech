@@ -852,7 +852,9 @@ def main(g):
     for name in ("coke", "pig_iron", "slag", "steel_ingot", "steel_nugget", "iron_dust", "limestone_powder", "limestone_lump", "quicklime", "sinter",
                  "pitch", "slag_powder", "coke_breeze", "coal_dust", "iron_pellets", "briquette", "hardened_steel",
                  # the end-game parts (their textures: tools/textures/gen_tec_parts.py)
-                 "steel_wire", "steel_balls", "bearing_races", "precision_bearing", "forged_rotor", "armature", "magnetic_tape"):
+                 "steel_wire", "steel_balls", "bearing_races", "precision_bearing", "forged_rotor", "armature", "magnetic_tape",
+                 # the Quarry's units and the wire (their textures: tools/textures/gen_tec_units.py)
+                 "unplated_diamond_wire", "diamond_wire", "cutting_unit", "ore_dressing_unit"):
         g.flat_item(name)
     quench(g)
     tools(g)

@@ -346,15 +346,18 @@ public class SplitterTunnelBlockEntity extends SortingTunnelBlockEntity {
     }
 
     /**
-     * {@code item} out of its way: merged and despawning as any again - given a despawn's whole time from now (the game
-     * lets no age be set back), or never, as before, if it never despawned.
+     * {@code item} out of its way: merged and despawning as any again - a dropped item's five minutes from now (the
+     * user, 2026-12-22; the game's own way back from "never", ItemEntity#setExtendedLifetime, gives ten, so its age is set
+     * through mixin.ItemEntityAccess), or never, as before, if it never despawned. Its age and not the age it goes at
+     * (NeoForge's lifespan): two piles merge to the younger age, so what is dropped onto a pile let go keeps its own
+     * time (the night review of 2026-12-22, where the lifespan was tried and taken back).
      */
     static void letGo(ItemEntity item) {
         if (item.getPersistentData().contains(MARK)) {
             boolean unlimited = item.getPersistentData().getBooleanOr(MARK, false);
             item.getPersistentData().remove(MARK);
             if (!unlimited) {
-                item.setExtendedLifetime();
+                ((dev.nooktech.mixin.ItemEntityAccess) item).nooktech$setAge(0);
             }
         }
     }

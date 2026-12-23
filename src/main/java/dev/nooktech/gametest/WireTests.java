@@ -84,6 +84,7 @@ final class WireTests {
         test("a_pole_set_on_the_ground_stands_three_high_and_comes_down_whole", 60, WireTests::tall);
         test("power_up_a_pole_does_not_go_back_down_it", 120, WireTests::notBack);
         test("a_pole_set_on_a_wired_pole_takes_its_wires_up", 60, WireTests::stacking);
+        test("a_pole_used_on_a_poles_side_raises_it", 60, WireTests::raisedFromItsSide);
         test("a_wire_coil_ties_by_its_rules", 60, WireTests::tying);
         test("a_started_wire_is_let_go_away_from_its_pole", 60, WireTests::lapse);
         test("shears_cut_the_wire_looked_at", 60, WireTests::shears);
@@ -691,6 +692,15 @@ final class WireTests {
         check(helper, a.equals(pos(coils.get(TecComponents.WIRE_START.get()))), "the coil names its start");
         helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE);
         check(helper, WireCoilItem.use(level, player, coils, b).equals("message.nooktech.wire.blocked"), "a block in the way refuses it");
+        // each block in its way is named, to be lit for the player refused (the user, 2026-12-22), as the wire rope's are
+        helper.setBlock(new BlockPos(2, 2, 2), Blocks.STONE);
+        java.util.List<BlockPos> lit = WireSpans.allInTheWay(level, a, b, dev.nooktech.TecNetwork.Obstacles.MOST);
+        check(helper, lit.size() == 2 && lit.contains(helper.absolutePos(new BlockPos(2, 2, 2))) && lit.contains(helper.absolutePos(new BlockPos(3, 2, 3))),
+                "both blocks in the way are named: " + lit);
+        BlockPos nearest = WireSpans.inTheWay(level, a, b);
+        check(helper, nearest != null && WireSpans.allInTheWay(level, a, b, 1).equals(java.util.List.of(nearest)) && lit.getFirst().equals(nearest),
+                "the first of them alone when one is asked for, the one a refusal went by: " + nearest);
+        helper.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
         helper.setBlock(new BlockPos(3, 2, 3), Blocks.AIR);
         coils.setCount(1);
         check(helper, WireCoilItem.use(level, player, coils, b).equals("message.nooktech.wire.needs"), "one coil is short of two");
@@ -881,6 +891,49 @@ final class WireTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos at = helper.absolutePos(on);
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false)));
+    }
+
+    /**
+     * A pole used on a pole's side raises it by a block, as one set on its top is (the user, 2026-12-22: its top, three
+     * blocks up, is out of reach from the ground) - on its foot or higher, none set beside it; with no room over it
+     * nothing is set and none is taken; sneaking, it is set beside the pole as any block.
+     */
+    static void raisedFromItsSide(GameTestHelper helper) {
+        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos stone = new BlockPos(2, 1, 2);
+        helper.setBlock(stone, Blocks.STONE);
+        setPole(helper, player, stone);
+        BlockPos foot = stone.above();
+        ItemStack poles = new ItemStack(TecItems.UTILITY_POLE.get(), 5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, poles);
+        useOnSide(helper, player, poles, foot, Direction.NORTH);
+        check(helper, partAt(helper, foot.above(3)) == 0 && helper.getBlockState(foot.above(3)).getValue(UtilityPoleBlock.TOP)
+                && !helper.getBlockState(foot.above(2)).getValue(UtilityPoleBlock.TOP) && !helper.getBlockState(foot.above(3)).getValue(UtilityPoleBlock.BASE),
+                "used on its foot's side, one block more on its top, the crossarm up on that: " + helper.getBlockState(foot.above(3)));
+        check(helper, poles.getCount() == 4 && helper.getBlockState(foot.north()).isAir(), "one pole taken, none set beside it: " + poles);
+        useOnSide(helper, player, poles, foot.above(3), Direction.EAST);
+        check(helper, partAt(helper, foot.above(4)) == 0 && helper.getBlockState(foot.above(4)).getValue(UtilityPoleBlock.TOP) && poles.getCount() == 3
+                && helper.getBlockState(foot.above(3).east()).isAir(), "used on a block it was raised by, one more: " + helper.getBlockState(foot.above(4)));
+        // the side that looks at a fence: the game asks first whether the fence can be replaced, and it cannot
+        helper.setBlock(foot.south(), Blocks.OAK_FENCE);
+        useOnSide(helper, player, poles, foot, Direction.SOUTH);
+        check(helper, partAt(helper, foot.above(5)) == 0 && poles.getCount() == 2 && helper.getBlockState(foot.south()).is(Blocks.OAK_FENCE),
+                "used on the side a fence stands at, one more all the same: " + helper.getBlockState(foot.above(5)));
+        helper.setBlock(foot.above(6), Blocks.STONE);
+        useOnSide(helper, player, poles, foot, Direction.NORTH);
+        check(helper, poles.getCount() == 2 && helper.getBlockState(foot.north()).isAir() && helper.getBlockState(foot.above(6)).is(Blocks.STONE),
+                "with no room over it nothing is set, beside it either, and none is taken: " + poles);
+        player.setShiftKeyDown(true);
+        useOnSide(helper, player, poles, foot, Direction.NORTH);
+        check(helper, partAt(helper, foot.north()) == 0 && helper.getBlockState(foot.north()).getValue(UtilityPoleBlock.BASE) && poles.getCount() == 1,
+                "sneaking, it is set beside the pole as any block: " + helper.getBlockState(foot.north()));
+        helper.succeed();
+    }
+
+    private static void useOnSide(GameTestHelper helper, Player player, ItemStack stack, BlockPos pole, Direction side) {
+        BlockPos at = helper.absolutePos(pole);
+        stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at).add(side.getStepX() * 0.125, 0, side.getStepZ() * 0.125), side, at, false)));
     }
 
     private static int partAt(GameTestHelper helper, BlockPos pos) {

@@ -62,7 +62,7 @@ T = {
                                        "В дуговой печи: единица ресурса на каждый стальной слиток",
                                        "Num Forno a Arco: um ponto de vida por Lingote de Aço"),
 
-    # ---- JEI's information pages (compat.jei.TecInfoPages)
+    # ---- JEI's information pages (compat.recipes.TecInfoPages)
     # on both generators, while machine upgrades are on: the gear slot the add-on gives them
     "jei.nooktech.info.gear_generator": (
         "With Nook Technology installed its screen has a gear slot: a speed gear makes it put out 2x to 16x the power, burning its fuel 2.1x to 20x as fast.",

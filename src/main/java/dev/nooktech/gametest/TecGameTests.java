@@ -69,6 +69,7 @@ public final class TecGameTests {
         FurnacePortTests.register();
         TooltipLinesTests.register();
         StoppedOutputTests.register();
+        OutletTests.register();
         FishingTests.register();
         FarmTests.register();
         ConveyorTests.register();
@@ -143,6 +144,7 @@ public final class TecGameTests {
         ReviewR3Tests.register();
         NamedTests.register();
         SelfCheckTests.register();
+        RecipePageTests.register();
         SelfCheckMachineTests.register();
         SelfCheckRuleTests.register();
         LogisticsFixTests.register();
@@ -180,6 +182,39 @@ public final class TecGameTests {
     static void test(String name, int maxTicks, Consumer<GameTestHelper> body) {
         TIMEOUTS.put(name, maxTicks);
         test(name, body);
+    }
+
+    /**
+     * Waits by the clock, here on the server's thread, until the level's light has followed the blocks a test set -
+     * {@code settled} - with its light engine set going meanwhile; five seconds at most. Whether it did.
+     * <p>
+     * The GameTest server runs its next tick with no pause between, so a light change - a lamp set, a roof's shadow -
+     * waits unworked unless a thousand others, or a chunk let go, set the engine going (the sifter's tray, 2026-11-07,
+     * asks in its own wait); and once going it works on another thread, in its own time, while a batch's ticks run on:
+     * 200 of them can pass before a lamp's light is in. So which tests share a batch decided whether one that reads the
+     * level's light passed: two tests added before the lines' and the roofed Solar Troughs' moved the batches on 26.4,
+     * and they failed in most whole runs (2026-12-22) - with the engine set going at each of their ticks, too.
+     */
+    static boolean lightSettles(GameTestHelper helper, java.util.function.BooleanSupplier settled) {
+        net.minecraft.server.level.ThreadedLevelLightEngine engine = helper.getLevel().getChunkSource().getLightEngine();
+        long from = System.nanoTime();
+        boolean in = settled.getAsBoolean();
+        while (!in && System.nanoTime() - from < 5_000_000_000L) {
+            engine.tryScheduleUpdate();
+            try {
+                Thread.sleep(2);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            in = settled.getAsBoolean();
+        }
+        long waited = (System.nanoTime() - from) / 1_000_000;
+        if (!in || waited >= 100) {
+            // said, so that a slow light shows in a run's log by how much
+            com.mojang.logging.LogUtils.getLogger().info("The level's light {} after {} ms, by the test at {}",
+                    in ? "was in" : "was not in", waited, helper.absolutePos(net.minecraft.core.BlockPos.ZERO).toShortString());
+        }
+        return in;
     }
 
     /**

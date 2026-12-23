@@ -15,10 +15,12 @@ import dev.nooktech.advancement.TecStats;
 import dev.nooktech.advancement.TecTriggers;
 import dev.nooktech.machine.TecMachineBlock;
 import dev.nooktech.machine.TecStatus;
+import dev.nooktech.quarry.LargeQuarryBlockEntity.Drops;
 import dev.nooktech.quarry.Quarries;
 import dev.nooktech.quarry.QuarryBlockEntity;
 import dev.nooktech.quarry.QuarryMenu;
 import dev.nooktech.registry.TecBlocks;
+import dev.nooktech.registry.TecItems;
 import dev.nookworks.block.BlockSounds;
 import dev.nookworks.poster.NookItemFrame;
 import dev.nookworks.registry.ModBlocks;
@@ -77,8 +79,8 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 /**
  * The Quarry, on a small grid in the arena (two blocks a cell, three layers deep, QuarryBlockEntity#useTestGrid) in place of
  * the chunks round it: a chosen cell cleared top down - bedrock left, a chest's contents taken in - into the chest under
- * it, its tickets held while it works and let go when done, its power and pace; Silk Touch and Fortune drops, the two
- * never together; liquid just outside turned to cobblestone (nothing left inside) and liquid inside taken out; a chest
+ * it, its tickets held while it works and let go when done, its power and pace; its drops as its unit
+ * says, its pace as its gear, an old save's books given back; liquid just outside turned to cobblestone (nothing left inside) and liquid inside taken out; a chest
  * minecart and an armor stand in the area taken in with what they hold; its discard filter; nothing dropped with nowhere
  * to put it; a cell its owner may not break into skipped. Each test ticks it by hand, all in one game tick, so no water
  * flows and nothing falls.
@@ -98,12 +100,24 @@ final class QuarryTests {
         TecGameTests.test("quarry_refused_map_click_sends_its_map_again", 20, QuarryTests::refusedClick);
         // its grid's cells reach past its arena: alone, so no other test stands in them
         TecGameTests.testAlone("quarry_chooses_every_chunk_without_machines", 40, QuarryTests::clearOfMachines);
-        TecGameTests.test("quarry_drops_as_silk_touch_and_fortune", 60, QuarryTests::enchantments);
+        TecGameTests.test("quarry_drops_as_its_unit_says", 60, QuarryTests::units);
+        TecGameTests.test("quarry_digs_as_fast_as_its_gear", QuarryTests::gears);
+        TecGameTests.test("quarry_units_are_made_of_plated_wire_and_give_the_creosote_bucket_back", QuarryTests::unitRecipes);
+        TecGameTests.test("quarry_gives_its_old_books_back_and_digs_on", helper -> oldBooks(helper, true, Enchantments.EFFICIENCY, Enchantments.UNBREAKING,
+                Enchantments.EFFICIENCY));
+        TecGameTests.test("quarry_that_dug_with_silk_touch_gives_its_books_back_and_waits", helper -> oldBooks(helper, false, Enchantments.EFFICIENCY,
+                Enchantments.UNBREAKING, Enchantments.SILK_TOUCH));
+        TecGameTests.test("quarry_that_dug_with_fortune_gives_its_book_back_and_waits", helper -> oldBooks(helper, false, Enchantments.FORTUNE));
         TecGameTests.test("quarry_walls_off_liquid_outside_and_takes_liquid_inside", 60, QuarryTests::liquids);
+        TecGameTests.test("quarry_stops_a_cave_mouth_one_cell_outside_in_its_own_chunk_too_and_leaves_the_open_air", 60, QuarryTests::mouths);
+        TecGameTests.test("quarry_looks_over_the_rim_of_a_layer_of_only_air_for_a_mouth_and_a_liquid", 60, QuarryTests::rimOfAir);
+        TecGameTests.test("quarry_takes_what_a_liquid_would_wash_away_out_of_a_cave_mouth_and_stops_it", 60, QuarryTests::washedMouths);
+        TecGameTests.test("quarry_puts_out_a_gate_whose_frame_it_digs", 60, QuarryTests::gate);
         TecGameTests.test("quarry_takes_container_entities_in_the_area", 60, QuarryTests::entities);
         TecGameTests.test("quarry_takes_item_frames_with_what_they_show_fixed_ones_too", 60, QuarryTests::frames);
         TecGameTests.test("quarry_rolls_an_unopened_chests_loot_as_it_digs_it_and_takes_it_in", 60, QuarryTests::unopened);
         TecGameTests.test("quarry_voids_what_its_filter_marks", 60, QuarryTests::discard);
+        TecGameTests.test("quarry_filter_voids_what_it_already_holds_and_done_says_what_is_left", 60, QuarryTests::filterOnHeld);
         TecGameTests.test("quarry_keeps_what_it_digs_with_nowhere_to_put_it", 60, QuarryTests::nowhere);
         TecGameTests.test("quarry_takes_in_a_door_whose_lower_half_breaks_for_want_of_its_upper", 60, QuarryTests::door);
         TecGameTests.test("quarry_skips_a_cell_its_owner_may_not_break", 60, QuarryTests::claims);
@@ -111,9 +125,18 @@ final class QuarryTests {
         TecGameTests.test("quarry_digs_only_once_started_with_power_and_holds_its_map_while_it_digs", 60, QuarryTests::startStop);
         TecGameTests.test("quarry_saved_halfway_through_a_layer_finishes_it_before_going_deeper", 60, QuarryTests::reopened);
         TecGameTests.test("quarry_stopped_and_reopened_digs_a_chunk_chosen_since_from_its_top", 60, QuarryTests::reopenedAndChosen);
+        TecGameTests.test("quarry_digs_a_cleared_cell_let_go_and_chosen_again_from_its_top", 60, QuarryTests::chosenAgain);
+        TecGameTests.test("quarry_stopped_halfway_through_a_layer_and_a_cell_let_go_digs_the_next_cells_whole_layer", 60, helper -> letGoMidLayer(helper, false, false));
+        TecGameTests.test("quarry_stopped_halfway_and_a_cell_let_go_digs_the_next_cells_whole_layer_after_a_save_too", 60, helper -> letGoMidLayer(helper, true, false));
+        TecGameTests.test("quarry_stopped_halfway_and_a_cell_let_go_chosen_and_let_go_again_digs_the_next_cells_whole_layer", 60,
+                helper -> letGoMidLayer(helper, false, true));
+        TecGameTests.test("quarry_stopped_halfway_and_a_cell_let_go_chosen_and_let_go_again_digs_the_whole_layer_after_a_save_too", 60,
+                helper -> letGoMidLayer(helper, true, true));
+        TecGameTests.test("quarry_reopened_after_a_cleared_cell_was_let_go_goes_on_where_it_stopped", 60, QuarryTests::clearedLetGoThenSaved);
         TecGameTests.test("quarry_leaves_a_protected_block_inside_an_allowed_chunk", 60, QuarryTests::protectedBlock);
         TecGameTests.test("quarry_comparator_reads_its_buffer", 60, QuarryTests::comparator);
-        TecGameTests.test("quarry_opens_its_screen_to_a_book_clicked_on_it", QuarryTests::bookClicked);
+        TecGameTests.test("quarry_opens_its_screen_to_a_unit_clicked_on_it", QuarryTests::unitClicked);
+        TecGameTests.test("quarry_is_named_on_the_speed_gears_page_in_every_language", QuarryTests::gearPageNamesIt);
         TecGameTests.test("quarry_advancement_is_earned_by_starting_it", QuarryTests::advancement);
         TecGameTests.test("quarry_started_with_silk_touch_or_fortune_earns_the_quest_books_judge", QuarryTests::startedEnchanted);
         TecGameTests.test("quarry_asks_no_claims_while_it_cannot_dig", 60, QuarryTests::noAskingUnpowered);
@@ -401,9 +424,34 @@ final class QuarryTests {
         }
     }
 
+    /**
+     * A lit gate standing in two cells it digs: the frame is dug and taken in, and the gate, which no tool breaks, goes
+     * out with it, as it does when a player breaks its frame (LargeQuarryTests#gate has the Large Quarry's).
+     */
+    static void gate(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        BlockPos corner = helper.absolutePos(CENTRE);
+        quarry.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 5);
+        List<BlockPos> gate = LargeQuarryTests.litGate(helper);
+        check(helper, gate.stream().allMatch(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)), "the gate is lit");
+        quarry.choose(EAST, true);
+        quarry.choose(EAST + QuarryBlockEntity.SIDE, true);
+        run(helper, quarry, 120);
+        long lit = gate.stream().filter(pos -> helper.getBlockState(pos).is(Blocks.NETHER_PORTAL)).count();
+        check(helper, lit == 0, "the gate goes out with its frame: " + lit + " of its six cells still lit");
+        int obsidian = countIn(chest(helper), Items.OBSIDIAN);
+        check(helper, obsidian == 10, "its frame taken in: " + obsidian + " obsidian of 10");
+        helper.succeed();
+    }
+
     /** Starts it, as its owner's Start, and ticks it {@code ticks} times. */
     private static void run(GameTestHelper helper, QuarryBlockEntity quarry, int ticks) {
         quarry.start();
+        tick(helper, quarry, ticks);
+    }
+
+    /** Its ticks, Start not pressed. */
+    private static void tick(GameTestHelper helper, QuarryBlockEntity quarry, int ticks) {
         ServerLevel level = helper.getLevel();
         for (int i = 0; i < ticks; i++) {
             QuarryBlockEntity.serverTick(level, quarry.getBlockPos(), quarry.getBlockState(), quarry);
@@ -455,9 +503,8 @@ final class QuarryTests {
         check(helper, quarry.machineStatus() == TecStatus.CLEARED, "done: " + quarry.machineStatus());
         check(helper, !quarry.keeps(chunk) && !held(helper, quarry, chunk), "done, it lets its tickets go");
         check(helper, quarry.energyStored() < quarry.energy().getCapacityAsLong(), "it paid for the digging");
-        check(helper, QuarryBlockEntity.costOf(1.5F, 0, 0) == 100 && QuarryBlockEntity.costOf(3.0F, 0, 0) == 160
-                && QuarryBlockEntity.costOf(1.5F, 5, 0) == 200, "stone 100 FE, deepslate 160, stone at Efficiency V 200: "
-                + QuarryBlockEntity.costOf(1.5F, 0, 0) + ", " + QuarryBlockEntity.costOf(3.0F, 0, 0) + ", " + QuarryBlockEntity.costOf(1.5F, 5, 0));
+        check(helper, QuarryBlockEntity.costOf(1.5F) == 100 && QuarryBlockEntity.costOf(3.0F) == 160, "stone 100 FE, deepslate 160: "
+                + QuarryBlockEntity.costOf(1.5F) + ", " + QuarryBlockEntity.costOf(3.0F));
         // its first second: ten stone and the chest dug
         check(helper, quarry.pace() == 11 && quarry.guiExtra() == 11, "its pace, blocks a second, for its screen: " + quarry.pace());
         helper.succeed();
@@ -525,15 +572,23 @@ final class QuarryTests {
         return had;
     }
 
-    static void enchantments(GameTestHelper helper) {
+    /**
+     * Its unit (the user, 2026-12-20, in place of enchanted books): none, and it digs plain; a Cutting Unit, with Silk
+     * Touch, the liquid outside walled off with stone; an Ore Dressing Unit, with Fortune V. One slot, so never both; no
+     * enchanted book goes in either slot any more. Neither is used up.
+     */
+    static void units(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, true);
+        ItemStack cutting = new ItemStack(TecItems.CUTTING_UNIT.get());
+        ItemStack dressing = new ItemStack(TecItems.ORE_DRESSING_UNIT.get());
+        ItemStack gear = new ItemStack(ModItems.GOLD_SORTER_GEAR.get());
+        check(helper, quarry.getContainerSize() == 2 && quarry.canPlaceItem(QuarryBlockEntity.UNIT, cutting)
+                && quarry.canPlaceItem(QuarryBlockEntity.UNIT, dressing) && quarry.canPlaceItem(QuarryBlockEntity.GEAR, gear), "a unit and a gear go in");
+        check(helper, !quarry.canPlaceItem(QuarryBlockEntity.GEAR, cutting) && !quarry.canPlaceItem(QuarryBlockEntity.UNIT, gear), "each in its own slot");
         ItemStack silk = book(helper, Enchantments.SILK_TOUCH, 1);
-        ItemStack fortune = book(helper, Enchantments.FORTUNE, 3);
-        check(helper, quarry.canPlaceItem(0, silk), "a Silk Touch book goes in");
-        quarry.setItem(0, silk);
-        check(helper, !quarry.canPlaceItem(1, fortune), "Fortune never beside Silk Touch, as an anvil has it");
-        check(helper, quarry.canPlaceItem(1, book(helper, Enchantments.EFFICIENCY, 5)), "Efficiency beside it");
-        check(helper, !quarry.canPlaceItem(1, book(helper, Enchantments.SHARPNESS, 5)), "a book of nothing it works with stays out");
+        check(helper, !quarry.canPlaceItem(QuarryBlockEntity.UNIT, silk) && !quarry.canPlaceItem(QuarryBlockEntity.GEAR, silk), "no enchanted book");
+        check(helper, quarry.drops() == Drops.PLAIN && quarry.sealState().is(Blocks.COBBLESTONE), "with neither, plain: " + quarry.drops());
+        quarry.setItem(QuarryBlockEntity.UNIT, cutting);
         fill(helper, 4, Blocks.STONE.defaultBlockState());
         // water just outside the east cell, walled off with stone rather than cobblestone while it digs with Silk Touch
         BlockPos water = new BlockPos(6, 2, 2);
@@ -543,17 +598,124 @@ final class QuarryTests {
         quarry.choose(EAST, true);
         run(helper, quarry, 30);
         check(helper, countIn(chest(helper), Items.STONE) == 12 && countIn(chest(helper), Items.COBBLESTONE) == 0,
-                "with Silk Touch, stone as stone: " + countIn(chest(helper), Items.STONE));
+                "with a Cutting Unit, stone as stone: " + countIn(chest(helper), Items.STONE));
         check(helper, helper.getBlockState(water).is(Blocks.STONE), "the water outside walled off with stone: " + helper.getBlockState(water));
-        quarry.setItem(0, ItemStack.EMPTY);
-        check(helper, quarry.canPlaceItem(0, fortune), "with the Silk Touch book out, Fortune goes in");
-        quarry.setItem(0, fortune);
+        quarry.setItem(QuarryBlockEntity.UNIT, dressing);
         fill(helper, 0, Blocks.COAL_ORE.defaultBlockState());
         quarry.choose(WEST, true);
         run(helper, quarry, 30);
         int coal = countIn(chest(helper), Items.COAL);
-        check(helper, emptied(helper, 0) && coal > 12, "with Fortune III, twelve coal ore give more than twelve coal: " + coal);
-        check(helper, quarry.getItem(0).is(Items.ENCHANTED_BOOK), "its books are never used up");
+        check(helper, emptied(helper, 0) && coal > 12, "with an Ore Dressing Unit, twelve coal ore give more than twelve coal: " + coal);
+        check(helper, quarry.getItem(QuarryBlockEntity.UNIT).is(TecItems.ORE_DRESSING_UNIT.get()), "its unit is never used up");
+        helper.succeed();
+    }
+
+    /**
+     * Its speed gear, as every machine's: two blocks a tick without, times the gear's pace with one; a block dearer by the
+     * gear's power a tick over its pace - and even at a velarium gear's pace it takes in the power deepslate asks.
+     */
+    static void gears(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        check(helper, quarry.speed() == 2 && quarry.cost(1.5F) == 100, "no gear: " + quarry.speed() + " a tick, stone " + quarry.cost(1.5F));
+        List<Item> gears = List.of(ModItems.GOLD_SORTER_GEAR.get(), ModItems.DIAMOND_SORTER_GEAR.get(), ModItems.NETHERITE_SORTER_GEAR.get(),
+                ModItems.VELARIUM_SORTER_GEAR.get());
+        int[] speeds = {4, 8, 16, 32};
+        int[] stone = {120, 140, 160, 200};
+        for (int i = 0; i < gears.size(); i++) {
+            quarry.setItem(QuarryBlockEntity.GEAR, new ItemStack(gears.get(i)));
+            check(helper, quarry.speed() == speeds[i] && quarry.cost(1.5F) == stone[i], gears.get(i) + ": " + quarry.speed() + " a tick, stone " + quarry.cost(1.5F));
+        }
+        check(helper, quarry.speed() * quarry.cost(3.0F) <= QuarryBlockEntity.MAX_INSERT, "deepslate at full pace: "
+                + quarry.speed() * quarry.cost(3.0F) + " FE a tick, taking in " + QuarryBlockEntity.MAX_INSERT);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        quarry.choose(EAST, true);
+        run(helper, quarry, 6); // a layer a tick and its liquids' pass: twelve blocks took six ticks and more with no gear
+        check(helper, emptied(helper, 4) && countIn(chest(helper), Items.COBBLESTONE) == 12, "its cell cleared in six ticks: "
+                + countIn(chest(helper), Items.COBBLESTONE));
+        helper.succeed();
+    }
+
+    /**
+     * How its units are made (the user, 2026-12-20: 「ユニットもNtecの機械で手間かけて作るのはどうかな」): steel wire and a
+     * diamond, plated in Nookworks' Electrolytic Cell, for the Cutting Unit; the Ore Dressing Unit gives its creosote oil's
+     * bucket back; both, and a Velarium Pickaxe, go into the Large Quarry.
+     */
+    static void unitRecipes(GameTestHelper helper) {
+        ItemStack wire = new ItemStack(TecItems.DIAMOND_WIRE.get());
+        check(helper, made(helper, 2, 1, TecItems.STEEL_WIRE.get(), Items.DIAMOND).is(TecItems.UNPLATED_DIAMOND_WIRE.get()), "steel wire and a diamond");
+        var plating = dev.nookworks.machine.Electrolysis.of(new ItemStack(TecItems.UNPLATED_DIAMOND_WIRE.get()));
+        check(helper, plating != null && plating.output().is(wire.getItem()) && plating.water() == 250 && !plating.needsMercury(), "plated in the cell: " + plating);
+        check(helper, dev.nookworks.machine.Electrolysis.of(wire) == null, "once");
+        Item w = wire.getItem();
+        Item b = TecItems.PRECISION_BEARING.get();
+        Item h = TecItems.HARDENED_STEEL.get();
+        Item m = TecItems.ARMATURE.get();
+        check(helper, made(helper, 3, 3, w, b, w, h, m, h, w, b, w).is(TecItems.CUTTING_UNIT.get()), "the Cutting Unit");
+        Item v = dev.nookworks.registry.ModItems.VELARIUM_INGOT.get();
+        Item mesh = dev.nookworks.registry.ModItems.BRASS_MESH.get();
+        Item oil = dev.nooktech.registry.TecFluids.CREOSOTE_OIL_BUCKET.get();
+        Item[] ore = {v, oil, v, b, TecItems.FORGED_ROTOR.get(), b, mesh, m, mesh};
+        check(helper, made(helper, 3, 3, ore).is(TecItems.ORE_DRESSING_UNIT.get()), "the Ore Dressing Unit");
+        var left = recipe(helper, input(3, 3, ore)).getRemainingItems(input(3, 3, ore));
+        check(helper, left.get(1).is(Items.BUCKET) && left.stream().filter(stack -> !stack.isEmpty()).count() == 1, "its bucket alone back: " + left);
+        Item t = dev.nookworks.registry.ModItems.TEMPERED_VELARIUM_INGOT.get();
+        check(helper, made(helper, 3, 3, t, dev.nookworks.registry.ModItems.VELARIUM_PICKAXE.get(), t, TecItems.CUTTING_UNIT.get(), TecItems.QUARRY.get(),
+                TecItems.ORE_DRESSING_UNIT.get(), t, TecItems.CHUNK_LOADER.get(), t).is(TecItems.LARGE_QUARRY.get()), "the Large Quarry");
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.item.crafting.CraftingInput input(int width, int height, Item... items) {
+        return net.minecraft.world.item.crafting.CraftingInput.of(width, height, java.util.Arrays.stream(items).map(ItemStack::new).toList());
+    }
+
+    private static net.minecraft.world.item.crafting.CraftingRecipe recipe(GameTestHelper helper, net.minecraft.world.item.crafting.CraftingInput input) {
+        ServerLevel level = helper.getLevel();
+        return level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                .orElseThrow(() -> new IllegalStateException("no recipe for " + input.items())).value();
+    }
+
+    private static ItemStack made(GameTestHelper helper, int width, int height, Item... items) {
+        return recipe(helper, input(width, height, items)).assemble(input(width, height, items));
+    }
+
+    /**
+     * A save from when it took enchanted books: all three come back - those in the slots its unit and gear have now on top
+     * of it, the third as Nookworks puts out a lost slot's, into the chest - none left in a slot or lost to a save made
+     * before it ticked. Digging with Silk Touch or Fortune among them, it waits for Start again; with neither, it goes on.
+     */
+    @SafeVarargs
+    private static void oldBooks(GameTestHelper helper, boolean digsOn, ResourceKey<Enchantment>... books) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        quarry.choose(EAST, true);
+        check(helper, quarry.start(), "started");
+        var registries = helper.getLevel().registryAccess();
+        var saved = quarry.saveWithoutMetadata(registries);
+        List<net.minecraft.world.ItemStackWithSlot> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < books.length; i++) {
+            slots.add(new net.minecraft.world.ItemStackWithSlot(i, book(helper, books[i], 1)));
+        }
+        saved.store("Items", net.minecraft.world.ItemStackWithSlot.CODEC.listOf(), registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), slots);
+        QuarryBlockEntity old = new QuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        old.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, saved));
+        // saved again before its first tick, and read again
+        quarry.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, old.saveWithoutMetadata(registries)));
+        check(helper, quarry.isEmpty(), "no book left in a slot: " + quarry.getItem(0) + ", " + quarry.getItem(1));
+        check(helper, quarry.started() == digsOn, "started still: " + quarry.started());
+        check(helper, (quarry.chosenCells() >>> EAST & 1L) != 0, "its chunks stay chosen");
+        tick(helper, quarry, 1);
+        int back = countIn(chest(helper), Items.ENCHANTED_BOOK)
+                + (int) helper.getEntities(EntityTypes.ITEM).stream().filter(e -> e.getItem().is(Items.ENCHANTED_BOOK)).count();
+        check(helper, back == books.length, "every book back, once: " + back + " of " + books.length);
+        // on top of it they lie until fetched, not the five minutes of a thing dropped: its owner may be far off
+        check(helper, helper.getEntities(EntityTypes.ITEM).stream().filter(e -> e.getItem().is(Items.ENCHANTED_BOOK)).allMatch(e -> e.getAge() == -32768),
+                "the books on top of it do not despawn");
+        check(helper, !quarry.saveWithoutMetadata(registries).contains("retired_parts") && !quarry.hasLeftovers(), "nothing more to give back");
+        tick(helper, quarry, 30);
+        check(helper, emptied(helper, 4) == digsOn, "its cell dug: " + emptied(helper, 4));
+        check(helper, digsOn || quarry.start(), "and Start has it go on");
+        tick(helper, quarry, 30);
+        check(helper, emptied(helper, 4), "to its end");
         helper.succeed();
     }
 
@@ -584,6 +746,145 @@ final class QuarryTests {
         check(helper, drained.is(Blocks.OAK_SLAB) && !drained.getValue(BlockStateProperties.WATERLOGGED),
                 "the waterlogged slab outside is kept, its water let out: " + drained);
         check(helper, countIn(chest(helper), Items.COBBLESTONE) == 11, "its walls cost it no stone of its own: " + countIn(chest(helper), Items.COBBLESTONE));
+        helper.succeed();
+    }
+
+    /**
+     * A cave's mouth in the rock just outside the cell is stopped with cobblestone, one cell out, as the Large Quarry stops
+     * it - on the side of the Quarry's own cell too, which is never dug (the user, 2026-12-22, of a pit flooded later by a
+     * spring in the Quarry's own chunk) - so liquid that starts to move later cannot run in by it; the open air beside it,
+     * over the rim, is left, the rock round the mouth as it was, the hole clean, and with a Cutting Unit it is stone. A
+     * mouth two cells wide with water running in by one of them is stopped whole: in the pit that flooded, the three cells
+     * the stream ran in by were walled and the stream turned to the cell beside them, still open.
+     */
+    static void mouths(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        // east of the cell: a mouth under a roof of rock, and the open air beside it; west, in the quarry's own cell, another
+        BlockPos mouth = new BlockPos(6, 2, 3);
+        BlockPos open = new BlockPos(6, 2, 2);
+        BlockPos own = new BlockPos(3, 2, 3);
+        for (BlockPos cave : List.of(mouth, own)) {
+            helper.setBlock(cave.above(), Blocks.STONE);
+            helper.setBlock(cave.below(), Blocks.STONE);
+        }
+        long power = quarry.energyStored();
+        quarry.choose(EAST, true);
+        run(helper, quarry, 30);
+        check(helper, emptied(helper, 4), "the cell is cleared, nothing set in it");
+        check(helper, helper.getBlockState(mouth).is(Blocks.COBBLESTONE) && helper.getBlockState(mouth.above()).is(Blocks.STONE)
+                        && helper.getBlockState(mouth.below()).is(Blocks.STONE),
+                "the cave's mouth stopped, its rock as it was: " + helper.getBlockState(mouth));
+        check(helper, helper.getBlockState(own).is(Blocks.COBBLESTONE), "so is the one in its own cell: " + helper.getBlockState(own));
+        check(helper, helper.getBlockState(open).isAir(), "the open air over the rim left: " + helper.getBlockState(open));
+        check(helper, countIn(chest(helper), Items.COBBLESTONE) == 12, "its walls cost it no stone of its own: " + countIn(chest(helper), Items.COBBLESTONE));
+        long spent = power - quarry.energyStored();
+        long stone = quarry.cost(Blocks.STONE.defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(mouth)));
+        check(helper, spent == 12 * stone + 2 * QuarryBlockEntity.LIQUID_FE, "a mouth stopped costs what a liquid walled does: " + spent);
+        // with a Cutting Unit the next cell's wall is stone, as its liquid's is: a mouth two cells wide, a stream in one
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos west = new BlockPos(1, 2, 4);
+        BlockPos stream = new BlockPos(0, 2, 4);
+        for (BlockPos cave : List.of(west, stream)) {
+            helper.setBlock(cave.above(), Blocks.STONE);
+            helper.setBlock(cave.below(), Blocks.STONE);
+        }
+        helper.setBlock(stream, Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 3));
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(stream), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        quarry.setItem(QuarryBlockEntity.UNIT, new ItemStack(TecItems.CUTTING_UNIT.get()));
+        quarry.choose(WEST, true);
+        run(helper, quarry, 30);
+        check(helper, emptied(helper, 0) && helper.getBlockState(west).is(Blocks.STONE), "with a Cutting Unit, stone: " + helper.getBlockState(west));
+        check(helper, helper.getBlockState(stream).is(Blocks.STONE), "and the cell the stream ran in by: " + helper.getBlockState(stream));
+        helper.succeed();
+    }
+
+    /**
+     * What stands in a cave's mouth and is no wall to a liquid - a torch, a cobweb: what the game's liquids wash away - is
+     * dug as a block is, taken in, and the mouth stopped (the user, 2026-12-22: 「いいよ、ふさいで」: such a cell was left
+     * until then, and a liquid could come in by it). A rail, which a flow goes round, stays where it lies; so does a
+     * torch under the open sky, which stands in no mouth; and powder snow under powder snow, which a liquid washes
+     * away but is the ground itself, stays snow.
+     */
+    static void washedMouths(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        // east of the cell a torch and, in the quarry's own cell, a cobweb, each under a roof of rock; south of the cell a
+        // rail under one; and east again a torch under the open sky
+        BlockPos torch = new BlockPos(6, 2, 3);
+        BlockPos web = new BlockPos(3, 2, 3);
+        BlockPos rail = new BlockPos(5, 2, 4);
+        BlockPos open = new BlockPos(6, 2, 2);
+        for (BlockPos cave : List.of(torch, web, rail)) {
+            helper.setBlock(cave.above(), Blocks.STONE);
+            helper.setBlock(cave.below(), Blocks.STONE);
+        }
+        helper.setBlock(open.below(), Blocks.STONE);
+        helper.setBlock(torch, Blocks.TORCH);
+        helper.setBlock(web, Blocks.COBWEB);
+        helper.setBlock(rail, Blocks.RAIL);
+        helper.setBlock(open, Blocks.TORCH);
+        // north of the cell: a grove's powder snow two deep
+        BlockPos snow = new BlockPos(4, 2, 1);
+        helper.setBlock(snow.below(), Blocks.STONE);
+        helper.setBlock(snow, Blocks.POWDER_SNOW);
+        helper.setBlock(snow.above(), Blocks.POWDER_SNOW);
+        long power = quarry.energyStored();
+        quarry.choose(EAST, true);
+        run(helper, quarry, 30);
+        check(helper, emptied(helper, 4), "the cell is cleared, nothing set in it");
+        check(helper, helper.getBlockState(snow).is(Blocks.POWDER_SNOW) && helper.getBlockState(snow.above()).is(Blocks.POWDER_SNOW),
+                "powder snow, the ground itself, stays snow: " + helper.getBlockState(snow) + ", " + helper.getBlockState(snow.above()));
+        check(helper, helper.getBlockState(torch).is(Blocks.COBBLESTONE) && helper.getBlockState(web).is(Blocks.COBBLESTONE),
+                "the mouths a torch and a cobweb stood in stopped: " + helper.getBlockState(torch) + ", " + helper.getBlockState(web));
+        ChestBlockEntity chest = chest(helper);
+        int webs = countIn(chest, Items.STRING) + countIn(chest, Items.COBWEB);
+        check(helper, countIn(chest, Items.TORCH) == 1 && webs == 1 && countIn(chest, Items.COBBLESTONE) == 12,
+                "the torch and what the cobweb drops taken in with its stone: " + countIn(chest, Items.TORCH) + ", " + webs + ", "
+                        + countIn(chest, Items.COBBLESTONE));
+        check(helper, helper.getBlockState(rail).is(Blocks.RAIL), "a rail, which a flow goes round, left: " + helper.getBlockState(rail));
+        check(helper, helper.getBlockState(open).is(Blocks.TORCH), "a torch under the open sky left: " + helper.getBlockState(open));
+        long spent = power - quarry.energyStored();
+        long stone = quarry.cost(Blocks.STONE.defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(torch)));
+        check(helper, spent == 12 * stone + 2 * QuarryBlockEntity.LIQUID_FE, "each costs what any mouth stopped costs: " + spent);
+        helper.succeed();
+    }
+
+    /**
+     * A layer of only air in a cell is passed over, as a chunk's section of only air is in play - but on the area's edge
+     * the places along its sides are still looked at, so a cave's mouth beside it and a liquid against it are stopped all
+     * the same; and its job begins from as high as the land beside it, so a mouth in higher land over the cell's own top
+     * is stopped too. The open air is left.
+     */
+    static void rimOfAir(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        quarry.passOverAirForTest();
+        // only its lowest layer is rock: the two over it are air
+        for (int x = 4; x < 6; x++) {
+            for (int z = 2; z < 4; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        BlockPos mouth = new BlockPos(6, 2, 3);
+        BlockPos open = new BlockPos(6, 2, 2);
+        BlockPos water = new BlockPos(4, 3, 4);
+        // over the grid's own top (three layers): a mouth in the land beside it, rock over it
+        BlockPos high = new BlockPos(6, 5, 3);
+        helper.setBlock(mouth.above(), Blocks.STONE);
+        helper.setBlock(mouth.below(), Blocks.STONE);
+        helper.setBlock(high.above(), Blocks.STONE);
+        helper.setBlock(water, Blocks.WATER);
+        afterTest(helper, () -> helper.getLevel().setBlock(helper.absolutePos(water), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+        quarry.choose(EAST, true);
+        run(helper, quarry, 30);
+        check(helper, emptied(helper, 4), "the cell is cleared, nothing set in it");
+        check(helper, helper.getBlockState(mouth).is(Blocks.COBBLESTONE), "the mouth beside a layer of only air stopped: " + helper.getBlockState(mouth));
+        check(helper, helper.getBlockState(water).is(Blocks.COBBLESTONE), "the water against it walled off: " + helper.getBlockState(water));
+        check(helper, helper.getBlockState(high).is(Blocks.COBBLESTONE) && helper.getBlockState(high.above()).is(Blocks.STONE),
+                "the mouth over the cell's own top, in the land beside, stopped: " + helper.getBlockState(high));
+        check(helper, helper.getBlockState(open).isAir() && helper.getBlockState(open.above(3)).isAir(),
+                "the open air over the rim left: " + helper.getBlockState(open) + ", " + helper.getBlockState(open.above(3)));
+        check(helper, countIn(chest(helper), Items.COBBLESTONE) == 4, "its four stones dug: " + countIn(chest(helper), Items.COBBLESTONE));
         helper.succeed();
     }
 
@@ -745,6 +1046,48 @@ final class QuarryTests {
         helper.succeed();
     }
 
+    /**
+     * The filter is for what it holds as for what it digs (the user, 2026-12-22: cobblestone marked once its chest had
+     * filled, what it held came out all the same and the filter looked broken). With nowhere to send it, it keeps a cell's
+     * cobblestone and dirt and says how many under Done; cobblestone marked then, what it held of it is gone and the dirt
+     * stays; and a save from before the filter looked at what is held loses what it marks as it loads.
+     */
+    static void filterOnHeld(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, false);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        helper.setBlock(new BlockPos(4, 3, 2), Blocks.DIRT);
+        quarry.choose(EAST, true);
+        run(helper, quarry, 30);
+        java.util.function.ToIntFunction<net.minecraft.world.item.Item> held =
+                item -> quarry.held().stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+        int cobble = held.applyAsInt(Items.COBBLESTONE);
+        check(helper, cobble > 0 && held.applyAsInt(Items.DIRT) == 1 && quarry.heldItems() == cobble + 1,
+                "what it dug kept in it: " + cobble + " cobblestone, " + held.applyAsInt(Items.DIRT) + " dirt, " + quarry.heldItems() + " in all");
+        net.minecraft.network.chat.Component says = QuarryBlockEntity.stillHolds(quarry.machineStatus(), quarry.heldItems());
+        check(helper, quarry.machineStatus() == TecStatus.CLEARED && says != null
+                && says.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents line
+                && line.getKey().equals("gui.nooktech.quarry.still_holds"), "Done, and it says what it still holds: " + quarry.machineStatus() + ", " + says);
+        check(helper, QuarryBlockEntity.stillHolds(TecStatus.CLEARED, 0) == null && QuarryBlockEntity.stillHolds(TecStatus.QUARRYING, 5) == null,
+                "with nothing held, or while it digs, no such line");
+        // held by a redstone signal, it is not for want of room: the line tells of room, and is not said
+        dev.nookworks.machine.RedstoneMode mode = quarry.redstoneMode();
+        check(helper, quarry.unsent() == cobble + 1, "all it holds it could not hand on: " + quarry.unsent());
+        quarry.setRedstoneMode(dev.nookworks.machine.RedstoneMode.WITH_SIGNAL);
+        check(helper, quarry.unsent() == 0 && quarry.heldItems() == cobble + 1, "stopped by redstone, what it holds is held by that: " + quarry.unsent());
+        quarry.setRedstoneMode(mode);
+        var registries = helper.getLevel().registryAccess();
+        net.minecraft.nbt.CompoundTag before = quarry.saveWithoutMetadata(registries);
+        quarry.discard().setItem(0, new ItemStack(Items.COBBLESTONE));
+        check(helper, held.applyAsInt(Items.COBBLESTONE) == 0 && held.applyAsInt(Items.DIRT) == 1 && quarry.heldItems() == 1,
+                "cobblestone marked: what it held of it is voided, the dirt stays: " + quarry.held());
+        net.minecraft.nbt.CompoundTag old = before.copy();
+        old.put("discard", quarry.saveWithoutMetadata(registries).get("discard").copy());
+        quarry.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, old));
+        check(helper, held.applyAsInt(Items.COBBLESTONE) == 0 && held.applyAsInt(Items.DIRT) == 1,
+                "a save holding what its filter marks loses it as it loads: " + quarry.held());
+        helper.succeed();
+    }
+
     static void nowhere(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, false);
         fill(helper, 4, Blocks.STONE.defaultBlockState());
@@ -754,6 +1097,109 @@ final class QuarryTests {
         check(helper, held == 12, "what it dug kept in it: " + held);
         BlockPos at = helper.absolutePos(AT);
         check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(4)).isEmpty(), "nothing dropped");
+        helper.succeed();
+    }
+
+    /**
+     * A cell cleared, then let go and chosen again on its map, and Start pressed: it reads the cell's top again and digs
+     * what stands there since. It stood "Quarrying" for good, digging nothing and holding its chunks: the cells it was
+     * asked for were the ones it had last worked, so it took the job for the one under way and read no top (found
+     * measuring its load on a server, 2026-12-20).
+     */
+    static void chosenAgain(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        quarry.setOwner(player.getUUID());
+        QuarryMenu menu = QuarryMenu.server(0, player.getInventory(), quarry, "", true);
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, menu.clickMenuButton(player, QuarryMenu.CHOOSE + EAST) && menu.clickMenuButton(player, QuarryMenu.START),
+                "the cell east of it chosen on its map, and Start pressed");
+        tick(helper, quarry, 30);
+        check(helper, emptied(helper, 4) && quarry.machineStatus() == TecStatus.CLEARED && !quarry.started(), "the cell is cleared: " + quarry.machineStatus());
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, menu.clickMenuButton(player, QuarryMenu.CLEAR + EAST) && menu.clickMenuButton(player, QuarryMenu.CHOOSE + EAST),
+                "the same cell let go and chosen again");
+        check(helper, menu.clickMenuButton(player, QuarryMenu.START), "and Start pressed again");
+        tick(helper, quarry, 30);
+        check(helper, emptied(helper, 4), "it digs the cell again from its top: " + quarry.machineStatus() + ", layer " + quarry.layer());
+        check(helper, quarry.machineStatus() == TecStatus.CLEARED && !quarry.started() && !quarry.keeps(quarry.chunkOf(EAST)),
+                "and is done, its chunks let go: " + quarry.machineStatus());
+        helper.succeed();
+    }
+
+    /**
+     * Two cells chosen, it is stopped halfway through the first one's top layer, that cell is let go and Start pressed:
+     * it begins the layer again in the cell left and digs all of it. Its place in the layer was kept, pointing into the
+     * next cell, whose first blocks of that layer stayed standing over the pit while it said the cell was cleared.
+     */
+    static void letGoMidLayer(GameTestHelper helper, boolean saved, boolean again) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(WEST, true) && quarry.choose(EAST, true) && quarry.start(), "the cells west and east of it chosen, and started");
+        int dug = 0;
+        for (int i = 0; i < 40 && dug == 0; i++) {
+            tick(helper, quarry, 1);
+            dug = dugAt(helper, 0, 3);
+        }
+        check(helper, dug > 0 && dug < 4 && dugAt(helper, 4, 3) == 0, "stopped halfway through the west cell's top layer: " + dug + " of 4 dug");
+        check(helper, quarry.halt() && quarry.choose(WEST, false), "stopped, and the west cell let go");
+        if (again) {
+            // chosen and let go once more: the chunks left are the ones it worked last again, its place among them not
+            check(helper, quarry.choose(WEST, true) && quarry.choose(WEST, false), "chosen again, and let go again");
+        }
+        if (saved) {
+            // the world closed and opened before Start: it is not taken up where its save left off, its map changed since
+            // (the save held the place in the layer and no word of the change; 1.5.0 had this too)
+            var registries = helper.getLevel().registryAccess();
+            QuarryBlockEntity reopened = new QuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+            reopened.setLevel(helper.getLevel());
+            reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+            BlockPos corner = helper.absolutePos(CENTRE);
+            reopened.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
+            quarry = reopened;
+        }
+        check(helper, quarry.start(), "started again");
+        tick(helper, quarry, 40);
+        check(helper, emptied(helper, 4), "the east cell is dug whole, its top layer too: " + dugAt(helper, 4, 3) + " of 4 dug there");
+        check(helper, dugAt(helper, 0, 3) == dug && dugAt(helper, 0, 2) == 0, "the cell let go is left as it was");
+        check(helper, quarry.machineStatus() == TecStatus.CLEARED && !quarry.started(), "and it is done: " + quarry.machineStatus());
+        helper.succeed();
+    }
+
+    /**
+     * A change to its map that leaves the chunks it works as they were - a cell cleared before, let go while it is stopped
+     * partway down another - and the world closed before Start: it goes on where it stopped, as without the change. What
+     * it has passed is not gone over again: a block put back over its layer stays (begun again from the tops, as any
+     * change to its map had it the night this was written, the Quarry dug it).
+     */
+    static void clearedLetGoThenSaved(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(WEST, true) && quarry.start(), "the west cell chosen, and started");
+        tick(helper, quarry, 60);
+        check(helper, emptied(helper, 0) && quarry.machineStatus() == TecStatus.CLEARED, "the west cell is cleared: " + quarry.machineStatus());
+        fill(helper, 4, Blocks.STONE.defaultBlockState());
+        check(helper, quarry.choose(EAST, true) && quarry.start(), "the east cell chosen, and started");
+        int dug = 0;
+        for (int i = 0; i < 80 && dug == 0; i++) {
+            tick(helper, quarry, 1);
+            dug = dugAt(helper, 4, 2);
+        }
+        check(helper, dug > 0 && dug < 4 && dugAt(helper, 4, 3) == 4, "stopped halfway through the east cell's second layer: " + dug + " of 4 dug");
+        check(helper, quarry.halt() && quarry.choose(WEST, false), "stopped, and the cleared west cell let go");
+        BlockPos put = new BlockPos(4, 3, 2);
+        helper.setBlock(put, Blocks.STONE);
+        var registries = helper.getLevel().registryAccess();
+        QuarryBlockEntity reopened = new QuarryBlockEntity(quarry.getBlockPos(), quarry.getBlockState());
+        reopened.setLevel(helper.getLevel());
+        reopened.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, quarry.saveWithoutMetadata(registries)));
+        BlockPos corner = helper.absolutePos(CENTRE);
+        reopened.useTestGrid(corner, 2, corner.getY() + 1, corner.getY() + 3);
+        check(helper, reopened.start(), "the world opened again, it is started");
+        tick(helper, reopened, 60);
+        check(helper, helper.getBlockState(put).is(Blocks.STONE), "it went on where it stopped: the block put back over its layer stands");
+        check(helper, emptied(helper, 4, put) && reopened.machineStatus() == TecStatus.CLEARED, "and the rest of the east cell is dug: " + reopened.machineStatus());
         helper.succeed();
     }
 
@@ -967,14 +1413,14 @@ final class QuarryTests {
     }
 
     /**
-     * A comparator reads what it holds back for want of a chest, not its books: with books in and nothing held, 0; with a
+     * A comparator reads what it holds back for want of a chest, not its unit or gear: with both in and nothing held, 0; with a
      * stack held, 1 to 15 - the same through its block.
      */
     static void comparator(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, false);
-        quarry.setItem(0, book(helper, Enchantments.EFFICIENCY, 5));
-        quarry.setItem(1, book(helper, Enchantments.UNBREAKING, 3));
-        check(helper, quarry.comparatorSignal() == 0, "its books are not read: nothing held, 0, not 15: " + quarry.comparatorSignal());
+        quarry.setItem(QuarryBlockEntity.UNIT, new ItemStack(TecItems.CUTTING_UNIT.get()));
+        quarry.setItem(QuarryBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
+        check(helper, quarry.comparatorSignal() == 0, "its fittings are not read: nothing held, 0, not 15: " + quarry.comparatorSignal());
         fill(helper, 4, Blocks.STONE.defaultBlockState());
         quarry.choose(EAST, true);
         run(helper, quarry, 20);
@@ -986,18 +1432,32 @@ final class QuarryTests {
     }
 
     /**
-     * A book clicked on it opens its screen and stays in hand, the book slots left as they were: nothing goes into a machine
-     * by a click (the click rules, 2026-11-05).
+     * The speed gear's JEI page names every machine that takes one (DECISIONS, the gears' fitting): the Quarry too, since
+     * it takes a gear - in each language by the name its block has there, whatever case its grammar puts it in.
      */
-    static void bookClicked(GameTestHelper helper) {
+    static void gearPageNamesIt(GameTestHelper helper) {
+        for (String lang : List.of("en_us", "ja_jp", "zh_cn", "zh_tw", "ko_kr", "es_es", "ru_ru", "pt_br")) {
+            com.google.gson.JsonObject texts = DataTests.read("/assets/nooktech/lang/" + lang + ".json");
+            String name = texts.get("block.nooktech.quarry").getAsString().toLowerCase(java.util.Locale.ROOT);
+            String page = texts.get("jei.nooktech.info.speed_gear").getAsString().toLowerCase(java.util.Locale.ROOT);
+            check(helper, page.contains(name), lang + ": the speed gear's page names the Quarry (" + name + ")");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A unit clicked on it opens its screen and stays in hand, its slot left as it was: nothing goes into a machine by a
+     * click (the click rules, 2026-11-05).
+     */
+    static void unitClicked(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos at = helper.absolutePos(AT);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
-        ItemStack efficiency = book(helper, Enchantments.EFFICIENCY, 5);
-        InteractionResult first = helper.getBlockState(AT).useItemOn(efficiency, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
-        check(helper, first == InteractionResult.TRY_WITH_EMPTY_HAND && efficiency.getCount() == 1 && quarry.level(Enchantments.EFFICIENCY) == 0
-                && quarry.getItem(0).isEmpty(), "a book clicked on it opens its screen, not going in: " + first);
+        ItemStack unit = new ItemStack(TecItems.CUTTING_UNIT.get());
+        InteractionResult first = helper.getBlockState(AT).useItemOn(unit, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        check(helper, first == InteractionResult.TRY_WITH_EMPTY_HAND && unit.getCount() == 1 && quarry.isEmpty(),
+                "a unit clicked on it opens its screen, not going in: " + first);
         helper.succeed();
     }
 
@@ -1086,8 +1546,7 @@ final class QuarryTests {
 
     /**
      * Choosing a chunk earns nothing - it digs nothing; Start without power neither; started digging, it is earned. Its
-     * twelve blocks dug count to its owner; started with no Silk Touch or Fortune, the quest book's judge of those is not
-     * earned.
+     * twelve blocks dug count to its owner; started with no unit in, the quest book's judge of those is not earned.
      */
     static void advancement(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, true);
@@ -1104,7 +1563,7 @@ final class QuarryTests {
         quarry.energy().set(full);
         check(helper, menu.clickMenuButton(player, QuarryMenu.START) && quarry.started()
                 && TecGameTests.earned(helper, player, TecTriggers.QUARRY_STARTED), "started digging, it is earned");
-        check(helper, !TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED), "with no book in it, not the enchanted one");
+        check(helper, !TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED), "with no unit in it, not that one's");
         // Rock Bottom: its chunk cleared to the floor, for its owner - not before
         ServerLevel level = helper.getLevel();
         QuarryBlockEntity.serverTick(level, quarry.getBlockPos(), quarry.getBlockState(), quarry);
@@ -1121,8 +1580,8 @@ final class QuarryTests {
     }
 
     /**
-     * Started with a Silk Touch or a Fortune book in it, the quest book's judge is earned by the one who pressed Start;
-     * with an Efficiency book alone, not (it digs faster, but what it digs drops as plainly).
+     * Started with a Cutting Unit or an Ore Dressing Unit in it, the quest book's judge is earned by the one who pressed
+     * Start; with a speed gear alone, not (it digs faster, but what it digs drops as plainly).
      */
     static void startedEnchanted(GameTestHelper helper) {
         QuarryBlockEntity quarry = quarry(helper, true);
@@ -1131,21 +1590,22 @@ final class QuarryTests {
         ServerPlayer player = TecGameTests.serverPlayer(helper);
         quarry.setOwner(player.getUUID());
         QuarryMenu menu = QuarryMenu.server(0, player.getInventory(), quarry, "", true);
-        quarry.setItem(0, book(helper, Enchantments.EFFICIENCY, 5));
-        check(helper, menu.clickMenuButton(player, QuarryMenu.START) && TecGameTests.earned(helper, player, TecTriggers.QUARRY_STARTED)
-                && !TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED), "Efficiency alone is no enchanted digging");
+        quarry.setItem(QuarryBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
+        check(helper, menu.drops() == Drops.PLAIN && menu.clickMenuButton(player, QuarryMenu.START)
+                && TecGameTests.earned(helper, player, TecTriggers.QUARRY_STARTED)
+                && !TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED), "a gear alone is no unit");
         check(helper, menu.clickMenuButton(player, QuarryMenu.STOP), "stopped");
-        quarry.setItem(1, book(helper, Enchantments.SILK_TOUCH, 1));
-        check(helper, menu.clickMenuButton(player, QuarryMenu.START) && TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED),
-                "started with Silk Touch, it is earned");
-        // another's quarry, with Fortune
+        quarry.setItem(QuarryBlockEntity.UNIT, new ItemStack(TecItems.CUTTING_UNIT.get()));
+        check(helper, menu.drops() == Drops.SILK_TOUCH && menu.clickMenuButton(player, QuarryMenu.START)
+                && TecGameTests.earned(helper, player, TecTriggers.QUARRY_ENCHANTED), "started with a Cutting Unit, it is earned");
+        // another's quarry, with an Ore Dressing Unit
         ServerPlayer other = TecGameTests.serverPlayer(helper);
         check(helper, menu.clickMenuButton(player, QuarryMenu.STOP), "stopped again");
         quarry.setOwner(other.getUUID());
-        quarry.setItem(1, book(helper, Enchantments.FORTUNE, 3));
+        quarry.setItem(QuarryBlockEntity.UNIT, new ItemStack(TecItems.ORE_DRESSING_UNIT.get()));
         QuarryMenu theirs = QuarryMenu.server(0, other.getInventory(), quarry, "", true);
-        check(helper, theirs.clickMenuButton(other, QuarryMenu.START) && TecGameTests.earned(helper, other, TecTriggers.QUARRY_ENCHANTED),
-                "started with Fortune, it is earned too");
+        check(helper, theirs.drops() == Drops.FORTUNE && theirs.clickMenuButton(other, QuarryMenu.START)
+                && TecGameTests.earned(helper, other, TecTriggers.QUARRY_ENCHANTED), "started with an Ore Dressing Unit, it is earned too");
         helper.succeed();
     }
 }

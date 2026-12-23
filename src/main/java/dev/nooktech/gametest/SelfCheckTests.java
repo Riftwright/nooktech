@@ -14,7 +14,7 @@ import dev.nooktech.centrifuge.CentrifugeBlockEntity;
 import dev.nooktech.centrifuge.Spin;
 import dev.nooktech.chunk.NaturalBlocks;
 import dev.nooktech.client.storage.StorageList;
-import dev.nooktech.compat.jei.TecJeiPlugin;
+import dev.nooktech.compat.recipes.TecPages;
 import dev.nooktech.machine.Renewables;
 import dev.nooktech.registry.TecFluids;
 import dev.nooktech.registry.TecItems;
@@ -159,10 +159,10 @@ final class SelfCheckTests {
 
     /** JEI hides a switched-off part's liquids as its items: none with every part on; with the steelworks off its three. */
     static void offLiquids(GameTestHelper helper) {
-        check(helper, TecJeiPlugin.offLiquids().isEmpty(), "every part on, no liquid hidden: " + TecJeiPlugin.offLiquids());
+        check(helper, TecPages.hiddenLiquids().isEmpty(), "every part on, no liquid hidden: " + TecPages.hiddenLiquids());
         TecStartupConfig.followServer(Map.of(TecParts.STEELWORKS, false));
         try {
-            List<FluidStack> off = TecJeiPlugin.offLiquids();
+            List<FluidStack> off = TecPages.hiddenLiquids();
             check(helper, off.size() == 3 && off.stream().anyMatch(stack -> stack.is(TecFluids.COAL_TAR.get()))
                     && off.stream().anyMatch(stack -> stack.is(TecFluids.CREOSOTE_OIL.get()))
                     && off.stream().anyMatch(stack -> stack.is(TecFluids.BENZENE.get())), "the steelworks off, its tar, creosote and benzene hidden: " + off);
@@ -211,7 +211,7 @@ final class SelfCheckTests {
         TecStartupConfig.followServer(Map.of(TecParts.COAL_TAR, false));
         try {
             check(helper, pageOf(TecItems.COKE_OVEN.get().asItem()).equals("coke_oven_flared")
-                    && dev.nooktech.compat.jei.TecInfoPages.keys().contains("coke_oven_flared"), "the coal tar part off, the page of none");
+                    && dev.nooktech.compat.recipes.TecInfoPages.keys().contains("coke_oven_flared"), "the coal tar part off, the page of none");
         } finally {
             TecStartupConfig.followServer(null);
         }
@@ -220,7 +220,7 @@ final class SelfCheckTests {
 
     private static String pageOf(net.minecraft.world.item.Item item) {
         List<String> keys = new ArrayList<>();
-        dev.nooktech.compat.jei.TecInfoPages.each((shown, key) -> {
+        dev.nooktech.compat.recipes.TecInfoPages.each((shown, key) -> {
             if (shown == item) {
                 keys.add(key);
             }

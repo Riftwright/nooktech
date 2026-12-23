@@ -1,0 +1,114 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:or",
+        "values": [
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "nooktech:part",
+              "part": "coal_tar"
+            }
+          },
+          {
+            "type": "neoforge:not",
+            "value": {
+              "type": "nookworks:available",
+              "items": [
+                "nookworks:condenser",
+                "nookworks:copper_pipe",
+                "nookworks:distillation_column",
+                "nookworks:machine_chassis"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "nooktech:part",
+      "part": "coal_tar"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "machine_upgrades"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "recycling"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sifter"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:brass_mesh",
+        "nookworks:compressor",
+        "nookworks:condenser",
+        "nookworks:copper_pipe",
+        "nookworks:distillation_column",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt",
+        "nookworks:velarium_ingot"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "nooktech:ore_dressing_unit"
+      }
+    },
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nooktech:creosote_oil_bucket"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "nooktech:quarry"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_0",
+      "has_1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nooktech:ore_dressing_unit"
+    ]
+  }
+}

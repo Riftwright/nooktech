@@ -6,10 +6,14 @@ by TURN_SOUTH, as the machines are.
 
 - The Coke Pusher, set out from the middle of a Coke Oven's side at its chamber's course, its ram toward the oven: a
   black iron cylinder in brass bands on a cradle, the cradle on a beam bolted across the oven's two buckstays either side
-  of its door (gen_models_furnace.py's doorway: their faces two pixels off the brick, four pixels out past the block's
-  edges) and braced down them, a brass handwheel on its top to work its valve. Its ram (coke_pusher_ram, moved by
-  client.CokePusherRenderer) is a polished steel beam through the cylinder, its tail standing out behind, and its head
-  is the oven's door on that side - the cast door plate the oven's other doors are, a pixel off the brick.
+  of its door (gen_models_furnace.py's doorway: their faces a hair under two pixels off the brick - its STAY -, four
+  pixels out past the block's edges) and braced down them, a brass handwheel on its top to work its valve. The beam
+  ends on the buckstays' faces. A brace stands where the fitting of a pipe set to pull on the brick beside it comes -
+  two pixels deep, its band's face four pixels off the brick - so it keeps its two pixels off the brick, a back on it
+  over the hair to the buckstay, and its own face is a hair inside the four (FurnaceSteelworkTests holds both). Its ram
+  (coke_pusher_ram, moved by client.CokePusherRenderer) is a polished steel beam through the cylinder, its tail
+  standing out behind, and its head is the oven's door on that side - the cast door plate the oven's other doors are,
+  a pixel off the brick.
 - The Iron Tap and the Slag Notch, each a firebrick (vanilla's nether bricks) with a cast plate on its face: the tap's
   iron, its hole plugged with clay, a long black iron runner under it to its lip eight pixels out; the notch's copper
   cooling ring round a small notch, a short narrow runner to its lip seven out (FurnaceOutletBlock.Kind's lips). Clear
@@ -18,7 +22,11 @@ by TURN_SOUTH, as the machines are.
   full light.
 """
 
+from gen_models_furnace import HAIR, STAY
+
 DIRS = ("north", "east", "south", "west", "up", "down")
+# where the buckstays' faces are in the pusher's own pixels: the oven's brick is at its z 16
+ON_STAYS = round(16 - STAY, 4)
 
 
 def face(tex, uv, rotation=None, cull=None):
@@ -85,7 +93,7 @@ def pusher_body():
     for x0, x1 in ((-4, 0), (0, 16), (16, 20)):
         w = x1 - x0
         u0 = x0 % 16
-        e.append(box("beam", (x0, -1, 11), (x1, 1, 14), {
+        e.append(box("beam", (x0, -1, 11), (x1, 1, ON_STAYS), {
             "north": face("run", [u0, BAND, u0 + w, BAND + 2]),
             "up": face("run", [u0, BAND_TOP, u0 + w, BAND_TOP + 2]), "down": face("run", [u0, BAND_TOP, u0 + w, BAND_TOP + 2]),
             **({"west": face("run", [0, PLAIN_RUN, 3, PLAIN_RUN + 2])} if x0 == -4 else {}),
@@ -93,8 +101,9 @@ def pusher_body():
     # braced down the buckstays: an angle bolted to each, under the beam's ends
     for x in (-4, 18):
         out = "west" if x < 0 else "east"
-        e.append(box("brace", (x, -9, 12), (x + 2, -1, 14), {
-            "north": face("upright", [STUDDED, 8, STUDDED + 2, 16]), out: face("upright", [PLAIN, 8, PLAIN + 2, 16]),
+        e.append(box("brace", (x, -9, 12 + HAIR), (x + 2, -1, 14), {
+            "north": face("upright", [STUDDED, 8, STUDDED + 2, 16]), "south": face("upright", [PLAIN, 8, PLAIN + 2, 16]),
+            out: face("upright", [PLAIN, 8, PLAIN + 2, 16]),
             "east" if x < 0 else "west": face("upright", [PLAIN, 8, PLAIN + 2, 16]), "down": face("upright", [PLAIN, 0, PLAIN + 2, 2])}))
     # its valve's handwheel on a stem over the cylinder
     e.append(box("valve stem", (7.5, 13, 5.5), (8.5, 15, 6.5), plain("brass", (7.5, 13, 5.5), (8.5, 15, 6.5), skip=("down",))))

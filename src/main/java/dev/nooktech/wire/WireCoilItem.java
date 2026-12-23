@@ -119,7 +119,10 @@ public class WireCoilItem extends Item {
         if (pole.wires().size() >= UtilityPoleBlockEntity.MOST_WIRES) {
             return tell(player, "message.nooktech.wire.full");
         }
-        if (WireSpans.inTheWay(level, from, pos) != null) {
+        java.util.List<BlockPos> inTheWay = WireSpans.allInTheWay(level, from, pos, dev.nooktech.TecNetwork.Obstacles.MOST);
+        if (!inTheWay.isEmpty()) {
+            // lit for the one refused, as the wire rope's are (TecNetwork.Obstacles): along the span's middle, each block traced
+            dev.nooktech.TecNetwork.showObstacles(player, WireSpans.middle(from), WireSpans.middle(pos), inTheWay);
             return tell(player, "message.nooktech.wire.blocked");
         }
         int coils = WireSpans.coilsFor(from, pos);

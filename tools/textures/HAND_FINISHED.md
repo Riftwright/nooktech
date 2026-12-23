@@ -2,8 +2,8 @@
 
 The mod's own textures are drawn by the `gen_tec*.py` scripts beside this file. The item icons listed here are the
 exception: on 2026-11-21 the author compared every item icon of the two mods with redraws by other AI tools, and chose
-these over what the scripts drew (「ハンマーはgrokのものがとても良いです」「バケツと瓶はgeminiのものを採用して下さい」; the
-ingots, the dusts and every other icon stay the scripts': 「インゴット系は現行のもので問題ないです」). Nookworks took its own
+these over what the scripts drew - the hammer, and the liquids in a bucket and a bottle with the Mob Bottle's bands;
+the ingots, the dusts and every other icon stay the scripts' (「インゴット系は現行のもので問題ないです」). Nookworks took its own
 hammers, liquids and Mob Bottle from the same redraws the same day (its `tools/textures/HAND_FINISHED.md`).
 
 The files in `src/main/resources/assets/nooktech/textures/item/` are the master copies. No script writes them:
@@ -13,10 +13,10 @@ list as well as here; to have a script draw one again, take it out of both.
 
 | Texture (`item/`) | Item | Drawn by | Drawn before by |
 |---|---|---|---|
-| `coal_tar_bottle_fill.png`, `creosote_oil_bottle_fill.png`, `benzene_bottle_fill.png` | the three coal-tar liquids in a glass bottle (the model lays the fill under the vanilla bottle) | Gemini | `gen_tec_steel.py: bottle_fill()` |
-| `coal_tar_bucket_fill.png`, `creosote_oil_bucket_fill.png`, `benzene_bucket_fill.png` | the same three in a bucket (the fill over the vanilla bucket) | Gemini | `gen_tec_steel.py: liquids()`, with Nookworks' `itemkit.bucket_fill()` |
-| `reinforced_mob_bottle_bands.png` | Reinforced Mob Bottle: its two steel bands, laid over Nookworks' Mob Bottle | Gemini | `gen_tec_tools.py: bands()` |
-| `heavy_hammer.png` | Heavy Hammer | Grok | `gen_tec_tools.py: heavy_hammer()` |
+| `coal_tar_bottle_fill.png`, `creosote_oil_bottle_fill.png`, `benzene_bottle_fill.png` | the three coal-tar liquids in a glass bottle (the model lays the fill under the vanilla bottle) | an AI tool | `gen_tec_steel.py: bottle_fill()` |
+| `coal_tar_bucket_fill.png`, `creosote_oil_bucket_fill.png`, `benzene_bucket_fill.png` | the same three in a bucket (the fill over the vanilla bucket) | an AI tool | `gen_tec_steel.py: liquids()`, with Nookworks' `itemkit.bucket_fill()` |
+| `reinforced_mob_bottle_bands.png` | Reinforced Mob Bottle: its two steel bands, laid over Nookworks' Mob Bottle | an AI tool | `gen_tec_tools.py: bands()` |
+| `heavy_hammer.png` | Heavy Hammer | another AI tool | `gen_tec_tools.py: heavy_hammer()` |
 | `coke.png` | Coke | the author | `gen_tec_steel.py: rock()` |
 | `coke_breeze.png` | Coke Breeze | the author | `gen_tec_steel.py: heap()` |
 | `hand_truck.png` | Hand Truck | the author | `gen_tec_cart.py: item()` |

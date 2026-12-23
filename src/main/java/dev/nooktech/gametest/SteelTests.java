@@ -357,13 +357,11 @@ final class SteelTests {
                     for (String code : DataTests.LANGUAGES) {
                         check(helper, DataTests.read("/assets/nooktech/lang/" + code + ".json").has(key), "its line in " + code);
                     }
-                    if (TecGameTests.jei()) {
-                        var block = dev.nooktech.compat.jei.ProcessCategory.blastFurnace().stream()
-                                .filter(r -> r.inputs().get(0).stream().anyMatch(s -> s.is(Items.RAW_IRON_BLOCK))).findFirst().orElse(null);
-                        check(helper, block != null && block.outputs().get(0).is(TecItems.PIG_IRON.get()) && block.outputs().get(0).getCount() == 9
-                                && block.inputs().get(1).stream().allMatch(s -> s.getCount() == 9) && block.ticks() == 9 * BlastFurnaceBlockEntity.TICKS_RAW,
-                                "its JEI page shows the block as nine charges: " + block);
-                    }
+                    var block = dev.nooktech.compat.recipes.ProcessPages.blastFurnace().stream()
+                            .filter(r -> r.inputs().get(0).stream().anyMatch(s -> s.is(Items.RAW_IRON_BLOCK))).findFirst().orElse(null);
+                    check(helper, block != null && block.outputs().get(0).is(TecItems.PIG_IRON.get()) && block.outputs().get(0).getCount() == 9
+                            && block.inputs().get(1).stream().allMatch(s -> s.getCount() == 9) && block.ticks() == 9 * BlastFurnaceBlockEntity.TICKS_RAW,
+                            "its JEI page shows the block as nine charges: " + block);
                 })
                 .thenSucceed();
     }
@@ -803,11 +801,9 @@ final class SteelTests {
             }
             String line = DataTests.read("/assets/nooktech/lang/en_us.json").get(key).getAsString();
             check(helper, ArcFurnaceBlockEntity.SCRAP_PER_STEEL == 2 && line.startsWith("Two Scrap"), "its line says the scrap a steel takes: " + line);
-            if (TecGameTests.jei()) {
-                var page = dev.nooktech.compat.jei.ProcessCategory.arcFurnace();
-                check(helper, page.size() == 1 && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
-                        && s.getCount() == ArcFurnaceBlockEntity.SCRAP_PER_STEEL), "its JEI page shows two scrap a steel: " + page);
-            }
+            var page = dev.nooktech.compat.recipes.ProcessPages.arcFurnace();
+            check(helper, page.size() == 1 && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
+                    && s.getCount() == ArcFurnaceBlockEntity.SCRAP_PER_STEEL), "its JEI page shows two scrap a steel: " + page);
             helper.succeed();
         });
     }

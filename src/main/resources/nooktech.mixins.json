@@ -29,7 +29,8 @@
     "PlanterTillMixin",
     "PlanterPaceMixin",
     "EntityPickMixin",
-    "CauldronDispatcherAccess"
+    "CauldronDispatcherAccess",
+    "ItemEntityAccess"
   ],
   "client": [
     "client.MachineScreenMixin",

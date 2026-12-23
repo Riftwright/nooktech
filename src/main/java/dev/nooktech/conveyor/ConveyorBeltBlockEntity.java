@@ -715,10 +715,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements Crankable, R
 
     /**
      * On the client too, so a player standing on it is carried as smoothly as what the server moves, and what it carries
-     * stops at its end where the server's stops (not edging on, to be put back).
+     * stops at its end where the server's stops (not edging on, to be put back). And it tells which motion runs here, for
+     * the moving textures to be slid between ticks ({@link BeltSlide}).
      */
     public static void clientTick(Level level, BlockPos pos, BlockState state, ConveyorBeltBlockEntity belt) {
         if (state.getValue(ConveyorBeltBlock.RUNNING)) {
+            BeltSlide.seen(state, belt.speed, level.getGameTime());
             carry(level, pos, state, belt, riding(level, pos, state));
         }
     }

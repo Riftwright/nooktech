@@ -66,6 +66,7 @@ final class BrewerTests {
         test("a_brewer_brews_26_4s_freezing_from_an_ice_ball", 120, BrewerTests::freezing);
         test("a_brewers_leftover_glass_bottle_makes_way_for_the_next_batch", 200, BrewerTests::leftoverMakesWay);
         test("a_brewer_hands_its_finished_potions_down", 160, BrewerTests::handsDown);
+        test("a_brewer_keeps_its_finished_potion_for_another_mods_pipe_that_draws_it", 300, BrewerTests::pipeDraws);
         test("a_brewer_takes_what_brewing_takes_and_starts_over_on_another_ingredient", BrewerTests::takesAndSwaps);
         test("a_brewer_fires_the_brewing_events_and_a_potion_taken_counts_as_brewed", BrewerTests::events);
         test("a_brewer_keeps_its_share_of_a_brew_when_its_power_is_changed", BrewerTests::powerChanged);
@@ -267,6 +268,26 @@ final class BrewerTests {
                 .thenExecute(() -> check(helper, helper.getEntities(EntityTypes.ITEM).stream().anyMatch(item -> item.getItem().is(Items.GLASS_BOTTLE)),
                         "the glass bottle put out of the machine, not lost"))
                 .thenSucceed();
+    }
+
+    /**
+     * Over open air, with another mod's pipe on it that draws (machine.ForeignOutlets, as OutletTests): the potion it
+     * finished is not dropped below but waits in its place, and the pipe has it. The water bottle it had not brewed yet
+     * was never the pipe's to take.
+     */
+    static void pipeDraws(GameTestHelper helper) {
+        BlockPos open = new BlockPos(3, 4, 3);
+        AutoBrewerBlockEntity brewer = brewer(helper, open);
+        brewer.setItem(0, water());
+        brewer.setItem(AutoBrewerBlockEntity.INGREDIENT, new ItemStack(Items.NETHER_WART));
+        closeFrom(brewer, 1);
+        OutletTests.Pipe pipe = new OutletTests.Pipe(helper, open, Direction.EAST);
+        OutletTests.every(helper, 10, () -> pipe.draw(1));
+        helper.succeedWhen(() -> {
+            check(helper, pipe.got(Items.POTION) == 1 && brewer.getItem(0).isEmpty(), "the pipe has the potion: " + pipe.got(Items.POTION)
+                    + ", " + brewer.getItem(0) + " in its place");
+            check(helper, OutletTests.lying(helper, open, Items.POTION) == 0, "none dropped: " + OutletTests.lying(helper, open, Items.POTION));
+        });
     }
 
     /**

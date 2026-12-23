@@ -47,6 +47,45 @@ public final class StorageList {
     public static @Nullable Supplier<String> jeiText;
     public static @Nullable Consumer<String> jeiSetText;
 
+    /**
+     * The terminal's search box and JEI's kept saying the same, from the moment either is typed in. As the screen opens,
+     * a word of its own goes into JEI's box; with none, JEI's is left as it stands and nothing is taken from it (the
+     * user, 2026-12-22: a terminal first opened showed nothing, searched by the last word looked up in JEI) - only what
+     * is typed into JEI's box after that comes over.
+     */
+    public static final class JeiLink {
+        /** What both boxes last agreed on, or JEI's word left alone as the screen opened. */
+        private String last = "";
+
+        /** The screen opens, or is laid out again, with {@code ours} in its box. */
+        public void open(String ours) {
+            if (ours.isEmpty()) {
+                String theirs = jeiText == null ? null : jeiText.get();
+                this.last = theirs == null ? "" : theirs;
+            } else {
+                this.typed(ours);
+            }
+        }
+
+        /** {@code text} typed into the terminal's box: JEI's follows. */
+        public void typed(String text) {
+            if (jeiSetText != null && !text.equals(this.last)) {
+                this.last = text;
+                jeiSetText.accept(text);
+            }
+        }
+
+        /** What was typed into JEI's box since, for the terminal's - {@code ours} now - to follow; null with nothing new. */
+        public @Nullable String theirs(String ours) {
+            String theirs = jeiText == null ? null : jeiText.get();
+            if (theirs == null || theirs.equals(this.last)) {
+                return null;
+            }
+            this.last = theirs; // also where it says what ours does: the word left alone at opening is no longer JEI's
+            return theirs.equals(ours) ? null : theirs;
+        }
+    }
+
     /** The list's order and search, kept from one opening of a terminal's screen to the next while the game runs. */
     static Sort sort = Sort.COUNT;
     static boolean descending = true;

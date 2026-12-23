@@ -11,6 +11,7 @@ import dev.nooktech.steel.BrickStructure;
 import dev.nooktech.steel.CokeOvenBlockEntity;
 import dev.nooktech.steel.FurnaceWorksBlock;
 import dev.nooktech.tar.TarStillBlockEntity;
+import dev.nookworks.machine.ForeignOutlets;
 import dev.nookworks.machine.MachineAlerts;
 import dev.nookworks.registry.ModBlocks;
 import net.minecraft.world.level.block.Blocks;
@@ -89,13 +90,13 @@ public final class TecCapabilities {
         event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> side != Direction.UP
                 && stationUnder(level, pos) instanceof RopewayStationBlockEntity station
                 && (side != Direction.DOWN || !(level.getBlockState(pos.below()).getBlock() instanceof RopewayPierBlock))
-                ? sided(station, side) : null, TecBlocks.ROPEWAY_PIER.get());
+                ? askedAt(pos, station, side) : null, TecBlocks.ROPEWAY_PIER.get());
         event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) ->
                 stationUnder(level, pos) instanceof RopewayStationBlockEntity station ? station.energy() : null, TecBlocks.ROPEWAY_PIER.get());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.PUMPKIN_CARVER.get(), (be, side) -> be.energy());
         // the Auto Crafter's stock takes a stack poured in spread over the cells that take it (AutoCrafterBlockEntity#share);
         // a machine, from any face alike (its slots' own numbers)
-        event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.AUTO_CRAFTER.get(), (be, side) -> new AnyFace(be) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.AUTO_CRAFTER.get(), (be, side) -> new AnyFace(be, ForeignOutlets.watch(be, side, be.getBlockPos())) {
             @Override
             public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
                 return index < 0 || index >= be.getContainerSize() ? 0
@@ -161,7 +162,7 @@ public final class TecCapabilities {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.COKE_OVEN.get(), (be, side) -> be.fluids());
         event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.BLAST_FURNACE.get(), TecCapabilities::sided);
         event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) ->
-                BrickStructure.furnaceAt(level, pos) instanceof BrickFurnaceBlockEntity furnace ? sided(furnace, side) : null,
+                BrickStructure.furnaceAt(level, pos) instanceof BrickFurnaceBlockEntity furnace ? askedAt(pos, furnace, side) : null,
                 Blocks.NETHER_BRICKS, Blocks.RED_NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.CHISELED_NETHER_BRICKS);
         event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) ->
                 BrickStructure.furnaceAt(level, pos) instanceof CokeOvenBlockEntity oven ? oven.fluids() : null,
@@ -170,7 +171,7 @@ public final class TecCapabilities {
         // hopper's charge as the furnace's top bricks do (its other works blocks, pipes, take nothing)
         event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) ->
                 throat(state) && level.getBlockEntity(FurnaceWorksBlock.door(state, pos)) instanceof BlastFurnaceBlockEntity furnace
-                        && furnace.formed() ? sided(furnace, side) : null,
+                        && furnace.formed() ? askedAt(pos, furnace, side) : null,
                 TecBlocks.FURNACE_WORKS.get());
         event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.SINTER_MACHINE.get(), TecCapabilities::sided);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.SINTER_MACHINE.get(), (be, side) -> be.energy());
@@ -221,9 +222,23 @@ public final class TecCapabilities {
      * a machine ({@link MachineAlerts#isMachine} - every one of the add-on's but the Long Hopper's intake) from whatever
      * face the pipe is on alike, its own setting deciding ({@link AnyFace}); anything else by its own faces
      * ({@link Faced}). A vanilla hopper does not come here: it keeps a machine's faces, reading them off the block entity.
+     * A machine's handler tells Nookworks what is asked of it at {@code side} (ForeignOutlets#watch; for a brick furnace's
+     * bricks and a station's piers, of the furnace and the station: {@link #askedAt}).
      */
     public static ResourceHandler<ItemResource> sided(WorldlyContainer container, @Nullable Direction side) {
-        return container instanceof BlockEntity be && MachineAlerts.isMachine(be) ? new AnyFace(container) : new Faced(container, side);
+        return askedAt(container instanceof BlockEntity be ? be.getBlockPos() : null, container, side);
+    }
+
+    /**
+     * {@link #sided} for the handler given out at the block {@code at}: the machine's own, or another block of it - a brick
+     * of a furnace, the Blast Furnace's throat, a station's pier. Nookworks is told so where whoever asks stands, beside
+     * that block: an outlet that has drawn there and no longer looks in (Create's funnel, while what it put out last lies
+     * before it) counts for as long as its block stands (Nookworks 1.16.0; without the place it is forgotten after five
+     * seconds, and what the machine holds falls).
+     */
+    public static ResourceHandler<ItemResource> askedAt(@Nullable BlockPos at, WorldlyContainer container, @Nullable Direction side) {
+        return container instanceof BlockEntity be && MachineAlerts.isMachine(be) ? new AnyFace(container, ForeignOutlets.watch(be, side, at))
+                : new Faced(container, side);
     }
 
     /**
@@ -256,14 +271,20 @@ public final class TecCapabilities {
      * a slot some face takes it in by, through that face's {@code canPlaceItemThroughFace} (the Compressor's gears ask
      * there); out, only what some face lets out through its {@code canTakeItemThroughFace} - what the machine made, never
      * its fuel, parts or ingredients. Side-less, the same.
+     * <p>
+     * It tells what is asked of it ({@code watch}, Nookworks' ForeignOutlets: each slot looked at, each thing drawn, each
+     * put in): what the machine makes waits in it for another mod's pipe, funnel or arm that draws it, where it would have
+     * been dropped ({@code machine.OutputBuffer}, the user's word of 2026-12-20). Null on a client.
      */
     public static class AnyFace implements ResourceHandler<ItemResource> {
         private final WorldlyContainer container;
+        private final ForeignOutlets.@Nullable Watch watch;
         private final WorldlyContainerWrapper all;
         private final java.util.Map<Direction, WorldlyContainerWrapper> byFace = new java.util.EnumMap<>(Direction.class);
 
-        public AnyFace(WorldlyContainer container) {
+        public AnyFace(WorldlyContainer container, ForeignOutlets.@Nullable Watch watch) {
             this.container = container;
+            this.watch = watch;
             this.all = new WorldlyContainerWrapper(container, null);
             for (Direction face : Direction.values()) {
                 this.byFace.put(face, new WorldlyContainerWrapper(container, face));
@@ -277,11 +298,18 @@ public final class TecCapabilities {
 
         @Override
         public ItemResource getResource(int index) {
-            return this.all.getResource(index);
+            ItemResource held = this.all.getResource(index);
+            if (this.watch != null) {
+                this.watch.looked(held);
+            }
+            return held;
         }
 
         @Override
         public long getAmountAsLong(int index) {
+            if (this.watch != null) {
+                this.watch.looked(this.all.getResource(index));
+            }
             return this.all.getAmountAsLong(index);
         }
 
@@ -297,6 +325,9 @@ public final class TecCapabilities {
 
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            if (this.watch != null) {
+                this.watch.put(); // one that fills it looks in as well, and is no outlet
+            }
             for (Direction face : Direction.values()) {
                 int at = place(this.container.getSlotsForFace(face), index);
                 if (at >= 0 && this.container.canPlaceItemThroughFace(index, resource.toStack(), face)) {
@@ -311,7 +342,11 @@ public final class TecCapabilities {
             for (Direction face : Direction.values()) {
                 int at = place(this.container.getSlotsForFace(face), index);
                 if (at >= 0 && this.container.canTakeItemThroughFace(index, resource.toStack(), face)) {
-                    return this.byFace.get(face).extract(at, resource, amount, transaction);
+                    int out = this.byFace.get(face).extract(at, resource, amount, transaction);
+                    if (out > 0 && this.watch != null) {
+                        this.watch.drew(resource); // asked for and to be had, taken or only tried
+                    }
+                    return out;
                 }
             }
             return 0;

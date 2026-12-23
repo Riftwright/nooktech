@@ -66,6 +66,15 @@ public final class TecTanks implements LiquidTab.Tanks {
         return this.drawsFrom(tank) && this.menu.tankAmount(tank) > 0;
     }
 
+    /**
+     * A tank shown flowing out holds what the machine makes: until the player picks one, the top slot draws from such a
+     * tank first (the user, 2026-12-22: a Tar Still's tab opened on its coal tar, what was put in), as Nookworks' own tab.
+     */
+    @Override
+    public boolean makes(int tank) {
+        return this.flow(tank) == TecLayout.Flow.OUT;
+    }
+
     @Override
     public boolean takes(ItemStack filled) {
         Fluid fluid = LiquidTab.fluidIn(filled);

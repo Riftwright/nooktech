@@ -81,8 +81,18 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // take, the Hand Truck's; its parts wrench and redstone. Built against its published 26.4 jar, nookworks-1.15.0.jar (its
 // port-26.4 at 149292cd), run with libs/nookworks-dev-1.15.0.jar - the same commit's dev jar, made by Nookworks' session
 // (mine_mod_work/round_1219/final).
-def nookworksJar = files('libs/nookworks-1.15.0.jar')
-def nookworksDevJar = files('libs/nookworks-dev-1.15.0.jar')
+// 1.6.0 needs Nookworks 1.16.0, which goes out with it on 26.3 and 26.4 (the user, 2026-12-22): machine/ForeignOutlets - what a
+// machine makes waits in it for another mod's pipe that draws it, and an outlet that has drawn counts while its block
+// stands (watch with the place asked at) - and MercuryMachineBlockEntity#flushFor; its REI pages beside ours. Built against
+// its published 26.4 jar, nookworks-1.16.0.jar (its fbb093b2: built again on 2026-12-23, before it went out, for its recipe
+// pages' lines), run with libs/nookworks-dev-1.16.0.jar - the same commit's dev jar, made by Nookworks' session
+// (mine_mod_work/round_1223/final2).
+// -PnookworksNext=libs/nookworks-dev.jar: built and run on another build of Nookworks that once (tools/nookworks_dev_jar.py
+// makes that jar from a checkout's finished build) - a look beside what its port-26.4 has since. Nothing committed or
+// released is built so.
+def nookworksNext = project.findProperty('nookworksNext')
+def nookworksJar = files(nookworksNext ?: 'libs/nookworks-1.16.0.jar')
+def nookworksDevJar = files(nookworksNext ?: 'libs/nookworks-dev-1.16.0.jar')
 
 // JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
 repositories {
@@ -90,6 +100,17 @@ repositories {
         name = "JEI"
         url = "https://maven.blamejared.com/"
         content { includeGroup "mezz.jei"; includeGroup "net.mezzdev.config" }
+    }
+    // REI (compat.rei: the same pages for a player who has that one), and the two libraries it needs - as Nookworks' build
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me/"
+        content { includeGroup "me.shedaniel"; includeGroup "me.shedaniel.cloth" }
+    }
+    maven {
+        name = "Architectury"
+        url = "https://maven.architectury.dev/"
+        content { includeGroup "dev.architectury" }
     }
     maven {
         name = "Modrinth"
@@ -185,6 +206,7 @@ neoForge {
         configureEach {
             // Sodium and Iris name their logo the old way: a development game would stop on a warning screen
             systemProperty 'neoforge.warnings.logofile.hide', 'true'
+            systemProperty 'neoforge.warnings.onlyin.hide', 'true' // REI's, for the same reason (-Prei)
             logLevel = org.slf4j.event.Level.INFO
         }
     }
@@ -206,6 +228,13 @@ dependencies {
     compileOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
     // not run in development until JEI and Jade have 26.4 builds
+    // REI (compat.rei) is compiled against its 26.4 build. -Prei would run it beside the mod: not on this line's NeoForge
+    // yet - REI's Architectury for 26.4 needs NeoForge 26.4.0.28 or newer
+    if (project.hasProperty('rei')) {
+        localRuntime "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
+        localRuntime "dev.architectury:architectury-neoforge:${architectury_version}"
+    }
+    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
 }
 
@@ -221,6 +250,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_authors            : mod_authors,
             nookworks_version_floor: nookworks_version_floor,
             jei_version_floor      : jei_version_floor,
+            rei_version_floor      : rei_version_floor,
             jade_version_floor     : jade_version_floor,
     ]
     inputs.properties replaceProperties

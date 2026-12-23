@@ -72,11 +72,11 @@ def finish(img, seed, keep=(), tile=False, **tuning):
 # this file, says where each came from). The functions that drew them before are as they were, should one be wanted
 # again: save() and save_exact() leave these files alone. A new icon to keep goes in this list as well as there.
 HAND_FINISHED = frozenset((
-    # Gemini's redraw of the liquids in a bottle and a bucket and of the Reinforced Mob Bottle's bands (the user,
+    # an AI tool's redraw of the liquids in a bottle and a bucket and of the Reinforced Mob Bottle's bands (the user,
     # 2026-11-21)
     "benzene_bottle_fill", "benzene_bucket_fill", "coal_tar_bottle_fill", "coal_tar_bucket_fill",
     "creosote_oil_bottle_fill", "creosote_oil_bucket_fill", "reinforced_mob_bottle_bands",
-    # Grok's redraw of the Heavy Hammer, as Nookworks' hammers (the user, 2026-11-21)
+    # another AI tool's redraw of the Heavy Hammer, as Nookworks' hammers (the user, 2026-11-21)
     "heavy_hammer",
     # the author's own drawings (2026-11-21)
     "coke", "coke_breeze",
@@ -1787,6 +1787,18 @@ def strip(frames):
     return out
 
 
+# A belt's moving textures are saved four times finer than they are drawn (conveyor.BeltSlide's FINE): the same pixels,
+# each a block of sixteen, so the client can slide a frame on between two ticks by a quarter of a pixel at a time
+# (client.BeltSurface) - the belt going under its cargo as smoothly as the cargo is drawn. A frame at a whole tick is
+# still the frame drawn here, which a test holds it to; one that stands still (a smear) stays sixteen pixels.
+BELT_FINE = 4
+
+
+def fine(img):
+    """{@code img} with each pixel a block of BELT_FINE by BELT_FINE."""
+    return img.resize((img.width * BELT_FINE, img.height * BELT_FINE), Image.NEAREST)
+
+
 def belt_moving(tile):
     """The running belt: {@code tile} slid two pixels north a frame, a block in eight frames (a tick each) - the pace it
     carries things, 0.125 a tick - and round to the start, its sixteen rows the period, so nothing on it flickers."""
@@ -1832,7 +1844,7 @@ MOTION_SPEEDS = (1, 1.5, 2, 3, 4, 8, 16)
 
 
 def speed_tag(speed):
-    """A motion's speed in a texture's name: 2 for x2, 1_5 for x1.5 (as client.ConveyorSupportModel names them)."""
+    """A motion's speed in a texture's name: 2 for x2, 1_5 for x1.5 (as conveyor.BeltSlide names them)."""
     return str(int(speed)) if speed == int(speed) else str(speed).replace(".", "_")
 
 
@@ -3921,11 +3933,11 @@ def main():
     save(feeder_trough(), BLOCK, "feeder_trough", 453, keep=(DARK, DARK_LO), tuning=FRONT_SOFT)
     tile = belt()
     save_exact(tile, BLOCK, "conveyor_belt")
-    save_exact(belt_moving(tile), BLOCK, "conveyor_belt_moving")
+    save_exact(fine(belt_moving(tile)), BLOCK, "conveyor_belt_moving")
     save_exact(belt_corner(tile), BLOCK, "conveyor_belt_corner")
-    save_exact(belt_corner_moving(tile), BLOCK, "conveyor_belt_corner_moving")
+    save_exact(fine(belt_corner_moving(tile)), BLOCK, "conveyor_belt_corner_moving")
     save_exact(drum(), BLOCK, "conveyor_drum")
-    save_exact(drum_moving(), BLOCK, "conveyor_drum_moving")
+    save_exact(fine(drum_moving()), BLOCK, "conveyor_drum_moving")
     save_exact(hobson_rod(), BLOCK, "hobson_rod")
     save_exact(hobson_hub(), BLOCK, "hobson_hub")
     save_exact(idler_boss(), BLOCK, "reversing_gear_boss")
@@ -3940,7 +3952,7 @@ def main():
                         "conveyor_drum_moving": drum_frames(speed, back)}
             for base, made in textures.items():
                 name = motion_name(base, speed, back)
-                save_exact(strip(made) if len(made) > 1 else made[0], BLOCK, name)
+                save_exact(fine(strip(made)) if len(made) > 1 else made[0], BLOCK, name)
                 mcmeta = BLOCK / f"{name}.png.mcmeta"
                 if len(made) > 1:
                     mcmeta.write_bytes(b'{"animation": {"frametime": 1}}\n')

@@ -263,6 +263,10 @@ public final class TecParts {
         needs.put(TecItems.QUICKLIME, List.of(NOOKWORKS_RECYCLING, NOOKWORKS_STIRRING_TANK));
         // pressed out of Hardened Steel in the Compressor, only under a netherite or velarium Sorter Gear (its sorting part)
         needs.put(TecItems.FORGED_ROTOR, List.of(NOOKWORKS_RECYCLING, NOOKWORKS_SORTING));
+        // a Forged Rotor in it, pressed only under a netherite or velarium Sorter Gear (the rotor's own needs)
+        needs.put(TecItems.ORE_DRESSING_UNIT, List.of(NOOKWORKS_RECYCLING, NOOKWORKS_SORTING));
+        // a Cutting Unit and an Ore Dressing Unit in it: the second's needs
+        needs.put(TecItems.LARGE_QUARRY, List.of(NOOKWORKS_RECYCLING, NOOKWORKS_SORTING));
         // it sits on Nookworks' Generator and scrubs only its smoke
         needs.put(TecItems.DESULFURIZER, List.of(NOOKWORKS_GENERATORS));
         // it works only under Nookworks' Distillation Columns and Condenser, of its distiller part
@@ -316,7 +320,9 @@ public final class TecParts {
         parts.put(HEAVY_HAMMER, List.of(TecItems.HEAVY_HAMMER, TecItems.WEIGHTED_CORE, TecItems.TEMPERED_VELARIUM_BLOCK));
         parts.put(CHUNK_LOADER, List.of(TecItems.CHUNK_LOADER));
         parts.put(STORAGE, List.of(TecItems.STORAGE_TERMINAL, TecItems.STORAGE_CABLE, TecItems.STOCK_SENSOR));
-        parts.put(QUARRY, List.of(TecItems.QUARRY));
+        // with the units its drops are set with, and the wire one of them is made of (of steel: gone with the steelworks too)
+        parts.put(QUARRY, List.of(TecItems.QUARRY, TecItems.UNPLATED_DIAMOND_WIRE, TecItems.DIAMOND_WIRE, TecItems.CUTTING_UNIT,
+                TecItems.ORE_DRESSING_UNIT));
         // the Quarry grown, a part of its own (the user, 2026-12-04: 「スイッチは作ってください」): a server may keep the
         // Quarry and leave out the machine that clears a thousand blocks square; made of a Quarry, so gone with it too
         parts.put(LARGE_QUARRY, List.of(TecItems.LARGE_QUARRY));

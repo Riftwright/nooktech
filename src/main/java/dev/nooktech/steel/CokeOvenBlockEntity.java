@@ -157,7 +157,7 @@ public class CokeOvenBlockEntity extends BrickFurnaceBlockEntity {
             for (int slot : new int[] {COKE, SULFUR}) {
                 ItemStack held = this.items.get(slot);
                 if (!held.isEmpty()) {
-                    ItemStack left = FurnacePorts.give(level, out, way, held, at);
+                    ItemStack left = FurnacePorts.give(level, out, way, held, at, pos);
                     gave |= left.getCount() < held.getCount();
                     this.items.set(slot, left);
                 }
@@ -187,8 +187,10 @@ public class CokeOvenBlockEntity extends BrickFurnaceBlockEntity {
         }
         BlockPos door = FurnacePorts.doorOut(pos, front, side);
         Direction way = FurnacePorts.out(front, -side);
-        // either is reason enough to push: sulfur where only the coke is refused (GM-03: it waited behind the coke for good)
-        if (!(!coke.isEmpty() && FurnacePorts.canGive(level, door, way, coke)) && !(!sulfur.isEmpty() && FurnacePorts.canGive(level, door, way, sulfur))) {
+        // either is reason enough to push: sulfur where only the coke is refused (GM-03: it waited behind the coke for good).
+        // What another mod's pipe on the oven draws is not pushed out into the open: it waits for that (FurnacePorts#canGive)
+        if (!(!coke.isEmpty() && FurnacePorts.canGive(level, door, way, coke, pos))
+                && !(!sulfur.isEmpty() && FurnacePorts.canGive(level, door, way, sulfur, pos))) {
             return;
         }
         this.pushedAt = now;

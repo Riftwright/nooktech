@@ -1,4 +1,4 @@
-package dev.nooktech.compat.jei;
+package dev.nooktech.compat.recipes;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -8,19 +8,22 @@ import java.util.function.Supplier;
 
 import dev.nooktech.TecParts;
 import dev.nooktech.TecStartupConfig;
+import dev.nooktech.machine.TecText;
 import dev.nooktech.registry.TecItems;
+import dev.nooktech.storage.StorageTerminalBlockEntity;
 import dev.nookworks.feature.Features;
 import dev.nookworks.registry.ModItems;
 import dev.nookworks.registry.ModRecycling;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 /**
- * The information pages JEI shows on the add-on's things, and on the Nookworks things it changes (the gears, the machines
- * and generators that take them, the Motor, the Electrolytic Cell, the Copper Tank). Kept apart from the plugin, which
- * needs JEI, so a test can read them and see every page is written in every language. Pages on a switched-off part's
- * things are left out, and on a Nookworks thing Nookworks has switched off (JEI does not list it).
+ * The information pages a recipe viewer (JEI, REI) shows on the add-on's things, and on the Nookworks things it changes (the gears, the machines
+ * and generators that take them, the Motor, the Electrolytic Cell, the Copper Tank). Kept apart from the plugins, which
+ * need their viewer, so a test can read them and see every page is written in every language. Pages on a switched-off part's
+ * things are left out, and on a Nookworks thing Nookworks has switched off (a viewer does not list it).
  */
 public final class TecInfoPages {
     /** Every page: the item it is shown on and the key of its text ({@code jei.nooktech.info.<key>}). */
@@ -46,7 +49,7 @@ public final class TecInfoPages {
         on(page, "auto_crafter", TecItems.AUTO_CRAFTER);
         on(page, "mob_data_bank", TecItems.MOB_DATA_BANK);
         on(page, "chunk_loader", TecItems.CHUNK_LOADER);
-        on(page, "quarry", TecItems.QUARRY);
+        on(page, "quarry", TecItems.QUARRY, TecItems.CUTTING_UNIT, TecItems.ORE_DRESSING_UNIT);
         on(page, "large_quarry", TecItems.LARGE_QUARRY);
         on(page, "block_breaker", TecItems.BLOCK_BREAKER);
         on(page, "block_placer", TecItems.BLOCK_PLACER);
@@ -54,6 +57,8 @@ public final class TecInfoPages {
         on(page, "bulkhead_node", TecItems.BULKHEAD_NODE);
         on(page, "power_meter", TecItems.POWER_METER);
         on(page, "conveyor_belt", TecItems.CONVEYOR_BELT);
+        on(page, "conveyor_belt_sorting", TecItems.CONVEYOR_BELT);
+        on(page, "conveyor_belt_slopes", TecItems.CONVEYOR_BELT);
         on(page, "loading_arm", TecItems.LOADING_ARM);
         on(page, "sorting_tunnel", TecItems.SORTING_TUNNEL, TecItems.PRECISION_SORTING_TUNNEL);
         on(page, "splitter_tunnel", TecItems.SPLITTER_TUNNEL, TecItems.PRECISION_SPLITTER_TUNNEL);
@@ -145,6 +150,27 @@ public final class TecInfoPages {
 
     public static Component text(String key) {
         return Component.translatable("jei.nooktech.info." + key);
+    }
+
+    /**
+     * The pages on things that are not an item's plain entry: the Reinforced Mob Bottle's, on its own entry
+     * (TecPages#extraEntries) - the plain bottle's page said "half health or less".
+     */
+    public static void extra(BiConsumer<ItemStack, Component> page) {
+        if (TecParts.enabled(TecItems.FINE_GLASS.get())) {
+            page.accept(dev.nooktech.glass.ReinforcedMobBottle.make(), Component.translatable("jei.nooktech.info.reinforced_mob_bottle"));
+        }
+    }
+
+    /** The storage part's pages: the terminal's (saying what it draws), the cable's and the Stock Sensor's. */
+    public static void storage(BiConsumer<ItemLike, Component> page) {
+        if (!TecParts.enabled(TecParts.STORAGE)) {
+            return;
+        }
+        page.accept(TecItems.STORAGE_TERMINAL.get(),
+                Component.translatable("jei.nooktech.info.storage_terminal", TecText.number(StorageTerminalBlockEntity.cost())));
+        page.accept(TecItems.STORAGE_CABLE.get(), Component.translatable("jei.nooktech.info.storage_cable"));
+        page.accept(TecItems.STOCK_SENSOR.get(), Component.translatable("jei.nooktech.info.stock_sensor"));
     }
 
     @SafeVarargs

@@ -115,6 +115,13 @@ final class TecHints {
             return slot == dev.nooktech.carving.PumpkinCarverBlockEntity.INPUT ? new ItemStack(Items.PUMPKIN)
                     : slot == dev.nooktech.carving.PumpkinCarverBlockEntity.GEAR ? gear() : ItemStack.EMPTY;
         }
+        if (layout == TecLayout.QUARRY) {
+            // its two units in turn, those to be had: with the steelworks off there are none
+            List<Item> units = java.util.stream.Stream.<Item>of(dev.nooktech.registry.TecItems.CUTTING_UNIT.get(),
+                    dev.nooktech.registry.TecItems.ORE_DRESSING_UNIT.get()).filter(dev.nooktech.TecParts::enabled).toList();
+            return slot == dev.nooktech.quarry.QuarryBlockEntity.UNIT ? turn(units)
+                    : slot == dev.nooktech.quarry.QuarryBlockEntity.GEAR ? gear() : ItemStack.EMPTY;
+        }
         if (layout == TecLayout.CHUNK_LOADER) {
             return slot == dev.nooktech.chunk.ChunkLoaderBlockEntity.GEAR ? gear() : ItemStack.EMPTY;
         }

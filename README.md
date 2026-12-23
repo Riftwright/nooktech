@@ -54,9 +54,8 @@ The textures, sounds, models and much of the data are made by the scripts under 
 
 ## How it is made
 
-Nook Technology is made with AI (Claude, by Anthropic) under the author's direction: the author decides what goes in,
-plays it and judges it; the AI writes the code and most of the textures, drawn by the scripts kept here. A few item
-icons were redrawn by other AI tools or by the author and kept by hand (`tools/textures/HAND_FINISHED.md`).
+Nook Technology is made with the help of AI, under the author's direction. A few item icons were redrawn by AI tools
+or by the author and kept by hand (`tools/textures/HAND_FINISHED.md`).
 
 ## License
 

@@ -64,8 +64,8 @@ public final class TecStartupConfig {
                 "What one player may keep, and whether only while they are on, is the server's (nooktech-server.toml).");
         part(builder, TecParts.STORAGE, "storage", "The Storage Terminal and Storage Cable: every chest, barrel and other container joined by",
                 "the cable shown, taken from and filled on one screen, with a crafting grid that crafts from them. Light power.");
-        part(builder, TecParts.QUARRY, "quarry", "The Quarry: clears the chunks chosen on its map down to bedrock, for power alone, shaped by",
-                "the enchanted books in it.");
+        part(builder, TecParts.QUARRY, "quarry", "The Quarry: clears the chunks chosen on its map down to bedrock, for power alone. Its two units and",
+                "the Diamond Wire go with it.");
         part(builder, TecParts.LARGE_QUARRY, "largeQuarry", "The Large Quarry: the Quarry grown, clearing up to 65 by 65 chunks to bedrock as fast as",
                 "the power fed in allows. Off, the Quarry stays (it is made of one: with the Quarry off, it goes too).");
         part(builder, TecParts.BLOCK_BREAKER, "blockBreaker", "The Block Breaker: breaks the block in front of it as a netherite pickaxe would,",

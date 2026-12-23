@@ -11,8 +11,8 @@ import java.util.Map;
 
 import dev.nooktech.TecParts;
 import dev.nooktech.TecStartupConfig;
-import dev.nooktech.compat.jei.ProcessCategory;
-import dev.nooktech.compat.jei.TecInfoPages;
+import dev.nooktech.compat.recipes.ProcessPages;
+import dev.nooktech.compat.recipes.TecInfoPages;
 import dev.nooktech.machine.Renewables;
 import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecMachineMenu;
@@ -527,9 +527,9 @@ final class MaterialTests {
     }
 
     static void jei(GameTestHelper helper) {
-        check(helper, ProcessCategory.sinter().size() == 2 && ProcessCategory.sinter().get(1).outputs().getFirst().getCount() == 3,
+        check(helper, ProcessPages.sinter().size() == 2 && ProcessPages.sinter().get(1).outputs().getFirst().getCount() == 3,
                 "the Sinter Machine's page shows the breeze batch of three");
-        check(helper, ProcessCategory.blastFurnace().stream().anyMatch(r -> r.inputs().getFirst().getFirst().is(TecItems.IRON_PELLETS.get())
+        check(helper, ProcessPages.blastFurnace().stream().anyMatch(r -> r.inputs().getFirst().getFirst().is(TecItems.IRON_PELLETS.get())
                 && r.inputs().size() == 3 && r.ticks() == BlastFurnaceBlockEntity.TICKS_SINTER), "the Blast Furnace's page, pellets with flux at sinter's pace");
         check(helper, Renewables.pressings().get(TecItems.GRAPHITE.get()).takes() == 16
                 && Renewables.pressings().get(TecItems.GRAPHITE.get()).gate() == Renewables.Gate.VELARIUM,
@@ -538,7 +538,7 @@ final class MaterialTests {
                 && Renewables.pressings().get(TecItems.HARDENED_STEEL.get()).gate() == Renewables.Gate.NETHERITE
                 && Renewables.pressings().get(TecItems.HARDENED_STEEL.get()).result().is(TecItems.FORGED_ROTOR.get()),
                 "Hardened Steel: nine to a Forged Rotor, under a netherite gear or better");
-        check(helper, ProcessCategory.pressing().stream().anyMatch(r -> r.outputs().getFirst().is(TecItems.FORGED_ROTOR.get())
+        check(helper, ProcessPages.pressing().stream().anyMatch(r -> r.outputs().getFirst().is(TecItems.FORGED_ROTOR.get())
                 && r.note().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                 && t.getKey().equals("jei.nooktech.note.netherite_gear")), "JEI's Compressor page notes the rotor's gear");
         helper.succeed();

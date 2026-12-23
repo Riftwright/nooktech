@@ -75,7 +75,7 @@ public class SortingTunnelScreen extends TecScreen<SortingTunnelMenu> implements
                         () -> Component.translatable("gui.nooktech.sorting_tunnel.picker.taken_right"))), this::showMode) : null;
     }
 
-    /** Where the screen's panel stands, for JEI's ghosts (compat.jei.StockGhosts). */
+    /** Where the screen's panel stands, for a recipe viewer's ghosts (compat.recipes.TecDrops). */
     public int left() {
         return this.leftPos;
     }

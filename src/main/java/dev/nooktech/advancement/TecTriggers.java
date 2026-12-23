@@ -158,7 +158,7 @@ public final class TecTriggers {
     public static final String REINFORCED_CATCH = "quest/reinforced_catch";
     /** A chunk chosen to keep loaded. */
     public static final String CHUNK_CHOSEN = "quest/chunk_chosen";
-    /** A Quarry started with a Silk Touch or Fortune book in it. */
+    /** A Quarry started with a Cutting Unit or an Ore Dressing Unit in it (a Silk Touch or Fortune book until 2026-12-20). */
     public static final String QUARRY_ENCHANTED = "quest/quarry_enchanted";
     /** A Data Bank's work: spawners switched to a mob of it, by a click and by redstone; its templates, patterns, discs and enchantments used. */
     public static final String SPAWNER_SWITCHED = "quest/spawner_switched";

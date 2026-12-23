@@ -1,5 +1,6 @@
 package dev.nooktech.cart;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -97,6 +98,10 @@ public class HandTruck extends VehicleEntity {
     private static final int STUCK_TICKS = 4;
     /** How near a block must be to be beside it: its middle within this, flat, of the truck's, and a block up or down. */
     public static final double BESIDE = 2.0;
+    /** How much farther than {@link #BESIDE} it is still near enough to be told to come closer ({@link #nearly}). */
+    public static final double NEARLY = 1.0;
+    /** What its sides are drawn in by where it asks what it stands on: touching a block's side is not standing on it. */
+    private static final double EDGE = 1.0E-3;
     /** How long a choice lasts, and how far its player may go from it. */
     public static final int CHOICE_TICKS = 600;
     public static final double CHOICE_REACH = 8.0;
@@ -452,9 +457,18 @@ public class HandTruck extends VehicleEntity {
 
     /** Whether the cell at {@code cell} is beside it: its middle within {@link #BESIDE} flat and a block up or down. */
     public boolean beside(BlockPos cell) {
+        return this.within(cell, BESIDE);
+    }
+
+    /** Whether the cell at {@code cell} is a little too far to be beside it: within {@link #NEARLY} more. */
+    public boolean nearly(BlockPos cell) {
+        return !this.within(cell, BESIDE) && this.within(cell, BESIDE + NEARLY);
+    }
+
+    private boolean within(BlockPos cell, double flat) {
         double dx = cell.getX() + 0.5 - this.getX();
         double dz = cell.getZ() + 0.5 - this.getZ();
-        return dx * dx + dz * dz <= BESIDE * BESIDE && Math.abs(cell.getY() - Mth.floor(this.getY() + 0.01)) <= 1;
+        return dx * dx + dz * dz <= flat * flat && Math.abs(cell.getY() - Mth.floor(this.getY() + 0.01)) <= 1;
     }
 
     /** The player choosing on it, or -1 (either side: a client draws the frame for its own player). */
@@ -524,7 +538,7 @@ public class HandTruck extends VehicleEntity {
                 from = BlockPos.min(from, at);
                 to = BlockPos.max(to, at);
             }
-            if (AABB.encapsulatingFullBlocks(from, to).intersects(this.getBoundingBox())) {
+            if (this.intoItself(level, anchor, turn)) {
                 this.clearChoice();
                 tell(player, Carrying.Why.BLOCKED.text());
                 return false;
@@ -570,9 +584,46 @@ public class HandTruck extends VehicleEntity {
         return true;
     }
 
-    /** Whether the cells from {@code from} to {@code to} hold it up or stand in it: what it may not take on. */
+    /**
+     * Whether a block of the cells from {@code from} to {@code to} holds it up or stands in it: what it may not take on.
+     * By the blocks' shapes, not their cells: pushed up against a chest, whose sides stand a little inside its cell, a
+     * truck's edge is in that cell while it stands on nothing of it (until 2026-12-22 that was refused as standing on the
+     * chest) - and a truck that hangs over the edge of the chest it stands on, its middle past it, stands on it still.
+     */
     private boolean under(BlockPos from, BlockPos to) {
-        return AABB.encapsulatingFullBlocks(from, to).intersects(this.getBoundingBox().expandTowards(0.0, -0.5, 0.0));
+        AABB reach = this.getBoundingBox().deflate(EDGE, 0.0, EDGE).expandTowards(0.0, -0.5, 0.0);
+        Level level = this.level();
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            for (AABB part : level.getBlockState(pos).getCollisionShape(level, pos).toAabbs()) {
+                if (part.move(pos).intersects(reach)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether its load, set down with its corner at {@code anchor}, would stand in the truck itself. By the blocks' shapes,
+     * as {@link #under}: a chest taken while pushed up against it goes back into its cell, the truck's edge in that cell
+     * and not in the chest (until 2026-12-22 the whole cells were asked, and the truck had to be drawn back a sixteenth
+     * first). A block with no shape to stand against counts as its whole cell, as before.
+     */
+    private boolean intoItself(Level level, BlockPos anchor, Rotation turn) {
+        AABB box = this.getBoundingBox().deflate(EDGE, 0.0, EDGE);
+        for (CarriedBlock.Part part : this.carried.parts()) {
+            BlockPos at = anchor.offset(part.offset().rotate(turn));
+            List<AABB> shapes = part.state().rotate(turn).getCollisionShape(level, at).toAabbs();
+            if (shapes.isEmpty()) {
+                shapes = List.of(new AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+            }
+            for (AABB shape : shapes) {
+                if (shape.move(at).intersects(box)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** No choice on it any more. */

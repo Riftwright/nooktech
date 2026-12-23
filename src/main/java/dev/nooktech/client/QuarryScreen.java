@@ -17,31 +17,24 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 
 /**
  * The Quarry's screen: its power down the left as every machine's; its chunk map as the Chunk Loader's - the seven by
  * seven chunks round it drawn from above, each chosen to clear edged amber, the one it digs now lit green, those cleared
  * steel blue, those skipped for a claim red, the rest dimmed, its own in the middle marked and never chosen; and at the
- * right its three enchanted books over its discard filter. A click on the map chooses a chunk or lets it go, a drag
- * carries that on (only its owner may); a chunk on hover says how far along it is. The status's detail, on hover, says
- * the layer it is on and the blocks left, or, its chunks let go while it waited, what takes them again. Its Start button,
- * in the machine screens' steel, stands at the top bar's right end (its redstone mode is in the Settings tab), Stop while
- * it digs (DECISIONS: it digs only once started); it starts only with chunks chosen and power in store, and its map is
- * held while it digs. Its discard filter's ghosts are framed in the dull red of a filter that keeps things out.
+ * right how what it digs drops, as the unit in its Add-on tab says, over its discard filter. A click on the map chooses
+ * a chunk or lets it go, a drag carries that on (only its owner may); a chunk on hover says how far along it is. The
+ * status's detail, on hover, says the layer it is on and the blocks left, or, its chunks let go while it waited, what
+ * takes them again. Its Start button, in the machine screens' steel, stands at the top bar's right end (its redstone
+ * mode is in the Settings tab), Stop while it digs (DECISIONS: it digs only once started); it starts only with chunks
+ * chosen and power in store, and its map is held while it digs. Its discard filter's ghosts are framed in the dull red
+ * of a filter that keeps things out.
  */
 public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
     private static final int CELL = 10;
@@ -50,9 +43,10 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
     private static final int MAP_X = 25;
     /** The map's frame ends on the power gauge's foot and the discard filter's (TecLayout#QUARRY). */
     public static final int MAP_Y = 22;
-    /** The right column's labels: its books', its filter's. */
+    /** The right column: how its drops are worked out, named and said under it, then its filter's label. */
     private static final int COLUMN_X = 103;
-    private static final int BOOKS_LABEL_Y = 18;
+    private static final int DROPS_LABEL_Y = 20;
+    private static final int DROPS_Y = 31;
     private static final int FILTER_LABEL_Y = 48;
     private static final int COLUMN_W = 176 - 7 - COLUMN_X;
 
@@ -67,9 +61,6 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
     private static final int UNCHOSEN = 0x8C0C0D10;
     private static final int GRID = 0x40000000;
     private static final int HOVER = 0xFFF2F2F2;
-    /** The books shown faded in an empty book slot, in turn: every enchantment it works with. */
-    private static final List<ResourceKey<Enchantment>> SHOWN = List.of(Enchantments.SILK_TOUCH, Enchantments.FORTUNE, Enchantments.EFFICIENCY,
-            Enchantments.UNBREAKING);
 
     /**
      * The Start button's height, as the redstone button's; where it ends, at the top bar's right end, where the redstone
@@ -235,10 +226,7 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
         g.fill(ox - 1, oy - 1, ox + 1, oy + 1, MachineStyle.TITLE);
     }
 
-    /**
-     * Its discard filter's ghosts framed in a filter's dull red, as Nookworks' Sorters frame what they keep out: drawn in
-     * the brass of its books' fittings beside them, they read as three more places for books.
-     */
+    /** Its discard filter's ghosts framed in a filter's dull red, as Nookworks' Sorters frame what they keep out. */
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
@@ -258,25 +246,11 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
         super.extractLabels(g);
-        MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.quarry.books"), COLUMN_X, BOOKS_LABEL_Y, COLUMN_W, MachineStyle.DIM, false);
+        MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.large_quarry.drops"), COLUMN_X, DROPS_LABEL_Y, COLUMN_W, MachineStyle.DIM,
+                false);
+        MachineStyle.fitText(g, this.font, this.menu.drops().label(), COLUMN_X, DROPS_Y, COLUMN_W, MachineStyle.TITLE, false);
         MachineStyle.fitText(g, this.font, Component.translatable("gui.nooktech.quarry.discard"), COLUMN_X, FILTER_LABEL_Y, COLUMN_W, MachineStyle.DIM,
                 false);
-    }
-
-    /** An empty book slot shows the books it takes, in turn. */
-    @Override
-    protected ItemStack hint(Slot slot) {
-        if (slot.index >= QuarryBlockEntity.BOOKS || this.minecraft == null || this.minecraft.level == null) {
-            return ItemStack.EMPTY;
-        }
-        ResourceKey<Enchantment> key = SHOWN.get((int) ((Util.getMillis() / 1000 + slot.index) % SHOWN.size()));
-        return this.minecraft.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key)
-                .map(holder -> EnchantmentHelper.createBook(new EnchantmentInstance(holder, holder.value().getMaxLevel()))).orElse(ItemStack.EMPTY);
-    }
-
-    @Override
-    protected Component takes(Slot slot, ItemStack hint) {
-        return Component.translatable("gui.nooktech.quarry.book").withStyle(ChatFormatting.GRAY);
     }
 
     /** Digging, how fast beside its power: the blocks it dug over the last second (DECISIONS: its pace, not only its FE/t). */
@@ -298,6 +272,11 @@ public class QuarryScreen extends TecMachineScreen<QuarryMenu> {
             return Component.translatable("gui.nooktech.quarry.progress", this.menu.layer(), number(this.menu.leftInAll()));
         }
         Component detail = super.statusDetail();
+        Component holds = QuarryBlockEntity.stillHolds(this.menu.status(), this.menu.heldItems());
+        if (holds != null) {
+            // Done, with what it dug still in it: said under it, on a line of its own
+            detail = detail == null ? holds : detail.copy().append(CommonComponents.NEW_LINE).append(holds);
+        }
         Component letGo = QuarryBlockEntity.letGoLine(this.menu.letGo(), this.menu.status(), this.menu.goOnAt());
         if (letGo == null) {
             return detail;

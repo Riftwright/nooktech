@@ -82,8 +82,7 @@ public final class SlotRules {
             return dev.nooktech.chunk.ChunkLoaderBlockEntity.takes(slot, stack);
         }
         if (layout == TecLayout.QUARRY) {
-            // its books' clashes are the machine's to say (its own screen's stand-in knows them: QuarryMenu#client)
-            return slot < QuarryBlockEntity.BOOKS && QuarryBlockEntity.takes(stack);
+            return QuarryBlockEntity.takes(slot, stack);
         }
         if (layout == TecLayout.BLOCK_PLACER) {
             return BlockPlacerBlockEntity.takes(stack);

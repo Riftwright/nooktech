@@ -52,6 +52,10 @@ public final class TecHintTooltips {
             new Hint(TecItems.VELARIUM_DUST, "velarium_dust"),
             // made in Nookworks' Compressor, and only under a netherite or velarium gear: nothing in a crafting table shows it
             new Hint(TecItems.FORGED_ROTOR, "forged_rotor"),
+            // plated in Nookworks' Electrolytic Cell; and where the units go: nothing else says so
+            new Hint(TecItems.UNPLATED_DIAMOND_WIRE, "unplated_diamond_wire"),
+            new Hint(TecItems.CUTTING_UNIT, "cutting_unit"),
+            new Hint(TecItems.ORE_DRESSING_UNIT, "ore_dressing_unit"),
             new Hint(TecItems.BLOCK_BREAKER, "block_breaker"),
             new Hint(TecItems.BLOCK_PLACER, "block_placer"),
             new Hint(TecItems.COORDINATE_TRANSPORTER, "coordinate_transporter"),

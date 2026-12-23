@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.15.0.jar"  # the published jar the add-on is built against (build.gradle)
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.16.0.jar"  # the published jar the add-on is built against (build.gradle)
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
@@ -99,7 +99,8 @@ PARTS = {
     "mob_data_bank": ("mob_data_bank",),
     "fine_glass": ("fine_glass", "fine_glass_pane"),
     "heavy_hammer": ("heavy_hammer", "weighted_core", "tempered_velarium_block"),
-    "quarry": ("quarry",),
+    # with the units its drops are set with, and the Diamond Wire one of them is made of (2026-12-20)
+    "quarry": ("quarry", "unplated_diamond_wire", "diamond_wire", "cutting_unit", "ore_dressing_unit"),
     # a part of its own (the user, 2026-12-04); made of a Quarry, so its recipe needs the quarry part too
     "large_quarry": ("large_quarry",),
     "block_breaker": ("block_breaker",),
@@ -194,6 +195,10 @@ NEEDS = {
     "dye_works": ("distiller", "retort"),
     # its Forged Rotor is pressed only under a netherite or velarium Sorter Gear (Nookworks' sorting part)
     "centrifuge": ("recycling", "sorting"),
+    # its Forged Rotor is pressed only under a netherite or velarium Sorter Gear (Nookworks' sorting part); the Large
+    # Quarry has the unit in it
+    "ore_dressing_unit": ("recycling", "sorting"),
+    "large_quarry": ("recycling", "sorting"),
     # Nookworks' Magnet Chest made short-sighted: with its magnets left out, so is this
     "short_range_magnet_chest": ("magnets",),
     # it makes only Nookworks' Velarium Nugget, and none at all with its velarium off (Nookworks' session, 2026-11-03)
@@ -331,6 +336,8 @@ MACHINE_WAYS = {
     "copper_wire": [["wire_drawer"]],
     "iron_wire": [["wire_drawer"]],
     "steel_wire": [["wire_drawer", "#c:ingots/steel"]],
+    # its grit plated fast in Nookworks' Electrolytic Cell (electrolysis.json)
+    "diamond_wire": [["nookworks:electrolytic_cell", "unplated_diamond_wire"]],
     # nine Hardened Steel pressed in Nookworks' Compressor, only with a netherite or velarium speed gear fitted
     # (machine.Renewables): either gear is a way, so what both share is under it
     "forged_rotor": [["nookworks:compressor", "hardened_steel", "nookworks:netherite_sorter_gear"],
@@ -1209,6 +1216,36 @@ def recipes():
     shaped("audio_cable_from_ingots", ["KKK", "CCC", "KKK"], {"K": "minecraft:dried_kelp", "C": copper}, count=8,
            result="audio_cable", unlock=[f"{NS}:monitor_controller"], need=by_hand)
     end_game_parts(copper, by_hand)
+    quarry_units()
+
+
+def not_had(part, item):
+    """The condition of a stand-in for {@code item} of ours, of {@code part}: kept while the part is switched off, or while
+    the item cannot be had, a thing of Nookworks' under it left out (the item itself, not its machine's recipe: the Tar
+    Still runs only under Nookworks' tower, which its recipe does not name, U1-1)."""
+    under = sorted(UNDER[f"{NS}:{item}"])
+    off = part_off(part)
+    return off if not under else {"type": "neoforge:or", "values": [off, {"type": "neoforge:not", "value": available(under)}]}
+
+
+def quarry_units():
+    """What a Quarry's drops are set with, in place of enchanted books (the user, 2026-12-20: 「他の機械との整合性もあるし、
+    何よりパクリだから」; the recipes as put to them, 「いいよ、そのレシピで作って」): the Cutting Unit, its saw the Diamond Wire -
+    Steel Wire set with a diamond's grit by hand, then plated fast in Nookworks' Electrolytic Cell (ELECTROLYSIS) - on four
+    sides, its Armature between two Precision Bearings, held in Hardened Steel; and the Ore Dressing Unit, as an ore is
+    dressed - velarium to crush it, creosote oil to float it (its bucket given back), a Forged Rotor between two Precision
+    Bearings to stir it, Nookworks' Brass Mesh to screen it, an Armature to drive it. With no creosote oil to be had (the
+    coal tar part off, or no tower for its still) a slime ball stands in for it, as it does for the Magnetic Tape's pitch."""
+    wire, loose, bearing, motor = f"{NS}:diamond_wire", f"{NS}:unplated_diamond_wire", f"{NS}:precision_bearing", f"{NS}:armature"
+    shapeless("unplated_diamond_wire", [f"{NS}:steel_wire", "minecraft:diamond"], unlock=[f"{NS}:steel_wire", f"{NS}:quarry"])
+    shaped("cutting_unit", ["WBW", "HMH", "WBW"], {"W": wire, "B": bearing, "H": f"{NS}:hardened_steel", "M": motor},
+           unlock=[wire, f"{NS}:quarry"])
+    dressing = {"V": "#c:ingots/velarium", "B": bearing, "R": f"{NS}:forged_rotor", "S": "nookworks:brass_mesh", "M": motor}
+    shaped("ore_dressing_unit", ["VOV", "BRB", "SMS"], {"O": f"{NS}:creosote_oil_bucket", **dressing},
+           unlock=[f"{NS}:creosote_oil_bucket", f"{NS}:quarry"],
+           need=(lambda: {"type": "neoforge:not", "value": not_had("coal_tar", "creosote_oil_bucket")},))
+    shaped("ore_dressing_unit_with_slime", ["VOV", "BRB", "SMS"], {"O": "minecraft:slime_ball", **dressing}, result="ore_dressing_unit",
+           unlock=[f"{NS}:quarry"], need=(lambda: not_had("coal_tar", "creosote_oil_bucket"),))
 
 
 def end_game_parts(copper, by_hand):
@@ -1242,10 +1279,7 @@ def end_game_parts(copper, by_hand):
     no_fine = {"type": "neoforge:not", "value": available([fine])}
 
     def no_pitch():
-        # pitch itself, not the still's recipe: the still runs only under Nookworks' tower, which its recipe does not name (U1-1)
-        under = sorted(UNDER[f"{NS}:pitch"])
-        off = part_off("coal_tar")
-        return off if not under else {"type": "neoforge:or", "values": [off, {"type": "neoforge:not", "value": available(under)}]}
+        return not_had("coal_tar", "pitch")
 
     pitch_had = (lambda: {"type": "neoforge:not", "value": no_pitch()},)
     slime_instead = (no_pitch,)
@@ -1329,12 +1363,14 @@ def steelworks(iron, copper, brass, redstone, plain_chassis, pipe):
     shaped("heavy_hammer", ["V", "C", "R"], {"V": f"{NS}:tempered_velarium_block", "C": f"{NS}:weighted_core", "R": "nookworks:reinforced_rod"},
            unlock=[f"{NS}:weighted_core"])
     # the Large Quarry, the Quarry grown (the user, 2026-12-04: 「そのレシピで作っていいよ」, of the draft put to them): the
-    # Quarry it grows from in the middle, a netherite pickaxe on top for its bit (it digs as one), two Weighted Cores
-    # beside it for the frame that takes a whole map's digging, the Chunk Loader under it for its map and the chunks it
-    # keeps, four Tempered Velarium Ingots at the corners - an end-game machine; its pace is the power fed in. Shown to
-    # whoever has a Quarry
-    shaped("large_quarry", ["VNV", "WQW", "VLV"], {"V": tempered, "N": "minecraft:netherite_pickaxe", "W": f"{NS}:weighted_core",
-                                                  "Q": f"{NS}:quarry", "L": f"{NS}:chunk_loader"}, unlock=[f"{NS}:quarry"])
+    # Quarry it grows from in the middle, Nookworks' Velarium Pickaxe on top for its bit, the Quarry's two units beside it
+    # - it digs plain, with Silk Touch or with Fortune, whichever it is set to - the Chunk Loader under it for its map and
+    # the chunks it keeps, four Tempered Velarium Ingots at the corners - an end-game machine; its pace is the power fed in
+    # (the pickaxe and the units since 2026-12-20, the user's: 「大型クァーリーのレシピにユニットを入れたい」「ヴェラリウムのツルハシを要求
+    # していいんじゃない？」; a netherite pickaxe and two Weighted Cores before). Shown to whoever has a Quarry
+    shaped("large_quarry", ["VNV", "CQO", "VLV"], {"V": tempered, "N": "nookworks:velarium_pickaxe", "C": f"{NS}:cutting_unit",
+                                                  "O": f"{NS}:ore_dressing_unit", "Q": f"{NS}:quarry", "L": f"{NS}:chunk_loader"},
+           unlock=[f"{NS}:quarry"])
     # the Reinforced Mob Bottle: Nookworks' Mob Bottle cased in four Fine Glass, as a bottle is blown of glass - still a
     # Mob Bottle, marked so (dev.nooktech.glass.ReinforcedMobBottle), so not a recipe of the add-on's own items
     reinforced_bottle()
@@ -1482,7 +1518,8 @@ METAL = {"minecraft:iron_ingot": 1, "minecraft:iron_nugget": 1 / 9, "#c:ingots/i
          # in the Compressor, so no recipe tells it), the tape none worth taking
          f"{NS}:steel_balls": 1 / 16, f"{NS}:bearing_races": 1, f"{NS}:forged_rotor": 9, f"{NS}:magnetic_tape": 0}
 # (Nookworks' tempered velarium as its plain: the Weighted Core, a velarium thing, gave twenty scrap for its ingot - r21 review, X09-4)
-NOT_RECYCLED = ("#c:ingots/brass", "#c:ingots/velarium", "nookworks:tempered_velarium_ingot", "minecraft:diamond", "minecraft:diamond_pickaxe")
+NOT_RECYCLED = ("#c:ingots/brass", "#c:ingots/velarium", "nookworks:tempered_velarium_ingot", "minecraft:diamond", "minecraft:diamond_pickaxe",
+                f"{NS}:diamond_wire")
 # and materials, which Nookworks keeps out (no iron block or nugget in its map): the steel block and nugget
 MOSTLY_NOT_METAL = ("feeder", "utility_pole", "steel_block", "steel_nugget", "steel_balls", "bearing_races", "magnetic_tape")
 
@@ -1538,6 +1575,11 @@ SPEED_GEARS = {"gold": (2, 2.4, 4, 1, 4), "diamond": (4, 5.6, 2, 1, 2), "netheri
 ELECTRODES = {"iron": (2, 2.4), "graphite": (4, 5.6), "diamond": (8, 12.8), "velarium": (16, 32)}
 
 
+# what Nookworks' Electrolytic Cell makes of the add-on's things: a diamond's grit plated fast to its Steel Wire, in as much
+# water as a raw zinc's run
+ELECTROLYSIS = {f"{NS}:unplated_diamond_wire": {"result": f"{NS}:diamond_wire", "water": 250}}
+
+
 def own_maps():
     # what sifting soul soil turns up once in a long while (dev.nooktech.sifter.SoulSoilFinds: the game's own things to
     # collect, the lot together under 0.05 % a block - the user, 2026-11-23): on Nookworks' two tables for soul soil
@@ -1591,6 +1633,9 @@ def nookworks_maps():
     retorting |= {item: {"neoforge:conditions": conditions("fine_glass") + [part_on("steelworks")] + features(f"{NS}:fine_glass")} | entry
                   for item, entry in GLASS_RETORTING.items()}
     write(DATA / "nookworks/data_maps/item/retorting.json", {"replace": False, "values": retorting})
+    write(DATA / "nookworks/data_maps/item/electrolysis.json", {"replace": False, "values": {
+        item: {"neoforge:conditions": conditions("quarry") + part_terms([item], need_clauses(conditions("quarry"))) + features(item, "nookworks:electrolytic_cell")}
+        | entry for item, entry in ELECTROLYSIS.items()}})
     steelworks = conditions("steelworks")
     write(DATA / "nookworks/data_maps/item/crushing.json",
           {"replace": False, "values": {item: {"neoforge:conditions": steelworks} | entry for item, entry in CRUSHING.items()}

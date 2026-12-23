@@ -31,15 +31,6 @@ public class AutoCrafterScreen extends TecMachineScreen<AutoCrafterMenu> {
         super(menu, inventory, title);
     }
 
-    /** Where the screen stands, for JEI's drag onto a cell. */
-    public int left() {
-        return this.leftPos;
-    }
-
-    public int top() {
-        return this.topPos;
-    }
-
     private boolean isCell(Slot slot) {
         return slot.index >= AutoCrafterMenu.PATTERN_SLOT && slot.index < AutoCrafterMenu.MADE_SLOT;
     }

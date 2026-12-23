@@ -24,7 +24,7 @@ T = {
     "jei.nooktech.note.breeze": ("%s FE/t; a Coke Breeze each batch", "%s FE/t・1回ごとに粉コークス1個", "%s FE/t；每批一份焦粉", "%s FE/t；每批一份焦粉",
                                  "%s FE/t, 1회마다 분코크스 1개", "%s FE/t; un Cisco de coque por tanda", "%s FE/t; одна коксовая мелочь на партию",
                                  "%s FE/t; uma Moinha de Coque por fornada"),
-    # ---- JEI's information pages (compat.jei.TecInfoPages)
+    # ---- JEI's information pages (compat.recipes.TecInfoPages)
     "jei.nooktech.info.red_hot_steel_ingot": (
         "A Steel Ingot heated in a furnace, blast furnace or Electric Furnace comes out red-hot, one at a time. Too hot to hold: taken by hand it burns and is dropped, and it cannot be picked up while it glows. Within half a minute, feed it into a Brine Cauldron - by a hopper, a dropper or a dispenser, or let it fall in - and it is quenched into Hardened Steel, a level of the brine spent. Brine is a cauldron of water given Salt - by hand, or by a hopper, Long Hopper or dispenser - a Salt for each level of water in it. What comes out goes into a container under the cauldron, or onto its rim. Too late, and it has cooled into a plain ingot: heat it again.",
         "かまど・溶鉱炉・電気炉で鋼鉄インゴットを熱すると、1個ずつ赤熱した状態で出てきます。熱すぎて手では持てません。手に取るとやけどして落とし、赤く光っているあいだは拾えません。30秒以内に塩水入りの大釜へ入れると（ホッパー・ドロッパー・ディスペンサー、または落として入れる）、焼き入れされて焼き入れ鋼になり、塩水が1段減ります。塩水は、水入りの大釜に精製塩を入れて作ります（手で、またはホッパー・ロングホッパー・ディスペンサーで）。水1段につき精製塩1個です。できたものは大釜の下の容器に入るか、縁に出てきます。間に合わないと冷めてただのインゴットに戻るので、もう一度熱してください。",

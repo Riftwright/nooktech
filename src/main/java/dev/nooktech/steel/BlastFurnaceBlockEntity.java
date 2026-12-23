@@ -169,7 +169,8 @@ public class BlastFurnaceBlockEntity extends BrickFurnaceBlockEntity {
                 continue;
             }
             BlockPos out = outlet.pos().relative(outlet.out());
-            ItemStack left = FurnacePorts.give(level, out, outlet.out(), held, FurnaceOutletBlock.lip(outlet.pos(), outlet.out(), outlet.kind()));
+            // not out of a tap into the open while another mod's pipe on the furnace draws it (FurnacePorts#give)
+            ItemStack left = FurnacePorts.give(level, out, outlet.out(), held, FurnaceOutletBlock.lip(outlet.pos(), outlet.out(), outlet.kind()), pos);
             if (left.getCount() < held.getCount()) {
                 this.items.set(slot, left);
                 BlockState state = level.getBlockState(outlet.pos());

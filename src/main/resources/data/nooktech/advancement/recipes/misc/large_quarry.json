@@ -10,7 +10,7 @@
     },
     {
       "type": "nooktech:part",
-      "part": "heavy_hammer"
+      "part": "machine_upgrades"
     },
     {
       "type": "nooktech:part",
@@ -21,6 +21,18 @@
       "part": "steelworks"
     },
     {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "sorting"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "recycling"
+    },
+    {
       "type": "nookworks:feature",
       "feature": "velarium"
     },
@@ -28,8 +40,15 @@
       "type": "nookworks:available",
       "items": [
         "nookworks:tempered_velarium_ingot",
+        "nookworks:velarium_pickaxe",
+        "nookworks:brass_mesh",
+        "nookworks:compressor",
+        "nookworks:drive_wheel",
+        "nookworks:electrolytic_cell",
         "nookworks:machine_chassis",
-        "nookworks:salt"
+        "nookworks:retort",
+        "nookworks:salt",
+        "nookworks:velarium_ingot"
       ]
     }
   ],

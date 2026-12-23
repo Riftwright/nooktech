@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "quarry"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "wire_drawer"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:electrolytic_cell",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WBW",
+    "HMH",
+    "WBW"
+  ],
+  "key": {
+    "W": "nooktech:diamond_wire",
+    "B": "nooktech:precision_bearing",
+    "H": "nooktech:hardened_steel",
+    "M": "nooktech:armature"
+  },
+  "result": {
+    "id": "nooktech:cutting_unit",
+    "count": 1
+  }
+}

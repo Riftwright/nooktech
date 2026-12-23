@@ -60,9 +60,33 @@ final class JadeTests {
     static void register() {
         test("jade_reads_a_geared_machines_job_against_its_geared_length", 60, JadeTests::gearedJob);
         test("jade_reads_a_monitor_panel_as_its_controller", JadeTests::monitorPanels);
-        test("jei_a_machines_arrow_opens_the_recipe_pages_it_works_by", JadeTests::arrows);
+        // asked in JEI's own types, so only where JEI is (a run with -Prei has REI in its place); RecipePageTests asks
+        // the same of the pages either viewer opens
+        if (net.neoforged.fml.ModList.get().isLoaded("jei")) {
+            test("jei_a_machines_arrow_opens_the_recipe_pages_it_works_by", JadeTests::arrows);
+        }
         test("jade_reads_a_built_furnaces_brick_as_the_furnace_by_its_blocks", 100, JadeTests::furnaceBricks);
         test("jade_reads_a_large_batterys_terminal_on_the_half_looked_at", JadeTests::batteryHalves);
+        test("jade_no_provider_of_ours_is_both_the_servers_and_the_clients", JadeTests::providers);
+    }
+
+    /**
+     * Jade refuses, as the game starts, a provider that is both the server's data and the client's lines ("Data
+     * providers cannot implement IComponentProvider"): the game would not start, and no test server loads the plugin to
+     * say so (2026-12-22: the Storage Cable's, written as one, stopped the agent client at its start). None of the
+     * plugin's is both.
+     */
+    static void providers(GameTestHelper helper) {
+        List<String> both = new ArrayList<>();
+        int seen = 0;
+        for (Class<?> provider : dev.nooktech.compat.jade.TecJadePlugin.class.getDeclaredClasses()) {
+            seen++;
+            if (IServerDataProvider.class.isAssignableFrom(provider) && snownee.jade.api.IComponentProvider.class.isAssignableFrom(provider)) {
+                both.add(provider.getSimpleName());
+            }
+        }
+        check(helper, seen >= 6 && both.isEmpty(), "of " + seen + " providers, both the server's and the client's: " + both);
+        helper.succeed();
     }
 
     /**

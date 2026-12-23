@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import dev.nookworks.machine.ForeignOutlets;
 import dev.nookworks.machine.MachineIO;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 
@@ -24,9 +25,12 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * A machine's results: into its result slots ({@code first} on, {@code count} of them, or slots listed in the order they
  * fill), and from there out as Nookworks' Crusher, Sifter and Compressor hand theirs out (MachineIO.deliverBelow): into
  * the container below, or with none there dropped out of the machine - below it if that is open, else on top if that is
- * ({@link #handDown}). Only a full container below, or a block both under the machine and on it, keeps them in the slots,
- * and what the slots cannot take is kept back ({@code pending}), saved, handed out first, and dropped if the machine is
- * broken. With no room below, the
+ * ({@link #handDown}). Only a full container below, or a block both under the machine and on it, keeps them in the slots -
+ * or another mod's pipe, funnel or arm set on the machine that draws them: what it takes waits in its slot for it where it
+ * would have been dropped, the machine working on while they have room (Nookworks' ForeignOutlets, the user's word of
+ * 2026-12-20; a container or a cart below still comes first, what such a pipe passes over falls, and with none all is as
+ * before) - and what the slots cannot take is kept back ({@code pending}), saved, handed out first, and dropped if the
+ * machine is broken. With no room below, the
  * slots are tried again a hopper's beat later, not every tick (Nookworks' OutputRetry: a full chest under a line of
  * machines cost each of them a lookup and a try at every slot, every tick); the beat is not saved, so a machine just
  * loaded tries at once.
@@ -230,7 +234,7 @@ public final class OutputBuffer {
             ItemStack held = this.items.get(i);
             if (!held.isEmpty()) {
                 anyHeld = true;
-                ItemStack left = deliver(level, pos, side, held);
+                ItemStack left = deliver(level, pos, side, held, true);
                 moved |= left.getCount() != held.getCount();
                 this.items.set(i, left);
             }
@@ -268,11 +272,21 @@ public final class OutputBuffer {
      * machines drop theirs (MachineIO.deliverBelow) - below if that cell is open, else on top - but never into a block:
      * with something solid both under it and on it, all of it comes back, kept for the machine to wait with (set on top
      * regardless, a result came out inside the block standing there and was pushed out of it wherever it could go -
-     * stone on an Electric Sifter, 2026-11-01). For what a machine hands down that it can keep: its results, a crafter's
-     * stray stock, a brewer's finished bottles.
+     * stone on an Electric Sifter, 2026-11-01). For what a machine hands down that it can keep and did not make: a
+     * crafter's or a loom's stray stock, wood a Woodcutter no longer cuts. No pipe draws those from where they lie, so they
+     * wait for none.
      */
     public static ItemStack handDown(ServerLevel level, BlockPos pos, ItemStack stack) {
-        return deliver(level, pos, Direction.DOWN, stack);
+        return deliver(level, pos, Direction.DOWN, stack, false);
+    }
+
+    /**
+     * As {@link #handDown}, for what the machine made and keeps in a slot a pipe can have it from (a brewer's finished
+     * bottles): with another mod's pipe set on the machine that draws it, it comes back and waits for that, as the results
+     * {@link #flush} hands out do.
+     */
+    public static ItemStack handDownMade(ServerLevel level, BlockPos pos, ItemStack stack) {
+        return deliver(level, pos, Direction.DOWN, stack, true);
     }
 
     /**
@@ -282,8 +296,10 @@ public final class OutputBuffer {
      * a rail, as Nookworks' machines since its f1227370 and 1b18f07a (the user, 2026-11-26: 「NWに確認して、揃えて対応して」):
      * where what it lets go would land on a rail (MachineIO#ontoRail: there, or falling to it), it fills a cart there, the
      * rest - all of it with no cart - waiting for the next, not set on top instead; a rail on top is passed over.
+     * {@code made}: the machine made it, and it comes back as well where it would be dropped while another mod's outlet
+     * set on the machine draws it (ForeignOutlets#takes, asked at every try: the class comment).
      */
-    private static ItemStack deliver(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+    private static ItemStack deliver(ServerLevel level, BlockPos pos, Direction side, ItemStack stack, boolean made) {
         BlockPos next = pos.relative(side);
         var handler = level.getCapability(Capabilities.Item.BLOCK, next, side.getOpposite());
         if (handler == null) {
@@ -300,6 +316,9 @@ public final class OutputBuffer {
         ItemStack onto = MachineIO.ontoRail(level, next, stack);
         if (onto != null) {
             return onto;
+        }
+        if (made && ForeignOutlets.takes(level, pos, stack)) {
+            return stack;
         }
         boolean open = open(level, next);
         if (!open && (side == Direction.UP || !open(level, pos.above()) || MachineIO.railAt(level, pos.above()))) {

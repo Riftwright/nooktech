@@ -149,7 +149,7 @@ public class BlockBreakerBlockEntity extends FrontMachineBlockEntity implements 
             this.ticks = ticksFor(level, at, there);
             // never more than it holds: before obsidian, on a server with energyUse at 10, it waited for ever for a price its
             // store could not have (the review of 2026-12-14)
-            int cost = Math.min(CAPACITY, QuarryBlockEntity.costOf(there.getDestroySpeed(level, at), 0, 0));
+            int cost = Math.min(CAPACITY, QuarryBlockEntity.costOf(there.getDestroySpeed(level, at)));
             this.rate = (int) Math.ceil((double) cost / this.ticks);
             if (this.energyStored() < cost) {
                 status = TecStatus.NO_POWER;

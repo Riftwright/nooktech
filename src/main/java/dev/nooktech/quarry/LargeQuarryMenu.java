@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The Large Quarry's screen, as the Quarry's ({@link QuarryMenu}): its power, status and three book fittings
+ * The Large Quarry's screen, as the Quarry's ({@link QuarryMenu}): its power and status
  * ({@link TecLayout#LARGE_QUARRY}), its discard filter's six ghosts, and its 65 x 65 map - each chunk chosen, cleared,
  * skipped for a claim, and the one it digs - sent as sixteen-bit pieces beside the machine's numbers. Chunks are chosen
  * or let go a rectangle at a time ({@link #rect}: a click is a rectangle of one), every one by All on and All off, every
@@ -39,7 +39,7 @@ public class LargeQuarryMenu extends TecMachineMenu {
     public static final int ALL_ON = 500;
     public static final int ALL_OFF = 501;
     public static final int CLEAR_OF_MACHINES = 502;
-    /** Its drops set to the next way: plain, Silk Touch, Fortune III (its settings tab). */
+    /** Its drops set to the next way: plain, Silk Touch, Fortune V (its settings tab). */
     public static final int NEXT_DROPS = 503;
     /** Its seal set to the next one: the stone it digs, Fine Glass (its settings tab; in creative mode only). */
     public static final int NEXT_SEAL = 504;
@@ -66,7 +66,9 @@ public class LargeQuarryMenu extends TecMachineMenu {
     private static final int SEAL = DROPS + 1;
     /** The block it seals with now, its dimension's stone as the server works it out: its id, low and high sixteen bits. */
     private static final int SEAL_BLOCK = SEAL + 1;
-    private static final int MAP_DATA = SEAL_BLOCK + 2;
+    /** The items it holds for want of room, in two sixteen-bit pieces (at most what an int holds): under "Done" its screen says them. */
+    private static final int HELD = SEAL_BLOCK + 2;
+    private static final int MAP_DATA = HELD + 2;
 
     private final ContainerData map;
     private final @Nullable LargeQuarryBlockEntity quarry;
@@ -91,7 +93,7 @@ public class LargeQuarryMenu extends TecMachineMenu {
                 quarry.getBlockPos(), ownerName, mayChange);
     }
 
-    /** The client's: stand-ins for its filter and map (it has no books). */
+    /** The client's: stand-ins for its filter and map (it has no slots). */
     public static LargeQuarryMenu client(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         buf.readVarInt();
         BlockPos pos = buf.readBlockPos();
@@ -101,9 +103,9 @@ public class LargeQuarryMenu extends TecMachineMenu {
                 new SimpleContainerData(MAP_DATA), null, pos, name, may);
     }
 
-    private LargeQuarryMenu(int containerId, Inventory inventory, Container books, Container discard, ContainerData data, ContainerData map,
+    private LargeQuarryMenu(int containerId, Inventory inventory, Container none, Container discard, ContainerData data, ContainerData map,
             @Nullable LargeQuarryBlockEntity quarry, BlockPos pos, String ownerName, boolean mayChange) {
-        super(TecMenus.LARGE_QUARRY.get(), containerId, inventory, TecLayout.LARGE_QUARRY, books, data, quarry, pos, ghosts(discard));
+        super(TecMenus.LARGE_QUARRY.get(), containerId, inventory, TecLayout.LARGE_QUARRY, none, data, quarry, pos, ghosts(discard));
         this.map = map;
         this.quarry = quarry;
         this.ownerName = ownerName;
@@ -168,6 +170,10 @@ public class LargeQuarryMenu extends TecMachineMenu {
                 if (index == SWEEP) {
                     return Math.min(255, quarry.sweep()) | (quarry.sweepDue() ? 256 : 0);
                 }
+                if (index == HELD || index == HELD + 1) {
+                    int held = (int) Math.min(Integer.MAX_VALUE, quarry.unsent());
+                    return index == HELD ? held & 0xFFFF : held >>> 16;
+                }
                 return index == GO_ON_AT ? quarry.goOnAt() & 0xFFFF : quarry.goOnAt() >>> 16;
             }
 
@@ -229,6 +235,11 @@ public class LargeQuarryMenu extends TecMachineMenu {
 
     public int goOnAt() {
         return (this.map.get(GO_ON_AT) & 0xFFFF) | (this.map.get(GO_ON_AT + 1) & 0xFFFF) << 16;
+    }
+
+    /** The items it holds for want of room. */
+    public int heldItems() {
+        return (this.map.get(HELD) & 0xFFFF) | (this.map.get(HELD + 1) & 0xFFFF) << 16;
     }
 
     /** Whether it has work left: chunks chosen left to dig, or its cleared chunks to go over again. */

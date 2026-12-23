@@ -93,7 +93,7 @@ final class AutomationTests {
         ServerPlayer owner = TecGameTests.serverPlayer(helper);
         breaker.setOwner(owner.getUUID());
         int energy = breaker.energyStored();
-        int cost = QuarryBlockEntity.costOf(1.5F, 0, 0);
+        int cost = QuarryBlockEntity.costOf(1.5F);
         check(helper, BlockBreakerBlockEntity.ticksFor(helper.getLevel(), helper.absolutePos(pos.east()), Blocks.STONE.defaultBlockState()) == 5,
                 "stone takes a netherite pickaxe five ticks");
         helper.succeedWhen(() -> {

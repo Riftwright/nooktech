@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The Quarry's screen: the add-on's machine screen ({@link TecLayout#QUARRY}: its power, status, redstone mode and its
- * three book slots), its chunk map as the Chunk Loader's - each chunk chosen, cleared, skipped for a claim, and how far
+ * unit and speed gear in the Add-on tab), its chunk map as the Chunk Loader's - each chunk chosen, cleared, skipped for a claim, and how far
  * along, sent as numbers beside the machine's - and its discard filter: six ghost slots after the machine's, set by
  * clicking an item on one (the item stays in hand), cleared by an empty hand, as Nookworks' Sorter's filter. A cell is
  * chosen or cleared by a button press of its own ({@link #CHOOSE} or {@link #CLEAR} + its number), taken only from its
@@ -49,7 +49,7 @@ public class QuarryMenu extends TecMachineMenu {
     public static final int DISCARD_X = 104;
     public static final int DISCARD_Y = 58;
     /** The discard filter's first ghost slot in the menu, after the machine's. */
-    public static final int DISCARD_SLOT = QuarryBlockEntity.BOOKS;
+    public static final int DISCARD_SLOT = QuarryBlockEntity.SLOTS;
     private static final int CHOSEN = 0;
     private static final int DONE = 4;
     private static final int DENIED = 8;
@@ -60,7 +60,9 @@ public class QuarryMenu extends TecMachineMenu {
     /** Whether it let its chunks go waiting, and the power it takes them again with, in two sixteen-bit pieces. */
     private static final int LET_GO = STARTED + 1;
     private static final int GO_ON_AT = LET_GO + 1;
-    private static final int MAP_DATA = GO_ON_AT + 2;
+    /** The items it holds back for want of room, in two sixteen-bit pieces: under "Done" its screen says them. */
+    private static final int HELD = GO_ON_AT + 2;
+    private static final int MAP_DATA = HELD + 2;
 
     private final ContainerData map;
     private final @Nullable QuarryBlockEntity quarry;
@@ -85,25 +87,25 @@ public class QuarryMenu extends TecMachineMenu {
                 quarry.getBlockPos(), ownerName, mayChange);
     }
 
-    /** The client's: stand-ins for its books (taking them as the machine does, clashes and all), filter and map. */
+    /** The client's: stand-ins for its unit and gear (taking them as the machine does), filter and map. */
     public static QuarryMenu client(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         buf.readVarInt();
         BlockPos pos = buf.readBlockPos();
         String name = buf.readUtf();
         boolean may = buf.readBoolean();
-        Container books = new SimpleContainer(QuarryBlockEntity.BOOKS) {
+        Container parts = new SimpleContainer(QuarryBlockEntity.SLOTS) {
             @Override
             public boolean canPlaceItem(int slot, ItemStack stack) {
-                return QuarryBlockEntity.takes(slot, stack, this);
+                return QuarryBlockEntity.takes(slot, stack);
             }
         };
-        return new QuarryMenu(containerId, inventory, books, new SimpleContainer(QuarryBlockEntity.DISCARDS), TecMachineMenu.clientData(),
+        return new QuarryMenu(containerId, inventory, parts, new SimpleContainer(QuarryBlockEntity.DISCARDS), TecMachineMenu.clientData(),
                 new SimpleContainerData(MAP_DATA), null, pos, name, may);
     }
 
-    private QuarryMenu(int containerId, Inventory inventory, Container books, Container discard, ContainerData data, ContainerData map,
+    private QuarryMenu(int containerId, Inventory inventory, Container parts, Container discard, ContainerData data, ContainerData map,
             @Nullable QuarryBlockEntity quarry, BlockPos pos, String ownerName, boolean mayChange) {
-        super(TecMenus.QUARRY.get(), containerId, inventory, TecLayout.QUARRY, books, data, quarry, pos, ghosts(discard));
+        super(TecMenus.QUARRY.get(), containerId, inventory, TecLayout.QUARRY, parts, data, quarry, pos, ghosts(discard));
         this.map = map;
         this.quarry = quarry;
         this.ownerName = ownerName;
@@ -152,6 +154,9 @@ public class QuarryMenu extends TecMachineMenu {
                 }
                 if (index == GO_ON_AT || index == GO_ON_AT + 1) {
                     return index == GO_ON_AT ? quarry.goOnAt() & 0xFFFF : quarry.goOnAt() >>> 16;
+                }
+                if (index == HELD || index == HELD + 1) {
+                    return index == HELD ? quarry.unsent() & 0xFFFF : quarry.unsent() >>> 16;
                 }
                 int left = quarry.left((index - LEFT) / 2);
                 return (index - LEFT) % 2 == 0 ? left & 0xFFFF : left >>> 16;
@@ -217,6 +222,11 @@ public class QuarryMenu extends TecMachineMenu {
         return (this.map.get(GO_ON_AT) & 0xFFFF) | (this.map.get(GO_ON_AT + 1) & 0xFFFF) << 16;
     }
 
+    /** The items it holds back for want of room. */
+    public int heldItems() {
+        return (this.map.get(HELD) & 0xFFFF) | (this.map.get(HELD + 1) & 0xFFFF) << 16;
+    }
+
     /** Whether it has chunks chosen left to dig. */
     public boolean workLeft() {
         return (this.mask(CHOSEN) & ~this.mask(DONE)) != 0;
@@ -251,6 +261,11 @@ public class QuarryMenu extends TecMachineMenu {
             }
         }
         return left;
+    }
+
+    /** How what it digs drops: as the unit in it says, its slot synced as any other. */
+    public LargeQuarryBlockEntity.Drops drops() {
+        return QuarryBlockEntity.dropsOf(this.slots.get(QuarryBlockEntity.UNIT).getItem());
     }
 
     public String ownerName() {
@@ -315,7 +330,7 @@ public class QuarryMenu extends TecMachineMenu {
             boolean started = this.quarry.start();
             if (started) {
                 TecTriggers.did(player, TecTriggers.QUARRY_STARTED);
-                if (this.quarry.digsEnchanted()) {
+                if (this.quarry.drops() != LargeQuarryBlockEntity.Drops.PLAIN) {
                     TecTriggers.did(player, TecTriggers.QUARRY_ENCHANTED);
                 }
             }
