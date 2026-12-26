@@ -22,7 +22,7 @@ or later. Server and players need the same version: 1.6 and 1.7 do not connect.
 - The Chunk Loader takes no speed gear: every chunk of its 11 x 11 map can be chosen from the start. A gear in one of yours is given back.
 - The Woodcutter also cuts the chairs, stools, benches, desks and supports another add-on to Nookworks makes of its own woods.
 - Coal Dust, Coke Breeze and Slag Powder are dusts to other mods (c:dusts/coal, c:dusts/coal_coke, c:dusts/slag). A Steel Nugget is a metal nugget - paper and one make a name tag - and Steel Stairs are among the game's stairs.
-- Most of the add-on's sounds are new: the machines at work, the furnaces' taps and finished heats, the Baler, the Loading Arm, the ziplines and ropeways, wires and cables, the Wrench. They were made with an AI sound model and picked by ear.
+- Most of the add-on's sounds are new: the machines at work, the furnaces' taps and finished heats, the Baler, the Loading Arm, the ziplines and ropeways, wires and cables, the Wrench.
 - The Block Placer, the Solar Trough and the Storage Terminal make no sound of their own any more: a block the Block Placer sets is heard as one set by hand. Salt going into a cauldron of water, to make brine, is silent.
 
 ### Fixed
