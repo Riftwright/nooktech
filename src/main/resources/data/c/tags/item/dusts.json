@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "#c:dusts/iron",
-    "#c:dusts/limestone"
+    "#c:dusts/limestone",
+    "#c:dusts/coal",
+    "#c:dusts/coal_coke",
+    "#c:dusts/slag"
   ]
 }

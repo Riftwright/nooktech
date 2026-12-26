@@ -59,6 +59,7 @@ import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
@@ -187,6 +188,22 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
     /** Ticks its dropper waits before its next round, after one that moved nothing (DROP_RETRY); not saved. */
     private int dropWait;
     private int cursor;
+    /**
+     * Its place in the round as it was, put back when a sending through it is called off ({@link #forward}): a sender that
+     * tries before it sends - another mod's pipe, asking how much would go - moved the round on with each try, so of two
+     * exits one got everything (the review of 2026-12-26).
+     */
+    private final SnapshotJournal<Integer> cursorJournal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return CoordinateTransporterBlockEntity.this.cursor;
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            CoordinateTransporterBlockEntity.this.cursor = snapshot;
+        }
+    };
     /** For the GameTests and its screen: what it sent last tick, and blocks set and items dispensed since loading. */
     private int sentLast;
     private int actions;
@@ -955,7 +972,7 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
 
     /**
      * Sends {@code amount} of {@code resource} on into the containers its open exits face (each in turn, from where the last
-     * sending left off; only what an exit's filter lets), inside {@code tx}: how much went. Nothing goes into a block its
+     * sending that stood left off; only what an exit's filter lets), inside {@code tx}: how much went. Nothing goes into a block its
      * owner's claims keep it from (DrawRights, as Nookworks' pipes ask), and a sending that comes back round to it through
      * other transporters stops after {@link #MAX_DEPTH} of them.
      */
@@ -992,6 +1009,7 @@ public class CoordinateTransporterBlockEntity extends dev.nooktech.machine.TecMa
             depth--;
         }
         if (sent > 0) {
+            this.cursorJournal.updateSnapshots(tx);
             this.cursor++;
         }
         return sent;

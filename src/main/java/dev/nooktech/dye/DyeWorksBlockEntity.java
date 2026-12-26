@@ -290,13 +290,22 @@ public class DyeWorksBlockEntity extends TecMachineBlockEntity {
 
     // ---------------------------------------------------------------- its work
 
-    /** A dye's work: {@link #TICKS} ticks, the server's machine time on it, at its power setting's speed. */
+    /** A dye's work: {@link #TICKS} ticks at its power setting's speed, the server's machine time on them. */
     public int job() {
-        return Math.max(1, (int) Math.round(MachineTuning.time(TICKS) / Upgrades.power(this.power).speed()));
+        return MachineTuning.time(this.jobAsMade());
+    }
+
+    /**
+     * {@link #job} before the server's machine time: rounded here, once (x8 is thirteen ticks), so that the time's own
+     * rounding is the one Nookworks evens the power over ({@link #energyPerTick}). Rounded after the time, half the time
+     * at x8 was six ticks for twelve of power, a job for 7.7% less than at the full time.
+     */
+    private int jobAsMade() {
+        return Math.max(1, (int) Math.round(TICKS / Upgrades.power(this.power).speed()));
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * Upgrades.power(this.power).energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, this.jobAsMade()) * Upgrades.power(this.power).energy();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DyeWorksBlockEntity works) {

@@ -85,12 +85,20 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // its published 26.3 jar, nookworks-1.16.0-mc26.3.jar (its 6ce9b5a5: built again on 2026-12-23, before it went out, for its
 // recipe pages' lines), run with libs/nookworks-dev-1.16.0-mc26.3.jar - the same commit's dev jar, made by Nookworks' session
 // (mine_mod_work/round_1223/final2).
-// -PnookworksNext=libs/nookworks-dev.jar: built and run on another build of Nookworks that once (tools/nookworks_dev_jar.py
-// makes that jar from a checkout's finished build) - a look beside what its main has since, as its REI pages on
-// 2026-12-22. Nothing committed or released is built so.
+// 1.7.0 needs Nookworks 1.17.0, which goes out with it on 26.3 and 26.4 (the user, 2026-12-26, in Nookworks' session):
+// MachineLayout.addTanks takes the Generator - the room in its row for the add-on's lava tank -, and
+// MachineTuning#workEnergyExact(int, int), MachineBlockEntity#jobCost and #payJob, a job's power shared among its whole
+// ticks, which the add-on's machines pay by. Built against its 26.3 jar as it stood that night (its 02e7d839); the
+// published one, nookworks-1.17.0-mc26.3.jar in libs/ since, is newer (its f80ba036: a Generator's fire held from one
+// piece of fuel to the next, six tags' names - nothing the add-on is compiled against; PLAN), run with
+// libs/nookworks-dev-1.17.0-mc26.3.jar - the same commit's dev jar, made by Nookworks' session
+// (mine_mod_work/round1227/dev).
+// -PnookworksNext=<jar>: built and run on another build of Nookworks that once (tools/nookworks_dev_jar.py makes that jar
+// from a checkout's finished build), as between 1.6.0 and 1.7.0 on its main, for the lava line. Nothing released is
+// built so.
 def nookworksNext = project.findProperty('nookworksNext')
-def nookworksJar = files(nookworksNext ?: 'libs/nookworks-1.16.0-mc26.3.jar')
-def nookworksDevJar = files(nookworksNext ?: 'libs/nookworks-dev-1.16.0-mc26.3.jar')
+def nookworksJar = files(nookworksNext ?: 'libs/nookworks-1.17.0-mc26.3.jar')
+def nookworksDevJar = files(nookworksNext ?: 'libs/nookworks-dev-1.17.0-mc26.3.jar')
 
 // JEI and Jade, which the user plays with: compiled against for our plugins, run beside the mod in the dev runs.
 repositories {
@@ -152,6 +160,13 @@ neoForge {
             if (!project.hasProperty('agentVisible')) {
                 systemProperty 'nookworks.agentHidden', 'true'
                 environment 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0'
+            }
+            // Nobody hears it (the user, 2026-12-26, of its sounds on their PC while it worked behind them): OpenAL is
+            // given no output, as Nookworks' agent client is. The game plays its sounds and shows its subtitles as
+            // ever, and nothing reaches the speakers, whatever options.txt says of the volume. -PagentSound lets it
+            // be heard.
+            if (!project.hasProperty('agentSound')) {
+                environment 'ALSOFT_DRIVERS', 'null'
             }
             if (project.file('run-agent/mods').listFiles()?.any { it.name.startsWith('iris') }) {
                 systemProperty 'neoforge.disableBlaze3DValidation', 'true'

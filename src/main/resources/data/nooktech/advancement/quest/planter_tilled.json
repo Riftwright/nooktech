@@ -7,6 +7,12 @@
     {
       "type": "nookworks:feature",
       "feature": "planter"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:planter"
+      ]
     }
   ],
   "criteria": {

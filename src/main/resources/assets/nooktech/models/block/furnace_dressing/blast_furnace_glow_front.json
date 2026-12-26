@@ -44,7 +44,7 @@
           ]
         }
       },
-      "shade": false
+      "shade_direction_override": "up"
     },
     {
       "name": "tuyere sight",
@@ -69,7 +69,7 @@
           ]
         }
       },
-      "shade": false
+      "shade_direction_override": "up"
     }
   ]
 }

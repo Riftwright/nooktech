@@ -77,7 +77,7 @@ final class CarryTests {
     static final Set<String> GO = Set.of("short_range_magnet_chest", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter",
             "enchantment_extractor", "feeder", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "quarry", "large_quarry", "block_breaker",
             "block_placer", "power_meter", "battery", "coke_oven", "blast_furnace", "sinter_machine", "lime_kiln", "converter", "arc_furnace", "tar_still",
-            "dye_works", "reinforced_machine_chassis", "steel_block", "fine_glass", "tempered_velarium_block", "large_experience_tank",
+            "dye_works", "reinforced_machine_chassis", "steel_block", "fine_glass", "tempered_velarium_block", "large_experience_tank", "lava_tank",
             "storage_terminal", "packed_storage_barrel", "signal_display", "iron_tap", "slag_notch");
     /**
      * In Create's #c:relocation_not_supported, which keeps other mods' movers off them, and in #nookworks:carriable too,
@@ -91,7 +91,7 @@ final class CarryTests {
             "precision_splitter_tunnel", "loading_arm", "conveyor_trestle", "shaft",
             "bevel_gearbox", "clutch", "reversing_gear", "hobson_joint", "utility_pole", "zipline_anchor", "ropeway_station", "ropeway_tower",
             "ropeway_pier", "furnace_works", "desulfurizer", "brine_cauldron", "liquid_cauldron", "coal_tar_cauldron", "creosote_oil_cauldron",
-            "benzene_cauldron", "h_beam", "primed_h_beam", "steel_brace", "fine_glass_pane", "catwalk", "steel_stairs", "steel_ladder", "storage_cable",
+            "benzene_cauldron", "h_beam", "primed_h_beam", "steel_brace", "fine_glass_pane", "catwalk", "steel_stairs", "steel_ladder", "storage_cable", "lava_pipe",
             "audio_cable", "stock_sensor", "coal_tar", "creosote_oil", "benzene", "coke_pusher",
             // the Coordinate Transporter keeps exits open at its coordinates, each found from where it stands; and an exit
             "coordinate_transporter", "transporter_exit",

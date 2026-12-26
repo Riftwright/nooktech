@@ -82,7 +82,7 @@ public class WireDrawerBlockEntity extends TecMachineBlockEntity {
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, TICKS_PER_INGOT) * this.gear().energy();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, WireDrawerBlockEntity drawer) {

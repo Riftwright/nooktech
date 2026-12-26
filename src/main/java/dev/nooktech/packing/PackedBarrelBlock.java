@@ -130,6 +130,11 @@ public class PackedBarrelBlock extends HorizontalDirectionalBlock implements Ent
             return false;
         }
         CarriedBlock carried = packed.carried();
+        if (!Packing.unpacks(carried)) {
+            // asked before the packing is taken off: taken off and set back, a torch on its side fell at every click
+            Packing.tell(player, dev.nookworks.carry.Carrying.Why.NOT_CARRIABLE.text());
+            return false;
+        }
         net.minecraft.core.GlobalPos packedAt = packed.packedAt();
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         if (!Packing.unpack(level, pos, state.getValue(FACING), carried, player)) {

@@ -3,6 +3,19 @@
     {
       "type": "nooktech:part",
       "part": "ropeway"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
     }
   ],
   "criteria": {

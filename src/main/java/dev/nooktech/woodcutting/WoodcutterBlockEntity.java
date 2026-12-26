@@ -108,7 +108,7 @@ public class WoodcutterBlockEntity extends TecMachineBlockEntity {
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, TICKS_PER_PIECE) * this.gear().energy();
     }
 
     /** The cut {@code stack} gets as it is set now; null for what it does not take, or on a client (which has no table). */

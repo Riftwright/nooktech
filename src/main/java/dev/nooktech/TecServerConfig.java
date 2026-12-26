@@ -39,12 +39,11 @@ public final class TecServerConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.comment("The Chunk Loader: what one keeps loaded - chunks chosen on its map, as far round it as its speed gear reaches",
-                "(up to 11 x 11) - and what that costs.")
+        builder.comment("The Chunk Loader: what one keeps loaded - chunks chosen on its map, the 11 x 11 round it - and what that costs.")
                 .translation("nooktech.configuration.chunkLoaders").push("chunkLoader");
         CHUNKS_PER_PLAYER = builder.comment("The chunks one player's Chunk Loaders keep loaded at most, all of them together, in every",
                 "dimension. Past it, a loader keeps the chunks nearest it and says it is over the limit. 121 by default: one",
-                "velarium-geared loader's whole 11 x 11.")
+                "loader's whole 11 x 11.")
                 .translation("nooktech.configuration.chunksPerPlayer").defineInRange("chunksPerPlayer", 121, 0, 1024);
         OWNER_ONLINE = builder.comment("Keep a Chunk Loader's chunks only while its owner is on the server; they are loaded again",
                 "when the owner comes back.")

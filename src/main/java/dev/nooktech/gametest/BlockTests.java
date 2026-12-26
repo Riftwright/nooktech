@@ -260,6 +260,7 @@ final class BlockTests {
     /**
      * Every add-on machine that shows it is working sounds now and then while it works, and not while it stands, as
      * Nookworks' SoundTests asks of its own; a built structure only built. A battery is a silent cell, as a real one.
+     * The Block Placer and the Storage Terminal make no sound at work: the user wanted none there (2026-12-26).
      */
     static void soundWhileWorking(GameTestHelper helper) {
         int checked = 0;
@@ -276,6 +277,11 @@ final class BlockTests {
             if (block instanceof dev.nooktech.deck.TapeDeckBlock) {
                 // the Tape Deck has no sound of its own at work: what is heard is its song
                 check(helper, machine.workSound(state.setValue(MachineBlockEntity.RUNNING, true)) == null, block + " sounds only its song");
+                continue;
+            }
+            if (block instanceof dev.nooktech.automation.BlockPlacerBlock || block instanceof dev.nooktech.storage.StorageTerminalBlock) {
+                // the block a Block Placer sets is heard, not the placer; a Storage Terminal's screen says nothing
+                check(helper, machine.workSound(state.setValue(MachineBlockEntity.RUNNING, true)) == null, block + " makes no sound at work");
                 continue;
             }
             if (state.hasProperty(BrickFurnaceBlock.FORMED)) {

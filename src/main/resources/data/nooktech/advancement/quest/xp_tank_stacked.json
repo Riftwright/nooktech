@@ -7,6 +7,13 @@
     {
       "type": "nookworks:feature",
       "feature": "liquid_experience"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:experience_tank",
+        "nookworks:machine_chassis"
+      ]
     }
   ],
   "criteria": {

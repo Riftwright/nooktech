@@ -74,6 +74,9 @@ public class NookTech {
         // them (Nookworks' MachineLayout#addTanks, its next bd3269f8); client.SoulTankGauges draws them
         dev.nookworks.machine.MachineLayout.addTanks(dev.nookworks.machine.MachineLayout.STIRRING_TANK,
                 java.util.List.of(dev.nookworks.machine.MachineLayout.Flow.IN, dev.nookworks.machine.MachineLayout.Flow.IN));
+        // and in the Generator's row for its lava tank of the add-on's (machine.GeneratorLava), where Nookworks has room
+        // for one (its release after 1.16.2): without, the Generator stays as Nookworks has it
+        dev.nooktech.machine.GeneratorLava.makeRoom();
         // a Motor stopped by redstone holds what the machines at its Shafts' lines' ends make, even before it has reached
         // them (their chunk just in): Nookworks asks the add-on which Motors turn a machine through its Shafts (its
         // b4b27590, MotorBlockEntity#addMotorFinder; r24 review, GM-01)

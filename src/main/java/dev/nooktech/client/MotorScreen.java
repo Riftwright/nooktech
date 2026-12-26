@@ -3,6 +3,7 @@ package dev.nooktech.client;
 import java.util.List;
 
 import dev.nooktech.kinetic.MotorMenu;
+import dev.nooktech.kinetic.Motors;
 import dev.nooktech.kinetic.Spin;
 import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecText;
@@ -13,7 +14,6 @@ import dev.nookworks.client.gui.SteelButton;
 import dev.nookworks.client.gui.tab.ScreenTabs;
 import dev.nookworks.client.gui.tab.TabbedScreen;
 import dev.nookworks.machine.MachineStatus;
-import dev.nookworks.machine.MotorBlockEntity;
 import dev.nookworks.machine.RedstoneMode;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -136,7 +136,7 @@ public class MotorScreen extends TecScreen<MotorMenu> implements TabbedScreen {
      */
     private MachineStatus.Tone energyTone() {
         int energy = this.menu.energy();
-        if (energy < Math.max(1, MotorBlockEntity.FE_PER_TICK * this.energyFactor())) {
+        if (energy < Math.max(1, Math.ceil(Motors.workDraw(this.energyFactor())))) {
             return MachineStatus.Tone.BAD;
         }
         return energy < this.menu.energyCapacity() / 5 ? MachineStatus.Tone.WARN : MachineStatus.Tone.GOOD;
@@ -163,14 +163,14 @@ public class MotorScreen extends TecScreen<MotorMenu> implements TabbedScreen {
         return Upgrades.motorGear(SpeedGear.of(this.menu.gear())).energy();
     }
 
-    /** What it draws for each machine it turns that has work: Nookworks' figure through its gear. */
+    /** What it draws for each machine it turns that has work: as it pays it by the server's settings, through its gear. */
     private Component workDraw() {
-        return fe(MotorBlockEntity.FE_PER_TICK * this.energyFactor());
+        return fe(Motors.workDraw(this.energyFactor()));
     }
 
-    /** What it draws turning idle: Nookworks' figure through its gear. */
+    /** What it draws turning idle: as it pays it, through its gear. */
     private Component idleDraw() {
-        return fe(MotorBlockEntity.IDLE_FE_PER_TICK * this.energyFactor());
+        return fe(Motors.idleDraw(this.energyFactor()));
     }
 
     private static Component fe(double energy) {

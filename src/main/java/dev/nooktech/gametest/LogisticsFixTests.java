@@ -66,6 +66,7 @@ final class LogisticsFixTests {
         test("logifix_jei_fill_with_shift_makes_seven_chests_of_birch", 40, LogisticsFixTests::mostChests);
         test("logifix_jei_fill_one_set_where_a_tag_cell_overlaps_an_item_cell", 40, LogisticsFixTests::overlap);
         test("logifix_jei_fill_a_simple_fill_is_as_before", 40, LogisticsFixTests::simple);
+        test("logifix_jei_fill_with_shift_weighs_a_seventeenth_kind_before_the_slot_is_cut_to_sixteen", 40, LogisticsFixTests::seventeenKinds);
     }
 
     // ---- entities not in yet
@@ -296,7 +297,7 @@ final class LogisticsFixTests {
         return cells;
     }
 
-    /** What the client sends for {@code slots} with {@code pool} in the list: each slot's options there are some of. */
+    /** Each slot's options there are some of with {@code pool} in the list, each slot cut on its own: what the client sent until 2026-12-26, and sends still for slots of sixteen kinds or fewer. */
     private static List<List<ItemResource>> offered(List<List<ItemResource>> slots, Map<ItemResource, Long> pool) {
         return slots.stream().map(slot -> GridFill.offered(slot, item -> pool.getOrDefault(item, 0L))).toList();
     }
@@ -336,6 +337,56 @@ final class LogisticsFixTests {
     private static java.util.function.ToLongFunction<ItemResource> stock(ItemResource a, long countA, ItemResource b, long countB) {
         Map<ItemResource, Long> stock = Map.of(a, countA, b, countB);
         return item -> stock.getOrDefault(item, 0L);
+    }
+
+    /** Seventeen kinds of log a slot may take: the first sixteen, and last the one there is a stack of. */
+    private static List<ItemResource> seventeen() {
+        return java.util.stream.Stream.of(Items.OAK_LOG, Items.SPRUCE_LOG, Items.BIRCH_LOG, Items.JUNGLE_LOG, Items.ACACIA_LOG, Items.DARK_OAK_LOG,
+                Items.MANGROVE_LOG, Items.CHERRY_LOG, Items.PALE_OAK_LOG, Items.OAK_WOOD, Items.SPRUCE_WOOD, Items.BIRCH_WOOD, Items.JUNGLE_WOOD,
+                Items.ACACIA_WOOD, Items.DARK_OAK_WOOD, Items.MANGROVE_WOOD, Items.CHERRY_WOOD).map(ItemResource::of).toList();
+    }
+
+    /**
+     * A slot that takes seventeen kinds, all in the list - one of each of the first sixteen, a stack of the last - with
+     * Shift: all of them are weighed before the slot is cut to the sixteen the server may be sent, and the cut holds the
+     * one chosen, so the client finds 64 sets of the last kind and the server fills them (the review of 2026-12-26: cut to
+     * its first sixteen before anything was weighed, it made one set). Two cells of the slot share the stack, 32 sets.
+     * For one set the first sixteen are sent as they were.
+     */
+    static void seventeenKinds(GameTestHelper helper) {
+        List<ItemResource> logs = seventeen();
+        ItemResource last = logs.get(16);
+        StorageTerminalBlockEntity terminal = terminal(helper, logs.get(0).toStack(1), last.toStack(64));
+        for (int i = 1; i < 16; i++) {
+            chestAt(helper, 2).setItem(i, logs.get(i).toStack(1));
+        }
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        helper.runAfterDelay(2, () -> {
+            StorageMenu menu = menu(terminal, player);
+            Map<ItemResource, Long> pool = new java.util.HashMap<>();
+            logs.forEach(log -> pool.put(log, 1L));
+            pool.put(last, 64L);
+            java.util.function.ToLongFunction<ItemResource> has = item -> pool.getOrDefault(item, 0L);
+            GridFill.Plan cutFirst = GridFill.plan(offered(cells(logs, 0), pool), has, true);
+            check(helper, cutFirst.sets() == 1, "(the premise) the slot cut to its first sixteen before it is weighed makes one set: " + cutFirst.sets());
+            List<List<ItemResource>> one = GridFill.offered(cells(logs, 0), has, false);
+            check(helper, one.get(0).equals(logs.subList(0, 16)), "for one set, the first sixteen as they were: " + one.get(0));
+            List<List<ItemResource>> shared = GridFill.offered(cells(logs, 0, 1), has, true);
+            GridFill.Plan two = GridFill.plan(shared, has, true);
+            check(helper, two.sets() == 32 && two.chosen().get(0).equals(last) && two.chosen().get(1).equals(last),
+                    "two cells of the slot share the stack, 32 sets: " + two);
+            List<List<ItemResource>> sent = GridFill.offered(cells(logs, 0), has, true);
+            check(helper, sent.get(0).size() == StorageMenu.MOST_OPTIONS && sent.get(0).subList(0, 15).equals(logs.subList(0, 15))
+                    && sent.get(0).get(15).equals(last), "with Shift sixteen are sent still, the kind there is a stack of last among them: " + sent.get(0));
+            GridFill.Plan client = GridFill.plan(sent, has, true);
+            check(helper, client.sets() == 64 && client.chosen().get(0).equals(last) && client.missing().isEmpty(),
+                    "the client finds 64 sets of it: " + client);
+            menu.fill(player, sent, true);
+            check(helper, gridIs(menu, client), "the server fills as the client planned: " + menu.grid().getItem(0));
+            check(helper, countIn(chestAt(helper, 3), last.getItem()) == 0 && countIn(chestAt(helper, 2), Items.OAK_LOG) == 1,
+                    "the stack taken, the single logs left: " + countIn(chestAt(helper, 3), last.getItem()));
+            helper.succeed();
+        });
     }
 
     private static final BlockPos TERMINAL = new BlockPos(1, 1, 3);

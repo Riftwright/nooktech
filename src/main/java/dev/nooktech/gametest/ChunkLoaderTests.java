@@ -3,6 +3,7 @@ package dev.nooktech.gametest;
 import static dev.nooktech.gametest.TecGameTests.afterTest;
 import static dev.nooktech.gametest.TecGameTests.check;
 
+import java.util.List;
 import java.util.UUID;
 
 import dev.nooktech.TecServerConfig;
@@ -10,6 +11,7 @@ import dev.nooktech.chunk.ChunkLoaderBlockEntity;
 import dev.nooktech.chunk.ChunkLoaderMenu;
 import dev.nooktech.chunk.ChunkLoaders;
 import dev.nooktech.chunk.ChunkMapFloor;
+import dev.nooktech.machine.TecLayout;
 import dev.nooktech.machine.TecMachineBlock;
 import dev.nooktech.machine.TecStatus;
 import dev.nooktech.registry.TecBlocks;
@@ -21,20 +23,26 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
 
 /**
  * The Chunk Loader: tickets taken for its own chunk and those chosen while it has power, and let go of when it is broken,
  * runs out of power, is stopped by redstone, or its owner is away (by the server's setting); a second's worth stored to
  * start again; its owner's allowance; an ownerless one kept nothing until a player chose a chunk, only its owner choosing
  * after; the tickets a world's save held taken up by the loader standing there, or let go of where none stands; its
- * choice kept through a save; its reach set by its speed gear, chunks beyond it kept chosen but not kept; the default
- * allowance a velarium loader's whole square.
+ * choice kept through a save; any chunk of its map chosen with no part fitted, and one saved while a speed gear set its
+ * reach giving the gear back and keeping what it kept; the default allowance one loader's whole square.
  */
 final class ChunkLoaderTests {
     static void register() {
@@ -55,9 +63,14 @@ final class ChunkLoaderTests {
         TecGameTests.test("chunk_loader_map_finds_the_floor_under_a_ceiling", ChunkLoaderTests::floor);
         TecGameTests.test("chunk_loader_takes_up_saved_tickets_and_drops_orphans", 60, ChunkLoaderTests::saved);
         TecGameTests.test("chunk_loader_keeps_its_choice_through_a_save", 60, ChunkLoaderTests::save);
-        TecGameTests.test("chunk_loader_reaches_as_far_as_its_speed_gear", 60, ChunkLoaderTests::reach);
+        TecGameTests.test("chunk_loader_takes_no_part_and_chooses_its_whole_map", 60, ChunkLoaderTests::wholeMap);
+        TecGameTests.test("chunk_loader_saved_with_a_gear_gives_it_back_and_keeps_what_it_kept", 60, ChunkLoaderTests::oldSave);
         // changes a server setting every loader goes by while it runs
         TecGameTests.testAlone("chunk_loader_sleeps_while_its_owner_is_away", 80, ChunkLoaderTests::ownerAway);
+        // changes the same setting
+        TecGameTests.testAlone("chunk_loader_woken_by_a_ticket_lets_it_go_though_not_on_its_first_tick", 40, ChunkLoaderTests::wokenInMemory);
+        // reads a chunk far off, in the machine's own time while the ticks go by (as the ropeway's): it ends as soon as it is let go
+        TecGameTests.testAlone("chunk_loader_sleeper_with_no_loader_left_lets_its_chunk_go", 40000, ChunkLoaderTests::sleeperGone);
         TecGameTests.testAlone("the_operators_command_lists_what_keeps_chunks_and_frees_a_loader", 60, ChunkLoaderTests::command);
     }
 
@@ -188,9 +201,9 @@ final class ChunkLoaderTests {
     }
 
     /**
-     * All on chooses every chunk within its reach - three by three with no gear, five by five with a gold one - and takes
-     * the loader on for whoever presses it while it has no owner; All off lets every chosen chunk go, those beyond its reach
-     * too, its own kept; no one but its owner presses either (the user, 2026-11-14).
+     * All on chooses every chunk of its map, the whole eleven by eleven, and takes the loader on for whoever presses it
+     * while it has no owner; All off lets every chosen chunk go, its own kept; no one but its owner presses either (the
+     * user, 2026-11-14). All within one tick: the 121 are let go again before it would take their tickets.
      */
     static void allOnOff(GameTestHelper helper) {
         ChunkLoaderBlockEntity loader = loader(helper, new BlockPos(3, 2, 3), null, true);
@@ -200,40 +213,35 @@ final class ChunkLoaderTests {
         // All off on one of no owner, nothing to let go, claims nothing (the self-review of 2026-11-14: it took the loader
         // on, which then kept its own chunk on the presser's allowance)
         check(helper, !mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_OFF) && loader.owner() == null, "All off on one of no owner claims nothing");
-        check(helper, mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_ON) && owner.getUUID().equals(loader.owner()) && loader.chosenCount() == 9,
-                "All on: the three by three it reaches, and it is the presser's: " + loader.chosenCount());
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
-        check(helper, mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_ON) && loader.chosenCount() == 25,
-                "with a gold gear, the five by five: " + loader.chosenCount());
+        check(helper, mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_ON) && owner.getUUID().equals(loader.owner())
+                && loader.chosenCount() == ChunkLoaderBlockEntity.CELLS, "All on: its whole map, and it is the presser's: " + loader.chosenCount());
         check(helper, !mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_ON), "pressed again, nothing more to choose");
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, ItemStack.EMPTY);
         ChunkLoaderMenu theirs = ChunkLoaderMenu.server(0, other.getInventory(), loader, owner.getGameProfile().name(), false);
-        check(helper, !theirs.clickMenuButton(other, ChunkLoaderMenu.ALL_OFF) && loader.chosenCells().cardinality() == 25,
+        check(helper, !theirs.clickMenuButton(other, ChunkLoaderMenu.ALL_OFF) && loader.chosenCells().cardinality() == ChunkLoaderBlockEntity.CELLS,
                 "no one else lets them go");
         check(helper, mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_OFF) && loader.chosenCells().cardinality() == 1
-                && loader.chosenCells().get(ChunkLoaderBlockEntity.CENTRE), "All off: every one let go, those beyond its reach too, its own kept");
+                && loader.chosenCells().get(ChunkLoaderBlockEntity.CENTRE), "All off: every one let go, its own kept");
         check(helper, !mine.clickMenuButton(owner, ChunkLoaderMenu.ALL_OFF), "pressed again, nothing to let go");
         check(helper, !theirs.clickMenuButton(other, ChunkLoaderMenu.ALL_ON) && loader.chosenCells().cardinality() == 1, "no one else chooses them");
         helper.succeed();
     }
 
     /**
-     * Only the chunks within its reach that hold a player's machine (the user, 2026-11-14): a chest set down in the chunk
-     * east of it is chosen, and the loader, of no owner, becomes the presser's; one chosen beside it with none (whichever
-     * of the chunks round it holds none, other tests' arenas standing in some) is let go, one chosen beyond its reach kept (the self-review of 2026-11-15: let go, a far choice kept for a bigger
-     * gear was lost); every chunk it chose holds a machine; its own kept.
+     * Only the chunks of its map that hold a player's machine (the user, 2026-11-14): a chest set down in the chunk east
+     * of it is chosen, and the loader, of no owner, becomes the presser's; one chosen beside it with none (whichever of
+     * the chunks round it holds none, other tests' arenas standing in some) is let go; every chunk it chose holds a
+     * machine; its own kept.
      */
     static void machines(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
         ChunkLoaderBlockEntity loader = loader(helper, pos, null, true);
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
         ServerLevel level = helper.getLevel();
         BlockPos chest = helper.absolutePos(pos).offset(16, 3, 0);
         level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
         afterTest(helper, () -> level.setBlock(chest, Blocks.AIR.defaultBlockState(), 3));
         ServerPlayer owner = TecGameTests.serverPlayer(helper);
         ChunkLoaderMenu menu = ChunkLoaderMenu.server(0, owner.getInventory(), loader, "", true);
-        // chosen before: a chunk beside it with nothing in it, and one at the gold gear's edge, then the gear taken out.
+        // chosen before: a chunk beside it with nothing in it.
         // Which chunk beside it is empty is looked for: the arena of the test set up west of this one, with the machines
         // that test left, may lie in the chunk west (it did once two tests were added before it, 2026-11-20)
         int bare = -1;
@@ -246,24 +254,17 @@ final class ChunkLoaderTests {
             }
         }
         check(helper, bare >= 0, "a chunk beside it holds no machine");
-        int far = ChunkLoaderBlockEntity.CENTRE - loader.reach();
-        int reachWithGear = loader.reach();
-        check(helper, loader.choose(bare, true) && loader.choose(far, true), "two chosen before");
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, ItemStack.EMPTY);
-        check(helper, ChunkLoaderBlockEntity.ring(far) > loader.reach() && loader.reach() >= 1 && reachWithGear > loader.reach(),
-                "the far one beyond its reach without the gear");
+        check(helper, loader.choose(bare, true), "one chosen before");
         check(helper, menu.clickMenuButton(owner, ChunkLoaderMenu.MACHINES) && owner.getUUID().equals(loader.owner()),
                 "pressed, it chose something, and is the presser's");
         check(helper, loader.chosenCells().get(ChunkLoaderBlockEntity.CENTRE + 1), "the chunk east of it, with the chest, chosen");
         check(helper, !loader.chosenCells().get(bare), "the chunk beside it with no machine, let go");
-        check(helper, loader.chosenCells().get(far), "the one beyond its reach kept");
         check(helper, loader.chosenCells().get(ChunkLoaderBlockEntity.CENTRE), "its own kept");
         for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
-            if (cell == ChunkLoaderBlockEntity.CENTRE || cell == far || !loader.chosenCells().get(cell)) {
+            if (cell == ChunkLoaderBlockEntity.CENTRE || !loader.chosenCells().get(cell)) {
                 continue;
             }
             ChunkPos chunk = ChunkLoaderBlockEntity.chunkOf(helper.absolutePos(pos), cell);
-            check(helper, ChunkLoaderBlockEntity.ring(cell) <= loader.reach(), "none chosen beyond its reach: " + cell);
             check(helper, dev.nooktech.chunk.PlayerMachines.in(level, chunk.x() << 4, chunk.z() << 4, (chunk.x() << 4) + 15, (chunk.z() << 4) + 15,
                     level.getMinY(), level.getMaxY()) == dev.nooktech.chunk.PlayerMachines.Found.SOME, "every one chosen holds a machine: " + cell);
         }
@@ -313,8 +314,8 @@ final class ChunkLoaderTests {
 
     /**
      * Its owner's allowance, all their loaders together, a chunk two of them keep counted once. An allowance of one: two
-     * loaders in one chunk both keep it, one chunk of one. Of nine: a velarium loader with all its map chosen keeps its
-     * nine nearest (its own among them, the corners not), over; a bare one a chunk east, its own 3 x 3 chosen, keeps the
+     * loaders in one chunk both keep it, one chunk of one. Of nine: a loader with all its map chosen keeps its
+     * nine nearest (its own among them, the corners not), over; one a chunk east, its own 3 x 3 chosen, keeps the
      * six the first keeps already - its own one of them - and none of its three new, over, nine of nine; one two chunks
      * east, none of whose chunks either keeps, keeps nothing and sleeps; another player's keeps its own. The first let go
      * of all but its own, the sleeper is woken and keeps its own, and the one between takes up its whole 3 x 3.
@@ -337,13 +338,12 @@ final class ChunkLoaderTests {
             BlockPos firstPos = new BlockPos(1, 2, 1);
             BlockPos first = helper.absolutePos(firstPos);
             ChunkLoaderBlockEntity wide = loader(helper, firstPos, owner, true);
-            wide.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()));
             for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
                 wide.choose(cell, true);
             }
             ChunkLoaderBlockEntity stranger = loader(helper, new BlockPos(1, 3, 1), UUID.randomUUID(), true);
             helper.runAfterDelay(3, () -> {
-                check(helper, wide.keptCount() == 9 && wide.machineStatus() == TecStatus.OVER_CAP, "a velarium loader keeps its nine nearest, over: "
+                check(helper, wide.keptCount() == 9 && wide.machineStatus() == TecStatus.OVER_CAP, "one with all its map chosen keeps its nine nearest, over: "
                         + wide.keptCount() + ", " + wide.machineStatus());
                 check(helper, wide.keeps(ChunkPos.containing(first)) && !wide.keeps(ChunkLoaderBlockEntity.chunkOf(first, 0)),
                         "its own among them, the corners last");
@@ -355,7 +355,7 @@ final class ChunkLoaderTests {
                 }
                 helper.runAfterDelay(3, () -> {
                     check(helper, east.keptCount() == 6 && east.keeps(ChunkPos.containing(first.east(16))) && east.machineStatus() == TecStatus.OVER_CAP,
-                            "a bare one a chunk east keeps the six shared, its own among them, over: " + east.keptCount() + ", " + east.machineStatus());
+                            "one a chunk east keeps the six shared, its own among them, over: " + east.keptCount() + ", " + east.machineStatus());
                     check(helper, east.ownerKept() == 9 && !ChunkLoaders.asleep(helper.getLevel(), first.east(16)), "nine of nine: " + east.ownerKept());
                     ChunkLoaderBlockEntity far = loader(helper, firstPos.east(32), owner, true);
                     helper.runAfterDelay(3, () -> {
@@ -411,20 +411,18 @@ final class ChunkLoaderTests {
     }
 
     /**
-     * The server's default allowance is one velarium loader's whole 11 x 11 (it was 25, a gold one's square, which left the
-     * diamond, netherite and velarium gears buying reach no player could keep): with all its map chosen it keeps every
-     * chunk of it, nothing over. Ticked by hand and broken in the same tick, so its 121 tickets come and go before the
-     * chunks they would load are asked for.
+     * The server's default allowance is one loader's whole 11 x 11 (it was 25 at first, a fifth of its map): with all its
+     * map chosen it keeps every chunk of it, nothing over. Ticked by hand and broken in the same tick, so its 121 tickets
+     * come and go before the chunks they would load are asked for.
      */
     static void defaultAllowance(GameTestHelper helper) {
         int was = TecServerConfig.chunksPerPlayer();
         afterTest(helper, () -> TecServerConfig.CHUNKS_PER_PLAYER.set(was));
         int allowance = TecServerConfig.CHUNKS_PER_PLAYER.getDefault();
         TecServerConfig.CHUNKS_PER_PLAYER.set(allowance);
-        check(helper, allowance == ChunkLoaderBlockEntity.CELLS, "the default allowance is a velarium loader's whole map: " + allowance);
+        check(helper, allowance == ChunkLoaderBlockEntity.CELLS, "the default allowance is one loader's whole map: " + allowance);
         BlockPos pos = new BlockPos(3, 2, 3);
         ChunkLoaderBlockEntity loader = loader(helper, pos, UUID.randomUUID(), true);
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()));
         for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
             loader.choose(cell, true);
         }
@@ -433,7 +431,7 @@ final class ChunkLoaderTests {
         ChunkPos corner = ChunkLoaderBlockEntity.chunkOf(at, 0);
         ChunkLoaderBlockEntity.serverTick(level, at, loader.getBlockState(), loader);
         check(helper, loader.keptCount() == ChunkLoaderBlockEntity.CELLS && loader.machineStatus() == TecStatus.KEEPING
-                && loader.keeps(corner) && held(level, at, corner), "a velarium loader with all its map chosen keeps all of it: "
+                && loader.keeps(corner) && held(level, at, corner), "one with all its map chosen keeps all of it: "
                 + loader.keptCount() + ", " + loader.machineStatus());
         helper.setBlock(pos, Blocks.AIR);
         check(helper, !held(level, at, corner) && !held(level, at, ChunkPos.containing(at)), "broken, it lets them all go");
@@ -499,14 +497,10 @@ final class ChunkLoaderTests {
     static void save(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
         ChunkLoaderBlockEntity loader = loader(helper, pos, UUID.randomUUID(), true);
-        loader.choose(0, true);
-        loader.choose(east(), true);
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()));
-        check(helper, loader.choose(0, true), "with a velarium gear it chooses the far corner");
+        check(helper, loader.choose(0, true) && loader.choose(east(), true), "the far corner and the chunk east chosen");
         java.util.BitSet chosen = loader.chosenCells();
         ChunkLoaderBlockEntity loaded = SaveTests.reload(helper, pos, ChunkLoaderBlockEntity.class);
-        check(helper, loaded.chosenCells().equals(chosen) && loaded.chosenCount() == 3 && loaded.reach() == ChunkLoaderBlockEntity.RADIUS,
-                "its choice and its gear come back: " + loaded.chosenCount());
+        check(helper, loaded.chosenCells().equals(chosen) && loaded.chosenCount() == 3, "its choice comes back: " + loaded.chosenCount());
         helper.succeed();
     }
 
@@ -515,34 +509,155 @@ final class ChunkLoaderTests {
         return ChunkLoaderBlockEntity.CENTRE + dx;
     }
 
-    static void reach(GameTestHelper helper) {
-        check(helper, ChunkLoaderBlockEntity.reachOf(null) == 1
-                && ChunkLoaderBlockEntity.reachOf(SpeedGear.of(new ItemStack(ModItems.GOLD_SORTER_GEAR.get()))) == 2
-                && ChunkLoaderBlockEntity.reachOf(SpeedGear.of(new ItemStack(ModItems.DIAMOND_SORTER_GEAR.get()))) == 3
-                && ChunkLoaderBlockEntity.reachOf(SpeedGear.of(new ItemStack(ModItems.NETHERITE_SORTER_GEAR.get()))) == 4
-                && ChunkLoaderBlockEntity.reachOf(SpeedGear.of(new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()))) == 5,
-                "3 x 3 bare, 5 x 5 gold, 7 x 7 diamond, 9 x 9 netherite, 11 x 11 velarium");
+    /**
+     * It takes no part (the user, 2026-12-26; a speed gear set its reach until then): no slot, no Add-on tab on its
+     * screen, whose menu holds the player's own slots alone, and any chunk of its eleven by eleven chosen from the start -
+     * the chunk five east and the far corner, which it then keeps.
+     */
+    static void wholeMap(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(3, 2, 3);
+        ServerPlayer player = TecGameTests.serverPlayer(helper);
+        ChunkLoaderBlockEntity loader = loader(helper, pos, player.getUUID(), true);
+        BlockPos at = helper.absolutePos(pos);
+        check(helper, loader.getContainerSize() == 0 && TecLayout.CHUNK_LOADER.slotCount() == 0 && !TecLayout.CHUNK_LOADER.hasAddons(),
+                "no slot, and no Add-on tab on its screen");
+        ChunkLoaderMenu menu = ChunkLoaderMenu.server(0, player.getInventory(), loader, "", true);
+        check(helper, menu.slots.size() == 36, "its menu holds the player's own slots alone: " + menu.slots.size());
+        int farEast = eastBy(ChunkLoaderBlockEntity.RADIUS);
+        check(helper, menu.clickMenuButton(player, ChunkLoaderMenu.CHOOSE + farEast) && loader.choose(0, true),
+                "with nothing fitted it chooses the chunk five east and the far corner");
+        check(helper, menu.chosen(farEast) && menu.chosen(0) && menu.chosenCount() == 3 && loader.chosenCount() == 3,
+                "three chosen, its own with them: " + menu.chosenCount());
+        ChunkPos east = ChunkLoaderBlockEntity.chunkOf(at, farEast);
+        ChunkPos corner = ChunkLoaderBlockEntity.chunkOf(at, 0);
+        helper.runAfterDelay(2, () -> {
+            check(helper, loader.keptCount() == 3 && loader.keeps(east) && held(helper.getLevel(), at, east) && loader.keeps(corner)
+                    && held(helper.getLevel(), at, corner), "and keeps them: " + loader.keptCount());
+            check(helper, menu.kept(farEast) && menu.kept(0) && menu.keptCount() == 3, "as its screen shows: " + menu.keptCount());
+            helper.succeed();
+        });
+    }
+
+    /** What {@code loader} saves, as a world of when a speed gear set its reach saved it: no {@code whole_map}, {@code gear} in slot 0 (null for none). */
+    private static CompoundTag asOnceSaved(GameTestHelper helper, ChunkLoaderBlockEntity loader, net.minecraft.world.item.@org.jspecify.annotations.Nullable Item gear) {
+        var registries = helper.getLevel().registryAccess();
+        CompoundTag saved = loader.saveWithoutMetadata(registries);
+        check(helper, saved.contains("whole_map"), "saved now, it says its whole map is its to choose");
+        saved.remove("whole_map");
+        if (gear != null) {
+            saved.store("Items", ItemStackWithSlot.CODEC.listOf(), registries.createSerializationContext(NbtOps.INSTANCE),
+                    List.of(new ItemStackWithSlot(0, new ItemStack(gear))));
+        }
+        return saved;
+    }
+
+    private static ChunkLoaderBlockEntity read(GameTestHelper helper, ChunkLoaderBlockEntity like, CompoundTag saved) {
+        ChunkLoaderBlockEntity read = new ChunkLoaderBlockEntity(like.getBlockPos(), like.getBlockState());
+        read.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
+        return read;
+    }
+
+    /**
+     * One saved while a speed gear set its reach (until 2026-12-26: 3 x 3 bare, 5 x 5 gold, 7 x 7 diamond, 9 x 9 netherite,
+     * 11 x 11 velarium), a gold gear in its fitting: what it chose within the gear's five by five stays chosen, and what
+     * it had chosen beyond, chosen then and not kept, is let go - it keeps what it kept, not a map's worth its line has no
+     * power for. The gear comes back, once, to lie until it is fetched - also where the loader is saved again before its
+     * first tick. With no gear saved, its three by three; with a velarium one, all it chose. Saved now, a far chunk chosen
+     * stays chosen.
+     */
+    static void oldSave(GameTestHelper helper) {
+        check(helper, ChunkLoaderBlockEntity.reachWhenGeared(null) == 1
+                && ChunkLoaderBlockEntity.reachWhenGeared(SpeedGear.of(new ItemStack(ModItems.GOLD_SORTER_GEAR.get()))) == 2
+                && ChunkLoaderBlockEntity.reachWhenGeared(SpeedGear.of(new ItemStack(ModItems.DIAMOND_SORTER_GEAR.get()))) == 3
+                && ChunkLoaderBlockEntity.reachWhenGeared(SpeedGear.of(new ItemStack(ModItems.NETHERITE_SORTER_GEAR.get()))) == 4
+                && ChunkLoaderBlockEntity.reachWhenGeared(SpeedGear.of(new ItemStack(ModItems.VELARIUM_SORTER_GEAR.get()))) == 5,
+                "as it was: 3 x 3 bare, 5 x 5 gold, 7 x 7 diamond, 9 x 9 netherite, 11 x 11 velarium");
         BlockPos pos = new BlockPos(3, 2, 3);
         ChunkLoaderBlockEntity loader = loader(helper, pos, UUID.randomUUID(), true);
-        BlockPos at = helper.absolutePos(pos);
-        check(helper, !loader.canPlaceItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(Items.STONE))
-                && loader.canPlaceItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get())), "its fitting takes a speed gear only");
-        check(helper, loader.getSlotsForFace(Direction.UP).length == 0 && loader.getSlotsForFace(Direction.NORTH).length == 0,
-                "and no hopper reaches it");
-        check(helper, loader.choose(eastBy(1), true) && !loader.choose(eastBy(2), true), "bare, it chooses a chunk out but not two");
-        loader.setItem(ChunkLoaderBlockEntity.GEAR, new ItemStack(ModItems.GOLD_SORTER_GEAR.get()));
-        check(helper, loader.reach() == 2 && loader.choose(eastBy(2), true), "with a gold gear, two out");
-        ChunkPos two = ChunkLoaderBlockEntity.chunkOf(at, eastBy(2));
+        var registries = helper.getLevel().registryAccess();
+        check(helper, loader.choose(eastBy(1), true) && loader.choose(eastBy(2), true) && loader.choose(eastBy(3), true) && loader.choose(0, true),
+                "a chunk one, two and three east and the far corner chosen");
+        java.util.BitSet all = loader.chosenCells();
+        check(helper, read(helper, loader, loader.saveWithoutMetadata(registries)).chosenCells().equals(all), "saved now, all five come back");
+        ChunkLoaderBlockEntity bare = read(helper, loader, asOnceSaved(helper, loader, null));
+        check(helper, bare.chosenCount() == 2 && bare.chosenCells().get(eastBy(1)) && !bare.hasLeftovers(),
+                "saved then with no gear: its own and the chunk east, within its three by three: " + bare.chosenCount());
+        ChunkLoaderBlockEntity wide = read(helper, loader, asOnceSaved(helper, loader, ModItems.VELARIUM_SORTER_GEAR.get()));
+        check(helper, wide.chosenCells().equals(all) && wide.hasLeftovers(), "saved then with a velarium gear: all it chose, the gear to give back");
+        // with a gold gear: read, saved again before its first tick, and read again where it stands
+        ChunkLoaderBlockEntity gold = read(helper, loader, asOnceSaved(helper, loader, ModItems.GOLD_SORTER_GEAR.get()));
+        loader.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, gold.saveWithoutMetadata(registries)));
+        check(helper, loader.chosenCells().get(eastBy(1)) && loader.chosenCells().get(eastBy(2)), "what it chose within the gold gear's five by five stays");
+        check(helper, !loader.chosenCells().get(eastBy(3)) && !loader.chosenCells().get(0) && loader.chosenCount() == 3,
+                "what it chose beyond, which it did not keep, is let go: " + loader.chosenCount());
+        check(helper, loader.isEmpty() && loader.hasLeftovers(), "the gear in no slot, waiting to be given back");
         helper.runAfterDelay(2, () -> {
-            check(helper, loader.keptCount() == 3 && loader.keeps(two) && held(helper.getLevel(), at, two), "it keeps three: " + loader.keptCount());
-            loader.removeItemNoUpdate(ChunkLoaderBlockEntity.GEAR);
-            loader.setChanged();
+            List<? extends ItemEntity> gears = helper.getEntities(EntityTypes.ITEM).stream()
+                    .filter(e -> e.getItem().is(ModItems.GOLD_SORTER_GEAR.get())).toList();
+            check(helper, gears.size() == 1 && gears.get(0).getItem().getCount() == 1, "its gear back, once: " + gears.size());
+            check(helper, gears.get(0).getAge() == -32768, "to lie there until it is fetched, not a dropped thing's five minutes");
+            check(helper, !loader.hasLeftovers() && !loader.saveWithoutMetadata(registries).contains("leftovers"), "nothing more to give back");
+            check(helper, loader.keptCount() == 3 && loader.machineStatus() == TecStatus.KEEPING, "it keeps its three: " + loader.keptCount());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A sleeper whose loader is gone - its world made anew while it slept, as Nookworks' If world is when it is reset and
+     * rolled again, or the block taken out by a world editor: woken, the ticket that reads its chunk is let go as soon as
+     * the chunk is read and no loader is found there. It kept the chunk until the server next started. Where the chunk
+     * is read already, no ticket is taken at all.
+     */
+    static void sleeperGone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID owner = UUID.randomUUID();
+        BlockPos near = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos far = null;
+        for (int chunks = 10; chunks <= 60 && far == null; chunks++) {
+            BlockPos at = near.east(16 * chunks);
+            if (!level.isLoaded(at)) {
+                far = at;
+            }
+        }
+        check(helper, far != null, "a chunk east of the arena that is not read yet");
+        BlockPos farAt = far;
+        ChunkPos farChunk = ChunkPos.containing(farAt);
+        afterTest(helper, () -> ChunkLoaders.TICKETS.forceChunk(level, farAt, farChunk.x(), farChunk.z(), false, false));
+        ChunkLoaders.sleep(level, near, owner);
+        ChunkLoaders.sleep(level, farAt, owner);
+        check(helper, ChunkLoaders.asleep(level, near) && ChunkLoaders.asleep(level, farAt), "two on the list, no loader at either");
+        check(helper, ChunkLoaders.wake(level.getServer(), owner) == 2 && !ChunkLoaders.asleep(level, near) && !ChunkLoaders.asleep(level, farAt),
+                "their owner back, both are off the list");
+        check(helper, !held(level, near, ChunkPos.containing(near)), "where the chunk is read and no loader stands, no ticket is taken");
+        check(helper, held(level, farAt, farChunk), "the far one's chunk is read by a ticket");
+        // the chunk is read in the machine's own time, and let go on the tick it is here: asked each tick till then
+        helper.succeedWhen(() -> check(helper, !held(level, farAt, farChunk), "read, and no loader found there, the ticket is let go"));
+    }
+
+    /**
+     * A sleeper whose chunk had only dropped out of reach comes back with its blocks as they were: the loader there is
+     * not on a first tick, and sleeping on - its owner away still, or over its allowance - it kept the ticket that read
+     * its chunk. Looked at when the chunk is read ({@link ChunkLoaders#wokenAt}), it is told it was woken, and its next
+     * tick lets the ticket go.
+     */
+    static void wokenInMemory(GameTestHelper helper) {
+        boolean was = TecServerConfig.ownerOnline();
+        TecServerConfig.OWNER_ONLINE.set(true);
+        afterTest(helper, () -> TecServerConfig.OWNER_ONLINE.set(was));
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = new BlockPos(1, 2, 1);
+        ChunkLoaderBlockEntity loader = loader(helper, pos, UUID.randomUUID(), true);
+        BlockPos at = helper.absolutePos(pos);
+        ChunkPos chunk = ChunkPos.containing(at);
+        helper.runAfterDelay(3, () -> {
+            check(helper, loader.keptCount() == 0 && ChunkLoaders.asleep(level, at) && !held(level, at, chunk),
+                    "its owner away, it sleeps keeping nothing: " + loader.machineStatus());
+            // as wake does where the chunk is not read yet: the ticket taken, and the chunk looked at once it is here
+            ChunkLoaders.TICKETS.forceChunk(level, at, chunk.x(), chunk.z(), true, false);
+            check(helper, ChunkLoaders.wokenAt(level, at) && held(level, at, chunk), "looked at, the loader there is left the ticket to let go");
             helper.runAfterDelay(2, () -> {
-                check(helper, loader.keptCount() == 2 && !loader.keeps(two) && !held(helper.getLevel(), at, two),
-                        "the gear out, the chunk two out is let go: " + loader.keptCount());
-                check(helper, loader.chosenCells().get(eastBy(2)) && loader.chosenCount() == 2,
-                        "but stays chosen, not counted while out of reach");
-                check(helper, loader.choose(eastBy(2), false), "and may be let go of by hand");
+                check(helper, !held(level, at, chunk), "ticked before, it lets the ticket go all the same");
+                check(helper, ChunkLoaders.asleep(level, at) && loader.machineStatus() == TecStatus.OWNER_AWAY, "and sleeps on: " + loader.machineStatus());
                 helper.succeed();
             });
         });
@@ -565,10 +680,13 @@ final class ChunkLoaderTests {
             check(helper, ChunkLoaders.asleep(level, at), "and waits for them");
             check(helper, theirs.keptCount() == 1, "one whose owner is on keeps its chunk");
             check(helper, ChunkLoaders.wake(level.getServer(), away) == 1 && !ChunkLoaders.asleep(level, at), "woken, it decides again");
+            check(helper, held(level, at, ChunkPos.containing(at)),
+                    "with a ticket on its own chunk though it ticks now: what makes it tick may be chunks let go in this very tick");
             helper.runAfterDelay(2, () -> {
                 // as a change of the settings wakes every loader (wakeAll), its owner still away
                 check(helper, ChunkLoaders.asleep(level, at) && loader.machineStatus() == TecStatus.OWNER_AWAY,
                         "its owner still away, it goes back on the list to wait for them");
+                check(helper, !held(level, at, ChunkPos.containing(at)), "the ticket that woke it let go on its next tick");
                 TecServerConfig.OWNER_ONLINE.set(false);
                 helper.runAfterDelay(2, () -> {
                     check(helper, loader.keptCount() == 1 && held(level, at, ChunkPos.containing(at)), "kept again without the setting");

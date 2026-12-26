@@ -60,11 +60,14 @@ public final class PumpInfo implements TecMachineInfo {
         return this.pump.guiEnergyCapacity();
     }
 
-    /** What a working tick draws: Nookworks' 10 FE/t, times its gear's power (a Velarium one's x32: 320). */
+    /**
+     * What a working tick draws: Nookworks' 10 FE/t, times its gear's power (a Velarium one's x32: 320), as the pump pays
+     * it - a bucket's power shared among the whole ticks the workTime setting makes of its twenty.
+     */
     @Override
     public int guiEnergyRate() {
         int[] rate = {0};
-        MachineContext.run(this.pump, () -> rate[0] = MachineTuning.workEnergy(WaterPumpBlockEntity.FE_PER_TICK));
+        MachineContext.run(this.pump, () -> rate[0] = MachineTuning.workEnergy(WaterPumpBlockEntity.FE_PER_TICK, WaterPumpBlockEntity.TICKS));
         return rate[0];
     }
 

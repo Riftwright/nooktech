@@ -103,9 +103,14 @@ public final class Packing {
 
     /**
      * Sets the barrel {@code carried} down at {@code at} (server side), facing {@code toward} if it faces sideways: whether
-     * it stood. Refused, {@code player} is told why and nothing changes.
+     * it stood. Refused, {@code player} is told why and nothing changes. Only what a wrap packs comes out of one
+     * ({@link #unpacks}).
      */
     public static boolean unpack(ServerLevel level, BlockPos at, Direction toward, CarriedBlock carried, @Nullable Player player) {
+        if (!unpacks(carried)) {
+            tell(player, Carrying.Why.NOT_CARRIABLE.text());
+            return false;
+        }
         Carrying.Put put = Carrying.put(level, at, turnToFace(carried.state(), toward), carried, player);
         if (!put.placed()) {
             tell(player, put.reason() != null ? put.reason() : Carrying.Why.BLOCKED.text());
@@ -114,6 +119,16 @@ public final class Packing {
         level.playSound(null, at, carried.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
         level.playSound(null, at, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.7F, 0.9F);
         return true;
+    }
+
+    /**
+     * Whether {@code carried} is what a wrap packs, as {@link #pack} leaves it: one Storage Barrel, where the packing
+     * stands. A packed item made up to hold something else - a creative player's who is no operator - set it down
+     * with its data under an empty hand: a command block with its command, or barrels by the dozen at places of its
+     * choosing, set as the one who opened it (Nookworks' whole review of 2026-12-24, passed on, and the reading after).
+     */
+    public static boolean unpacks(CarriedBlock carried) {
+        return carried.parts().size() == 1 && carried.parts().get(0).offset().equals(BlockPos.ZERO) && packs(carried.parts().get(0).state());
     }
 
     /** The turn that sets a block facing sideways facing {@code toward}; none for one facing up or down, or not at all. */

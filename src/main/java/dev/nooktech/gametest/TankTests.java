@@ -21,6 +21,7 @@ import dev.nookworks.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -196,6 +197,15 @@ final class TankTests {
         }
     }
 
+    /**
+     * The number a line of Nookworks' gives as an argument: bare to its 1.16.0, a text grouped in threes after it
+     * (its Decimals.grouped, with the language's own mark between the groups).
+     */
+    private static long number(Object arg) {
+        String text = arg instanceof Component component ? component.getString() : String.valueOf(arg);
+        return Long.parseLong(text.replaceAll("[^0-9]", ""));
+    }
+
     /** Four tanks, 32,000 mB in the lowest two: Jade says the four's whole, and the top tank's comparator reads half. */
     static void readout(GameTestHelper helper) {
         List<CopperTankBlockEntity> tanks = stack(helper, 3, 3, 4);
@@ -209,7 +219,7 @@ final class TankTests {
                 args.addAll(List.of(translatable.getArgs()));
             }
         });
-        check(helper, "nookworks.copper_tank.column".equals(key[0]) && args.get(0).equals(4) && args.get(2).equals(32_000) && args.get(3).equals(64_000),
+        check(helper, "nookworks.copper_tank.column".equals(key[0]) && args.get(0).equals(4) && number(args.get(2)) == 32_000 && number(args.get(3)) == 64_000,
                 "Jade reads the column: " + key[0] + " " + args);
         int signal = tanks.get(3).comparatorSignal();
         check(helper, signal == 1 + 32_000 * 14 / 64_000, "the empty top tank's comparator reads the column half full: " + signal);

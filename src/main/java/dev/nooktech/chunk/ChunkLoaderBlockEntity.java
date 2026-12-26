@@ -25,14 +25,13 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,18 +39,18 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * The Chunk Loader (チャンクローダー): keeps loaded the chunks chosen on its screen, in a square round its own chunk as wide
- * as the speed gear fitted in it lets it reach ({@link #reachOf}: 3 x 3 with none, 5 x 5 gold, 7 x 7 diamond, 9 x 9
- * netherite, 11 x 11 velarium - its map always shows the whole 11 x 11, what lies beyond its reach dimmed), while it has
- * power - {@link TecServerConfig#energyPerChunk} a chunk a tick (5 FE by default, an eighth of Nookworks' Generator's 40
- * for each), its own chunk counted. Its own chunk is kept whenever it keeps any, so it is always there to let them go: when
- * its power runs out, redstone stops it, it is broken, or (by the server's setting) its owner leaves. Once it has let go
- * for want of power it starts again only with a second's worth stored, so a supply a little short of its draw does not
- * have it take and drop its chunks every other tick.
+ * The Chunk Loader (チャンクローダー): keeps loaded the chunks chosen on its screen, any of the 11 x 11 round its own chunk
+ * (its map), while it has power - {@link TecServerConfig#energyPerChunk} a chunk a tick (5 FE by default, an eighth of
+ * Nookworks' Generator's 40 for each), its own chunk counted. Its own chunk is kept whenever it keeps any, so it is always
+ * there to let them go: when its power runs out, redstone stops it, it is broken, or (by the server's setting) its owner
+ * leaves. Once it has let go for want of power it starts again only with a second's worth stored, so a supply a little
+ * short of its draw does not have it take and drop its chunks every other tick.
  * <p>
- * A chunk chosen beyond its reach (its gear taken out, or a smaller one fitted) stays chosen but is not kept, and is kept
- * again when a gear reaching it goes back in. The gear goes in and out by hand (its screen, or a click on it with the
- * gear), as the other machines' gears do: nothing through a face.
+ * It takes no part: what it keeps is paid for in power and counted against its owner's allowance, and nothing else limits
+ * it (the user, 2026-12-26). Until then a speed gear set how far it reached - 3 x 3 with none, 5 x 5 gold, 7 x 7 diamond,
+ * 9 x 9 netherite, 11 x 11 velarium - which sped nothing up, while a Quarry chose freely over its map. One saved with a
+ * gear gives it back ({@link #giveBackRetired}), and lets go of what it had chosen beyond that gear's reach, which it was
+ * not keeping: after the change it keeps what it kept before ({@link #loadAdditional}).
  * <p>
  * It is its owner's (who set it down, as Nookworks' machines are, DrawRights): only they choose its chunks, and its chunks
  * count against their allowance ({@link TecServerConfig#chunksPerPlayer}), all their loaders together. Over it, a loader
@@ -59,22 +58,19 @@ import net.minecraft.world.level.storage.ValueOutput;
  * chooses a chunk on its screen, and is theirs from then on.
  */
 public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev.nookworks.carry.CarryAware {
-    /** Chunks out from its own each way at the most (a velarium gear's reach): its map, {@link #SIDE} by {@link #SIDE}. */
+    /** Chunks out from its own each way its map shows, and so it may keep: {@link #SIDE} by {@link #SIDE}. */
     public static final int RADIUS = 5;
     public static final int SIDE = RADIUS * 2 + 1;
     public static final int CELLS = SIDE * SIDE;
     /** The cell of its own chunk, in the middle: always chosen. */
     public static final int CENTRE = CELLS / 2;
-    /** Chunks out from its own each way with no gear fitted: 3 x 3. */
-    public static final int BARE_REACH = 1;
-    /** Its one slot: the speed gear's fitting. */
-    public static final int GEAR = 0;
+    /** The slot its speed gear stood in, in a save of when it took one: slot 0, and it has none now. */
+    private static final int OLD_GEAR = 0;
     public static final int CAPACITY = 100_000;
     /** What it takes in a tick: its whole square's draw at eight times the default cost, with room to fill its store. */
     public static final int MAX_INSERT = 5_000;
     /** The seconds' worth it must have stored to start keeping again after it let go for want of power. */
     public static final int START_TICKS = 20;
-    private static final int[] NO_SLOTS = {};
 
     /** The cells chosen, bit {@code i} for cell {@code i} (row by row from the north-west); its own always among them. */
     private final BitSet chosen = only(CENTRE);
@@ -91,13 +87,13 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     private int ownerKept;
 
     public ChunkLoaderBlockEntity(BlockPos pos, BlockState state) {
-        super(TecBlockEntities.CHUNK_LOADER.get(), pos, state, GEAR + 1, capacity(), maxInsert(), 0);
+        super(TecBlockEntities.CHUNK_LOADER.get(), pos, state, 0, capacity(), maxInsert(), 0);
     }
 
     /**
      * What it holds and takes in, as the server's power a chunk asks: at the default the plain figures, at a dearer one
-     * enough to start and to keep its whole square - at ten times the default a velarium-geared one drew more than it could
-     * take in, and let go and started again every few seconds (the review of 2026-12-14). By the setting as it is placed or loaded.
+     * enough to start and to keep its whole square - at ten times the default one keeping its whole map drew more than it
+     * could take in, and let go and started again every few seconds (the review of 2026-12-14). By the setting as it is placed or loaded.
      */
     private static int capacity() {
         return Math.max(CAPACITY, START_TICKS * cost(CELLS));
@@ -127,23 +123,19 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     }
 
     /**
-     * How many chunks out from its own each way a loader reaches with {@code gear} fitted (null for none): one more for
-     * each doubling of the gear's pace - 1 bare (3 x 3), 2 gold, 3 diamond, 4 netherite, 5 velarium (11 x 11).
+     * How many chunks out from its own each way a loader reached with {@code gear} fitted (null for none), while a speed
+     * gear set it: one more for each doubling of the gear's pace - 1 bare (3 x 3), 2 gold, 3 diamond, 4 netherite, 5
+     * velarium (11 x 11). Kept for the saves of then ({@link #loadAdditional}).
      */
-    public static int reachOf(@Nullable SpeedGear gear) {
+    public static int reachWhenGeared(@Nullable SpeedGear gear) {
         if (gear == null) {
-            return BARE_REACH;
+            return 1;
         }
         int doublings = (int) Math.round(Math.log(Math.max(1.0, gear.speed())) / Math.log(2));
-        return Math.clamp(BARE_REACH + doublings, BARE_REACH, RADIUS);
+        return Math.clamp(1 + doublings, 1, RADIUS);
     }
 
-    /** How many chunks out from its own each way it reaches now, by the gear fitted. */
-    public int reach() {
-        return reachOf(SpeedGear.of(this.items.get(GEAR)));
-    }
-
-    /** How many chunks out from the middle cell {@code cell} lies, the farther way: within a reach of that or more. */
+    /** How many chunks out from the middle cell {@code cell} lies, the farther way. */
     public static int ring(int cell) {
         return Math.max(Math.abs(cell % SIDE - RADIUS), Math.abs(cell / SIDE - RADIUS));
     }
@@ -160,22 +152,6 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return dx < 0 || dz < 0 || dx >= SIDE || dz >= SIDE ? -1 : dz * SIDE + dx;
     }
 
-    /** What slot {@code slot} takes, as the client knows it too (SlotRules): a speed gear in its fitting. */
-    public static boolean takes(int slot, ItemStack stack) {
-        return slot == GEAR && SpeedGear.of(stack) != null;
-    }
-
-    @Override
-    public boolean canPlaceItem(int slot, ItemStack stack) {
-        return takes(slot, stack);
-    }
-
-    /** Its gear goes in and out by hand, as the other machines' do: nothing through a face. */
-    @Override
-    public int[] getSlotsForFace(Direction side) {
-        return NO_SLOTS;
-    }
-
     /** Woken by its owner's coming back (ChunkLoaders.wake): its next tick lets go of a ticket that may wake it. */
     void woken() {
         this.fresh = true;
@@ -186,6 +162,7 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     }
 
     private void tick(ServerLevel level, BlockPos pos) {
+        this.giveBackRetired(level, pos); // the speed gear of a save from when it took one
         if (this.fresh) {
             // a ticket left on its own chunk to wake it (ChunkLoaders.wake): let go of, then taken again below if wanted
             this.fresh = false;
@@ -279,17 +256,11 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return take.size() < chosen.size() ? TecStatus.OVER_CAP : TecStatus.KEEPING;
     }
 
-    /**
-     * The chunks chosen within its reach, nearest its own first (its own the very first): the order they are kept in
-     * under the allowance.
-     */
+    /** The chunks chosen, nearest its own first (its own the very first): the order they are kept in under the allowance. */
     List<ChunkPos> chosenChunks(BlockPos pos) {
-        int reach = this.reach();
         List<Integer> cells = new ArrayList<>();
         for (int cell = this.chosen.nextSetBit(0); cell >= 0; cell = this.chosen.nextSetBit(cell + 1)) {
-            if (ring(cell) <= reach) {
-                cells.add(cell);
-            }
+            cells.add(cell);
         }
         cells.sort(Comparator.comparingInt(ChunkLoaderBlockEntity::distance).thenComparingInt(cell -> cell));
         return cells.stream().map(cell -> chunkOf(pos, cell)).toList();
@@ -363,21 +334,14 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return cells;
     }
 
-    /** The cells chosen, a copy (bit {@code i} for cell {@code i}), those beyond its reach too. */
+    /** The cells chosen, a copy (bit {@code i} for cell {@code i}). */
     public BitSet chosenCells() {
         return (BitSet) this.chosen.clone();
     }
 
-    /** The chunks chosen within its reach: those it would keep, its allowance and power allowing. */
+    /** The chunks chosen: those it would keep, its allowance and power allowing. */
     public int chosenCount() {
-        int reach = this.reach();
-        int count = 0;
-        for (int cell = this.chosen.nextSetBit(0); cell >= 0; cell = this.chosen.nextSetBit(cell + 1)) {
-            if (ring(cell) <= reach) {
-                count++;
-            }
-        }
-        return count;
+        return this.chosen.cardinality();
     }
 
     /**
@@ -388,12 +352,9 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return this.ownerKept;
     }
 
-    /**
-     * Chooses cell {@code cell} to keep, or not; its own chunk's always kept. A cell beyond its reach is not chosen anew,
-     * but one chosen before may be let go of. Whether that changed anything.
-     */
+    /** Chooses cell {@code cell} to keep, or not; its own chunk's always kept. Whether that changed anything. */
     public boolean choose(int cell, boolean keep) {
-        if (cell < 0 || cell >= CELLS || cell == CENTRE || this.chosen.get(cell) == keep || keep && ring(cell) > this.reach()) {
+        if (cell < 0 || cell >= CELLS || cell == CENTRE || this.chosen.get(cell) == keep) {
             return false;
         }
         this.chosen.set(cell, keep);
@@ -402,7 +363,7 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     }
 
     /**
-     * Every cell within its reach chosen at once, its screen's All on (the user, 2026-11-14: 「「全部オン」「全部オフ」の
+     * Every cell of its map chosen at once, its screen's All on (the user, 2026-11-14: 「「全部オン」「全部オフ」の
      * ボタンが欲しいな」): beyond its owner's allowance too, the chunks over it waiting as when chosen one by one. Whether that
      * changed anything.
      */
@@ -414,7 +375,7 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return changed;
     }
 
-    /** Every chosen cell let go at once, beyond its reach too - its own chunk kept - its screen's All off. Whether that changed anything. */
+    /** Every chosen cell let go at once - its own chunk kept - its screen's All off. Whether that changed anything. */
     public boolean clearAll() {
         boolean changed = false;
         for (int cell = 0; cell < CELLS; cell++) {
@@ -427,18 +388,16 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     private final PlayerMachines.Looks looks = new PlayerMachines.Looks();
 
     /**
-     * Only the chunks within its reach that hold a player's machine chosen (its Settings tab; the user, 2026-11-14: a
-     * chest, a hopper, a crafting table set down by a player counts, not a dungeon's chest - PlayerMachines), those
-     * within it that hold none let go, its own kept. A chunk not loaded, which cannot be looked into, and one chosen
-     * beyond its reach are left as they are (the self-review of 2026-11-15: let go, a far choice kept for a bigger gear
-     * was lost, and a farm's chunk out of sight).
+     * Only the chunks of its map that hold a player's machine chosen (its Settings tab; the user, 2026-11-14: a chest, a
+     * hopper, a crafting table set down by a player counts, not a dungeon's chest - PlayerMachines), those that hold none
+     * let go, its own kept. A chunk not loaded, which cannot be looked into, is left as it is (the self-review of
+     * 2026-11-15: let go, a farm's chunk out of sight was lost).
      */
     public PlayerMachines.Picked chooseMachines(ServerLevel level) {
         boolean chose = false;
         boolean letGo = false;
-        int reach = this.reach();
-        PlayerMachines.Found[] looked = this.looks.of(level, CELLS, reach, cell -> {
-            if (cell == CENTRE || ring(cell) > reach) {
+        PlayerMachines.Found[] looked = this.looks.of(level, CELLS, RADIUS, cell -> {
+            if (cell == CENTRE) {
                 return null;
             }
             ChunkPos chunk = chunkOf(this.worldPosition, cell);
@@ -503,17 +462,11 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         return this.rate;
     }
 
-    /** Its status, the chunks it keeps of those chosen, how far it reaches and the gear fitted, as Jade reads it. */
+    /** Its status and the chunks it keeps of those chosen, as Jade reads it. */
     @Override
     public void readout(Consumer<Component> lines) {
         super.readout(lines);
         lines.accept(Component.translatable("gui.nooktech.chunk_loader.jade", this.keptCount(), this.chosenCount()).withColor(TecText.QUIET));
-        int side = this.reach() * 2 + 1;
-        lines.accept(Component.translatable("gui.nooktech.chunk_loader.jade.reach", side).withColor(TecText.QUIET));
-        ItemStack gear = this.items.get(GEAR);
-        if (!gear.isEmpty()) {
-            lines.accept(Component.translatable("gui.nooktech.jade.fitted", gear.getHoverName()).withColor(TecText.QUIET));
-        }
     }
 
     @Override
@@ -561,8 +514,15 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putIntArray("chunks", this.chosen.stream().toArray());
+        output.putBoolean("whole_map", true);
     }
 
+    /**
+     * A save without {@code whole_map} is from when a speed gear set its reach: what it had chosen beyond that gear's
+     * was chosen and not kept, and would all be kept now - more power than its line was built to give, at which it lets
+     * go of everything. Let go of here, it keeps what it kept. The gear itself, in a slot it has no more, the base keeps
+     * to give back ({@link #giveBackRetired}, from its first tick).
+     */
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -570,6 +530,20 @@ public class ChunkLoaderBlockEntity extends TecMachineBlockEntity implements dev
         for (int cell : input.getIntArray("chunks").orElse(new int[0])) {
             if (cell >= 0 && cell < CELLS) {
                 this.chosen.set(cell);
+            }
+        }
+        if (!input.getBooleanOr("whole_map", false)) {
+            SpeedGear gear = null;
+            for (ItemStackWithSlot saved : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+                if (saved.slot() == OLD_GEAR) {
+                    gear = SpeedGear.of(saved.stack());
+                }
+            }
+            int reach = reachWhenGeared(gear);
+            for (int cell = this.chosen.nextSetBit(0); cell >= 0; cell = this.chosen.nextSetBit(cell + 1)) {
+                if (ring(cell) > reach) {
+                    this.chosen.clear(cell);
+                }
             }
         }
         this.chosen.set(CENTRE);

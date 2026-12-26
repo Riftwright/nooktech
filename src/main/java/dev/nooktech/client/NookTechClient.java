@@ -26,5 +26,7 @@ public final class NookTechClient {
         // the Stirring Tank's two tanks of the add-on's, drawn in its row: once its room is made (NookTech, constructed
         // first), on the main thread - the mods' setups run side by side, and Nookworks' gauge table is not for two at once
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event -> event.enqueueWork(SoulTankGauges::register));
+        // and the Generator's lava tank of the add-on's, the same way (machine.GeneratorLava)
+        modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event -> event.enqueueWork(GeneratorLavaGauge::register));
     }
 }

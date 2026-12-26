@@ -307,11 +307,19 @@ public class AutoBrewerBlockEntity extends TecMachineBlockEntity {
     }
 
     public int ticksPerBrew() {
-        return Math.max(1, (int) Math.round(MachineTuning.time(BREW_TICKS) / Upgrades.power(this.power).speed()));
+        return MachineTuning.time(this.brewAsMade());
+    }
+
+    /**
+     * A brew's ticks at its power setting, before the server's machine time: rounded here, once, so that the time's own
+     * rounding is the one Nookworks evens the power over ({@link #energyPerTick}).
+     */
+    private int brewAsMade() {
+        return Math.max(1, (int) Math.round(BREW_TICKS / Upgrades.power(this.power).speed()));
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * Upgrades.power(this.power).energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, this.brewAsMade()) * Upgrades.power(this.power).energy();
     }
 
     private Optional<RecipeHolder<BrewingRecipe>> recipe(ServerLevel level, ItemStack bottle, ItemStack ingredient) {

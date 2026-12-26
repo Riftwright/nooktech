@@ -1,0 +1,13 @@
+{
+  "values": {
+    "#c:cobblestones": {
+      "lava": 40
+    },
+    "#c:stones": {
+      "lava": 40
+    },
+    "nooktech:slag": {
+      "lava": 40
+    }
+  }
+}

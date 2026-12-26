@@ -104,9 +104,9 @@ T = {
         "货物会放在原地。"
         "也能从带箱子的船或矿车上只装走箱子：把它停在旁边，空手潜行使用船或矿车，再使用手推车，船或矿车就变回普通的。用同样方法选中普通的船或矿车，就能把箱子装回去。",
         "連同裡面的一切搬運方塊的手推車：裝滿的儲物箱或木桶、帶著電力、液體和工作進度的機器都行。對地面使用可放下。使用它即可握住："
-        "它在你前方向後傾斜、靠輪子滾動，能上下半磚或樓梯一階那樣走著就能上去的高度，一整格高的坎上不去，推著時也不能跳；再次使用或潛行即放手。裝載時，把它停在方塊旁，空手潛行使用該方塊（出現框表示"
+        "它在你前方向後傾斜、靠輪子滾動，能上下半磚或階梯一階那樣走著就能上去的高度，一整格高的坎上不去，推著時也不能跳；再次使用或潛行即放手。裝載時，把它停在方塊旁，空手潛行使用該方塊（出現框表示"
         "已選擇），再使用手推車，方塊就會裝上托板。卸下時，用同樣方法選擇旁邊的位置並使用手推車；貨物會隨手推車轉向而轉動。能裝的是"
-        "能用繩子綁住的東西——完整方塊、儲物箱、木桶、機器——但不包括半磚、樓梯、柵欄、建成的爐子或纜車零件。大型蓄電池整個裝上，區塊載入器記得所選的區塊（搬運途中放開），資料庫連同書一起搬運。擊打幾下即可拆下它，"
+        "能用繩子綁住的東西——完整方塊、儲物箱、木桶、機器——但不包括半磚、階梯、柵欄、建成的爐子或索道零件。大型蓄電池整個裝上，區塊載入器記得所選的區塊（搬運途中放開），資料庫連同書一起搬運。擊打幾下即可拆下它，"
         "貨物會放在原地。"
         "也能從帶儲物箱的船或礦車上只裝走儲物箱：把它停在旁邊，空手潛行使用船或礦車，再使用手推車，船或礦車就變回普通的。用同樣方法選中普通的船或礦車，就能把儲物箱裝回去。",
         "블록을 안에 든 것째로 옮기는 핸드 트럭입니다. 가득 찬 상자나 통, 전력·액체·작업 상태째로 기계도 옮길 수 있습니다. 땅에 "
@@ -124,16 +124,16 @@ T = {
         "carretilla; la carga gira lo que haya girado la carretilla. Lleva lo que se puede atar con cuerda (bloques enteros, "
         "cofres, barriles, máquinas), pero no losas, escaleras ni vallas, un horno construido ni las piezas de un teleférico. "
         "Una Batería grande va entera, un Cargador de chunks recuerda los chunks elegidos (los suelta durante el viaje) y un Banco de datos va con su libro. Golpéala unas veces para desmontarla: su carga se deja donde estaba."
-        " De un bote o una vagoneta con cofre se lleva solo el cofre: déjala al lado, usa agachado el bote o la vagoneta con la mano vacía y luego la carretilla; queda un bote o una vagoneta normal. Elige igual un bote o una vagoneta normal para volver a meter el cofre.",
+        " De una barca o una vagoneta con cofre se lleva solo el cofre: déjala al lado, usa agachado la barca o la vagoneta con la mano vacía y luego la carretilla; queda una barca o una vagoneta normal. Elige igual una barca o una vagoneta normal para volver a meter el cofre.",
         "Тележка, чтобы перевозить блок со всем содержимым: полный сундук или бочку, механизм с его энергией, жидкостями и "
         "работой. Используйте на земле, чтобы поставить. Используйте, чтобы взяться: она катится перед вами, откинувшись "
         "назад на колёсах, поднимаясь и спускаясь на ступеньку не выше той, на которую вы заходите шагом (плита или ступень лестницы, не целый блок), а пока вы её толкаете, прыгать нельзя; используйте ещё раз или присядьте, чтобы отпустить. Чтобы "
         "погрузить, поставьте её рядом с блоком, присев, используйте блок пустой рукой (рамка покажет выбор), затем "
         "используйте тележку: блок встанет на её лопату. Чтобы выгрузить, так же выберите место рядом и используйте тележку; "
         "груз поворачивается вместе с тележкой. Она берёт то, что можно обвязать верёвкой: целые блоки, сундуки, бочки, "
-        "механизмы, но не плиты, ступени, заборы, построенную печь или части канатной дороги. Большой аккумулятор едет целиком, Загрузчик чанков помнит выбранные чанки (в пути отпускает их), а Банк данных — вместе с книгой. Ударьте её несколько раз, "
+        "механизмы, но не плиты, ступеньки, заборы, построенную печь или части канатной дороги. Большой аккумулятор едет целиком, Загрузчик чанков помнит выбранные чанки (в пути отпускает их), а Банк данных — вместе с книгой. Ударьте её несколько раз, "
         "чтобы разобрать: груз останется на месте."
-        " С лодки или вагонетки с сундуком она снимает только сундук: поставьте её рядом, присев, используйте лодку или вагонетку пустой рукой, затем тележку — останется обычная лодка или вагонетка. Так же выберите обычную лодку или вагонетку, чтобы поставить сундук обратно.",
+        " С грузовой лодки или вагонетки она снимает только сундук: поставьте её рядом, присев, используйте лодку или вагонетку пустой рукой, затем тележку — останется обычная лодка или вагонетка. Так же выберите обычную лодку или вагонетку, чтобы поставить сундук обратно.",
         "Um carrinho para mover um bloco com tudo o que tem dentro: um baú ou barril cheio, uma máquina com sua energia, "
         "seus líquidos e seu trabalho. Use no chão para colocá-lo. Use-o para segurá-lo: ele rola à sua frente, inclinado "
         "para trás sobre as rodas, subindo e descendo um degrau da altura que você sobe andando (uma laje ou um degrau de escada, não um bloco inteiro), e enquanto o empurra você não pode pular; use de novo ou agache para soltar. Para carregar, pare-o ao "
@@ -142,5 +142,5 @@ T = {
         "o quanto o carrinho girou. Leva o que pode ser amarrado com corda (blocos inteiros, baús, barris, máquinas), mas "
         "não lajes, escadas, cercas, uma fornalha construída ou peças de teleférico. Uma Bateria Grande vai inteira, um Carregador de Chunks lembra os chunks escolhidos (soltando-os no caminho) e um Banco de Dados vai com seu livro. Bata nele algumas vezes para desmontá-lo: "
         "a carga fica onde estava."
-        " De um barco ou carrinho com baú ele leva só o baú: pare-o ao lado, use agachado o barco ou carrinho de mão vazia e depois o Carrinho de Carga; fica um barco ou carrinho comum. Escolha do mesmo jeito um barco ou carrinho comum para pôr o baú de volta."),
+        " De um bote ou carrinho de mina com baú ele leva só o baú: pare-o ao lado, use agachado o bote ou carrinho de mina de mão vazia e depois o Carrinho de Carga; fica um bote ou carrinho de mina comum. Escolha do mesmo jeito um bote ou carrinho de mina comum para pôr o baú de volta."),
 }

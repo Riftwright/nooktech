@@ -1,0 +1,693 @@
+{
+  "block.electric_sifter.run": [
+    {
+      "name": "nooktech:block/electric_sifter_run_1",
+      "volume": 0.28
+    },
+    {
+      "name": "nooktech:block/electric_sifter_run_2",
+      "volume": 0.33
+    },
+    {
+      "name": "nooktech:block/electric_sifter_run_3",
+      "volume": 0.28
+    }
+  ],
+  "block.fishing_machine.run": [
+    {
+      "name": "nooktech:block/fishing_machine_run_1",
+      "volume": 0.18
+    },
+    {
+      "name": "nooktech:block/fishing_machine_run_2",
+      "volume": 0.18
+    },
+    {
+      "name": "nooktech:block/fishing_machine_run_3",
+      "volume": 0.18
+    }
+  ],
+  "block.enchanter.run": [
+    {
+      "name": "nooktech:block/enchanter_run_1",
+      "volume": 0.28
+    },
+    {
+      "name": "nooktech:block/enchanter_run_2",
+      "volume": 0.33
+    },
+    {
+      "name": "nooktech:block/enchanter_run_3",
+      "volume": 0.28
+    }
+  ],
+  "block.enchantment_extractor.run": [
+    {
+      "name": "nooktech:block/enchantment_extractor_run_1",
+      "volume": 0.16
+    },
+    {
+      "name": "nooktech:block/enchantment_extractor_run_2",
+      "volume": 0.22
+    },
+    {
+      "name": "nooktech:block/enchantment_extractor_run_3",
+      "volume": 0.16
+    }
+  ],
+  "block.feeder.run": [
+    {
+      "name": "nooktech:block/feeder_run_1",
+      "volume": 0.12
+    },
+    {
+      "name": "nooktech:block/feeder_run_2",
+      "volume": 0.097
+    },
+    {
+      "name": "nooktech:block/feeder_run_3",
+      "volume": 0.09
+    }
+  ],
+  "block.wire_drawer.run": [
+    {
+      "name": "nooktech:block/wire_drawer_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/wire_drawer_run_2",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/wire_drawer_run_3",
+      "volume": 0.21
+    }
+  ],
+  "block.powered_smithing_table.run": [
+    {
+      "name": "nooktech:block/powered_smithing_table_run_1",
+      "volume": 0.27
+    },
+    {
+      "name": "nooktech:block/powered_smithing_table_run_2",
+      "volume": 0.27
+    },
+    {
+      "name": "nooktech:block/powered_smithing_table_run_3",
+      "volume": 0.27
+    }
+  ],
+  "block.powered_loom.run": [
+    {
+      "name": "nooktech:block/powered_loom_run_1",
+      "volume": 0.24
+    },
+    {
+      "name": "nooktech:block/powered_loom_run_2",
+      "volume": 0.24
+    },
+    {
+      "name": "nooktech:block/powered_loom_run_3",
+      "volume": 0.24
+    }
+  ],
+  "block.woodcutter.run": [
+    {
+      "name": "nooktech:block/woodcutter_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/woodcutter_run_2",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/woodcutter_run_3",
+      "volume": 0.21
+    }
+  ],
+  "block.pumpkin_carver.run": [
+    {
+      "name": "nooktech:block/pumpkin_carver_run_1",
+      "volume": 0.17
+    },
+    {
+      "name": "nooktech:block/pumpkin_carver_run_2",
+      "volume": 0.17
+    }
+  ],
+  "block.auto_crafter.run": [
+    {
+      "name": "nooktech:block/auto_crafter_run_1",
+      "volume": 0.28
+    },
+    {
+      "name": "nooktech:block/auto_crafter_run_2",
+      "volume": 0.28
+    },
+    {
+      "name": "nooktech:block/auto_crafter_run_3",
+      "volume": 0.28
+    }
+  ],
+  "block.chunk_loader.run": [
+    {
+      "name": "nooktech:block/chunk_loader_run_1",
+      "volume": 0.11
+    },
+    {
+      "name": "nooktech:block/chunk_loader_run_2",
+      "volume": 0.11
+    }
+  ],
+  "block.quarry.run": [
+    {
+      "name": "nooktech:block/quarry_run_1",
+      "volume": 0.27
+    },
+    {
+      "name": "nooktech:block/quarry_run_2",
+      "volume": 0.27
+    },
+    {
+      "name": "nooktech:block/quarry_run_3",
+      "volume": 0.27
+    }
+  ],
+  "block.block_breaker.run": [
+    {
+      "name": "nooktech:block/block_breaker_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/block_breaker_run_2",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/block_breaker_run_3",
+      "volume": 0.21
+    }
+  ],
+  "block.conveyor_belt.run": [
+    {
+      "name": "nooktech:block/conveyor_belt_run_1",
+      "volume": 0.13,
+      "pitch": 0.97
+    },
+    {
+      "name": "nooktech:block/conveyor_belt_run_1",
+      "volume": 0.13
+    },
+    {
+      "name": "nooktech:block/conveyor_belt_run_1",
+      "volume": 0.13,
+      "pitch": 1.03
+    }
+  ],
+  "entity.zipline_trolley.hook": [
+    {
+      "name": "nooktech:entity/zipline_trolley_hook_1",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:entity/zipline_trolley_hook_2",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:entity/zipline_trolley_hook_3",
+      "volume": 0.89
+    }
+  ],
+  "entity.zipline_trolley.roll": [
+    {
+      "name": "nooktech:entity/zipline_trolley_roll_1",
+      "volume": 0.79
+    }
+  ],
+  "item.zipline_cable.tie": [
+    {
+      "name": "nooktech:item/zipline_cable_tie_1",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/zipline_cable_tie_2",
+      "volume": 0.67
+    }
+  ],
+  "item.zipline_cable.untie": [
+    {
+      "name": "nooktech:item/zipline_cable_untie_1",
+      "volume": 0.53,
+      "pitch": 0.769
+    },
+    {
+      "name": "nooktech:item/zipline_cable_untie_2",
+      "volume": 0.53,
+      "pitch": 0.769
+    },
+    {
+      "name": "nooktech:item/zipline_cable_untie_3",
+      "volume": 0.53,
+      "pitch": 0.769
+    }
+  ],
+  "entity.gondola.rattle": [
+    {
+      "name": "nooktech:entity/gondola_rattle_1",
+      "volume": 0.45
+    },
+    {
+      "name": "nooktech:entity/gondola_rattle_2",
+      "volume": 0.45
+    },
+    {
+      "name": "nooktech:entity/gondola_rattle_3",
+      "volume": 0.45
+    },
+    {
+      "name": "nooktech:entity/gondola_rattle_4",
+      "volume": 0.45
+    }
+  ],
+  "block.baler.press": [
+    {
+      "name": "nooktech:block/baler_press_1",
+      "volume": 0.27
+    },
+    {
+      "name": "nooktech:block/baler_press_2",
+      "volume": 0.27
+    }
+  ],
+  "block.baler.thump": [
+    {
+      "name": "nooktech:block/baler_thump_1",
+      "volume": 0.42
+    },
+    {
+      "name": "nooktech:block/baler_thump_2",
+      "volume": 0.42
+    }
+  ],
+  "block.baler.hiss": [
+    {
+      "name": "nooktech:block/baler_hiss_1",
+      "volume": 0.089
+    },
+    {
+      "name": "nooktech:block/baler_hiss_2",
+      "volume": 0.089
+    },
+    {
+      "name": "nooktech:block/baler_hiss_3",
+      "volume": 0.089
+    }
+  ],
+  "block.baler.lift": [
+    {
+      "name": "nooktech:block/baler_lift_1",
+      "volume": 0.32
+    },
+    {
+      "name": "nooktech:block/baler_lift_2",
+      "volume": 0.32
+    },
+    {
+      "name": "nooktech:block/baler_lift_3",
+      "volume": 0.32
+    }
+  ],
+  "block.baler.snap": [
+    {
+      "name": "nooktech:block/baler_snap_1",
+      "volume": 0.35
+    },
+    {
+      "name": "nooktech:block/baler_snap_2",
+      "volume": 0.35
+    },
+    {
+      "name": "nooktech:block/baler_snap_3",
+      "volume": 0.35
+    }
+  ],
+  "block.mob_data_bank.run": [
+    {
+      "name": "nooktech:block/mob_data_bank_run_1",
+      "volume": 0.21,
+      "pitch": 0.97
+    },
+    {
+      "name": "nooktech:block/mob_data_bank_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/mob_data_bank_run_1",
+      "volume": 0.21,
+      "pitch": 1.03
+    }
+  ],
+  "block.mob_data_bank.rewind": [
+    {
+      "name": "nooktech:block/mob_data_bank_rewind_1",
+      "volume": 0.3
+    },
+    {
+      "name": "nooktech:block/mob_data_bank_rewind_2",
+      "volume": 0.3
+    }
+  ],
+  "block.centrifuge.run": [
+    {
+      "name": "nooktech:block/centrifuge_run_1",
+      "volume": 0.13
+    },
+    {
+      "name": "nooktech:block/centrifuge_run_2",
+      "volume": 0.13
+    }
+  ],
+  "block.dye_works.run": [
+    {
+      "name": "nooktech:block/dye_works_run_1",
+      "volume": 0.25
+    },
+    {
+      "name": "nooktech:block/dye_works_run_2",
+      "volume": 0.25
+    },
+    {
+      "name": "nooktech:block/dye_works_run_3",
+      "volume": 0.25
+    }
+  ],
+  "block.loading_arm.pick": [
+    {
+      "name": "nooktech:block/loading_arm_pick_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/loading_arm_pick_2",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/loading_arm_pick_3",
+      "volume": 0.21
+    }
+  ],
+  "block.loading_arm.drop": [
+    {
+      "name": "nooktech:block/loading_arm_drop_1",
+      "volume": 0.18
+    },
+    {
+      "name": "nooktech:block/loading_arm_drop_2",
+      "volume": 0.18
+    },
+    {
+      "name": "nooktech:block/loading_arm_drop_3",
+      "volume": 0.18
+    }
+  ],
+  "block.machine.wrench_set": [
+    {
+      "name": "nooktech:block/machine_wrench_set_1",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:block/machine_wrench_set_2",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:block/machine_wrench_set_3",
+      "volume": 0.89
+    }
+  ],
+  "block.shaft.shift": [
+    {
+      "name": "nooktech:block/shaft_shift_1",
+      "volume": 0.79
+    },
+    {
+      "name": "nooktech:block/shaft_shift_2",
+      "volume": 0.79
+    }
+  ],
+  "block.brick_furnace.formed": [
+    {
+      "name": "nooktech:block/brick_furnace_formed_1",
+      "volume": 0.94
+    },
+    {
+      "name": "nooktech:block/brick_furnace_formed_2",
+      "volume": 0.94
+    }
+  ],
+  "block.brick_furnace.unformed": [
+    {
+      "name": "nooktech:block/brick_furnace_unformed_1",
+      "volume": 0.84
+    },
+    {
+      "name": "nooktech:block/brick_furnace_unformed_2",
+      "volume": 0.84
+    }
+  ],
+  "block.blast_furnace.tap": [
+    {
+      "name": "nooktech:block/blast_furnace_tap_1",
+      "volume": 0.56
+    },
+    {
+      "name": "nooktech:block/blast_furnace_tap_2",
+      "volume": 0.56
+    }
+  ],
+  "block.converter.done": [
+    {
+      "name": "nooktech:block/converter_done_1",
+      "volume": 0.42
+    },
+    {
+      "name": "nooktech:block/converter_done_2",
+      "volume": 0.42
+    }
+  ],
+  "block.arc_furnace.done": [
+    {
+      "name": "nooktech:block/arc_furnace_done_1",
+      "volume": 0.42
+    },
+    {
+      "name": "nooktech:block/arc_furnace_done_2",
+      "volume": 0.42
+    }
+  ],
+  "block.coke_oven.run": [
+    {
+      "name": "nooktech:block/coke_oven_run_1",
+      "volume": 0.14
+    },
+    {
+      "name": "nooktech:block/coke_oven_run_2",
+      "volume": 0.13
+    },
+    {
+      "name": "nooktech:block/coke_oven_run_3",
+      "volume": 0.13
+    }
+  ],
+  "entity.zipline_trolley.unhook": [
+    {
+      "name": "nooktech:entity/zipline_trolley_unhook_1",
+      "volume": 0.75
+    },
+    {
+      "name": "nooktech:entity/zipline_trolley_unhook_2",
+      "volume": 0.75
+    },
+    {
+      "name": "nooktech:entity/zipline_trolley_unhook_3",
+      "volume": 0.75
+    }
+  ],
+  "entity.zipline_trolley.blocked": [
+    {
+      "name": "nooktech:entity/zipline_trolley_blocked_1",
+      "volume": 0.56
+    },
+    {
+      "name": "nooktech:entity/zipline_trolley_blocked_2",
+      "volume": 0.56
+    }
+  ],
+  "block.ropeway_station.run": [
+    {
+      "name": "nooktech:block/ropeway_station_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/ropeway_station_run_2",
+      "volume": 0.21
+    }
+  ],
+  "block.ropeway_tower.clatter": [
+    {
+      "name": "nooktech:block/ropeway_tower_clatter_1",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:block/ropeway_tower_clatter_2",
+      "volume": 0.89
+    },
+    {
+      "name": "nooktech:block/ropeway_tower_clatter_3",
+      "volume": 0.89
+    }
+  ],
+  "entity.gondola.creak": [
+    {
+      "name": "nooktech:entity/gondola_creak_1",
+      "volume": 0.27,
+      "pitch": 0.833
+    },
+    {
+      "name": "nooktech:entity/gondola_creak_2",
+      "volume": 0.27,
+      "pitch": 0.833
+    }
+  ],
+  "item.zipline_cable.fasten": [
+    {
+      "name": "nooktech:item/zipline_cable_fasten_1",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/zipline_cable_fasten_2",
+      "volume": 0.67
+    }
+  ],
+  "item.zipline_cable.unfasten": [
+    {
+      "name": "nooktech:item/zipline_cable_unfasten_1",
+      "volume": 0.56,
+      "pitch": 0.833
+    },
+    {
+      "name": "nooktech:item/zipline_cable_unfasten_2",
+      "volume": 0.56,
+      "pitch": 0.833
+    }
+  ],
+  "block.mob_data_bank.register": [
+    {
+      "name": "nooktech:block/mob_data_bank_register_1",
+      "volume": 0.56
+    },
+    {
+      "name": "nooktech:block/mob_data_bank_register_2",
+      "volume": 0.56
+    },
+    {
+      "name": "nooktech:block/mob_data_bank_register_3",
+      "volume": 0.56
+    }
+  ],
+  "item.wire_coil.tie": [
+    {
+      "name": "nooktech:item/wire_coil_tie_1",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/wire_coil_tie_2",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/wire_coil_tie_3",
+      "volume": 0.67
+    }
+  ],
+  "item.wire_coil.snip": [
+    {
+      "name": "nooktech:item/wire_coil_snip_1",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/wire_coil_snip_2",
+      "volume": 0.67
+    },
+    {
+      "name": "nooktech:item/wire_coil_snip_3",
+      "volume": 0.67
+    }
+  ],
+  "block.lime_kiln.run": [
+    {
+      "name": "nooktech:block/lime_kiln_run_1",
+      "volume": 0.11
+    },
+    {
+      "name": "nooktech:block/lime_kiln_run_2",
+      "volume": 0.11
+    },
+    {
+      "name": "nooktech:block/lime_kiln_run_3",
+      "volume": 0.11
+    }
+  ],
+  "block.converter.run": [
+    {
+      "name": "nooktech:block/converter_run_1",
+      "volume": 0.17
+    },
+    {
+      "name": "nooktech:block/converter_run_2",
+      "volume": 0.17
+    },
+    {
+      "name": "nooktech:block/converter_run_3",
+      "volume": 0.17
+    }
+  ],
+  "block.arc_furnace.run": [
+    {
+      "name": "nooktech:block/arc_furnace_run_1",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/arc_furnace_run_2",
+      "volume": 0.21
+    },
+    {
+      "name": "nooktech:block/arc_furnace_run_3",
+      "volume": 0.21
+    }
+  ],
+  "block.tar_still.run": [
+    {
+      "name": "nooktech:block/tar_still_run_1",
+      "volume": 0.25
+    },
+    {
+      "name": "nooktech:block/tar_still_run_2",
+      "volume": 0.26
+    },
+    {
+      "name": "nooktech:block/tar_still_run_3",
+      "volume": 0.25
+    }
+  ],
+  "block.desulfurizer.run": [
+    {
+      "name": "nooktech:block/desulfurizer_run_1",
+      "volume": 0.089
+    },
+    {
+      "name": "nooktech:block/desulfurizer_run_2",
+      "volume": 0.089
+    },
+    {
+      "name": "nooktech:block/desulfurizer_run_3",
+      "volume": 0.089
+    }
+  ]
+}

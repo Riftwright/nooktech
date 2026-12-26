@@ -60,7 +60,7 @@ def workpiece(hot):
     e = box([6, TOP + 3, 8.5], [10, TOP + 3.5, 9.5], "workpiece", "#work", up=[0, 0, 4, 1], north=[0, 1, 4, 1.5],
             south=[0, 1, 4, 1.5], east=[4, 0, 5, 0.5], west=[4, 0, 5, 0.5])
     if hot:
-        e["shade"] = False
+        e["shade_direction_override"] = "up"
         e["light_emission"] = 10
     return [e]
 

@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/lava_still",
+    "lava": "minecraft:block/lava_still"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        6,
+        3.98
+      ],
+      "to": [
+        9,
+        10,
+        3.98
+      ],
+      "name": "lava",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "texture": "#lava",
+          "uv": [
+            7,
+            6,
+            9,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7,
+        3.98
+      ],
+      "to": [
+        7,
+        9,
+        3.98
+      ],
+      "name": "lava",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "texture": "#lava",
+          "uv": [
+            6,
+            7,
+            7,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        7,
+        3.98
+      ],
+      "to": [
+        10,
+        9,
+        3.98
+      ],
+      "name": "lava",
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "texture": "#lava",
+          "uv": [
+            9,
+            7,
+            10,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -158,6 +158,10 @@ public final class TecBlockEntities {
             "stock_sensor", () -> new BlockEntityType<>(dev.nooktech.storage.StockSensorBlockEntity::new, TecBlocks.STOCK_SENSOR.get()));
     public static final Supplier<BlockEntityType<dev.nooktech.tank.LargeExperienceTankBlockEntity>> LARGE_EXPERIENCE_TANK = BLOCK_ENTITY_TYPES.register(
             "large_experience_tank", () -> new BlockEntityType<>(dev.nooktech.tank.LargeExperienceTankBlockEntity::new, TecBlocks.LARGE_EXPERIENCE_TANK.get()));
+    public static final Supplier<BlockEntityType<dev.nooktech.lava.LavaPipeBlockEntity>> LAVA_PIPE = BLOCK_ENTITY_TYPES.register(
+            "lava_pipe", () -> new BlockEntityType<>(dev.nooktech.lava.LavaPipeBlockEntity::new, TecBlocks.LAVA_PIPE.get()));
+    public static final Supplier<BlockEntityType<dev.nooktech.lava.LavaTankBlockEntity>> LAVA_TANK = BLOCK_ENTITY_TYPES.register(
+            "lava_tank", () -> new BlockEntityType<>(dev.nooktech.lava.LavaTankBlockEntity::new, TecBlocks.LAVA_TANK.get()));
     public static final Supplier<BlockEntityType<dev.nooktech.cauldron.LiquidCauldronBlockEntity>> LIQUID_CAULDRON = BLOCK_ENTITY_TYPES.register(
             "liquid_cauldron", () -> new BlockEntityType<>(dev.nooktech.cauldron.LiquidCauldronBlockEntity::new, TecBlocks.LIQUID_CAULDRON.get()));
     /** Nookworks' Baler, one of the add-on's machines while it is installed (mixin.BalerBlockMixin gives its block this). */

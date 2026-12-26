@@ -16,13 +16,15 @@ BLADE_STEPS = ((0, 2, 3, 13), (2, 3, 4, 12), (3, 4, 5, 11), (4, 5, 6, 10))
 
 
 def blade():
-    """The blade's elements: its faces from the blade texture, a column of the texture a pixel of depth."""
+    """The blade's elements: its faces from the blade texture, a column of the texture a pixel of depth; unshaded, so
+    it is as bright whichever way the machine faces."""
     elements = []
     for y0, y1, z0, z1 in BLADE_STEPS:
         face = {"texture": "#blade", "uv": [z0, 5 - y1, z1, 5 - y0]}
         rim = {"texture": "#blade", "uv": [15, z0, 16, z1]}
         end = {"texture": "#blade", "uv": [14, 5 - y1, 15, 5 - y0]}
-        elements.append({"from": [7.5, TOP + y0, z0], "to": [8.5, TOP + y1, z1], "name": "blade", "shade": False,
+        elements.append({"from": [7.5, TOP + y0, z0], "to": [8.5, TOP + y1, z1], "name": "blade",
+                         "shade_direction_override": "up",
                          "faces": {"east": face, "west": face, "up": rim, "north": end, "south": end}})
     return elements
 

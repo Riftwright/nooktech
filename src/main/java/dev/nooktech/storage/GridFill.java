@@ -40,10 +40,48 @@ public final class GridFill {
 
     /**
      * Of a recipe slot's {@code options}, those there is some of in {@code pool}, the first {@link StorageMenu#MOST_OPTIONS}:
-     * what the client asks the server to fill a cell from.
+     * a slot cut on its own, before anything is weighed. What the client asked with until 2026-12-26, and what the form
+     * below sends still where no slot has more kinds than that; kept for the tests, which hold what that cut cost.
      */
     public static List<ItemResource> offered(Collection<ItemResource> options, ToLongFunction<ItemResource> pool) {
         return options.stream().filter(option -> !option.isEmpty() && pool.applyAsLong(option) > 0).distinct().limit(StorageMenu.MOST_OPTIONS).toList();
+    }
+
+    /**
+     * What the client asks the server to fill the grid from: for each recipe slot of {@code slots} its options there is
+     * some of in {@code pool}, cut to {@link StorageMenu#MOST_OPTIONS} - the first of them, but where a slot has more and
+     * as many sets as can be are asked for ({@code max}), the choice is made from them all first, and such a slot's cut
+     * holds the item chosen for it, last, where it comes in the slot's order. The server, choosing from what it is sent,
+     * then makes that same choice and as many sets: every cell's chosen item is among its options, and an earlier option
+     * it could take instead it could have taken here too. (The review of 2026-12-26: seventeen kinds of log in the
+     * containers, one of each of the first sixteen and a stack of the last, and Shift filled one set - the slot was cut
+     * before anything was weighed.) For one set the first sixteen do as they are: each of them is there, and the other
+     * cells, eight at most, cannot take them all.
+     */
+    public static List<List<ItemResource>> offered(List<? extends Collection<ItemResource>> slots, ToLongFunction<ItemResource> pool, boolean max) {
+        List<List<ItemResource>> there = new ArrayList<>(slots.size());
+        boolean cut = false;
+        for (Collection<ItemResource> slot : slots) {
+            List<ItemResource> some = slot.stream().filter(option -> !option.isEmpty() && pool.applyAsLong(option) > 0).distinct().toList();
+            cut |= some.size() > StorageMenu.MOST_OPTIONS;
+            there.add(some);
+        }
+        Plan all = cut && max ? plan(there, pool, true, Integer.MAX_VALUE) : null;
+        List<List<ItemResource>> offered = new ArrayList<>(slots.size());
+        for (int c = 0; c < there.size(); c++) {
+            List<ItemResource> some = there.get(c);
+            if (some.size() <= StorageMenu.MOST_OPTIONS) {
+                offered.add(some);
+                continue;
+            }
+            List<ItemResource> first = new ArrayList<>(some.subList(0, StorageMenu.MOST_OPTIONS));
+            ItemResource chosen = all != null && all.sets() > 0 ? all.chosen().get(c) : ItemResource.EMPTY;
+            if (!chosen.isEmpty() && !first.contains(chosen)) {
+                first.set(StorageMenu.MOST_OPTIONS - 1, chosen);
+            }
+            offered.add(List.copyOf(first));
+        }
+        return offered;
     }
 
     /**
@@ -51,12 +89,21 @@ public final class GridFill {
      * {@code stock} (asked once an item): as many sets as can be made ({@code max}), else one.
      */
     public static Plan plan(List<List<ItemResource>> cells, ToLongFunction<ItemResource> stock, boolean max) {
+        return plan(cells, stock, max, StorageMenu.MOST_OPTIONS);
+    }
+
+    /**
+     * {@link #plan(List, ToLongFunction, boolean)} from each cell's first {@code limit} options: the server's and the
+     * client's check at {@link StorageMenu#MOST_OPTIONS} (what is sent is never more), the client's choice before it cuts a
+     * slot at them all ({@link #offered(List, ToLongFunction, boolean)}).
+     */
+    private static Plan plan(List<List<ItemResource>> cells, ToLongFunction<ItemResource> stock, boolean max, int limit) {
         List<ItemResource> items = new ArrayList<>();
         Map<ItemResource, Integer> index = new HashMap<>();
         int[][] options = new int[cells.size()][];
         boolean asked = false;
         for (int c = 0; c < cells.size(); c++) {
-            List<ItemResource> cell = cells.get(c).stream().filter(option -> !option.isEmpty()).distinct().limit(StorageMenu.MOST_OPTIONS).toList();
+            List<ItemResource> cell = cells.get(c).stream().filter(option -> !option.isEmpty()).distinct().limit(limit).toList();
             options[c] = new int[cell.size()];
             for (int k = 0; k < cell.size(); k++) {
                 options[c][k] = index.computeIfAbsent(cell.get(k), item -> {

@@ -113,11 +113,13 @@ public abstract class TecScreen<M extends AbstractContainerMenu> extends Abstrac
 
     /**
      * The wheel goes to the widget under the pointer first: vanilla's container screens ask their slots alone, so the
-     * Coordinate Transporter's sliders never turned with it (found 2026-12-14).
+     * Coordinate Transporter's sliders never turned with it (found 2026-12-14). Over a ghost it stops here, unanswered
+     * by anything of ours: left to go on, another mod's wheel clicked the ghost away (GhostSlots#keepsWheel).
      */
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        return this.getChildAt(x, y).filter(child -> child.mouseScrolled(x, y, scrollX, scrollY)).isPresent() || super.mouseScrolled(x, y, scrollX, scrollY);
+        return this.getChildAt(x, y).filter(child -> child.mouseScrolled(x, y, scrollX, scrollY)).isPresent() || super.mouseScrolled(x, y, scrollX, scrollY)
+                || dev.nooktech.GhostSlots.keepsWheel(this.menu, this.minecraft.player, slot -> this.isHovering(slot.x, slot.y, 16, 16, x, y));
     }
 
     /** What was just told its player - why a press did nothing -, shown on the status display till {@link #saidTill}. */

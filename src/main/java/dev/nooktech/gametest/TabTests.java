@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 import dev.nooktech.centrifuge.CentrifugeBlockEntity;
-import dev.nooktech.chunk.ChunkLoaderBlockEntity;
 import dev.nooktech.crafting.AutoCrafterBlockEntity;
 import dev.nooktech.drawing.WireDrawerBlockEntity;
 import dev.nooktech.dye.DyeWorksBlockEntity;
@@ -375,7 +374,6 @@ final class TabTests {
         parts.put(TecBlocks.PUMPKIN_CARVER.get(), PumpkinCarverBlockEntity.GEAR);
         parts.put(TecBlocks.CENTRIFUGE.get(), CentrifugeBlockEntity.GEAR);
         parts.put(TecBlocks.AUTO_CRAFTER.get(), AutoCrafterBlockEntity.GEAR);
-        parts.put(TecBlocks.CHUNK_LOADER.get(), ChunkLoaderBlockEntity.GEAR);
         parts.put(TecBlocks.CONVERTER.get(), ConverterBlockEntity.GEAR);
         parts.put(TecBlocks.DYE_WORKS.get(), DyeWorksBlockEntity.CATALYST);
         List<String> wrong = new ArrayList<>();

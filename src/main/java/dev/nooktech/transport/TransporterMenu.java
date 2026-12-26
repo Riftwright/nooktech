@@ -215,11 +215,16 @@ public class TransporterMenu extends AbstractContainerMenu implements TabbedMenu
         }
     }
 
+    /**
+     * A plain click on a row's slot sets it to one of what is held, or clears it with an empty hand; nothing else does
+     * anything, as on every other ghost of ours. It answered every kind of click: the pointer over a set row and a
+     * hotbar's number key, the swap key or the drop key cleared it (a reading of 2026-12-24; the user: mend it).
+     */
     @Override
     public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
         if (slotId >= GHOST_START && slotId < INVENTORY_START) {
             int i = slotId - GHOST_START;
-            if (i < this.count() && this.mayChange(player)) {
+            if (clickType == ContainerInput.PICKUP && i < this.count() && this.mayChange(player)) {
                 ItemStack carried = this.getCarried();
                 this.filters.setItem(i, dev.nooktech.GhostSlots.of(carried, player.level().registryAccess()));
             }

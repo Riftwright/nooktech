@@ -53,6 +53,7 @@ final class AutomationTests {
         test("a_block_breaker_pointing_down_takes_a_chest_and_its_contents_up", 140, AutomationTests::breaksChest);
         test("a_block_breaker_leaves_a_storage_barrel_too_full_to_break", 400, AutomationTests::fullBarrel);
         test("a_block_placer_sets_blocks_as_its_owner_would", 60, AutomationTests::places);
+        test("a_block_placer_is_heard_as_the_block_it_sets_with_no_sound_of_its_own", 60, AutomationTests::heardAsItsBlock);
         test("a_block_placer_leaves_a_taken_space_and_keeps_what_cannot_stand", 40, AutomationTests::cannotPlace);
         test("a_block_placer_puts_torches_and_signs_up_on_its_face", 40, AutomationTests::wallForms);
         test("a_block_breakers_cutter_and_a_block_placers_ram_are_parts_of_their_own", AutomationTests::movingParts);
@@ -69,6 +70,32 @@ final class AutomationTests {
         breaker.setRedstoneMode(mode);
         breaker.setOwner(java.util.UUID.randomUUID()); // a player's, as one set down by hand is: with none it breaks nothing
         return breaker;
+    }
+
+    /**
+     * A Block Placer has no work sound: what the players near it hear is the block it sets, as one set by hand is heard
+     * (the user, 2026-12-26). Nor has the Storage Terminal one; and the events that stood for those two and for the
+     * Solar Trough's engine are no sound events of ours any more.
+     */
+    static void heardAsItsBlock(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPlacerBlockEntity placer = placer(helper, pos, Direction.EAST, new ItemStack(Items.COBBLESTONE));
+        placer.setOwner(TecGameTests.serverPlayer(helper).getUUID());
+        java.util.List<net.minecraft.sounds.SoundEvent> heard = TecGameTests.heard(helper);
+        for (var block : java.util.List.of(TecBlocks.BLOCK_PLACER.get(), TecBlocks.STORAGE_TERMINAL.get())) {
+            check(helper, block instanceof dev.nooktech.machine.TecMachineBlock machine
+                    && machine.workSound(block.defaultBlockState().setValue(dev.nookworks.machine.MachineBlockEntity.RUNNING, true)) == null,
+                    block + " has no work sound");
+        }
+        for (String gone : java.util.List.of("block.block_placer.run", "block.storage_terminal.run", "block.solar_trough.run")) {
+            check(helper, !net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(dev.nooktech.NookTech.id(gone)),
+                    gone + " is no sound event of ours");
+        }
+        helper.succeedWhen(() -> {
+            check(helper, helper.getBlockState(pos.east()).is(Blocks.COBBLESTONE), "cobblestone set in front");
+            check(helper, heard.contains(net.minecraft.sounds.SoundEvents.STONE_PLACE),
+                    "the cobblestone's own place sound is played to the players near, heard: " + heard);
+        });
     }
 
     private static BlockPlacerBlockEntity placer(GameTestHelper helper, BlockPos pos, Direction facing, ItemStack stack) {

@@ -40,7 +40,6 @@ public final class TecSounds {
     public static final Supplier<SoundEvent> MOB_DATA_BANK_REGISTER = event("block.mob_data_bank.register");
     public static final Supplier<SoundEvent> QUARRY_RUN = event("block.quarry.run");
     public static final Supplier<SoundEvent> BLOCK_BREAKER_RUN = event("block.block_breaker.run");
-    public static final Supplier<SoundEvent> BLOCK_PLACER_RUN = event("block.block_placer.run");
     // the steelworks: a brick furnace's fire roaring, the Coke Oven smouldering, the sinter grate's burners, the
     // converter's blow, the arc's crackle, the still's boiling
     public static final Supplier<SoundEvent> FURNACE_ROAR = event("block.brick_furnace.roar");
@@ -60,11 +59,7 @@ public final class TecSounds {
     public static final Supplier<SoundEvent> BLAST_FURNACE_TAP = event("block.blast_furnace.tap");
     public static final Supplier<SoundEvent> CONVERTER_DONE = event("block.converter.done");
     public static final Supplier<SoundEvent> ARC_FURNACE_DONE = event("block.arc_furnace.done");
-    // the Storage Terminal's screen humming while it is joined and powered
-    public static final Supplier<SoundEvent> STORAGE_TERMINAL_RUN = event("block.storage_terminal.run");
     public static final Supplier<SoundEvent> CONVEYOR_BELT_RUN = event("block.conveyor_belt.run");
-    // the Solar Trough's engine and dynamo, now and then while it makes power
-    public static final Supplier<SoundEvent> SOLAR_TROUGH_RUN = event("block.solar_trough.run");
     // the Loading Arm's gripper taking a thing off the belt, and letting it go into the machine (conveyor.LoadingArmBlockEntity)
     public static final Supplier<SoundEvent> LOADING_ARM_PICK = event("block.loading_arm.pick");
     public static final Supplier<SoundEvent> LOADING_ARM_DROP = event("block.loading_arm.drop");

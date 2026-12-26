@@ -3,6 +3,10 @@
     {
       "type": "nooktech:part",
       "part": "monitor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "storage"
     }
   ],
   "criteria": {

@@ -3,15 +3,19 @@ package dev.nooktech.woodcutting;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -38,13 +42,18 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
  * allowed): each shape takes so many planks and gives so many ({@link Shape#taken}, {@link Shape#given}) - about
  * three quarters of what the crafting table asks, sticks counted in - and a log counts as the planks its recipe makes
  * (four; a block of bamboo two), rounded down. Stairs stay one for one and a slab two, the stonecutter's (the user,
- * 2026-11-22). A log's own shapes - stripped, its wood, planks, a shelf, Nookworks' support - are cut a log at a time.
+ * 2026-11-22). A log's own shapes - stripped, its wood, planks, a shelf, Nookworks' support - are cut a log at a time,
+ * each log into its own tree's: where two trees' logs make the same planks (another mod's cork oak, whose logs make
+ * oak planks) what the planks are cut into is shared, and a log's wood, shelf and support are its own tree's - or,
+ * of what its tree has none of, the planks' own mod's ({@link Tree}).
  * <p>
  * Nothing is listed by hand: what a wood is cut into is read off the game's crafting recipes and its wooden tags each
- * time the recipes load, so another mod's wood is cut as vanilla's is, and Nookworks' furniture of each wood
- * ({@link Shape#CHAIR} to {@link Shape#SUPPORT}, by their names) with it. Held per recipe load ({@link #of}); a client
- * is sent what can be made ({@link Made}) when a Woodcutter's screen opens - it has no crafting recipes to read - and on
- * joining and on a reload, for JEI's pages ({@link #told}).
+ * time the recipes load, so another mod's wood is cut as vanilla's is, and the furniture Nookworks makes of each wood
+ * ({@link Shape#CHAIR} to {@link Shape#SUPPORT}) with it - told by Nookworks' tags of them, which an add-on that makes
+ * that furniture of its own woods joins (Nook Endear's four woods; the user, 2026-12-24: it was told by Nookworks' name,
+ * and theirs could not be cut). Held per recipe load ({@link #of}); a client is sent what can be made ({@link Made})
+ * when a Woodcutter's screen opens - it has no crafting recipes to read - and on joining and on a reload, for JEI's
+ * pages ({@link #told}).
  */
 public final class Woodcutting {
     /** The two kinds of wood it takes, each with a setting of its own. */
@@ -87,7 +96,8 @@ public final class Woodcutting {
         FENCE_GATE(ItemTags.FENCE_GATES, false, 3, 1), DOOR(ItemTags.WOODEN_DOORS, false, 3, 2), TRAPDOOR(ItemTags.WOODEN_TRAPDOORS, false, 2, 1),
         PRESSURE_PLATE(ItemTags.WOODEN_PRESSURE_PLATES, false, 3, 2), BUTTON(ItemTags.WOODEN_BUTTONS, false, 1, 1), SIGN(ItemTags.SIGNS, false, 3, 2),
         SHELF(ItemTags.WOODEN_SHELVES, true, 1, 1), STICK(null, false, 1, 3),
-        CHAIR(null, false, 4, 1), STOOL(null, false, 3, 1), BENCH(null, false, 2, 1), DESK(null, false, 4, 1), SUPPORT(null, true, 1, 2);
+        CHAIR(furniture("chairs"), false, 4, 1), STOOL(furniture("stools"), false, 3, 1), BENCH(furniture("benches"), false, 2, 1),
+        DESK(furniture("desks"), false, 4, 1), SUPPORT(furniture("supports"), true, 1, 2);
 
         private static final Shape[] VALUES = values();
         private final @Nullable TagKey<Item> tag;
@@ -104,6 +114,19 @@ public final class Woodcutting {
 
         public String key() {
             return this.name().toLowerCase(Locale.ROOT);
+        }
+
+        /**
+         * Nookworks' tag of a kind of furniture: what it makes of every wood, and what an add-on makes so of its own woods
+         * and puts in the tag. Their rates are for Nookworks' recipes, which such an add-on's are made after.
+         */
+        private static TagKey<Item> furniture(String name) {
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("nookworks", name));
+        }
+
+        /** The tag a thing of this shape is told by; null for one told another way (a stripped log, a stick). */
+        public @Nullable TagKey<Item> tag() {
+            return this.tag;
         }
 
         public String translationKey() {
@@ -139,7 +162,7 @@ public final class Woodcutting {
         }
 
         /**
-         * The shape of a piece cut from planks, by its wooden tag or, for Nookworks' furniture, its name; null for
+         * The shape of a piece cut from planks, by its wooden tag or, for furniture, Nookworks' tag of it; null for
          * anything else. Stairs and slabs of a block an axe digs count though the game leaves them out of its wooden
          * tags (bamboo mosaic's).
          */
@@ -152,15 +175,6 @@ public final class Woodcutting {
             }
             if (made == Items.STICK) {
                 return STICK;
-            }
-            Identifier id = BuiltInRegistries.ITEM.getKey(made);
-            if (id.getNamespace().equals("nookworks")) {
-                String path = id.getPath();
-                for (Shape shape : new Shape[] {CHAIR, STOOL, BENCH, DESK}) {
-                    if (path.endsWith("_" + shape.key())) {
-                        return shape;
-                    }
-                }
             }
             if (made instanceof BlockItem block) {
                 var state = block.getBlock().defaultBlockState();
@@ -287,24 +301,84 @@ public final class Woodcutting {
         return table;
     }
 
-    /** A crafting recipe of one kind of thing, sticks aside: what it makes, how many, and the thing. */
     /** A plain recipe of one wood: what it takes, how many of it ({@code count}), what it makes. */
     private record Plain(Ingredient wood, ItemStack result, boolean single, int count) {}
 
-    /** A wood: its planks, and what of its logs' own shapes there is. */
+    /** A wood: its planks, what they are cut into, and the logs that make them, each of a {@link Tree}. */
     private static final class Family {
         final Item planks;
-        final int planksPerLog;
+        /**
+         * The planks each of its logs makes, by the recipe of one log that made the log one of its: a log four, a block
+         * of bamboo two. Kept by the log: one figure for the planks, the first recipe's, had another mod's log of two
+         * oak planks halve what an oak log is cut into, that recipe's name before vanilla's (2026-12-26).
+         */
+        final Map<Item, Integer> planksOf = new HashMap<>();
         final List<Item> logs = new ArrayList<>();
+        final Map<Item, Tree> trees = new HashMap<>();
+        final Map<Shape, Cut> pieces = new LinkedHashMap<>();
+        /** The logs' own shapes any of its trees has, in the order they were found: the order they are listed in. */
+        final List<Shape> logShapes = new ArrayList<>();
+
+        Family(Item planks) {
+            this.planks = planks;
+        }
+
+        void add(Item log, int planks) {
+            this.logs.add(log);
+            this.trees.put(log, new Tree());
+            this.planksOf.put(log, planks);
+        }
+
+        /** Two of its logs are of one tree. */
+        void tie(Item log, Item other) {
+            Tree kept = this.trees.get(log);
+            Tree gone = this.trees.get(other);
+            if (kept != gone) {
+                this.trees.replaceAll((item, tree) -> tree == gone ? kept : tree);
+            }
+        }
+
+        /**
+         * What {@code log} is cut into of one of a log's own shapes: its own tree's. A tree with none takes the one the
+         * trees of the planks' own mod have - a log with no wood of its own that makes oak planks counts as oak,
+         * whatever other wood makes them too - or, where those have none, the one the others have; null where there is
+         * none, or two to choose between. Only trees whose logs make as many planks as {@code log} are asked: a log of
+         * two oak planks cut to the oak's wood came out worth four, and to its shelf a whole log's (the self-review of
+         * 2026-12-27).
+         */
+        @Nullable Item of(Item log, Function<Tree, @Nullable Item> what) {
+            Item its = what.apply(this.trees.get(log));
+            if (its != null) {
+                return its;
+            }
+            Integer planks = this.planksOf.get(log);
+            Set<Item> ofPlanksMod = new HashSet<>();
+            Set<Item> ofAll = new HashSet<>();
+            this.trees.forEach((item, tree) -> {
+                Item has = what.apply(tree);
+                if (has != null && this.planksOf.get(item).equals(planks)) {
+                    ofAll.add(has);
+                    if (own(this.planks, item)) {
+                        ofPlanksMod.add(has);
+                    }
+                }
+            });
+            Set<Item> among = ofPlanksMod.isEmpty() ? ofAll : ofPlanksMod;
+            return among.size() == 1 ? among.iterator().next() : null;
+        }
+    }
+
+    /**
+     * One tree among those whose logs make the same planks: its log, its wood and their stripped forms - tied by the
+     * wood's recipe and by a stripped form's name, within one mod - and what is made of them alone. Each of vanilla's
+     * woods is one tree. Another mod's log that makes vanilla's planks is a tree of its own beside vanilla's: Nook Cask & Cup's
+     * cork oak makes oak planks, and an oak log cut to wood came out cork oak wood, whose recipe's name comes first
+     * (found by Nookworks' session, 2026-12-26).
+     */
+    private static final class Tree {
         @Nullable Item wood;
         @Nullable Item strippedWood;
-        final Map<Shape, Cut> pieces = new LinkedHashMap<>();
-        final Map<Shape, Item> logShapes = new LinkedHashMap<>();
-
-        Family(Item planks, int planksPerLog) {
-            this.planks = planks;
-            this.planksPerLog = planksPerLog;
-        }
+        final Map<Shape, Item> logShapes = new HashMap<>();
     }
 
     /**
@@ -345,10 +419,28 @@ public final class Woodcutting {
                 if (Side.of(log.value()) != Side.LOG || byLog.containsKey(log.value())) {
                     return;
                 }
-                Family family = byPlanks.computeIfAbsent(made, p -> new Family(p, recipe.result.getCount()));
-                family.logs.add(log.value());
+                Family family = byPlanks.computeIfAbsent(made, Family::new);
+                family.add(log.value(), recipe.result.getCount());
                 byLog.put(log.value(), family);
             });
+        }
+        // the trees of a wood: a log and the log of its own mod a recipe makes of it alone (its wood), a log and its
+        // stripped form. A recipe that makes one mod's log of another's is none of a tree's: it would make two trees one
+        for (Plain recipe : plain) {
+            Item made = recipe.result.getItem();
+            Item from = recipe.wood.getSingleItem().map(Holder::value).orElse(null);
+            Family family = from == null ? null : byLog.get(from);
+            if (family != null && made != from && byLog.get(made) == family && own(from, made)) {
+                family.tie(from, made);
+            }
+        }
+        for (Family family : byPlanks.values()) {
+            for (Item log : family.logs) {
+                Item strip = strippedOf(log);
+                if (strip != null && byLog.get(strip) == family) {
+                    family.tie(log, strip);
+                }
+            }
         }
         // a log's wood (four logs, three woods) and a stripped log's stripped wood
         for (Plain recipe : plain) {
@@ -358,13 +450,14 @@ public final class Woodcutting {
             if (family == null || Side.of(made) != Side.LOG || made == from) {
                 continue;
             }
+            Tree tree = family.trees.get(from);
             if (stripped(from)) {
-                family.strippedWood = family.strippedWood == null ? made : family.strippedWood;
+                tree.strippedWood = tree.strippedWood == null ? made : tree.strippedWood;
             } else if (!stripped(made)) {
-                family.wood = family.wood == null ? made : family.wood;
+                tree.wood = tree.wood == null ? made : tree.wood;
             }
         }
-        // what a log alone is cut into: a shelf, Nookworks' support - recipes of a stripped log of the wood
+        // what a log alone is cut into: a shelf, a support as Nookworks makes it - recipes of a stripped log of the wood
         for (Plain recipe : plain) {
             Item made = recipe.result.getItem();
             Item from = recipe.wood.getSingleItem().map(Holder::value).orElse(null);
@@ -372,9 +465,13 @@ public final class Woodcutting {
             if (family == null) {
                 continue;
             }
-            Shape shape = BuiltInRegistries.ITEM.wrapAsHolder(made).is(ItemTags.WOODEN_SHELVES) ? Shape.SHELF : nookworks(made, "_support") ? Shape.SUPPORT : null;
+            Holder<Item> holder = BuiltInRegistries.ITEM.wrapAsHolder(made);
+            Shape shape = holder.is(ItemTags.WOODEN_SHELVES) ? Shape.SHELF : holder.is(Shape.SUPPORT.tag) ? Shape.SUPPORT : null;
             if (shape != null) {
-                family.logShapes.putIfAbsent(shape, made);
+                family.trees.get(from).logShapes.putIfAbsent(shape, made);
+                if (!family.logShapes.contains(shape)) {
+                    family.logShapes.add(shape);
+                }
             }
         }
         // what planks are cut into: a recipe of one kind of thing, sticks aside, whose result is a piece of wood - from the
@@ -418,21 +515,29 @@ public final class Woodcutting {
                 if (strip != null) {
                     all.add(new Cut(log, strip, 1, 1, Shape.STRIP));
                 }
-                Item wood = bare ? family.strippedWood : family.wood;
-                if (log == family.wood || log == family.strippedWood) {
+                Item treeWood = family.of(log, tree -> tree.wood);
+                Item treeStrippedWood = family.of(log, tree -> tree.strippedWood);
+                Item wood = bare ? treeStrippedWood : treeWood;
+                if (log == treeWood || log == treeStrippedWood) {
                     wood = log;
                 }
                 if (wood != null) {
                     all.add(new Cut(log, wood, 1, 1, Shape.WOOD));
                 }
-                if (family.strippedWood != null) {
-                    all.add(new Cut(log, family.strippedWood, 1, 1, Shape.STRIPPED_WOOD));
+                if (treeStrippedWood != null) {
+                    all.add(new Cut(log, treeStrippedWood, 1, 1, Shape.STRIPPED_WOOD));
                 }
-                all.add(new Cut(log, family.planks, 1, family.planksPerLog, Shape.PLANKS));
-                family.logShapes.forEach((shape, made) -> all.add(new Cut(log, made, shape.taken, shape.given, shape)));
+                int planks = family.planksOf.get(log);
+                all.add(new Cut(log, family.planks, 1, planks, Shape.PLANKS));
+                for (Shape shape : family.logShapes) {
+                    Item made = family.of(log, tree -> tree.logShapes.get(shape));
+                    if (made != null) {
+                        all.add(new Cut(log, made, shape.taken, shape.given, shape));
+                    }
+                }
                 // the planks' pieces from the log, a log as the planks it makes, rounded down
                 family.pieces.forEach((shape, cut) -> {
-                    int count = family.planksPerLog * shape.given / shape.taken;
+                    int count = planks * shape.given / shape.taken;
                     if (count > 0) {
                         all.add(new Cut(log, cut.result, 1, count, shape));
                     }
@@ -440,12 +545,6 @@ public final class Woodcutting {
             }
         }
         return new Table(all);
-    }
-
-    /** Whether {@code item} is Nookworks' and its name ends so. */
-    private static boolean nookworks(Item item, String end) {
-        Identifier id = BuiltInRegistries.ITEM.getKey(item);
-        return id.getNamespace().equals("nookworks") && id.getPath().endsWith(end);
     }
 
     /** Whether a cut's result is of the same mod as what it is cut from. */

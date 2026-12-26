@@ -231,7 +231,9 @@ class Steelwork:
                     element = {"name": name, "from": pf, "to": pt, "faces": faces}
                     if model == "glow":
                         # what glows is drawn at full light while the furnace works: unshaded, by the face it is on
-                        element["shade"] = False
+                        # (the renderer lights a face by the way it faces, whatever its model says: the word is
+                        # for a chunk's lighting, and says what is meant)
+                        element["shade_direction_override"] = "up"
                         where = self.where(pf, pt)
                         # a face's glow is left out with its bottom course's steelwork (BrickFurnaceRenderer.GLOW_COURSE):
                         # it must stand there, on the face, not at a corner
@@ -239,7 +241,7 @@ class Steelwork:
                         self.models["glow_" + next((s for s in GLOW_SIDES if where.startswith(s)), "top")].append(element)
                     elif tag is not None:
                         if tag == "opening":
-                            element["shade"] = False  # drawn at full light, as the glows are
+                            element["shade_direction_override"] = "up"  # drawn at full light, as the glows are
                         self.models.setdefault(f"{self.where(pf, pt)}_{tag}", []).append(element)
                     else:
                         self.models[model or self.where(pf, pt)].append(element)

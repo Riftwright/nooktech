@@ -413,11 +413,19 @@ public class TarStillBlockEntity extends TecMachineBlockEntity implements Machin
     }
 
     public int job() {
-        return Math.max(1, (int) Math.round(MachineTuning.time(TICKS) / Upgrades.power(this.power).speed()));
+        return MachineTuning.time(this.jobAsMade());
+    }
+
+    /**
+     * {@link #job} before the server's machine time: rounded here, once, so that the time's own rounding is the one
+     * Nookworks evens the power over ({@link #energyPerTick}), as the Dye Works'.
+     */
+    private int jobAsMade() {
+        return Math.max(1, (int) Math.round(TICKS / Upgrades.power(this.power).speed()));
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * Upgrades.power(this.power).energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, this.jobAsMade()) * Upgrades.power(this.power).energy();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TarStillBlockEntity still) {

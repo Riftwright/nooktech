@@ -105,6 +105,8 @@ public final class TecInfoPages {
         on(page, "precision_parts", TecItems.STEEL_WIRE, TecItems.STEEL_BALLS, TecItems.BEARING_RACES, TecItems.PRECISION_BEARING,
                 TecItems.FORGED_ROTOR, TecItems.ARMATURE, TecItems.MAGNETIC_TAPE);
         on(page, "large_experience_tank", TecItems.LARGE_EXPERIENCE_TANK);
+        on(page, "lava_pipe", TecItems.LAVA_PIPE);
+        on(page, "lava_tank", TecItems.LAVA_TANK);
         on(page, "h_beam", TecItems.H_BEAM, TecItems.PRIMED_H_BEAM);
         on(page, "steel_brace", TecItems.STEEL_BRACE);
         on(page, "catwalk", TecItems.CATWALK);
@@ -119,6 +121,10 @@ public final class TecInfoPages {
         if (dev.nooktech.machine.SoulStirring.offered()) {
             // the Stirring Tank's two tanks of ours and what it stirs with them; what sifting soul soil finds
             nookworks(page, "stirring_soul", ModItems.STIRRING_TANK);
+        }
+        if (dev.nooktech.machine.GeneratorLava.offered() && TecParts.enabled(TecItems.LAVA_PIPE.get())) {
+            // the Generator's lava tank of ours, while there is a pipe to fill it by
+            nookworks(page, "generator_lava", ModItems.GENERATOR);
         }
         // what sifting soul soil finds is the sifters' to tell: soul soil is in every Nether, the stirring or not (r2, I-08)
         if (Features.enabled(ModItems.SIFTER.get().asItem()) || TecParts.enabled(TecItems.ELECTRIC_SIFTER.get())) {

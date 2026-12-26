@@ -1382,7 +1382,10 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> implemen
         return super.hasClickedOutside(mouseX, mouseY, left, top) && !this.tabs.inside(mouseX, mouseY);
     }
 
-    /** The wheel over the stock page's figure moves it one, as over the Coordinate Transporter's numbers; at nought, none. */
+    /**
+     * The wheel over the stock page's figure moves it one, as over the Coordinate Transporter's numbers; at nought, none.
+     * Over a stock line's ghost or a photo's screen copy it stops here (GhostSlots#keepsWheel).
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.threshold != null && this.threshold.isVisible() && scrollY != 0
@@ -1392,7 +1395,8 @@ public class MonitorScreen extends AbstractContainerScreen<MonitorMenu> implemen
             this.showThreshold();
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
+                || dev.nooktech.GhostSlots.keepsWheel(this.menu, this.minecraft.player, slot -> this.isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY));
     }
 
     /** Whether the mouse's press was on a tab: its release is not the slots' either, as on the machines' screens (TecScreen#mouseReleased). */

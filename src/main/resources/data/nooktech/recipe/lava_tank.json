@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "NGN",
+    "SNS"
+  ],
+  "key": {
+    "S": "#c:ingots/steel",
+    "N": "minecraft:nether_bricks",
+    "G": "#c:glass_blocks"
+  },
+  "result": {
+    "id": "nooktech:lava_tank",
+    "count": 1
+  }
+}

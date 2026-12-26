@@ -110,7 +110,7 @@ public class PumpkinCarverBlockEntity extends TecMachineBlockEntity {
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, TICKS_PER_PUMPKIN) * this.gear().energy();
     }
 
     /** What a pumpkin gives: the Carved Pumpkin, and its seeds. */

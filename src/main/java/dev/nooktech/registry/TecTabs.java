@@ -41,7 +41,7 @@ public final class TecTabs {
             // keeping liquid experience in bulk
             TecItems.LARGE_EXPERIENCE_TANK,
             // the steelworks, the still for its tar and the Dye Works for the still's benzene
-            TecItems.COKE_OVEN, TecItems.COKE_PUSHER, TecItems.BLAST_FURNACE, TecItems.IRON_TAP, TecItems.SLAG_NOTCH, TecItems.SINTER_MACHINE, TecItems.LIME_KILN, TecItems.CONVERTER, TecItems.ARC_FURNACE, TecItems.DESULFURIZER,
+            TecItems.COKE_OVEN, TecItems.COKE_PUSHER, TecItems.BLAST_FURNACE, TecItems.IRON_TAP, TecItems.SLAG_NOTCH, TecItems.SINTER_MACHINE, TecItems.LIME_KILN, TecItems.CONVERTER, TecItems.ARC_FURNACE, TecItems.LAVA_PIPE, TecItems.LAVA_TANK, TecItems.DESULFURIZER,
             TecItems.TAR_STILL, TecItems.DYE_WORKS,
             // what makes machines faster
             ModItems.GOLD_SORTER_GEAR, ModItems.DIAMOND_SORTER_GEAR, ModItems.NETHERITE_SORTER_GEAR, ModItems.VELARIUM_SORTER_GEAR,

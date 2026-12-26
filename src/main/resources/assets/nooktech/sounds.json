@@ -8,7 +8,7 @@
       },
       {
         "name": "nooktech:block/electric_sifter_run_2",
-        "volume": 0.28
+        "volume": 0.33
       },
       {
         "name": "nooktech:block/electric_sifter_run_3",
@@ -54,10 +54,16 @@
     "subtitle": "subtitles.nooktech.block.enchanter.run",
     "sounds": [
       {
-        "name": "minecraft:item.book.page_turn",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.0
+        "name": "nooktech:block/enchanter_run_1",
+        "volume": 0.28
+      },
+      {
+        "name": "nooktech:block/enchanter_run_2",
+        "volume": 0.33
+      },
+      {
+        "name": "nooktech:block/enchanter_run_3",
+        "volume": 0.28
       }
     ]
   },
@@ -65,16 +71,16 @@
     "subtitle": "subtitles.nooktech.block.enchantment_extractor.run",
     "sounds": [
       {
-        "name": "minecraft:block.grindstone.use",
-        "type": "event",
-        "volume": 0.15,
-        "pitch": 1.4
+        "name": "nooktech:block/enchantment_extractor_run_1",
+        "volume": 0.16
       },
       {
-        "name": "minecraft:item.book.page_turn",
-        "type": "event",
-        "volume": 0.5,
-        "pitch": 1.1
+        "name": "nooktech:block/enchantment_extractor_run_2",
+        "volume": 0.22
+      },
+      {
+        "name": "nooktech:block/enchantment_extractor_run_3",
+        "volume": 0.16
       }
     ]
   },
@@ -82,10 +88,16 @@
     "subtitle": "subtitles.nooktech.block.feeder.run",
     "sounds": [
       {
-        "name": "minecraft:block.grass.step",
-        "type": "event",
-        "volume": 0.45,
-        "pitch": 0.9
+        "name": "nooktech:block/feeder_run_1",
+        "volume": 0.12
+      },
+      {
+        "name": "nooktech:block/feeder_run_2",
+        "volume": 0.097
+      },
+      {
+        "name": "nooktech:block/feeder_run_3",
+        "volume": 0.09
       }
     ]
   },
@@ -94,15 +106,15 @@
     "sounds": [
       {
         "name": "nooktech:block/wire_drawer_run_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/wire_drawer_run_2",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/wire_drawer_run_3",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -111,15 +123,15 @@
     "sounds": [
       {
         "name": "nooktech:block/powered_smithing_table_run_1",
-        "volume": 0.28
+        "volume": 0.27
       },
       {
         "name": "nooktech:block/powered_smithing_table_run_2",
-        "volume": 0.28
+        "volume": 0.27
       },
       {
         "name": "nooktech:block/powered_smithing_table_run_3",
-        "volume": 0.28
+        "volume": 0.27
       }
     ]
   },
@@ -128,15 +140,15 @@
     "sounds": [
       {
         "name": "nooktech:block/powered_loom_run_1",
-        "volume": 0.25
+        "volume": 0.24
       },
       {
         "name": "nooktech:block/powered_loom_run_2",
-        "volume": 0.25
+        "volume": 0.24
       },
       {
         "name": "nooktech:block/powered_loom_run_3",
-        "volume": 0.25
+        "volume": 0.24
       }
     ]
   },
@@ -145,15 +157,15 @@
     "sounds": [
       {
         "name": "nooktech:block/woodcutter_run_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/woodcutter_run_2",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/woodcutter_run_3",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -161,16 +173,12 @@
     "subtitle": "subtitles.nooktech.block.pumpkin_carver.run",
     "sounds": [
       {
-        "name": "minecraft:block.pumpkin.carve",
-        "type": "event",
-        "volume": 0.2,
-        "pitch": 1.3
+        "name": "nooktech:block/pumpkin_carver_run_1",
+        "volume": 0.17
       },
       {
-        "name": "minecraft:block.slime_block.step",
-        "type": "event",
-        "volume": 0.12,
-        "pitch": 1.2
+        "name": "nooktech:block/pumpkin_carver_run_2",
+        "volume": 0.17
       }
     ]
   },
@@ -187,10 +195,6 @@
       },
       {
         "name": "nooktech:block/auto_crafter_run_3",
-        "volume": 0.28
-      },
-      {
-        "name": "nooktech:block/auto_crafter_run_4",
         "volume": 0.28
       }
     ]
@@ -213,15 +217,15 @@
     "sounds": [
       {
         "name": "nooktech:block/quarry_run_1",
-        "volume": 0.28
+        "volume": 0.27
       },
       {
         "name": "nooktech:block/quarry_run_2",
-        "volume": 0.28
+        "volume": 0.27
       },
       {
         "name": "nooktech:block/quarry_run_3",
-        "volume": 0.28
+        "volume": 0.27
       }
     ]
   },
@@ -230,32 +234,15 @@
     "sounds": [
       {
         "name": "nooktech:block/block_breaker_run_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/block_breaker_run_2",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/block_breaker_run_3",
-        "volume": 0.22
-      }
-    ]
-  },
-  "block.block_placer.run": {
-    "subtitle": "subtitles.nooktech.block.block_placer.run",
-    "sounds": [
-      {
-        "name": "nooktech:block/block_placer_run_1",
-        "volume": 0.22
-      },
-      {
-        "name": "nooktech:block/block_placer_run_2",
-        "volume": 0.22
-      },
-      {
-        "name": "nooktech:block/block_placer_run_3",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -263,10 +250,18 @@
     "subtitle": "subtitles.nooktech.block.conveyor_belt.run",
     "sounds": [
       {
-        "name": "minecraft:entity.minecart.riding",
-        "type": "event",
-        "volume": 0.08,
-        "pitch": 1.4
+        "name": "nooktech:block/conveyor_belt_run_1",
+        "volume": 0.13,
+        "pitch": 0.97
+      },
+      {
+        "name": "nooktech:block/conveyor_belt_run_1",
+        "volume": 0.13
+      },
+      {
+        "name": "nooktech:block/conveyor_belt_run_1",
+        "volume": 0.13,
+        "pitch": 1.03
       }
     ]
   },
@@ -275,15 +270,15 @@
     "sounds": [
       {
         "name": "nooktech:entity/zipline_trolley_hook_1",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:entity/zipline_trolley_hook_2",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:entity/zipline_trolley_hook_3",
-        "volume": 0.9
+        "volume": 0.89
       }
     ]
   },
@@ -291,8 +286,8 @@
     "subtitle": "subtitles.nooktech.entity.zipline_trolley.roll",
     "sounds": [
       {
-        "name": "nooktech:entity/zipline_trolley_roll",
-        "volume": 0.8
+        "name": "nooktech:entity/zipline_trolley_roll_1",
+        "volume": 0.79
       }
     ]
   },
@@ -300,10 +295,12 @@
     "subtitle": "subtitles.nooktech.item.zipline_cable.tie",
     "sounds": [
       {
-        "name": "minecraft:block.chain.place",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 0.95
+        "name": "nooktech:item/zipline_cable_tie_1",
+        "volume": 0.67
+      },
+      {
+        "name": "nooktech:item/zipline_cable_tie_2",
+        "volume": 0.67
       }
     ]
   },
@@ -311,10 +308,19 @@
     "subtitle": "subtitles.nooktech.item.zipline_cable.untie",
     "sounds": [
       {
-        "name": "minecraft:block.chain.break",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.0
+        "name": "nooktech:item/zipline_cable_untie_1",
+        "volume": 0.53,
+        "pitch": 0.769
+      },
+      {
+        "name": "nooktech:item/zipline_cable_untie_2",
+        "volume": 0.53,
+        "pitch": 0.769
+      },
+      {
+        "name": "nooktech:item/zipline_cable_untie_3",
+        "volume": 0.53,
+        "pitch": 0.769
       }
     ]
   },
@@ -343,10 +349,12 @@
     "subtitle": "subtitles.nooktech.block.baler.press",
     "sounds": [
       {
-        "name": "minecraft:block.piston.extend",
-        "type": "event",
-        "volume": 0.35,
-        "pitch": 0.6
+        "name": "nooktech:block/baler_press_1",
+        "volume": 0.27
+      },
+      {
+        "name": "nooktech:block/baler_press_2",
+        "volume": 0.27
       }
     ]
   },
@@ -354,10 +362,12 @@
     "subtitle": "subtitles.nooktech.block.baler.thump",
     "sounds": [
       {
-        "name": "minecraft:block.metal.place",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 0.6
+        "name": "nooktech:block/baler_thump_1",
+        "volume": 0.42
+      },
+      {
+        "name": "nooktech:block/baler_thump_2",
+        "volume": 0.42
       }
     ]
   },
@@ -365,10 +375,16 @@
     "subtitle": "subtitles.nooktech.block.baler.hiss",
     "sounds": [
       {
-        "name": "minecraft:block.fire.extinguish",
-        "type": "event",
-        "volume": 0.12,
-        "pitch": 1.7
+        "name": "nooktech:block/baler_hiss_1",
+        "volume": 0.089
+      },
+      {
+        "name": "nooktech:block/baler_hiss_2",
+        "volume": 0.089
+      },
+      {
+        "name": "nooktech:block/baler_hiss_3",
+        "volume": 0.089
       }
     ]
   },
@@ -376,10 +392,16 @@
     "subtitle": "subtitles.nooktech.block.baler.lift",
     "sounds": [
       {
-        "name": "minecraft:block.piston.contract",
-        "type": "event",
-        "volume": 0.3,
-        "pitch": 0.8
+        "name": "nooktech:block/baler_lift_1",
+        "volume": 0.32
+      },
+      {
+        "name": "nooktech:block/baler_lift_2",
+        "volume": 0.32
+      },
+      {
+        "name": "nooktech:block/baler_lift_3",
+        "volume": 0.32
       }
     ]
   },
@@ -387,10 +409,16 @@
     "subtitle": "subtitles.nooktech.block.baler.snap",
     "sounds": [
       {
-        "name": "minecraft:entity.sheep.shear",
-        "type": "event",
-        "volume": 0.5,
-        "pitch": 1.3
+        "name": "nooktech:block/baler_snap_1",
+        "volume": 0.35
+      },
+      {
+        "name": "nooktech:block/baler_snap_2",
+        "volume": 0.35
+      },
+      {
+        "name": "nooktech:block/baler_snap_3",
+        "volume": 0.35
       }
     ]
   },
@@ -399,15 +427,17 @@
     "sounds": [
       {
         "name": "nooktech:block/mob_data_bank_run_1",
-        "volume": 0.22
+        "volume": 0.21,
+        "pitch": 0.97
       },
       {
-        "name": "nooktech:block/mob_data_bank_run_2",
-        "volume": 0.22
+        "name": "nooktech:block/mob_data_bank_run_1",
+        "volume": 0.21
       },
       {
-        "name": "nooktech:block/mob_data_bank_run_3",
-        "volume": 0.22
+        "name": "nooktech:block/mob_data_bank_run_1",
+        "volume": 0.21,
+        "pitch": 1.03
       }
     ]
   },
@@ -429,11 +459,11 @@
     "sounds": [
       {
         "name": "nooktech:block/centrifuge_run_1",
-        "volume": 0.14
+        "volume": 0.13
       },
       {
         "name": "nooktech:block/centrifuge_run_2",
-        "volume": 0.14
+        "volume": 0.13
       }
     ]
   },
@@ -459,15 +489,15 @@
     "sounds": [
       {
         "name": "nooktech:block/loading_arm_pick_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/loading_arm_pick_2",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/loading_arm_pick_3",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -493,15 +523,15 @@
     "sounds": [
       {
         "name": "nooktech:block/machine_wrench_set_1",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:block/machine_wrench_set_2",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:block/machine_wrench_set_3",
-        "volume": 0.9
+        "volume": 0.89
       }
     ]
   },
@@ -510,15 +540,11 @@
     "sounds": [
       {
         "name": "nooktech:block/shaft_shift_1",
-        "volume": 0.8
+        "volume": 0.79
       },
       {
         "name": "nooktech:block/shaft_shift_2",
-        "volume": 0.8
-      },
-      {
-        "name": "nooktech:block/shaft_shift_3",
-        "volume": 0.8
+        "volume": 0.79
       }
     ]
   },
@@ -527,11 +553,11 @@
     "sounds": [
       {
         "name": "nooktech:block/brick_furnace_formed_1",
-        "volume": 1.0
+        "volume": 0.94
       },
       {
         "name": "nooktech:block/brick_furnace_formed_2",
-        "volume": 1.0
+        "volume": 0.94
       }
     ]
   },
@@ -540,11 +566,11 @@
     "sounds": [
       {
         "name": "nooktech:block/brick_furnace_unformed_1",
-        "volume": 0.9
+        "volume": 0.84
       },
       {
         "name": "nooktech:block/brick_furnace_unformed_2",
-        "volume": 0.9
+        "volume": 0.84
       }
     ]
   },
@@ -565,10 +591,12 @@
     "subtitle": "subtitles.nooktech.block.converter.done",
     "sounds": [
       {
-        "name": "minecraft:item.firecharge.use",
-        "type": "event",
-        "volume": 0.4,
-        "pitch": 0.7
+        "name": "nooktech:block/converter_done_1",
+        "volume": 0.42
+      },
+      {
+        "name": "nooktech:block/converter_done_2",
+        "volume": 0.42
       }
     ]
   },
@@ -577,11 +605,11 @@
     "sounds": [
       {
         "name": "nooktech:block/arc_furnace_done_1",
-        "volume": 0.45
+        "volume": 0.42
       },
       {
         "name": "nooktech:block/arc_furnace_done_2",
-        "volume": 0.45
+        "volume": 0.42
       }
     ]
   },
@@ -594,11 +622,11 @@
       },
       {
         "name": "nooktech:block/coke_oven_run_2",
-        "volume": 0.14
+        "volume": 0.13
       },
       {
         "name": "nooktech:block/coke_oven_run_3",
-        "volume": 0.14
+        "volume": 0.13
       }
     ]
   },
@@ -624,11 +652,11 @@
     "sounds": [
       {
         "name": "nooktech:entity/zipline_trolley_blocked_1",
-        "volume": 0.6
+        "volume": 0.56
       },
       {
         "name": "nooktech:entity/zipline_trolley_blocked_2",
-        "volume": 0.6
+        "volume": 0.56
       }
     ]
   },
@@ -637,11 +665,11 @@
     "sounds": [
       {
         "name": "nooktech:block/ropeway_station_run_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/ropeway_station_run_2",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -650,15 +678,15 @@
     "sounds": [
       {
         "name": "nooktech:block/ropeway_tower_clatter_1",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:block/ropeway_tower_clatter_2",
-        "volume": 0.9
+        "volume": 0.89
       },
       {
         "name": "nooktech:block/ropeway_tower_clatter_3",
-        "volume": 0.9
+        "volume": 0.89
       }
     ]
   },
@@ -666,10 +694,14 @@
     "subtitle": "subtitles.nooktech.entity.gondola.creak",
     "sounds": [
       {
-        "name": "minecraft:block.iron_door.open",
-        "type": "event",
-        "volume": 0.25,
-        "pitch": 0.55
+        "name": "nooktech:entity/gondola_creak_1",
+        "volume": 0.27,
+        "pitch": 0.833
+      },
+      {
+        "name": "nooktech:entity/gondola_creak_2",
+        "volume": 0.27,
+        "pitch": 0.833
       }
     ]
   },
@@ -677,10 +709,12 @@
     "subtitle": "subtitles.nooktech.item.zipline_cable.fasten",
     "sounds": [
       {
-        "name": "minecraft:block.chain.place",
-        "type": "event",
-        "volume": 0.9,
-        "pitch": 0.8
+        "name": "nooktech:item/zipline_cable_fasten_1",
+        "volume": 0.67
+      },
+      {
+        "name": "nooktech:item/zipline_cable_fasten_2",
+        "volume": 0.67
       }
     ]
   },
@@ -688,21 +722,14 @@
     "subtitle": "subtitles.nooktech.item.zipline_cable.unfasten",
     "sounds": [
       {
-        "name": "minecraft:block.chain.break",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.85
-      }
-    ]
-  },
-  "block.solar_trough.run": {
-    "subtitle": "subtitles.nooktech.block.solar_trough.run",
-    "sounds": [
+        "name": "nooktech:item/zipline_cable_unfasten_1",
+        "volume": 0.56,
+        "pitch": 0.833
+      },
       {
-        "name": "minecraft:block.beacon.ambient",
-        "type": "event",
-        "volume": 0.12,
-        "pitch": 0.55
+        "name": "nooktech:item/zipline_cable_unfasten_2",
+        "volume": 0.56,
+        "pitch": 0.833
       }
     ]
   },
@@ -711,15 +738,15 @@
     "sounds": [
       {
         "name": "nooktech:block/mob_data_bank_register_1",
-        "volume": 0.6
+        "volume": 0.56
       },
       {
         "name": "nooktech:block/mob_data_bank_register_2",
-        "volume": 0.6
+        "volume": 0.56
       },
       {
         "name": "nooktech:block/mob_data_bank_register_3",
-        "volume": 0.6
+        "volume": 0.56
       }
     ]
   },
@@ -728,15 +755,15 @@
     "sounds": [
       {
         "name": "nooktech:item/wire_coil_tie_1",
-        "volume": 0.7
+        "volume": 0.67
       },
       {
         "name": "nooktech:item/wire_coil_tie_2",
-        "volume": 0.7
+        "volume": 0.67
       },
       {
         "name": "nooktech:item/wire_coil_tie_3",
-        "volume": 0.7
+        "volume": 0.67
       }
     ]
   },
@@ -745,15 +772,15 @@
     "sounds": [
       {
         "name": "nooktech:item/wire_coil_snip_1",
-        "volume": 0.7
+        "volume": 0.67
       },
       {
         "name": "nooktech:item/wire_coil_snip_2",
-        "volume": 0.7
+        "volume": 0.67
       },
       {
         "name": "nooktech:item/wire_coil_snip_3",
-        "volume": 0.7
+        "volume": 0.67
       }
     ]
   },
@@ -770,9 +797,16 @@
     "subtitle": "subtitles.nooktech.block.brick_furnace.roar",
     "sounds": [
       {
-        "name": "nooktech:block.coke_oven.run",
-        "type": "event",
-        "volume": 1.0
+        "name": "nooktech:block/brick_furnace_roar_1",
+        "volume": 0.14
+      },
+      {
+        "name": "nooktech:block/brick_furnace_roar_2",
+        "volume": 0.14
+      },
+      {
+        "name": "nooktech:block/brick_furnace_roar_3",
+        "volume": 0.14
       }
     ]
   },
@@ -797,10 +831,16 @@
     "subtitle": "subtitles.nooktech.block.lime_kiln.run",
     "sounds": [
       {
-        "name": "minecraft:block.blastfurnace.fire_crackle",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 0.7
+        "name": "nooktech:block/lime_kiln_run_1",
+        "volume": 0.11
+      },
+      {
+        "name": "nooktech:block/lime_kiln_run_2",
+        "volume": 0.11
+      },
+      {
+        "name": "nooktech:block/lime_kiln_run_3",
+        "volume": 0.11
       }
     ]
   },
@@ -808,10 +848,16 @@
     "subtitle": "subtitles.nooktech.block.converter.run",
     "sounds": [
       {
-        "name": "minecraft:block.fire.ambient",
-        "type": "event",
-        "volume": 1.0,
-        "pitch": 0.6
+        "name": "nooktech:block/converter_run_1",
+        "volume": 0.17
+      },
+      {
+        "name": "nooktech:block/converter_run_2",
+        "volume": 0.17
+      },
+      {
+        "name": "nooktech:block/converter_run_3",
+        "volume": 0.17
       }
     ]
   },
@@ -820,15 +866,15 @@
     "sounds": [
       {
         "name": "nooktech:block/arc_furnace_run_1",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/arc_furnace_run_2",
-        "volume": 0.22
+        "volume": 0.21
       },
       {
         "name": "nooktech:block/arc_furnace_run_3",
-        "volume": 0.22
+        "volume": 0.21
       }
     ]
   },
@@ -841,7 +887,7 @@
       },
       {
         "name": "nooktech:block/tar_still_run_2",
-        "volume": 0.25
+        "volume": 0.26
       },
       {
         "name": "nooktech:block/tar_still_run_3",
@@ -853,23 +899,16 @@
     "subtitle": "subtitles.nooktech.block.desulfurizer.run",
     "sounds": [
       {
-        "name": "minecraft:block.fire.extinguish",
-        "type": "event",
-        "volume": 0.15,
-        "pitch": 1.6
-      }
-    ]
-  },
-  "block.storage_terminal.run": {
-    "subtitle": "subtitles.nooktech.block.storage_terminal.run",
-    "sounds": [
-      {
-        "name": "nooktech:block/storage_terminal_run_1",
-        "volume": 0.09
+        "name": "nooktech:block/desulfurizer_run_1",
+        "volume": 0.089
       },
       {
-        "name": "nooktech:block/storage_terminal_run_2",
-        "volume": 0.09
+        "name": "nooktech:block/desulfurizer_run_2",
+        "volume": 0.089
+      },
+      {
+        "name": "nooktech:block/desulfurizer_run_3",
+        "volume": 0.089
       }
     ]
   }

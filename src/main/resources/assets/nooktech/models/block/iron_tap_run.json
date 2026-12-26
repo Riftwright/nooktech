@@ -31,7 +31,7 @@
         }
       },
       "light_emission": 15,
-      "shade": false
+      "shade_direction_override": "up"
     },
     {
       "name": "iron running",
@@ -57,7 +57,7 @@
         }
       },
       "light_emission": 15,
-      "shade": false
+      "shade_direction_override": "up"
     }
   ]
 }

@@ -11,6 +11,14 @@
     {
       "type": "nookworks:feature",
       "feature": "stirring_tank"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:stirring_tank",
+        "nookworks:duct"
+      ]
     }
   ],
   "criteria": {

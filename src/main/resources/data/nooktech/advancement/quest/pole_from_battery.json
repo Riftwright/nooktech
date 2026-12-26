@@ -1,21 +1,25 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:or",
-      "values": [
-        {
-          "type": "nooktech:part",
-          "part": "wiring"
-        },
-        {
-          "type": "nooktech:part",
-          "part": "batteries"
-        }
-      ]
+      "type": "nooktech:part",
+      "part": "wiring"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "batteries"
     },
     {
       "type": "nookworks:feature",
       "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:zinc_ingot"
+      ]
     }
   ],
   "criteria": {

@@ -3,6 +3,13 @@
     {
       "type": "nooktech:part",
       "part": "fishing_machine"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:drive_wheel",
+        "nookworks:machine_chassis"
+      ]
     }
   ],
   "criteria": {

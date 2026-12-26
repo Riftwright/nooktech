@@ -16,6 +16,7 @@ import dev.nooktech.machine.TecStatus;
 import dev.nooktech.machine.TecText;
 import dev.nooktech.monitor.SongSource;
 import dev.nooktech.registry.TecBlockEntities;
+import dev.nookworks.NookworksConfig;
 import dev.nookworks.machine.MachineTuning;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -156,9 +157,14 @@ public class TapeDeckBlockEntity extends TecMachineBlockEntity implements BankUs
         return this.playing && this.level != null ? Math.max(0, this.level.getGameTime() - this.startedAt) : 0;
     }
 
-    /** Power a playing tick draws. */
+    /**
+     * Power a playing tick draws, the server's energy setting on it: by Nookworks' energy use alone, as a standing draw
+     * is (the Storage Terminal's). A song is as long at any work time: divided by the work time as a job's share is, a
+     * song cost four times its power where machines were set four times as fast, and a quarter where as slow - what
+     * Codex's review of 2026-12-26 found of Nookworks' Motor idling (NW-12; the user of this: 「直していい」).
+     */
     public static int cost() {
-        return (int) Math.ceil(MachineTuning.workEnergyExact(FE_PER_TICK));
+        return (int) Math.ceil(FE_PER_TICK * MachineTuning.factor(NookworksConfig.MACHINE_ENERGY));
     }
 
     /**

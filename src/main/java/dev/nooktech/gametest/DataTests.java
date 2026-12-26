@@ -10,12 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import dev.nooktech.NookTech;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecFluids;
 import dev.nooktech.registry.TecItems;
@@ -29,6 +32,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
@@ -43,6 +47,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.common.Tags;
 
 /** The add-on's names in all eight languages, and its data loading as it should. */
 final class DataTests {
@@ -50,6 +55,9 @@ final class DataTests {
 
     static void register() {
         test("every_item_is_named_in_eight_languages", DataTests::names);
+        test("every_tag_the_add_on_is_to_name_has_a_name", DataTests::tagNames);
+        test("the_add_ons_things_are_in_the_tags_of_their_kind", DataTests::kindTags);
+        test("every_text_is_one_the_game_can_place_its_words_in", DataTests::formats);
         test("the_upgrade_maps_load", DataTests::maps);
         test("the_recycler_takes_the_add_ons_metal_things", DataTests::recycling);
         test("nookworks_texts_naming_its_sorter_gears_say_speed_gear", DataTests::gearNames);
@@ -57,6 +65,50 @@ final class DataTests {
         test("a_pitch_over_a_stick_makes_six_torches", DataTests::pitchTorches);
         test("the_data_keeps_names_tags_tabs_and_unlocks_as_vanilla_does", DataTests::polish);
         test("nookworks_reads_the_add_ons_machine_bell_mounts", DataTests::bellMounts);
+    }
+
+    /** Every language file in the jar: the eight written by hand and the regional ones made from them (tools/gen_lang.py). */
+    static final String[] EVERY_LANGUAGE = {"en_us", "ja_jp", "zh_cn", "zh_tw", "zh_hk", "ko_kr", "es_es", "es_ar", "es_cl", "es_ec",
+            "es_mx", "es_uy", "es_ve", "ru_ru", "pt_br", "pt_pt"};
+
+    /**
+     * No text carries a percent sign the game cannot place. The game takes a text apart at its {@code %s}, {@code %1$s}
+     * and {@code %%}; at any other percent sign - a bare one, a {@code %d} - it gives up and shows the text as it is
+     * written, its {@code %s} unfilled and its {@code %%} doubled (TranslatableContents). One text had a bare one,
+     * "100 %", and read right only because it had nothing else to place (found 2026-12-25).
+     */
+    static void formats(GameTestHelper helper) {
+        check(helper, placed("100 %%, %s of %2$s").equals("100 %, a of b"), "a text is placed as the game places it: " + placed("100 %%, %s of %2$s"));
+        check(helper, shownRaw("100 %. %s") && shownRaw("%d of them") && !shownRaw("100 %%") && !shownRaw("no sign at all"),
+                "a text the game cannot place is told from one it can");
+        List<String> raw = new ArrayList<>();
+        for (String folder : new String[] {"/assets/nooktech/lang/", "/resourcepacks/speed_gear_names/assets/nookworks/lang/"}) {
+            for (String code : EVERY_LANGUAGE) {
+                JsonObject table = read(folder + code + ".json");
+                check(helper, table != null, "no " + folder + code + ".json");
+                for (var entry : table.entrySet()) {
+                    if (shownRaw(entry.getValue().getAsString())) {
+                        raw.add(code + ": " + entry.getKey());
+                    }
+                }
+            }
+        }
+        check(helper, raw.isEmpty(), "texts the game cannot place its words in, and shows as they are written: " + raw);
+        helper.succeed();
+    }
+
+    /** What the game makes of a text, given sixteen things to put in: "a", "b" and on. */
+    private static String placed(String text) {
+        Object[] things = new Object[16];
+        for (int i = 0; i < things.length; i++) {
+            things[i] = String.valueOf((char) ('a' + i));
+        }
+        return Component.translatableWithFallback("nooktech.gametest.no_such_text", text, things).getString();
+    }
+
+    /** Whether the game shows a text as it is written, having failed to take it apart. */
+    private static boolean shownRaw(String text) {
+        return text.indexOf('%') >= 0 && placed(text).equals(text);
     }
 
     static void names(GameTestHelper helper) {
@@ -79,6 +131,71 @@ final class DataTests {
         }
         check(helper, missing.isEmpty(), "missing names: " + missing);
         helper.succeed();
+    }
+
+    /**
+     * Every tag the add-on's own pack carries that is the add-on's to name has a name in each of the eight languages,
+     * under the key NeoForge names a tag by ({@code tag.item.c.ingots.steel}): an item tag under the common namespace
+     * or its own - the add-on's name (tools/lang_tags.py), or the one Nookworks' files give NeoForge's common tags -
+     * and a block or fluid tag under the common namespace - the add-on's name, or NeoForge's own, which is English
+     * alone. JEI heads the page of an item's, a block's or a liquid's tag with it and Nookworks' Precision Sorter
+     * lists a sample's tags by it, so none of these is shown by its id. And the add-on names no tag its pack does
+     * not carry. Not held: the add-on's own block, entity type and enchantment tags, which say how a machine behaves,
+     * and a tag of the game's or of Nookworks' own that the pack adds to, theirs to name (the user, 2026-12-25).
+     */
+    static void tagNames(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        PackResources pack = server.getResourceManager().listPacks().filter(one -> one.packId().equals("mod/" + NookTech.MODID)).findFirst().orElse(null);
+        check(helper, pack != null, "the add-on's own pack is among the server's");
+        Set<String> items = tagKeys(pack, Registries.ITEM, "tags/item", "c", NookTech.MODID);
+        Set<String> others = tagKeys(pack, Registries.BLOCK, "tags/block", "c");
+        others.addAll(tagKeys(pack, Registries.FLUID, "tags/fluid", "c"));
+        check(helper, items.contains("tag.item.c.ingots.steel") && items.contains("tag.item.c.ingots") && items.contains("tag.item.nooktech.feeder_food"),
+                "the pack's item tags are found, by NeoForge's keys: " + items);
+        check(helper, others.contains("tag.block.c.storage_blocks.steel") && others.contains("tag.block.c.storage_blocks") && others.contains("tag.fluid.c.benzene"),
+                "the pack's common block and fluid tags are found, by NeoForge's keys: " + others);
+        ResourceManager packs = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, server.getServerResources().resourceManager().listPacks().toList());
+        JsonObject neoforge = lang(packs, "c", "en_us");
+        check(helper, neoforge != null && neoforge.has("tag.block.c.storage_blocks") && neoforge.has("tag.fluid.c.water"),
+                "NeoForge's own names of the common tags are read");
+        List<String> problems = new ArrayList<>();
+        for (String code : LANGUAGES) {
+            JsonObject ours = read("/assets/nooktech/lang/" + code + ".json");
+            JsonObject nookworks = nookworksLang(packs, code);
+            check(helper, ours != null && nookworks != null, code + ": a language file is missing");
+            for (String key : items) {
+                if (!ours.has(key) && !nookworks.has(key)) {
+                    problems.add(code + ": " + key + " has no name");
+                }
+            }
+            for (String key : others) {
+                if (!ours.has(key) && !neoforge.has(key)) {
+                    problems.add(code + ": " + key + " has no name");
+                }
+            }
+            for (String key : ours.keySet()) {
+                if (key.startsWith("tag.") && !items.contains(key) && !others.contains(key)) {
+                    problems.add(code + ": " + key + " names no tag of the pack's");
+                }
+            }
+        }
+        check(helper, problems.isEmpty(), "the tags' names: " + problems);
+        helper.succeed();
+    }
+
+    /** NeoForge's keys of the tags of one registry that a pack carries under these namespaces. */
+    private static <T> Set<String> tagKeys(PackResources pack, ResourceKey<? extends net.minecraft.core.Registry<T>> registry, String folder, String... namespaces) {
+        Set<String> keys = new TreeSet<>();
+        for (String namespace : namespaces) {
+            pack.listResources(PackType.SERVER_DATA, namespace, folder, (id, supplier) -> {
+                String path = id.getPath();
+                if (path.endsWith(".json")) {
+                    String name = path.substring(folder.length() + 1, path.length() - ".json".length());
+                    keys.add(Tags.getTagTranslationKey(TagKey.create(registry, Identifier.fromNamespaceAndPath(namespace, name))));
+                }
+            });
+        }
+        return keys;
     }
 
     static void maps(GameTestHelper helper) {
@@ -184,7 +301,12 @@ final class DataTests {
 
     /** Nookworks' language file as the game has it, or null. */
     private static JsonObject nookworksLang(ResourceManager packs, String code) {
-        Optional<Resource> resource = packs.getResource(Identifier.fromNamespaceAndPath("nookworks", "lang/" + code + ".json"));
+        return lang(packs, "nookworks", code);
+    }
+
+    /** A namespace's language file as the game has it, or null ({@code c}: NeoForge's names of the common tags). */
+    private static JsonObject lang(ResourceManager packs, String namespace, String code) {
+        Optional<Resource> resource = packs.getResource(Identifier.fromNamespaceAndPath(namespace, "lang/" + code + ".json"));
         if (resource.isEmpty()) {
             return null;
         }
@@ -241,6 +363,40 @@ final class DataTests {
             gated |= t.get("type").getAsString().equals("nooktech:part") && t.get("part").getAsString().equals("coal_tar");
         }
         check(helper, gated, "the pitch torch recipe stands behind the coal tar part");
+        helper.succeed();
+    }
+
+    /**
+     * The add-on's things in the tags of their kind (the user, 2026-12-25, through Nookworks' session: every mod's tags
+     * in order, at one with other mods and easy to sort by): each powder a dust under the name the big mods use, and so
+     * among the dusts over it; the steel nugget one of the game's metal nuggets, so paper and one make a name tag (the
+     * tag's one use in the game); the Steel Stairs stairs, the item and the block. And the Velarium Dust in no common
+     * tag: a dust of a metal is an ingot's worth to every mod that has one - one smelts into an ingot, Nookworks'
+     * Crusher gives one for an ingot - and ours is a ninth of a nugget, 81 to the ingot.
+     */
+    static void kindTags(GameTestHelper helper) {
+        Map<Item, String> dusts = Map.of(TecItems.COAL_DUST.get(), "coal", TecItems.COKE_BREEZE.get(), "coal_coke",
+                TecItems.SLAG_POWDER.get(), "slag", TecItems.IRON_DUST.get(), "iron", TecItems.LIMESTONE_POWDER.get(), "limestone");
+        dusts.forEach((item, name) -> {
+            ItemStack dust = new ItemStack(item);
+            check(helper, dust.is(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dusts/" + name))) && dust.is(Tags.Items.DUSTS),
+                    dust + " is in c:dusts/" + name + " and among the dusts");
+        });
+        ItemStack velarium = new ItemStack(TecItems.VELARIUM_DUST.get());
+        List<String> common = velarium.typeHolder().tags().map(tag -> tag.location().toString()).filter(id -> id.startsWith("c:")).toList();
+        check(helper, common.isEmpty(), "the Velarium Dust, a ninth of a nugget, is in no common tag: " + common);
+        var level = helper.getLevel();
+        check(helper, level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,
+                Identifier.fromNamespaceAndPath("nooktech", "velarium_nugget_from_dust"))).isPresent(), "nine Velarium Dust still make a nugget");
+        ItemStack nugget = new ItemStack(TecItems.STEEL_NUGGET.get());
+        check(helper, nugget.is(net.minecraft.tags.ItemTags.METAL_NUGGETS) && nugget.is(Tags.Items.NUGGETS), "a steel nugget is a metal nugget");
+        CraftingInput grid = CraftingInput.of(2, 2, List.of(ItemStack.EMPTY, nugget, new ItemStack(Items.PAPER), ItemStack.EMPTY));
+        ItemStack made = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
+                .map(recipe -> recipe.value().assemble(grid)).orElse(ItemStack.EMPTY);
+        check(helper, made.is(Items.NAME_TAG) && made.getCount() == 1, "paper and a steel nugget make a name tag: " + made);
+        // the game has the item tag in its data and no constant for it
+        check(helper, new ItemStack(TecItems.STEEL_STAIRS.get()).is(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("stairs")))
+                && TecBlocks.STEEL_STAIRS.get().defaultBlockState().is(BlockTags.STAIRS), "the Steel Stairs are stairs, the item and the block");
         helper.succeed();
     }
 

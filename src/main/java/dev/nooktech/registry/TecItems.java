@@ -146,6 +146,10 @@ public final class TecItems {
     /** The Large Experience Tank: its item says what it still holds (a tank broken keeps it). */
     public static final DeferredItem<dev.nooktech.tank.LargeExperienceTankItem> LARGE_EXPERIENCE_TANK = ITEMS.registerItem("large_experience_tank",
             p -> new dev.nooktech.tank.LargeExperienceTankItem(TecBlocks.LARGE_EXPERIENCE_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
+    // ---- the lava line (dev.nooktech.lava)
+    public static final DeferredItem<BlockItem> LAVA_PIPE = ITEMS.registerSimpleBlockItem(TecBlocks.LAVA_PIPE);
+    public static final DeferredItem<dev.nooktech.lava.LavaTankItem> LAVA_TANK = ITEMS.registerItem("lava_tank",
+            p -> new dev.nooktech.lava.LavaTankItem(TecBlocks.LAVA_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
 
     // ---- steelmaking (dev.nooktech.steel): what the Coke Oven, the Blast Furnace, the Sinter Machine, the Converter and
     // the Arc Furnace make and take ----

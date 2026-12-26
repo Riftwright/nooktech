@@ -1139,6 +1139,112 @@
    ]
   }
  },
+ "nooktech:coordinate_transporter": {
+  "east": {
+   "north": [
+    1,
+    0
+   ],
+   "south": [
+    1,
+    0
+   ],
+   "east": [
+    1,
+    0
+   ],
+   "west": [
+    1,
+    0
+   ],
+   "up": [
+    1,
+    0
+   ],
+   "down": [
+    1,
+    0
+   ]
+  },
+  "north": {
+   "north": [
+    1,
+    0
+   ],
+   "south": [
+    1,
+    0
+   ],
+   "east": [
+    1,
+    0
+   ],
+   "west": [
+    1,
+    0
+   ],
+   "up": [
+    1,
+    0
+   ],
+   "down": [
+    1,
+    0
+   ]
+  },
+  "south": {
+   "north": [
+    1,
+    0
+   ],
+   "south": [
+    1,
+    0
+   ],
+   "east": [
+    1,
+    0
+   ],
+   "west": [
+    1,
+    0
+   ],
+   "up": [
+    1,
+    0
+   ],
+   "down": [
+    1,
+    0
+   ]
+  },
+  "west": {
+   "north": [
+    1,
+    0
+   ],
+   "south": [
+    1,
+    0
+   ],
+   "east": [
+    1,
+    0
+   ],
+   "west": [
+    1,
+    0
+   ],
+   "up": [
+    1,
+    0
+   ],
+   "down": [
+    1,
+    0
+   ]
+  }
+ },
  "nooktech:desulfurizer": {
   "none": {
    "north": [

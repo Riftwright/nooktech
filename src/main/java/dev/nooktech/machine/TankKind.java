@@ -14,7 +14,13 @@ public enum TankKind {
     /** Nookworks' vegetable oil (the Centrifuge's, out of Oil Cake). */
     VEGETABLE_OIL("gui.nookworks.tank.vegetable_oil"),
     /** Nookworks' methanol (the Dye Works', dev.nooktech.dye.MethanolStore). */
-    METHANOL("gui.nookworks.tank.methanol");
+    METHANOL("gui.nookworks.tank.methanol"),
+    /**
+     * The game's own lava (the Arc Furnace's, melted out of stone): by a key of the add-on's own, which says the game's
+     * word in each of its eight languages - the game's own key is not to be read where only its English file is at
+     * hand (a server, where ScreenTests reads every language).
+     */
+    LAVA("gui.nooktech.tank.lava");
 
     private final String key;
 

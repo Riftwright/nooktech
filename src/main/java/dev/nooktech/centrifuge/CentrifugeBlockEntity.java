@@ -117,9 +117,10 @@ public class CentrifugeBlockEntity extends TecMachineBlockEntity {
         return this.pace() / job(this.spinning());
     }
 
-    /** Power a working tick draws now: its gear's. */
+    /** Power a working tick draws now: its gear's, for a run of what is in it. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        Spin spin = this.spinning();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, spin == null ? Spin.TICKS : spin.made()) * this.gear().energy();
     }
 
     /** Its oil tank, as a pipe, a bucket or a bottle sees it: drawn from only. */

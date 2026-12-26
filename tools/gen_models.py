@@ -3140,9 +3140,10 @@ def loading_arm():
         block_model(name, {"parent": "minecraft:block/block", "textures": tex, "elements": claw})
     # the wire the claw is let down on past the boom's reach (a belt three blocks down, under a two-high machine): half a
     # pixel of bright steel a block long, down from the boom's end to the wrist, scaled by the renderer to its length
+    # (meant unshaded; a renderer lights a face by the way it faces, whatever its model says)
     wire = arm(4.5, 0, 5, 8)
     block_model("loading_arm_cable", {"parent": "minecraft:block/block", "textures": tex, "elements": [
-        {"from": [7.75, -8, 7.75], "to": [8.25, 8, 8.25], "name": "wire", "shade": False,
+        {"from": [7.75, -8, 7.75], "to": [8.25, 8, 8.25], "name": "wire", "shade_direction_override": "up",
          "faces": {d: dict(wire) for d in ("north", "east", "south", "west")}}]})
     # its item: the turret and funnel, the boom drawn in and raised over them
     upper = []
@@ -3208,7 +3209,8 @@ def coordinate_transporter():
             def cube(h, north, others, name):
                 lo, hi = 8 - h, 8 + h
                 face = lambda tex: {"texture": tex, "uv": [0, 0, 16, 16]}
-                return {"from": [lo, lo, lo], "to": [hi, hi, hi], "name": name, "light_emission": 14, "shade": False,
+                return {"from": [lo, lo, lo], "to": [hi, hi, hi], "name": name, "light_emission": 14,
+                        "shade_direction_override": "up",
                         "faces": {"north": face(north), "south": face(others), "east": face(others), "west": face(others),
                                   "up": face(others), "down": face(others)}}
             block_model(f"transporter_exit_{mode}_{stage}", {
@@ -3243,7 +3245,7 @@ def plasma_quarter(normal, su, sv):
     for axis, side in ((u, su), (v, sv)):
         i = axes.index(axis)
         lo[i], hi[i] = (0, 8) if side == "n" else (8, 16)
-    return {"from": lo, "to": hi, "light_emission": 15, "shade": False,
+    return {"from": lo, "to": hi, "light_emission": 15, "shade_direction_override": "up",
             "faces": {d: {"texture": "#all"} for d in PLASMA_SIDES[normal]}}
 
 
@@ -3257,7 +3259,7 @@ def node_part(lo, hi, texture, tone=None):
     brightly once on)."""
     part = {"from": list(lo), "to": list(hi), "faces": {d: {"texture": f"#{texture}"} for d in NODE_SIDES}}
     if tone is not None:
-        part["shade"] = False
+        part["shade_direction_override"] = "up"
         if tone != "dark":
             part["light_emission"] = 15 if tone == "lit" else 6
     return part
@@ -3270,7 +3272,7 @@ def node_parts(tone):
     core = {"from": [6, 6, 6], "to": [10, 10, 10], "name": "core",
             "faces": {d: {"texture": "#core", "uv": [6, 6, 10, 10]} for d in NODE_SIDES}}
     if tone == "lit":
-        core |= {"light_emission": 15, "shade": False}
+        core |= {"light_emission": 15, "shade_direction_override": "up"}
     frame = {"from": [5, 5, 5], "to": [11, 11, 11], "name": "frame",
              "faces": {d: {"texture": "#frame", "uv": [5, 5, 11, 11]} for d in NODE_SIDES}}
     parts = [core, frame]
@@ -3355,7 +3357,7 @@ def bulkhead():
                         "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
                         "textures": {"particle": f"{NS}:block/plasma_bulkhead_0", "all": f"{NS}:block/plasma_bulkhead_0"},
                         "elements": [{"from": [lo[a] for a in "xyz"], "to": [hi[a] for a in "xyz"], "light_emission": 15,
-                                      "shade": False, "faces": faces}]})
+                                      "shade_direction_override": "up", "faces": faces}]})
                     parts.append({"when": when, "apply": {"model": f"{NS}:block/{name}"}})
     blockstate("plasma_bulkhead", {"multipart": parts})
     # the membrane's edge (the user's picture, 2026-12-11: the wall's edge drawn in light; then 「くっきりしすぎ」): for each
@@ -3382,7 +3384,7 @@ def bulkhead():
                     block_model(f"plasma_bulkhead_rim_{normal}_{su}{sv}_{edge}", {
                         "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
                         "textures": {"particle": f"{NS}:block/plasma_bulkhead_rim", "rim": f"{NS}:block/plasma_bulkhead_rim"},
-                        "elements": [{"from": lo, "to": hi, "light_emission": 15, "shade": False,
+                        "elements": [{"from": lo, "to": hi, "light_emission": 15, "shade_direction_override": "up",
                                       "faces": {d: {"texture": "#rim"} for d in ("north", "south", "east", "west", "up", "down")}}]})
     # the ripple a strike sends out across the membrane - its rings, its haze and the point it struck
     # (client.BulkheadRippleParticle takes them in that order) - and the glints on it

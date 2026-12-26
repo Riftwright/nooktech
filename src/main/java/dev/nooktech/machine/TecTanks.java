@@ -140,6 +140,7 @@ public final class TecTanks implements LiquidTab.Tanks {
             case COAL_TAR -> fluid.isSame(TecFluids.COAL_TAR.get());
             case CREOSOTE_OIL -> fluid.isSame(TecFluids.CREOSOTE_OIL.get());
             case BENZENE -> fluid.isSame(TecFluids.BENZENE.get());
+            case LAVA -> fluid.isSame(net.minecraft.world.level.material.Fluids.LAVA);
         };
     }
 
@@ -167,6 +168,7 @@ public final class TecTanks implements LiquidTab.Tanks {
             case COAL_TAR -> TecFluids.COAL_TAR.get();
             case CREOSOTE_OIL -> TecFluids.CREOSOTE_OIL.get();
             case BENZENE -> TecFluids.BENZENE.get();
+            case LAVA -> net.minecraft.world.level.material.Fluids.LAVA;
         };
     }
 }

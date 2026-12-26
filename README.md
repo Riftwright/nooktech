@@ -60,8 +60,8 @@ or by the author and kept by hand (`tools/textures/HAND_FINISHED.md`).
 ## License
 
 MIT - see [LICENSE](LICENSE). The add-on's textures are its own; no vanilla images are included (its models refer to
-vanilla's textures where they use them). Its own sounds are computed by a script (`tools/sounds/gen_sounds.py`), with
-no recordings in them.
+vanilla's textures where they use them). Most of its sounds were made with an AI sound model from a written
+list and picked by ear (`tools/sounds/picked.py`); four are computed by a script (`tools/sounds/gen_sounds.py`).
 
 ---
 

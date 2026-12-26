@@ -1,0 +1,117 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/lava_still",
+    "lava": "minecraft:block/lava_still"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        3,
+        -0.02
+      ],
+      "to": [
+        11,
+        11,
+        -0.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lava",
+          "uv": [
+            5,
+            5,
+            11,
+            13
+          ],
+          "cullface": "north"
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "name": "lava"
+    },
+    {
+      "from": [
+        5,
+        3,
+        16.02
+      ],
+      "to": [
+        11,
+        11,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#lava",
+          "uv": [
+            5,
+            5,
+            11,
+            13
+          ],
+          "cullface": "south"
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "name": "lava"
+    },
+    {
+      "from": [
+        -0.02,
+        3,
+        5
+      ],
+      "to": [
+        -0.02,
+        11,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#lava",
+          "uv": [
+            5,
+            5,
+            11,
+            13
+          ],
+          "cullface": "west"
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "name": "lava"
+    },
+    {
+      "from": [
+        16.02,
+        3,
+        5
+      ],
+      "to": [
+        16.02,
+        11,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#lava",
+          "uv": [
+            5,
+            5,
+            11,
+            13
+          ],
+          "cullface": "east"
+        }
+      },
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "name": "lava"
+    }
+  ]
+}

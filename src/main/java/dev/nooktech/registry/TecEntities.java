@@ -13,6 +13,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class TecEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, NookTech.MODID);
 
+    // Each is built with setOnlyOpCanSetNbt: none of them is ever made from an item's data, and a spawn egg's data is
+    // what a creative player who is no operator can make up. A Hand Truck took its load from it - any block with its
+    // data, a command block and its command, set down as it was unloaded - and a Gondola its line of any length
+    // (Nookworks' whole review of 2026-12-24, passed on). As the game keeps a falling block's data to operators.
+
     /**
      * A Zipline Handle on its cable, with its rider hanging under it (ZiplineTrolley). The server moves it, every tick,
      * and every client near enough is told every tick, so a ride is smooth seen from anywhere. It has to be saveable,
@@ -25,6 +30,7 @@ public final class TecEntities {
                     .noSummon()
                     .noLootTable()
                     .fireImmune()
+                    .setOnlyOpCanSetNbt(true)
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookTech.id("zipline_trolley"))));
@@ -38,6 +44,7 @@ public final class TecEntities {
                     .noSummon()
                     .noLootTable()
                     .fireImmune()
+                    .setOnlyOpCanSetNbt(true)
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookTech.id("gondola"))));
@@ -51,6 +58,7 @@ public final class TecEntities {
                     .sized(dev.nooktech.cart.HandTruck.WIDTH, dev.nooktech.cart.HandTruck.HEIGHT)
                     .noLootTable()
                     .fireImmune()
+                    .setOnlyOpCanSetNbt(true)
                     .clientTrackingRange(10)
                     .updateInterval(1)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, NookTech.id("hand_truck"))));

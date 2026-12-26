@@ -802,7 +802,8 @@ final class SteelTests {
             String line = DataTests.read("/assets/nooktech/lang/en_us.json").get(key).getAsString();
             check(helper, ArcFurnaceBlockEntity.SCRAP_PER_STEEL == 2 && line.startsWith("Two Scrap"), "its line says the scrap a steel takes: " + line);
             var page = dev.nooktech.compat.recipes.ProcessPages.arcFurnace();
-            check(helper, page.size() == 1 && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
+            // its first recipe: the rest are what it melts into lava (LavaTests)
+            check(helper, !page.isEmpty() && page.get(0).inputs().get(0).stream().allMatch(s -> s.is(ModRecycling.SCRAP.get())
                     && s.getCount() == ArcFurnaceBlockEntity.SCRAP_PER_STEEL), "its JEI page shows two scrap a steel: " + page);
             helper.succeed();
         });

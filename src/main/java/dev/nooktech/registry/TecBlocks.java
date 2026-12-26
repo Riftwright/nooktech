@@ -258,7 +258,8 @@ public final class TecBlocks {
             p -> new BrickFurnaceBlock.Machine<>(TecBlockEntities.CONVERTER, ConverterBlockEntity::new, SteelMachineBlockEntity::serverTick,
                     TecSounds.CONVERTER_RUN, p), p -> machine(p).noOcclusion().lightLevel(TecBlocks::fireLight));
     public static final DeferredBlock<BrickFurnaceBlock.Machine<ArcFurnaceBlockEntity>> ARC_FURNACE = BLOCKS.registerBlock("arc_furnace",
-            p -> new BrickFurnaceBlock.ArcFurnace(TecSounds.ARC_FURNACE_RUN, p), p -> machine(p).noOcclusion().lightLevel(TecBlocks::fireLight));
+            // a keeper since it holds lava (2026-12-26), as every machine that keeps a liquid is
+            p -> new BrickFurnaceBlock.ArcFurnace(TecSounds.ARC_FURNACE_RUN, p), p -> keeper(p).noOcclusion().lightLevel(TecBlocks::fireLight));
     // what a built brick furnace stands into the air round its bricks - its throat's charge, its pipes - to be bumped
     // into (steel.FurnaceWorks): set and taken away by the furnace, no hand's to break
     public static final DeferredBlock<dev.nooktech.steel.FurnaceWorksBlock> FURNACE_WORKS = BLOCKS.registerBlock("furnace_works",
@@ -354,6 +355,15 @@ public final class TecBlocks {
     // kept in its item, no explosion breaking it), its windows lit by the liquid as theirs are
     public static final DeferredBlock<dev.nooktech.tank.LargeExperienceTankBlock> LARGE_EXPERIENCE_TANK = BLOCKS.registerBlock(
             "large_experience_tank", dev.nooktech.tank.LargeExperienceTankBlock::new, p -> keeper(p).mapColor(MapColor.COLOR_GRAY));
+
+    // ---- the lava line (dev.nooktech.lava; the user, 2026-12-26): a pipe of steel on firebrick, quick to take up as
+    // Nookworks' Copper Pipe is, its sight ports glowing while there is lava in it; a tank, a keeper as every tank, its
+    // windows glowing with the lava in it
+    public static final DeferredBlock<dev.nooktech.lava.LavaPipeBlock> LAVA_PIPE = BLOCKS.registerBlock("lava_pipe",
+            dev.nooktech.lava.LavaPipeBlock::new, p -> steelLine(p).strength(1.5F, 6.0F).noOcclusion().forceSolidOn()
+                    .lightLevel(state -> state.getValue(dev.nooktech.lava.LavaPipeBlock.LIT) ? dev.nooktech.lava.LavaPipeBlock.GLOW : 0));
+    public static final DeferredBlock<dev.nooktech.lava.LavaTankBlock> LAVA_TANK = BLOCKS.registerBlock("lava_tank",
+            dev.nooktech.lava.LavaTankBlock::new, p -> keeper(p).mapColor(MapColor.COLOR_GRAY).lightLevel(dev.nooktech.lava.LavaTankBlock::light));
 
     // ---- storage: the terminal a machine of dark steel, the cable a thin run of it (a pickaxe's, quick to take up)
     public static final DeferredBlock<dev.nooktech.storage.StorageTerminalBlock> STORAGE_TERMINAL = BLOCKS.registerBlock("storage_terminal",

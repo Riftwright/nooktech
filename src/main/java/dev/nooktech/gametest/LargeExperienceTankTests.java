@@ -60,6 +60,7 @@ final class LargeExperienceTankTests {
         test("large_experience_tanks_stacked_are_one_tank", LargeExperienceTankTests::column);
         test("a_large_experience_tank_set_down_on_another_earns_the_quest_books_stack", LargeExperienceTankTests::stackedByHand);
         test("large_experience_tanks_stacked_read_whole_and_drop_their_rims", LargeExperienceTankTests::readout);
+        test("a_comparator_at_stacked_large_experience_tanks_hears_a_tank_set_on_or_taken_off", 40, LargeExperienceTankTests::comparatorHears);
         test("a_bucket_and_a_bottle_fill_and_draw_a_large_experience_tank", LargeExperienceTankTests::buckets);
         test("a_large_experience_tank_trades_liquid_with_nookworks_experience_tank_through_their_pipe_sides", LargeExperienceTankTests::piped);
         test("a_large_experience_tank_broken_keeps_what_it_holds", 60, LargeExperienceTankTests::keeps);
@@ -76,6 +77,33 @@ final class LargeExperienceTankTests {
             tanks.add(helper.getBlockEntity(new BlockPos(x, y, z), LargeExperienceTankBlockEntity.class));
         }
         return tanks;
+    }
+
+    /**
+     * Two full tanks, a comparator at the lower: an empty tank set on top makes the column a third emptier, and taken off
+     * again full, though no liquid moved - the comparator hears both (the self-review of 2026-12-27, as the Lava Tank's:
+     * it kept its old reading until liquid next moved).
+     */
+    static void comparatorHears(GameTestHelper helper) {
+        BlockPos at = new BlockPos(4, 1, 3);
+        helper.setBlock(at.below(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(at, net.minecraft.world.level.block.Blocks.COMPARATOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.ComparatorBlock.FACING, Direction.WEST));
+        stack(helper, 3, 3, 2);
+        check(helper, insert(pipeAt(helper, new BlockPos(3, 1, 3)), experience(), 2 * LargeExperienceTankBlockEntity.CAPACITY)
+                == 2 * LargeExperienceTankBlockEntity.CAPACITY, "the two tanks filled by a pipe");
+        BlockPos top = new BlockPos(3, 3, 3);
+        int third = 1 + (int) (2L * LargeExperienceTankBlockEntity.CAPACITY * 14 / (3L * LargeExperienceTankBlockEntity.CAPACITY));
+        java.util.function.IntSupplier signal = () -> helper.getBlockEntity(at, net.minecraft.world.level.block.entity.ComparatorBlockEntity.class).getOutputSignal();
+        helper.startSequence()
+                .thenExecuteAfter(4, () -> check(helper, signal.getAsInt() == 15, "two full tanks read 15: " + signal.getAsInt()))
+                .thenExecute(() -> helper.setBlock(top, TecBlocks.LARGE_EXPERIENCE_TANK.get()))
+                .thenExecuteAfter(4, () -> check(helper, signal.getAsInt() == third,
+                        "an empty tank set on top: the comparator reads " + third + ", not " + signal.getAsInt()))
+                .thenExecute(() -> helper.setBlock(top, net.minecraft.world.level.block.Blocks.AIR))
+                .thenExecuteAfter(4, () -> check(helper, signal.getAsInt() == 15,
+                        "the empty tank taken off: 15 again, not " + signal.getAsInt()))
+                .thenSucceed();
     }
 
     /** What a pipe on the north of the tank at {@code pos} sees. */

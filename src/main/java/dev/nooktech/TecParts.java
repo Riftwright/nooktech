@@ -357,6 +357,8 @@ public final class TecParts {
                 TecItems.MAGNETIC_TAPE,
                 // a steel vessel for liquid experience, made in the steelworks' era
                 TecItems.LARGE_EXPERIENCE_TANK,
+                // the lava line: what carries and keeps the lava the Arc Furnace melts
+                TecItems.LAVA_PIPE, TecItems.LAVA_TANK,
                 // a hand truck of steel, for blocks with all they hold
                 TecItems.HAND_TRUCK));
         // the still's tar comes from the Coke Oven: it is had with the steelworks too (gen_data's NEEDS); the Dye Works

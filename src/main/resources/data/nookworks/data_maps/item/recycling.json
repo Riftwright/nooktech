@@ -64,6 +64,9 @@
     "nooktech:large_battery": {
       "metal": 34
     },
+    "nooktech:lava_pipe": {
+      "metal": 0.33
+    },
     "nooktech:lime_kiln": {
       "metal": 20
     },

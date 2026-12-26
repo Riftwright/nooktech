@@ -68,12 +68,4 @@ T = {
         "Un canal de espejos que sigue al sol y genera energía de día a cielo abierto, sin combustible.",
         "Зеркальный желоб, следящий за солнцем, днём под открытым небом вырабатывает энергию без топлива.",
         "Uma calha de espelhos que segue o sol e gera energia de dia a céu aberto, sem combustível."),
-
-    "subtitles.nooktech.block.solar_trough.run": ("Solar Trough hums", "太陽熱発電機がうなる", "太阳能槽式发电机：嗡嗡作响",
-                                                  "太陽能槽式發電機嗡嗡作響", "태양열 발전기가 웅웅거림", "Colector solar zumba",
-                                                  "Солнечный желоб гудит", "Coletor Solar zumbe"),
-}
-
-SOUNDS = {
-    "block.solar_trough.run": [("minecraft:block.beacon.ambient", 0.12, 0.55)],
 }

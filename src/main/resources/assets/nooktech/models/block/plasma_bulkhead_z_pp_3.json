@@ -19,7 +19,7 @@
         8.5
       ],
       "light_emission": 15,
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "texture": "#all"

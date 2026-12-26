@@ -101,7 +101,9 @@ final class RopewayTests {
         test("ropeway_span_struck_comes_down_with_no_shears_its_rope_back", 60, RopewayTests::struck);
         TecGameTests.testAlone("ropeway_docked_gondola_hangs_clear_of_its_station", 60, RopewayTests::dockClear);
         TecGameTests.testAlone("ropeway_middle_span_cut_and_strung_again_finishes_the_line", 400, RopewayTests::mended);
-        TecGameTests.testAlone("ropeway_gondola_waits_at_a_chunk_not_ticking_yet", 4000, RopewayTests::notTickingAhead);
+        // its ticks go by in a millisecond each while the chunk ahead loads in the machine's own time: on a busy one 4,000
+        // of them, under five seconds, were not enough (2026-12-26). It ends as soon as the cargo is in
+        TecGameTests.testAlone("ropeway_gondola_waits_at_a_chunk_not_ticking_yet", 40000, RopewayTests::notTickingAhead);
         TecGameTests.testAlone("ropeway_cargo_screen_only_while_docked_and_near", 300, RopewayTests::cargoScreen);
         TecGameTests.testAlone("ropeway_two_gondolas_on_a_line_make_room_for_each_other", 1000, RopewayTests::twoGondolas);
         TecGameTests.testAlone("ropeway_pulse_is_kept_until_the_gondola_leaves", 200, RopewayTests::pulseKept);

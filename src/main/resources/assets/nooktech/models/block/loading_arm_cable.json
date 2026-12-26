@@ -20,7 +20,7 @@
         8.25
       ],
       "name": "wire",
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "texture": "#arm",

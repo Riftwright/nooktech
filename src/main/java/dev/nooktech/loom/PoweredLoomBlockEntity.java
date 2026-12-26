@@ -227,12 +227,17 @@ public class PoweredLoomBlockEntity extends TecMachineBlockEntity implements Ban
 
     /** A banner's work: twenty ticks a layer woven, the server's machine time on it. */
     public int job() {
-        return Math.max(1, MachineTuning.time(TICKS_PER_LAYER * Math.max(1, this.design.woven().size())));
+        return Math.max(1, MachineTuning.time(this.ticksAsMade()));
+    }
+
+    /** {@link #job} as made, before the server's machine time. */
+    private int ticksAsMade() {
+        return TICKS_PER_LAYER * Math.max(1, this.design.woven().size());
     }
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, this.ticksAsMade()) * this.gear().energy();
     }
 
     /** Whether every layer woven has its dye in stock. */

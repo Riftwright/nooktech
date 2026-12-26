@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Hand Truck's item: used on a block, the truck is set down on it - on its top, or in the cell before a side clicked
  * (the block clicked itself, one a block could be placed into) - facing away from its user, as a boat is set down; not
- * into anything solid nor onto anyone.
+ * into anything solid nor onto anyone. The item is used up only for a truck that stands.
  */
 public class HandTruckItem extends Item {
     public HandTruckItem(Item.Properties properties) {
@@ -35,7 +35,11 @@ public class HandTruckItem extends Item {
             return InteractionResult.FAIL;
         }
         if (level instanceof ServerLevel server) {
-            server.addFreshEntity(truck);
+            if (!server.addFreshEntity(truck)) {
+                // kept out of the level - another mod's say on what joins it: nothing set down, nothing heard, the item
+                // kept (the review of 2026-12-26: it was used up all the same)
+                return InteractionResult.FAIL;
+            }
             server.gameEvent(player, GameEvent.ENTITY_PLACE, truck.position());
             server.playSound(null, truck.getX(), truck.getY(), truck.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
             ItemStack stack = context.getItemInHand();

@@ -5,12 +5,26 @@
       "part": "coal_tar"
     },
     {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
       "type": "nookworks:feature",
       "feature": "liquid_experience"
     },
     {
       "type": "nookworks:feature",
       "feature": "stirring_tank"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:condenser",
+        "nookworks:copper_pipe",
+        "nookworks:distillation_column",
+        "nookworks:machine_chassis",
+        "nookworks:stirring_tank"
+      ]
     }
   ],
   "criteria": {
