@@ -5,8 +5,25 @@
       "part": "mob_data_bank"
     },
     {
+      "type": "nooktech:part",
+      "part": "monitor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
       "type": "nookworks:feature",
       "feature": "spawner_control"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
+      ]
     }
   ],
   "criteria": {

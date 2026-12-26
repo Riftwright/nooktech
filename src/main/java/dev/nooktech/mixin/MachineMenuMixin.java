@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nooktech.advancement.TecTriggers;
+import dev.nooktech.machine.GeneratorLava;
 import dev.nooktech.machine.SoulStirring;
 import dev.nooktech.upgrade.MachineContext;
 import dev.nooktech.upgrade.PlanterTilling;
@@ -46,7 +47,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * argument, the tabs its public {@code tabs()}.
  */
 @Mixin(MachineMenu.class)
-abstract class MachineMenuMixin extends AbstractContainerMenu implements UpgradeMenu, SoulStirring.Shown {
+abstract class MachineMenuMixin extends AbstractContainerMenu implements UpgradeMenu, SoulStirring.Shown, GeneratorLava.Shown {
     @Unique
     private @Nullable BlockEntity nooktech$machine;
     @Unique
@@ -60,6 +61,9 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
     /** A Stirring Tank's two tanks of ours, what each holds (machine.SoulStirring). */
     @Unique
     private DataSlot @Nullable [] nooktech$soul;
+    /** A Generator's lava tank of ours, what it holds (machine.GeneratorLava); none on another machine's screen. */
+    @Unique
+    private @Nullable DataSlot nooktech$lava;
 
     protected MachineMenuMixin(@Nullable MenuType<?> type, int containerId) {
         super(type, containerId);
@@ -67,7 +71,7 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
 
     /**
      * A Stirring Tank's Liquid tab works the add-on's two tanks after its own (machine.SoulStirring.Liquids): the tanks
-     * it is given, wrapped as the menu is built.
+     * it is given, wrapped as the menu is built. A Generator's its lava tank the same (machine.GeneratorLava.Liquids).
      */
     @ModifyArg(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Ldev/nookworks/machine/MachineLayout;Lnet/minecraft/world/Container;Lnet/minecraft/world/inventory/ContainerData;Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
             at = @At(value = "INVOKE",
@@ -75,7 +79,8 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
             index = 1)
     private LiquidTab.Tanks nooktech$soulLiquids(LiquidTab.Tanks own) {
         MachineMenu menu = (MachineMenu) (Object) this;
-        return SoulStirring.Liquids.of(menu) ? new SoulStirring.Liquids(own, menu) : own;
+        return SoulStirring.Liquids.of(menu) ? new SoulStirring.Liquids(own, menu)
+                : GeneratorLava.Liquids.of(menu) ? new GeneratorLava.Liquids(own, menu) : own;
     }
 
     @Override
@@ -86,6 +91,16 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
     @Override
     public int nooktech$soulAmount(int which) {
         return this.nooktech$soul == null ? 0 : this.nooktech$soul[which].get();
+    }
+
+    @Override
+    public boolean nooktech$lavaShown() {
+        return this.nooktech$lava != null;
+    }
+
+    @Override
+    public int nooktech$lavaAmount() {
+        return this.nooktech$lava == null ? 0 : this.nooktech$lava.get();
     }
 
     @Inject(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Ldev/nookworks/machine/MachineLayout;Lnet/minecraft/world/Container;Lnet/minecraft/world/inventory/ContainerData;Lnet/minecraft/world/level/block/entity/BlockEntity;)V",
@@ -110,6 +125,18 @@ abstract class MachineMenuMixin extends AbstractContainerMenu implements Upgrade
                     public void set(int value) {}
                 } : DataSlot.standalone());
             }
+        }
+        if (GeneratorLava.Liquids.of((MachineMenu) (Object) this)) {
+            // its lava tank's number, read live on the server and sent to the screen (client/GeneratorLavaGauge draws it)
+            this.nooktech$lava = this.addDataSlot(machine instanceof GeneratorLava.Held held ? new DataSlot() {
+                @Override
+                public int get() {
+                    return held.nooktech$lavaStored();
+                }
+
+                @Override
+                public void set(int value) {}
+            } : DataSlot.standalone());
         }
         Upgrades.Kind kind = Upgrades.kindOf(layout);
         if (kind == null) {

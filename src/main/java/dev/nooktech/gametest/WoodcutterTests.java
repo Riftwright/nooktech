@@ -28,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +53,9 @@ final class WoodcutterTests {
     static void register() {
         test("woodcutter_table_cuts_every_wood_at_rates_worth_the_wood", WoodcutterTests::table);
         test("woodcutter_counts_a_logs_planks_by_a_recipe_of_one_log", WoodcutterTests::oneLog);
+        test("woodcutter_counts_each_logs_planks_by_its_own_recipe", WoodcutterTests::eachLog);
+        test("woodcutter_cuts_each_log_into_its_own_trees_wood_where_two_trees_make_the_same_planks", WoodcutterTests::twoTrees);
+        test("woodcutter_tells_furniture_by_nookworks_tags", WoodcutterTests::furnitureByTag);
         test("woodcutter_as_it_comes_strips_logs_and_slabs_planks", 160, WoodcutterTests::standard);
         test("woodcutter_set_by_shape_cuts_each_wood_in_its_own_kind", 200, WoodcutterTests::byShape);
         test("woodcutter_set_to_one_wood_takes_only_what_makes_that", WoodcutterTests::byName);
@@ -91,21 +95,180 @@ final class WoodcutterTests {
     }
 
     /**
+     * A recipe another mod might bring, read as the game reads a data pack's. The table reads recipes in their ids'
+     * order, a path before its namespace: {@code path} says where among the game's own it comes.
+     */
+    private static net.minecraft.world.item.crafting.RecipeHolder<?> recipe(GameTestHelper helper, String path, String json) {
+        net.minecraft.world.item.crafting.Recipe<?> recipe = net.minecraft.world.item.crafting.Recipe.CODEC.parse(
+                helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
+                com.google.gson.JsonParser.parseString(json)).getOrThrow().value();
+        return new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("aaa", path)), recipe);
+    }
+
+    /**
      * Another mod's planks recipe of four oak logs for sixteen planks, its id before vanilla's: a log still cuts to four
      * planks, as vanilla's recipe of one log says (the review of 2026-12-05: it read sixteen to a log).
      */
     static void oneLog(GameTestHelper helper) {
-        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString("{\"type\": \"minecraft:crafting_shapeless\", "
-                + "\"ingredients\": [\"minecraft:oak_log\", \"minecraft:oak_log\", \"minecraft:oak_log\", \"minecraft:oak_log\"], "
-                + "\"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 16}}").getAsJsonObject();
-        net.minecraft.world.item.crafting.Recipe<?> four = net.minecraft.world.item.crafting.Recipe.CODEC.parse(
-                helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), json).getOrThrow().value();
         List<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes = new java.util.ArrayList<>(helper.getLevel().getServer().getRecipeManager().getRecipes());
-        recipes.add(new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("aaa", "oak_planks_from_four_logs")), four));
+        recipes.add(recipe(helper, "oak_logs_by_four_into_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"minecraft:oak_log\", \"minecraft:oak_log\", \"minecraft:oak_log\", \"minecraft:oak_log\"], "
+                + "\"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 16}}"));
         Woodcutting.Table table = Woodcutting.read(recipes);
         expect(helper, table, Items.OAK_LOG, Shape.PLANKS, Items.OAK_PLANKS, 1, 4);
         expect(helper, table, Items.OAK_LOG, Shape.STAIRS, Items.OAK_STAIRS, 1, 4);
+        helper.succeed();
+    }
+
+    /**
+     * Another mod's log that makes two oak planks - as a block of bamboo makes two of bamboo's - by a recipe whose id
+     * comes before vanilla's: that log is cut into two, and into what two planks make; an oak log still into four. One
+     * figure kept for the planks, the first recipe's, an oak log made two (2026-12-26; the user: 「直していい」). Nookworks'
+     * dawnwood stands in for the other mod's log.
+     */
+    static void eachLog(GameTestHelper helper) {
+        Item dawnLog = nookworks("dawnwood_log");
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes = new java.util.ArrayList<>(helper.getLevel().getServer().getRecipeManager().getRecipes());
+        recipes.add(recipe(helper, "dawnwood_logs_into_oak_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"#nookworks:dawnwood_logs\"], \"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 2}}"));
+        Woodcutting.Table table = Woodcutting.read(recipes);
+        expect(helper, table, dawnLog, Shape.PLANKS, Items.OAK_PLANKS, 1, 2);
+        expect(helper, table, dawnLog, Shape.STAIRS, Items.OAK_STAIRS, 1, 2);
+        expect(helper, table, Items.OAK_LOG, Shape.PLANKS, Items.OAK_PLANKS, 1, 4);
+        expect(helper, table, Items.OAK_LOG, Shape.STAIRS, Items.OAK_STAIRS, 1, 4);
+        expect(helper, table, Items.OAK_WOOD, Shape.PLANKS, Items.OAK_PLANKS, 1, 4);
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.PLANKS, Items.BAMBOO_PLANKS, 1, 2);
+        // a log with no wood of its own, worth two oak planks: none of the oak's own shapes, each worth a log of four
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> small = new java.util.ArrayList<>(helper.getLevel().getServer().getRecipeManager().getRecipes());
+        small.add(recipe(helper, "bamboo_block_into_oak_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"minecraft:bamboo_block\"], \"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 2}}"));
+        Woodcutting.Table lesser = Woodcutting.read(small);
+        expect(helper, lesser, Items.BAMBOO_BLOCK, Shape.PLANKS, Items.OAK_PLANKS, 1, 2);
+        for (Shape shape : List.of(Shape.WOOD, Shape.STRIPPED_WOOD, Shape.SHELF, Shape.SUPPORT)) {
+            check(helper, lesser.cut(Items.BAMBOO_BLOCK, shape, null) == null,
+                    "a block of bamboo worth two oak planks is not cut to the oak's " + shape + ", worth four: " + lesser.cut(Items.BAMBOO_BLOCK, shape, null));
+        }
+        expect(helper, lesser, Items.OAK_LOG, Shape.WOOD, Items.OAK_WOOD, 1, 1);
+        helper.succeed();
+    }
+
+    /**
+     * Two trees whose logs make the same planks, as another mod's cork oak makes oak planks beside the oak (Nook Cask &
+     * Cup's; found by Nookworks' session, 2026-12-26: an oak log cut to wood came out cork oak wood, whose recipe's
+     * name comes first, and with it the cork an axe strips from that). Nookworks' dawnwood stands in for the other
+     * mod's tree, by a recipe that makes oak planks of its logs, its id before the one for dawnwood planks; a block of
+     * bamboo, made oak planks the same way, for a third tree with no wood of its own.
+     * <p>
+     * Each log is cut into its own tree's wood, stripped wood, shelf and support; what the planks are cut into is the
+     * planks'. The tree with nothing of its own takes the planks' own mod's - the oak's, though there are two woods to
+     * choose between. As the cork oak is - a wood and a stripped wood of its own, no shelf and no support - the other
+     * mod's log is cut to its own wood and to the oak's shelf and support. Where the planks' own trees have none of a
+     * thing, the one the others have.
+     */
+    static void twoTrees(GameTestHelper helper) {
+        Item dawnLog = nookworks("dawnwood_log");
+        Item dawnWood = nookworks("dawnwood_wood");
+        Item dawnStrippedLog = nookworks("stripped_dawnwood_log");
+        Item dawnStrippedWood = nookworks("stripped_dawnwood_wood");
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes = new java.util.ArrayList<>(helper.getLevel().getServer().getRecipeManager().getRecipes());
+        recipes.add(recipe(helper, "dawnwood_logs_into_oak_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"#nookworks:dawnwood_logs\"], \"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 4}}"));
+        recipes.add(recipe(helper, "bamboo_block_into_oak_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"minecraft:bamboo_block\"], \"result\": {\"id\": \"minecraft:oak_planks\", \"count\": 4}}"));
+        Woodcutting.Table table = Woodcutting.read(recipes);
+        expect(helper, table, Items.OAK_LOG, Shape.WOOD, Items.OAK_WOOD, 1, 1);
+        expect(helper, table, Items.OAK_LOG, Shape.STRIPPED_WOOD, Items.STRIPPED_OAK_WOOD, 1, 1);
+        expect(helper, table, Items.OAK_WOOD, Shape.WOOD, Items.OAK_WOOD, 1, 1);
+        expect(helper, table, Items.OAK_WOOD, Shape.STRIPPED_WOOD, Items.STRIPPED_OAK_WOOD, 1, 1);
+        expect(helper, table, Items.STRIPPED_OAK_LOG, Shape.WOOD, Items.STRIPPED_OAK_WOOD, 1, 1);
+        expect(helper, table, Items.OAK_LOG, Shape.SHELF, Items.OAK_SHELF, 1, 1);
+        expect(helper, table, Items.OAK_LOG, Shape.SUPPORT, nookworks("oak_support"), 1, 2);
+        expect(helper, table, dawnLog, Shape.STRIP, dawnStrippedLog, 1, 1);
+        expect(helper, table, dawnLog, Shape.WOOD, dawnWood, 1, 1);
+        expect(helper, table, dawnLog, Shape.STRIPPED_WOOD, dawnStrippedWood, 1, 1);
+        expect(helper, table, dawnWood, Shape.WOOD, dawnWood, 1, 1);
+        expect(helper, table, dawnStrippedLog, Shape.WOOD, dawnStrippedWood, 1, 1);
+        expect(helper, table, dawnLog, Shape.SHELF, nookworks("dawnwood_shelf"), 1, 1);
+        expect(helper, table, dawnLog, Shape.SUPPORT, nookworks("dawnwood_support"), 1, 2);
+        expect(helper, table, dawnLog, Shape.PLANKS, Items.OAK_PLANKS, 1, 4);
+        expect(helper, table, dawnLog, Shape.STAIRS, Items.OAK_STAIRS, 1, 4);
+        check(helper, table.cut(Items.OAK_LOG, Shape.WOOD, dawnWood) == null && table.cut(dawnLog, Shape.WOOD, Items.OAK_WOOD) == null,
+                "set to one tree's wood, the other tree's log is not cut to it");
+        // the third tree has nothing of its own: the planks' own mod's, of the two there are
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.PLANKS, Items.OAK_PLANKS, 1, 4);
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.WOOD, Items.OAK_WOOD, 1, 1);
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.STRIPPED_WOOD, Items.STRIPPED_OAK_WOOD, 1, 1);
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.SHELF, Items.OAK_SHELF, 1, 1);
+        expect(helper, table, Items.BAMBOO_BLOCK, Shape.SUPPORT, nookworks("oak_support"), 1, 2);
+        // the rows the screen and the recipe pages list: a wood is made of its own tree's logs
+        for (Woodcutting.Made made : table.made()) {
+            if (made.shape() == Shape.WOOD && made.result() == Items.OAK_WOOD) {
+                check(helper, Set.copyOf(made.inputs()).equals(Set.of(Items.OAK_LOG, Items.OAK_WOOD, Items.BAMBOO_BLOCK)), "oak wood's row: " + made.inputs());
+            } else if (made.shape() == Shape.WOOD && made.result() == dawnWood) {
+                check(helper, Set.copyOf(made.inputs()).equals(Set.of(dawnLog, dawnWood)), "the other tree's wood's row: " + made.inputs());
+            }
+        }
+        // as the cork oak is: a wood and a stripped wood of its own, no shelf, no support
+        recipes.removeIf(holder -> holder.id().identifier().equals(Identifier.fromNamespaceAndPath("nookworks", "dawnwood_shelf"))
+                || holder.id().identifier().equals(Identifier.fromNamespaceAndPath("nookworks", "dawnwood_support")));
+        Woodcutting.Table bare = Woodcutting.read(recipes);
+        expect(helper, bare, dawnLog, Shape.WOOD, dawnWood, 1, 1);
+        expect(helper, bare, dawnLog, Shape.STRIPPED_WOOD, dawnStrippedWood, 1, 1);
+        expect(helper, bare, dawnLog, Shape.SHELF, Items.OAK_SHELF, 1, 1);
+        expect(helper, bare, dawnLog, Shape.SUPPORT, nookworks("oak_support"), 1, 2);
+        expect(helper, bare, Items.OAK_LOG, Shape.WOOD, Items.OAK_WOOD, 1, 1);
+        expect(helper, bare, Items.OAK_LOG, Shape.SHELF, Items.OAK_SHELF, 1, 1);
+        // where the planks' own trees have none of a thing, the one the others have
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> cherry = new java.util.ArrayList<>(helper.getLevel().getServer().getRecipeManager().getRecipes());
+        cherry.removeIf(holder -> holder.id().identifier().equals(Identifier.withDefaultNamespace("cherry_shelf")));
+        cherry.add(recipe(helper, "dawnwood_logs_into_cherry_planks", "{\"type\": \"minecraft:crafting_shapeless\", "
+                + "\"ingredients\": [\"#nookworks:dawnwood_logs\"], \"result\": {\"id\": \"minecraft:cherry_planks\", \"count\": 4}}"));
+        Woodcutting.Table others = Woodcutting.read(cherry);
+        expect(helper, others, Items.CHERRY_LOG, Shape.WOOD, Items.CHERRY_WOOD, 1, 1);
+        expect(helper, others, Items.CHERRY_LOG, Shape.SHELF, nookworks("dawnwood_shelf"), 1, 1);
+        helper.succeed();
+    }
+
+    /**
+     * Furniture is told by Nookworks' tags of it, not by Nookworks' name (the user, 2026-12-24: Nook Endear makes
+     * Nookworks' furniture of its own woods under its own name, and none of it could be cut): each of the five shapes
+     * has its tag, what is cut to a shape is what its tag holds - every wood's, nothing else - and a wood the first
+     * test does not ask is cut at the shapes' rates. No other mod's furniture is on a test server: that an add-on's in
+     * the tags is cut is seen in a game beside Nook Endear.
+     */
+    static void furnitureByTag(GameTestHelper helper) {
+        Woodcutting.Table table = Woodcutting.of(helper.getLevel().getServer());
+        String[] names = {"chairs", "stools", "benches", "desks", "supports"};
+        Shape[] shapes = {Shape.CHAIR, Shape.STOOL, Shape.BENCH, Shape.DESK, Shape.SUPPORT};
+        for (int i = 0; i < shapes.length; i++) {
+            Shape shape = shapes[i];
+            TagKey<Item> tag = shape.tag();
+            check(helper, tag != null && tag.location().equals(Identifier.fromNamespaceAndPath("nookworks", names[i])),
+                    shape + " is told by the tag nookworks:" + names[i] + ": " + tag);
+            Set<Item> tagged = new HashSet<>();
+            BuiltInRegistries.ITEM.getTagOrEmpty(tag).forEach(holder -> tagged.add(holder.value()));
+            check(helper, tagged.size() >= 14, "every wood's is in nookworks:" + names[i] + ": " + tagged.size());
+            Set<Item> cut = new HashSet<>();
+            for (Woodcutting.Made made : table.made()) {
+                if (made.shape() == shape) {
+                    cut.add(made.result());
+                }
+            }
+            Set<Item> onlyCut = new HashSet<>(cut);
+            onlyCut.removeAll(tagged);
+            Set<Item> onlyTagged = new HashSet<>(tagged);
+            onlyTagged.removeAll(cut);
+            check(helper, onlyCut.isEmpty() && onlyTagged.isEmpty(), "what is cut to " + shape + " is what nookworks:" + names[i]
+                    + " holds: cut and not in it " + onlyCut + ", in it and not cut " + onlyTagged);
+        }
+        expect(helper, table, Items.CRIMSON_PLANKS, Shape.CHAIR, nookworks("crimson_chair"), 4, 1);
+        expect(helper, table, Items.CRIMSON_PLANKS, Shape.STOOL, nookworks("crimson_stool"), 3, 1);
+        expect(helper, table, Items.CRIMSON_PLANKS, Shape.BENCH, nookworks("crimson_bench"), 2, 1);
+        expect(helper, table, Items.CRIMSON_PLANKS, Shape.DESK, nookworks("crimson_desk"), 4, 1);
+        expect(helper, table, Items.CRIMSON_STEM, Shape.SUPPORT, nookworks("crimson_support"), 1, 2);
+        expect(helper, table, Items.CRIMSON_STEM, Shape.CHAIR, nookworks("crimson_chair"), 1, 1);
+        expect(helper, table, Items.BAMBOO_PLANKS, Shape.BENCH, nookworks("bamboo_bench"), 2, 1);
         helper.succeed();
     }
 

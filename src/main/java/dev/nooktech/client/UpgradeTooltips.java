@@ -72,10 +72,6 @@ public final class UpgradeTooltips {
             if (TecParts.enabled(TecParts.LONG_HOPPER)) {
                 detail.add(Component.translatable("tooltip.nooktech.speed_gear.hopper", hopperPace(gear)));
             }
-            if (TecParts.enabled(TecParts.CHUNK_LOADER)) {
-                int side = dev.nooktech.chunk.ChunkLoaderBlockEntity.reachOf(gear) * 2 + 1;
-                detail.add(Component.translatable("tooltip.nooktech.speed_gear.chunk_loader", side));
-            }
             if (more) {
                 detail.forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
             } else if (!detail.isEmpty()) {

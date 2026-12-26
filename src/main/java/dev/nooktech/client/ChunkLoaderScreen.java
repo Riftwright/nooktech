@@ -1,7 +1,6 @@
 package dev.nooktech.client;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
@@ -14,7 +13,6 @@ import dev.nooktech.machine.TecStatus;
 import dev.nooktech.machine.TecText;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.SteelButton;
-import dev.nookworks.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -23,23 +21,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 
 /**
- * The Chunk Loader's screen: its power down the left as every machine's (the speed gear that sets its reach in the
- * Add-on tab), and its chunk map - the eleven by eleven chunks round it, drawn from above as a map draws the land (the client's own
- * copy of the world, so a chunk it has not loaded is shown hatched) - with each chunk kept lit green, each chosen but not
- * kept now edged amber, the rest dimmed; the chunks beyond its gear's reach shaded over and hatched, the square it reaches
- * edged in brass; its own in the middle, marked, always chosen. A click chooses a chunk within reach or lets one go, and a
- * drag carries that on over the chunks passed; only its owner may (anyone else sees whose it is). At the right its
- * figures: chunks kept of those chosen, the power they draw, its owner's chunks of the server's allowance, and its owner.
+ * The Chunk Loader's screen: its power down the left as every machine's, and its chunk map - the eleven by eleven
+ * chunks round it, drawn from above as a map draws the land (the client's own copy of the world, so a chunk it has not
+ * loaded is shown hatched) - with each chunk kept lit green, each chosen but not kept now edged amber, the rest dimmed;
+ * its own in the middle, marked, always chosen. A click chooses a chunk or lets one go, and a drag carries that on over
+ * the chunks passed; only its owner may (anyone else sees whose it is). At the right its figures: chunks kept of those
+ * chosen, the power they draw, its owner's chunks of the server's allowance, and its owner.
  */
 public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
     private static final int CELL = 7;
     private static final int SIDE = ChunkLoaderBlockEntity.SIDE;
-    private static final int RADIUS = ChunkLoaderBlockEntity.RADIUS;
     private static final int MAP = CELL * SIDE;
     /** The map's top-left corner, inside its frame: right of the power gauge. */
     private static final int MAP_X = 28;
@@ -49,21 +43,14 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
     private static final int INFO_W = TecLayout.WIDTH - 7 - INFO_X;
     private static final int ROW_Y = 20;
     private static final int ROW_H = 18;
-    /** The gears by the reach each gives, from two chunks out (gold) to five (velarium). */
-    private static final List<Supplier<? extends Item>> GEARS = List.of(ModItems.GOLD_SORTER_GEAR, ModItems.DIAMOND_SORTER_GEAR,
-            ModItems.NETHERITE_SORTER_GEAR, ModItems.VELARIUM_SORTER_GEAR);
 
     private static final int FRAME = ChunkMapLand.FRAME;
     private static final int KEPT_FILL = 0x3348D06C;
     private static final int KEPT_EDGE = 0xFF6FE08A;
     private static final int WAITING_FILL = 0x33E0A040;
     private static final int WAITING_EDGE = 0xFFE8A84A;
-    /** A chunk in reach not chosen: only dimmed, so the land it could keep shows plainly. */
+    /** A chunk not chosen: only dimmed, so the land it could keep shows plainly. */
     private static final int UNCHOSEN = 0x500C0D10;
-    /** Beyond its reach: shaded well past a chunk not chosen, and hatched faintly, so the two never read as one. */
-    private static final int BEYOND = 0xDC0A0B0E;
-    private static final int BEYOND_HATCH = 0x24FFFFFF;
-    private static final int REACH_EDGE = 0xFFC9A55A;
     private static final int GRID = 0x40000000;
     private static final int HOVER = 0xFFF2F2F2;
 
@@ -78,7 +65,7 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
 
     /**
      * Its map's choices at once, in the Settings tab under its redstone mode, each named beside it (the user, 2026-11-14:
-     * 「調整タブに入れちゃえばよかったな」, the top bar left to its title): every chunk within reach, none, and only those
+     * 「調整タブに入れちゃえばよかったな」, the top bar left to its title): every chunk of its map, none, and only those
      * that hold a player's machine (ChunkLoaderBlockEntity#chooseMachines).
      */
     private static final String MACHINES = "gui.nooktech.chunk_loader.machines";
@@ -159,27 +146,13 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
         for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
             int cx = left + cell % SIDE * CELL;
             int cy = top + cell / SIDE * CELL;
-            boolean inReach = this.menu.inReach(cell);
             if (this.menu.kept(cell)) {
                 g.fill(cx, cy, cx + CELL, cy + CELL, KEPT_FILL);
                 g.outline(cx, cy, CELL, CELL, KEPT_EDGE);
-            } else if (inReach) {
+            } else {
                 g.fill(cx, cy, cx + CELL, cy + CELL, this.menu.chosen(cell) ? WAITING_FILL : UNCHOSEN);
                 g.outline(cx, cy, CELL, CELL, this.menu.chosen(cell) ? WAITING_EDGE : GRID);
             }
-        }
-        this.shadeBeyond(g, left, top);
-        // a chunk chosen beyond its reach: still edged amber over the shade, chosen but not kept
-        for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
-            if (!this.menu.inReach(cell) && this.menu.chosen(cell) && !this.menu.kept(cell)) {
-                g.outline(left + cell % SIDE * CELL, top + cell / SIDE * CELL, CELL, CELL, WAITING_EDGE);
-            }
-        }
-        int reach = this.menu.reach();
-        if (reach < RADIUS) {
-            int edge = (RADIUS - reach) * CELL;
-            int size = (reach * 2 + 1) * CELL;
-            g.outline(left + edge - 1, top + edge - 1, size + 2, size + 2, REACH_EDGE);
         }
         // its own chunk: where it stands, marked as a brass stud
         int ox = left + ChunkLoaderBlockEntity.CENTRE % SIDE * CELL + CELL / 2;
@@ -188,38 +161,13 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
         g.fill(ox, oy, ox + 1, oy + 1, MachineStyle.TITLE);
     }
 
-    /**
-     * The ring of chunks beyond its reach shaded over in one piece (four bands round the square it reaches), and hatched
-     * with fine diagonals four pixels apart, so the land shows through faintly and no grid lines are drawn there.
-     */
-    private void shadeBeyond(GuiGraphicsExtractor g, int left, int top) {
-        int reach = this.menu.reach();
-        if (reach >= RADIUS) {
-            return;
-        }
-        int inner = (RADIUS - reach) * CELL;
-        int far = MAP - inner;
-        g.fill(left, top, left + MAP, top + inner, BEYOND);
-        g.fill(left, top + far, left + MAP, top + MAP, BEYOND);
-        g.fill(left, top + inner, left + inner, top + far, BEYOND);
-        g.fill(left + far, top + inner, left + MAP, top + far, BEYOND);
-        for (int py = 0; py < MAP; py++) {
-            boolean band = py < inner || py >= far;
-            for (int px = (py % 4 + 4 - 1) % 4; px < MAP; px += 4) {
-                if (band || px < inner || px >= far) {
-                    g.fill(left + px, top + py, left + px + 1, top + py + 1, BEYOND_HATCH);
-                }
-            }
-        }
-    }
-
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
         super.extractBackground(g);
         int cell = this.cellAt(mouseX, mouseY);
-        if (cell >= 0 && this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE && (this.menu.inReach(cell) || this.menu.chosen(cell))) {
+        if (cell >= 0 && this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE) {
             g.outline(this.leftPos + MAP_X + cell % SIDE * CELL, this.topPos + MAP_Y + cell / SIDE * CELL, CELL, CELL, HOVER);
         }
     }
@@ -263,28 +211,13 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
             int row = (mouseY - this.topPos - ROW_Y) / ROW_H;
             String k = "gui.nooktech.chunk_loader.";
             switch (row) {
-                case 0 -> lines.add(this.reachLine());
                 case 1 -> lines.add(Component.translatable(k + "power.tooltip", number(ChunkLoaderBlockEntity.cost(1))));
                 case 2 -> lines.add(Component.translatable(k + "allowance.tooltip", this.menu.allowance()));
                 default -> {}
             }
             return;
         }
-        // its gear's fitting, in the Add-on tab (shown while the tab is open): what it takes, and its reach now - which
-        // gear reaches a chunk beyond it, that chunk on the map says
-        net.minecraft.world.inventory.Slot fitting = this.menu.slots.get(ChunkLoaderBlockEntity.GEAR);
-        boolean onGear = fitting.isActive() && this.isHovering(fitting.x, fitting.y, 16, 16, mouseX, mouseY);
         super.tooltip(lines, mouseX, mouseY);
-        if (onGear && !fitting.hasItem()) {
-            lines.add(UpgradeScreenParts.takes(dev.nooktech.upgrade.Upgrades.Kind.GEAR));
-            lines.add(this.reachLine().withStyle(ChatFormatting.GRAY));
-        }
-    }
-
-    /** "Reach: N x N chunks", as its gear sets it now. */
-    private net.minecraft.network.chat.MutableComponent reachLine() {
-        int side = this.menu.reach() * 2 + 1;
-        return Component.translatable("gui.nooktech.chunk_loader.reach", side);
     }
 
     /**
@@ -302,20 +235,12 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
         if (own) {
             lines.add(Component.translatable(k + "own").withStyle(ChatFormatting.GRAY));
         }
-        boolean inReach = this.menu.inReach(cell);
         if (this.menu.kept(cell)) {
             lines.add(Component.translatable(k + "cell.kept").withColor(TecText.colour(TecStatus.KEEPING.tone)));
         } else if (this.menu.chosen(cell)) {
             lines.add(Component.translatable(k + "cell.waiting").withColor(TecText.colour(TecStatus.OVER_CAP.tone)));
-        } else if (inReach) {
+        } else {
             lines.add(Component.translatable(k + "cell.free").withStyle(ChatFormatting.GRAY));
-        }
-        if (!inReach) {
-            int ring = ChunkLoaderBlockEntity.ring(cell);
-            ItemStack gear = new ItemStack(GEARS.get(Math.clamp(ring - 2, 0, GEARS.size() - 1)).get());
-            boolean onlyLast = ring >= RADIUS;
-            lines.add(Component.translatable(onlyLast ? k + "cell.beyond.only" : k + "cell.beyond", gear.getHoverName())
-                    .withColor(TecText.colour(TecStatus.OVER_CAP.tone)));
         }
         if (own) {
             return;
@@ -332,7 +257,7 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
             return super.mouseClicked(event, doubleClick);
         }
         boolean chosen = this.menu.chosen(cell);
-        if (this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE && (chosen || this.menu.inReach(cell))) {
+        if (this.menu.mayChange() && cell != ChunkLoaderBlockEntity.CENTRE) {
             this.painting = chosen ? 0 : 1;
             this.paint(cell);
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
@@ -362,10 +287,10 @@ public class ChunkLoaderScreen extends TecMachineScreen<ChunkLoaderMenu> {
         return super.mouseReleased(event);
     }
 
-    /** Chooses cell {@code cell} or lets it go, as the drag under way does, if it is not so already (choosing within reach only). */
+    /** Chooses cell {@code cell} or lets it go, as the drag under way does, if it is not so already. */
     private void paint(int cell) {
         boolean keep = this.painting == 1;
-        if (cell == ChunkLoaderBlockEntity.CENTRE || this.menu.chosen(cell) == keep || keep && !this.menu.inReach(cell)) {
+        if (cell == ChunkLoaderBlockEntity.CENTRE || this.menu.chosen(cell) == keep) {
             return;
         }
         this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, (keep ? ChunkLoaderMenu.CHOOSE : ChunkLoaderMenu.CLEAR) + cell);

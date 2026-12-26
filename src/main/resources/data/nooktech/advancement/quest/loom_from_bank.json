@@ -1,16 +1,28 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:or",
-      "values": [
-        {
-          "type": "nooktech:part",
-          "part": "mob_data_bank"
-        },
-        {
-          "type": "nooktech:part",
-          "part": "workstations"
-        }
+      "type": "nooktech:part",
+      "part": "mob_data_bank"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "workstations"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "monitor"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:salt"
       ]
     }
   ],

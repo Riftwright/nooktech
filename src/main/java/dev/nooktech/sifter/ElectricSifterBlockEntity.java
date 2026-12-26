@@ -108,7 +108,7 @@ public class ElectricSifterBlockEntity extends TecMachineBlockEntity {
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, NookworksConfig.SIFTER_TICKS.getAsInt()) * this.gear().energy();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ElectricSifterBlockEntity sifter) {

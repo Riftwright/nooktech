@@ -3,12 +3,8 @@ package dev.nooktech.power;
 import org.jspecify.annotations.Nullable;
 
 import dev.nooktech.registry.TecBlockEntities;
-import dev.nooktech.registry.TecSounds;
 import dev.nookworks.machine.MachineBlockEntity;
-import dev.nookworks.machine.WorkSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -30,8 +26,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * axle at its top, turned through the day to face the sun and back east through the night (client.SolarTroughRenderer).
  * The trough is wider than its block, so troughs stand in north-south rows - end to end they read as one long trough -
  * with two clear blocks to the next row (TroughSweep: anything in its way stops it). Its trough is solid as it stands
- * (getCollisionShape): it is stood on and walked into, not through. An empty hand reads what it makes and why. Its engine
- * is heard now and then while it runs ({@link MachineBlockEntity#RUNNING}).
+ * (getCollisionShape): it is stood on and walked into, not through. An empty hand reads what it makes and why. It
+ * makes no sound (the user, 2026-12-26: 「音いらないんじゃない？太陽発電って音なるの？」).
  */
 public class SolarTroughBlock extends BaseEntityBlock {
     /** The pedestal and the axle's bearing: what is outlined, clicked and built against. */
@@ -46,13 +42,6 @@ public class SolarTroughBlock extends BaseEntityBlock {
             SOLID[k] = Shapes.or(SHAPE, TroughSweep.solid(-SolarTroughBlockEntity.REACH + k * SOLID_STEP));
         }
     }
-    /**
-     * Its engine is heard at most this often, in ticks, for all the troughs a player hears: a field of them is one engine
-     * now and then, not a drone (as the add-on's Conveyor Belts are kept, r21 review D13-2).
-     */
-    private static final int HEARD_EVERY = 60;
-    /** The game time a trough was last heard here (the client's: animateTick is). */
-    private static long lastHeard = Long.MIN_VALUE / 2;
 
     public SolarTroughBlock(Properties properties) {
         super(properties);
@@ -117,24 +106,5 @@ public class SolarTroughBlock extends BaseEntityBlock {
             trough.readout(player::sendOverlayMessage);
         }
         return InteractionResult.SUCCESS;
-    }
-
-    /**
-     * Its engine and dynamo, now and then while it makes power: quiet, as loud and as often as the player's machine-sound
-     * settings ask (none at 0), counted among the few work sounds a second that may start (Nookworks' WorkSounds).
-     */
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(MachineBlockEntity.RUNNING)) {
-            return;
-        }
-        long now = level.getGameTime();
-        float volume = WorkSounds.volume();
-        if (volume > 0.0F && (now - lastHeard >= HEARD_EVERY || now < lastHeard) && random.nextFloat() < WorkSounds.chance(0.05F)
-                && WorkSounds.mayStart(now)) {
-            lastHeard = now;
-            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, TecSounds.SOLAR_TROUGH_RUN.get(), SoundSource.BLOCKS, volume,
-                    0.9F + random.nextFloat() * 0.2F, false);
-        }
     }
 }

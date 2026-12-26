@@ -119,18 +119,20 @@ public final class CraftingFills {
                 pool.merge(ItemResource.of(stack), (long) stack.getCount(), Long::sum);
             }
         }
-        List<List<ItemResource>> cells = new ArrayList<>();
         List<Set<ItemResource>> asked = new ArrayList<>();
-        boolean[] lacking = new boolean[StorageMenu.GRID];
         for (int i = 0; i < StorageMenu.GRID; i++) {
             LinkedHashSet<ItemResource> options = new LinkedHashSet<>();
             if (i < inputs.size()) {
                 inputs.get(i).options().forEach(stack -> options.add(ItemResource.of(stack)));
             }
-            List<ItemResource> there = GridFill.offered(options, option -> pool.getOrDefault(option, 0L));
-            lacking[i] = !options.isEmpty() && there.isEmpty();
-            cells.add(there);
             asked.add(options);
+        }
+        // what the server is asked to fill each cell from: its options there are some of - a slot with more than may be
+        // sent cut to hold the one that all of them, weighed together, give it (GridFill#offered)
+        List<List<ItemResource>> cells = GridFill.offered(asked, option -> pool.getOrDefault(option, 0L), max);
+        boolean[] lacking = new boolean[StorageMenu.GRID];
+        for (int i = 0; i < StorageMenu.GRID; i++) {
+            lacking[i] = !asked.get(i).isEmpty() && cells.get(i).isEmpty();
         }
         // one choice for all the cells together, as the server will make it (GridFill): a cell whose items the others
         // must have is missing too, and one the first-fit pick would have left short is not (the r25 check of 2026-11-28)

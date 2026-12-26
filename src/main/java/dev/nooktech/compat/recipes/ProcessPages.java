@@ -77,7 +77,7 @@ public final class ProcessPages {
     public static final Page CONVERTER = page("converter", "block.nooktech.converter", TecItems.CONVERTER, ConverterBlockEntity.TICKS, false,
             ProcessPages::converter);
     public static final Page ARC_FURNACE = page("arc_furnace", "block.nooktech.arc_furnace", TecItems.ARC_FURNACE, ArcFurnaceBlockEntity.TICKS,
-            false, ProcessPages::arcFurnace);
+            true, ProcessPages::arcFurnace);
     public static final Page DESULFURIZER = page("desulfurizer", "block.nooktech.desulfurizer", TecItems.DESULFURIZER, UNTIMED, false,
             ProcessPages::desulfurizer);
     public static final Page TAR_STILL = page("tar_still", "block.nooktech.tar_still", TecItems.TAR_STILL, TarStillBlockEntity.TICKS, true,
@@ -193,12 +193,24 @@ public final class ProcessPages {
                 chance("power_slag", ConverterBlockEntity.FE_PER_TICK, ConverterBlockEntity.STEEL_PER_SLAG)));
     }
 
-    /** Scrap melted two to a steel, the electrode worn a point a steel. Public for tests. */
+    /**
+     * Scrap melted two to a steel, the electrode worn a point a steel; then what its table melts into lava
+     * (dev.nooktech.steel.ArcMelting, a pack's entries too), an entry a recipe - its stones turning in one slot, the
+     * electrode beside them, which the stone does not wear. Public for tests.
+     */
     public static List<Recipe> arcFurnace() {
-        return !TecParts.enabled(TecParts.STEELWORKS) ? List.of() : List.of(new Recipe(
+        if (!TecParts.enabled(TecParts.STEELWORKS)) {
+            return List.of();
+        }
+        List<Recipe> recipes = new ArrayList<>();
+        recipes.add(new Recipe(
                 List.of(one(ModRecycling.SCRAP.get(), ArcFurnaceBlockEntity.SCRAP_PER_STEEL), one(TecItems.GRAPHITE_ELECTRODE.get(), 1)), List.of(),
                 List.of(new ItemStack(TecItems.STEEL_INGOT.get()), new ItemStack(TecItems.SLAG.get())), List.of(), ArcFurnaceBlockEntity.TICKS,
                 chance("electrode", ArcFurnaceBlockEntity.FE_PER_TICK, ArcFurnaceBlockEntity.STEEL_PER_SLAG)));
+        dev.nooktech.steel.ArcMelting.recipes().forEach((melting, stones) -> recipes.add(new Recipe(
+                List.of(List.copyOf(stones), one(TecItems.GRAPHITE_ELECTRODE.get(), 1)), List.of(), List.of(),
+                List.of(new Liquid(Fluids.LAVA, melting.lava())), melting.ticks(), chance("melting", ArcFurnaceBlockEntity.FE_PER_TICK))));
+        return recipes;
     }
 
     public static List<Recipe> desulfurizer() {
@@ -327,7 +339,11 @@ public final class ProcessPages {
         return recipes;
     }
 
-    /** Nookworks' Compressor's pressings of ours, while Nookworks has its recycling (the Compressor with it) on. */
+    /**
+     * Nookworks' Compressor's pressings of ours, while Nookworks has its recycling (the Compressor with it) on. One that
+     * asks for a speed gear is shown while such a gear can be had: with Nookworks' sorting, its redstone or its velarium
+     * left out, sixteen Graphite stood pressed into a Diamond under a Velarium Speed Gear none could make.
+     */
     public static List<Recipe> pressing() {
         if (!Features.enabled(TecParts.NOOKWORKS_RECYCLING)) {
             return List.of();
@@ -335,9 +351,12 @@ public final class ProcessPages {
         List<Recipe> recipes = new ArrayList<>();
         // a gated pressing says under it which gear it wants in the Compressor: the graphite's diamond a velarium one, the
         // Hardened Steel's Forged Rotor a netherite one or better
-        Renewables.pressings().forEach((item, pressing) -> recipes.add(new Recipe(List.of(one(item, pressing.takes())), List.of(),
-                List.of(pressing.result().copy()), List.of(), 40,
-                pressing.gate() == Renewables.Gate.NONE ? Component.empty() : chance(pressing.gate().note()))));
+        Renewables.pressings().forEach((item, pressing) -> {
+            if (pressing.gate().had()) {
+                recipes.add(new Recipe(List.of(one(item, pressing.takes())), List.of(), List.of(pressing.result().copy()), List.of(), 40,
+                        pressing.gate() == Renewables.Gate.NONE ? Component.empty() : chance(pressing.gate().note())));
+            }
+        });
         return recipes;
     }
 

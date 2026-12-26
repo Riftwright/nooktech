@@ -514,7 +514,7 @@
         13
       ],
       "name": "blade",
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "east": {
           "texture": "#m1_blade",
@@ -575,7 +575,7 @@
         12
       ],
       "name": "blade",
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "east": {
           "texture": "#m1_blade",
@@ -636,7 +636,7 @@
         11
       ],
       "name": "blade",
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "east": {
           "texture": "#m1_blade",
@@ -697,7 +697,7 @@
         10
       ],
       "name": "blade",
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "east": {
           "texture": "#m1_blade",

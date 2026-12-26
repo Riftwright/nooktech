@@ -23,7 +23,7 @@
       ],
       "name": "core",
       "light_emission": 14,
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "texture": "#core",
@@ -94,7 +94,7 @@
       ],
       "name": "swirl",
       "light_emission": 14,
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "texture": "#swirl",
@@ -165,7 +165,7 @@
       ],
       "name": "veil",
       "light_emission": 14,
-      "shade": false,
+      "shade_direction_override": "up",
       "faces": {
         "north": {
           "texture": "#mouth",

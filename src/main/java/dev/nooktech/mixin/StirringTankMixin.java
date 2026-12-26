@@ -205,7 +205,7 @@ abstract class StirringTankMixin extends MercuryMachineBlockEntity implements So
             this.status = MachineStatus.REDSTONE;
             return;
         }
-        if (this.energyStored() < this.workCost(StirringTankBlockEntity.FE_PER_TICK)) {
+        if (this.energyStored() < this.jobCost(StirringTankBlockEntity.FE_PER_TICK, StirringTankBlockEntity.TICKS)) {
             this.status = MachineStatus.NO_POWER;
             return;
         }
@@ -216,7 +216,7 @@ abstract class StirringTankMixin extends MercuryMachineBlockEntity implements So
             return;
         }
         this.status = MachineStatus.RUNNING;
-        this.payWork(StirringTankBlockEntity.FE_PER_TICK);
+        this.payJob(StirringTankBlockEntity.FE_PER_TICK, StirringTankBlockEntity.TICKS);
         if (++this.progress >= MachineTuning.time(StirringTankBlockEntity.TICKS)) {
             this.progress = 0;
             if (stir.catalyst() != null) {

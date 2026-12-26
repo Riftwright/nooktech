@@ -226,6 +226,12 @@
     "nookworks:velarium_ingot",
     "nookworks:velarium_pickaxe"
   ],
+  "nooktech:lava_pipe": [
+    "nookworks:machine_chassis"
+  ],
+  "nooktech:lava_tank": [
+    "nookworks:machine_chassis"
+  ],
   "nooktech:lime_kiln": [
     "nookworks:machine_chassis"
   ],

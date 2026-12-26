@@ -1579,8 +1579,12 @@ public class LargeQuarryBlockEntity extends TecMachineBlockEntity implements dev
                 && state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART) > 0) {
             BlockPos foot = pos.below(state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART));
             BlockState footState = level.getBlockState(foot);
-            if (footState.is(state.getBlock())) {
-                this.breakSlowly(level, foot, footState, actor, tool);
+            if (footState.is(state.getBlock()) && this.breakSlowly(level, foot, footState, actor, tool)
+                    && !level.getBlockState(pos).is(state.getBlock())) {
+                // its frame went with its foot, in the foot's own change: this block of it is dug. Asked to change
+                // again - air into air - the level says no, which is no refusal (read as one, the station was taken
+                // in unpaid and uncounted: seen 2026-12-26)
+                return true;
             }
         }
         BlockEntity entity = level.getBlockEntity(pos);

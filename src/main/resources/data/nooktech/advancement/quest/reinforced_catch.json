@@ -1,17 +1,12 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:or",
-      "values": [
-        {
-          "type": "nooktech:part",
-          "part": "fine_glass"
-        },
-        {
-          "type": "nooktech:part",
-          "part": "steelworks"
-        }
-      ]
+      "type": "nooktech:part",
+      "part": "fine_glass"
+    },
+    {
+      "type": "nooktech:part",
+      "part": "steelworks"
     },
     {
       "type": "nookworks:feature",
@@ -20,6 +15,13 @@
     {
       "type": "nookworks:feature",
       "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:retort"
+      ]
     }
   ],
   "criteria": {

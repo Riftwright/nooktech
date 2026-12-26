@@ -53,6 +53,7 @@ final class TransporterTests {
         test("a_coordinate_transporter_summons_a_wither_in_a_sealed_cage_and_kills_it", 1600, TransporterTests::witherCage);
         test("a_coordinate_transporters_exits_pass_power_into_a_cable_and_liquid_into_a_pipe", 200, TransporterTests::powerAndLiquid);
         test("a_coordinate_transporter_in_dropper_mode_passes_items_straight_through", 200, TransporterTests::dropper);
+        test("a_coordinate_transporter_in_dropper_mode_keeps_its_turn_through_a_sending_only_tried", 20, TransporterTests::dropperTried);
         test("a_warp_anchor_keeps_a_coordinate_transporters_exit_shut", 120, TransporterTests::anchor);
         test("a_claim_keeps_a_coordinate_transporters_exit_shut", 60, TransporterTests::claim);
         test("a_coordinate_transporters_exit_is_walked_through_and_shrinks_away_when_deleted", 100, TransporterTests::exitItself);
@@ -342,6 +343,41 @@ final class TransporterTests {
     }
 
     /**
+     * Two exits onto two barrels, fed as a pipe that asks before it sends feeds it - an insert tried and called off, then
+     * the same one for good: the exits take their turns, two items each of four. (The review of 2026-12-26: the round
+     * moved on with the try as well, so every sending for good went to the second exit and the first got nothing.)
+     */
+    static void dropperTried(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        CoordinateTransporterBlockEntity t = transporter(helper, at, TransporterMode.DROPPER);
+        BlockPos first = new BlockPos(5, 1, 5);
+        BlockPos second = new BlockPos(5, 1, 2);
+        helper.setBlock(first, Blocks.BARREL);
+        helper.setBlock(second, Blocks.BARREL);
+        add(helper, t, first.above(), Direction.DOWN);
+        add(helper, t, second.above(), Direction.DOWN);
+        ResourceHandler<ItemResource> intake = helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(at), Direction.UP);
+        ItemResource stone = ItemResource.of(Items.COBBLESTONE);
+        for (int i = 0; i < 4; i++) {
+            int tried;
+            try (Transaction tx = Transaction.openRoot()) {
+                tried = intake.insert(stone, 1, tx); // called off: closed without a commit
+            }
+            int sent;
+            try (Transaction tx = Transaction.openRoot()) {
+                sent = intake.insert(stone, 1, tx);
+                tx.commit();
+            }
+            check(helper, tried == 1 && sent == 1, "one would go, and one goes: " + tried + ", " + sent);
+        }
+        int inFirst = helper.getBlockEntity(first, net.minecraft.world.level.block.entity.BarrelBlockEntity.class).countItem(Items.COBBLESTONE);
+        int inSecond = helper.getBlockEntity(second, net.minecraft.world.level.block.entity.BarrelBlockEntity.class).countItem(Items.COBBLESTONE);
+        check(helper, inFirst == 2 && inSecond == 2, "four sent, two out of each exit: " + inFirst + " and " + inSecond);
+        check(helper, t.isEmpty(), "nothing kept in the transporter");
+        helper.succeed();
+    }
+
+    /**
      * In dropper mode what a machine puts in (a stack at once, as the Large Quarry hands one on) is in the chest an exit faces
      * in the same tick, nothing kept; a hopper's items follow it there, each to the exit whose coordinate names it; and an
      * exit facing no container drops them out.
@@ -609,7 +645,10 @@ final class TransporterTests {
      * Its coordinates reach 64 blocks each way (the user, 2026-12-09: 「8ブロックって、転送機としてはゴミカス…64とかにして」), not
      * 65; its screen is told the far ones whole (each axis apart: a data slot is a short) and adds one from its buttons. Far
      * up and out of the way of the tests beside it; one in a chunk not loaded, or loaded but not worked, waits there and
-     * loads nothing.
+     * loads nothing. Deleted, a far exit shrinks away while its chunk is worked: the tests beside this one end and let
+     * their chunks go while it shrinks, and a server behind its ticks unloads none (it unloads in the time a tick has
+     * left), so an exit still shrinking in a chunk no longer worked is as it should be - on a PC slowed sevenfold the
+     * test failed at its time limit (2026-12-20).
      */
     static void farReach(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -638,7 +677,9 @@ final class TransporterTests {
         t.remove(0);
         helper.succeedWhen(() -> {
             for (BlockPos each : List.of(cell, otherCell)) {
-                check(helper, !level.isLoaded(each) || !level.getBlockState(each).is(TecBlocks.TRANSPORTER_EXIT.get()), "a far exit closed: " + each);
+                check(helper, !level.isLoaded(each) || !level.getBlockState(each).is(TecBlocks.TRANSPORTER_EXIT.get())
+                        || !level.shouldTickBlocksAt(each) && level.getBlockState(each).getValue(dev.nooktech.transport.TransporterExitBlock.CLOSING),
+                        "a far exit closed: " + each);
             }
         });
     }

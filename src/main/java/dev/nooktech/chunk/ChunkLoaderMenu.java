@@ -22,19 +22,18 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 
 /**
- * The Chunk Loader's screen: the add-on's machine screen ({@link TecLayout#CHUNK_LOADER}: its power, status, redstone
- * mode and its speed gear's fitting) and its chunk map, the cells chosen, the chunks kept and how far it reaches sent as
- * numbers beside the machine's. A cell is chosen or cleared by a button press of its own ({@link #CHOOSE} or
- * {@link #CLEAR} + its number), taken only from its owner - or from anyone while it has none, who then owns it; and every
- * cell within reach chosen, or every cell let go, by its All on and All off ({@link #ALL_ON}, {@link #ALL_OFF}). Its
- * owner's name, and whether this player may choose, are told as it opens.
+ * The Chunk Loader's screen: the add-on's machine screen ({@link TecLayout#CHUNK_LOADER}: its power, status and redstone
+ * mode) and its chunk map, the cells chosen and the chunks kept sent as numbers beside the machine's. A cell is chosen or
+ * cleared by a button press of its own ({@link #CHOOSE} or {@link #CLEAR} + its number), taken only from its owner - or
+ * from anyone while it has none, who then owns it; and every cell chosen, or every cell let go, by its All on and All off
+ * ({@link #ALL_ON}, {@link #ALL_OFF}). Its owner's name, and whether this player may choose, are told as it opens.
  */
 public class ChunkLoaderMenu extends TecMachineMenu {
     public static final int CHOOSE = 200;
     public static final int CLEAR = 400;
     public static final int ALL_ON = 600;
     public static final int ALL_OFF = 601;
-    /** Only the chunks within reach that hold a player's machine (ChunkLoaderBlockEntity#chooseMachines). */
+    /** Only the chunks that hold a player's machine (ChunkLoaderBlockEntity#chooseMachines). */
     public static final int MACHINES = 602;
     /** Sixteen cells a number: a map's cells in this many. */
     private static final int PIECES = (ChunkLoaderBlockEntity.CELLS + 15) / 16;
@@ -42,8 +41,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
     private static final int KEPT = CHOSEN + PIECES;
     private static final int OWNER_KEPT = KEPT + PIECES;
     private static final int ALLOWANCE = OWNER_KEPT + 1;
-    private static final int REACH = ALLOWANCE + 1;
-    private static final int MAP_DATA = REACH + 1;
+    private static final int MAP_DATA = ALLOWANCE + 1;
 
     private final ContainerData map;
     private final @Nullable ChunkLoaderBlockEntity loader;
@@ -73,9 +71,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
         BlockPos pos = buf.readBlockPos();
         String name = buf.readUtf();
         boolean may = buf.readBoolean();
-        SimpleContainerData map = new SimpleContainerData(MAP_DATA);
-        map.set(REACH, ChunkLoaderBlockEntity.BARE_REACH);
-        return new ChunkLoaderMenu(containerId, inventory, TecMachineMenu.clientData(), map, null, pos, name, may);
+        return new ChunkLoaderMenu(containerId, inventory, TecMachineMenu.clientData(), new SimpleContainerData(MAP_DATA), null, pos, name, may);
     }
 
     private ChunkLoaderMenu(int containerId, Inventory inventory, ContainerData data, ContainerData map, @Nullable ChunkLoaderBlockEntity loader,
@@ -92,7 +88,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
 
     /**
      * The loader's map, read live as the menu syncs: the cells chosen and the cells kept, each in sixteen-bit pieces; its
-     * owner's chunks (all their loaders', each once), the allowance, and its reach.
+     * owner's chunks (all their loaders', each once) and the allowance.
      */
     private static ContainerData map(ChunkLoaderBlockEntity loader) {
         return new ContainerData() {
@@ -104,11 +100,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
                     long[] words = cells.get(start, start + 16).toLongArray();
                     return words.length == 0 ? 0 : (int) (words[0] & 0xFFFF);
                 }
-                return switch (index) {
-                    case OWNER_KEPT -> loader.ownerKept();
-                    case ALLOWANCE -> TecServerConfig.chunksPerPlayer();
-                    default -> loader.reach();
-                };
+                return index == OWNER_KEPT ? loader.ownerKept() : TecServerConfig.chunksPerPlayer();
             }
 
             @Override
@@ -125,7 +117,7 @@ public class ChunkLoaderMenu extends TecMachineMenu {
         return cell >= 0 && cell < ChunkLoaderBlockEntity.CELLS && (this.map.get(start + cell / 16) >>> cell % 16 & 1) != 0;
     }
 
-    /** Whether cell {@code cell} is chosen (beyond its reach too). */
+    /** Whether cell {@code cell} is chosen. */
     public boolean chosen(int cell) {
         return this.bit(CHOSEN, cell);
     }
@@ -134,21 +126,11 @@ public class ChunkLoaderMenu extends TecMachineMenu {
         return this.bit(KEPT, cell);
     }
 
-    /** How many chunks out from its own each way it reaches now, by its gear. */
-    public int reach() {
-        return Math.clamp(this.map.get(REACH), ChunkLoaderBlockEntity.BARE_REACH, ChunkLoaderBlockEntity.RADIUS);
-    }
-
-    /** Whether cell {@code cell} lies within its reach now. */
-    public boolean inReach(int cell) {
-        return ChunkLoaderBlockEntity.ring(cell) <= this.reach();
-    }
-
-    /** The chunks chosen within its reach: those it would keep. */
+    /** The chunks chosen: those it would keep. */
     public int chosenCount() {
         int count = 0;
         for (int cell = 0; cell < ChunkLoaderBlockEntity.CELLS; cell++) {
-            if (this.chosen(cell) && this.inReach(cell)) {
+            if (this.chosen(cell)) {
                 count++;
             }
         }

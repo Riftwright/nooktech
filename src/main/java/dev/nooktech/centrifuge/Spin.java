@@ -98,7 +98,12 @@ public enum Spin {
 
     /** A run's length at no gear, at the server's machine time. */
     public int ticks() {
-        return Math.max(1, MachineTuning.time(this.velariumRun() ? VELARIUM_TICKS : TICKS));
+        return Math.max(1, MachineTuning.time(this.made()));
+    }
+
+    /** A run's length as made: at no gear, before the server's machine time. */
+    public int made() {
+        return this.velariumRun() ? VELARIUM_TICKS : TICKS;
     }
 
 

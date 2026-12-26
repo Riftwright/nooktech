@@ -3,6 +3,16 @@
     {
       "type": "nooktech:part",
       "part": "monitor"
+    },
+    {
+      "type": "nookworks:feature",
+      "feature": "printing"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:camera"
+      ]
     }
   ],
   "criteria": {

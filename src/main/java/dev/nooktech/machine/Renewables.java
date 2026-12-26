@@ -10,6 +10,7 @@ import dev.nooktech.TecParts;
 import dev.nooktech.registry.TecAttachments;
 import dev.nooktech.upgrade.MachineUpgrades;
 import dev.nooktech.registry.TecItems;
+import dev.nookworks.feature.Features;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -72,6 +73,20 @@ public final class Renewables {
                 case NONE -> true;
                 case NETHERITE -> part.is(ModItems.NETHERITE_SORTER_GEAR.get()) || part.is(ModItems.VELARIUM_SORTER_GEAR.get());
                 case VELARIUM -> part.is(ModItems.VELARIUM_SORTER_GEAR.get());
+            };
+        }
+
+        /**
+         * Whether a gear that lets this pressing through can be had: Nookworks' speed gears are of its sorting part (its
+         * redstone under them, a velarium one of its velarium too), and a pack or a world may leave those out. The
+         * Compressor presses as before for whoever holds such a gear from before; what is shown of its work (JEI, REI)
+         * leaves out a pressing that asks for a gear none can make.
+         */
+        public boolean had() {
+            return switch (this) {
+                case NONE -> true;
+                case NETHERITE -> Features.enabled(ModItems.NETHERITE_SORTER_GEAR.get()) || Features.enabled(ModItems.VELARIUM_SORTER_GEAR.get());
+                case VELARIUM -> Features.enabled(ModItems.VELARIUM_SORTER_GEAR.get());
             };
         }
 

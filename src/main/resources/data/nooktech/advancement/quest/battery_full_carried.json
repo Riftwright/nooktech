@@ -7,6 +7,15 @@
     {
       "type": "nookworks:feature",
       "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:caustic_soda",
+        "nookworks:machine_chassis",
+        "nookworks:retort",
+        "nookworks:zinc_ingot"
+      ]
     }
   ],
   "criteria": {

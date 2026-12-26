@@ -104,6 +104,7 @@ public final class TecGameTests {
         MagnetTests.register();
         TankTests.register();
         LargeExperienceTankTests.register();
+        LavaTests.register();
         FurnaceSteelworkTests.register();
         BatteryTests.register();
         SolarTests.register();
@@ -138,10 +139,15 @@ public final class TecGameTests {
         CarryTests.register();
         HandTruckTests.register();
         PackingTests.register();
+        Review1224Tests.register();
+        LeanedOnTests.register();
+        DataWordTests.register();
+        LeftoverTests.register();
         BalerTests.register();
         R24FixTests.register();
         NightTests.register();
         ReviewR3Tests.register();
+        WorkTimeTests.register();
         NamedTests.register();
         SelfCheckTests.register();
         RecipePageTests.register();

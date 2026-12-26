@@ -1,0 +1,8 @@
+{
+  "parent": "nookworks:block/copper_pipe_pull",
+  "textures": {
+    "particle": "nooktech:block/lava_pipe_flange",
+    "steel": "nooktech:block/lava_pipe_flange",
+    "band": "nooktech:block/lava_pipe_collar"
+  }
+}

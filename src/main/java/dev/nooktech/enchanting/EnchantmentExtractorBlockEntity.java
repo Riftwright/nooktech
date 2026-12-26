@@ -168,7 +168,7 @@ public class EnchantmentExtractorBlockEntity extends TecMachineBlockEntity {
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK);
+        return MachineTuning.workEnergyExact(FE_PER_TICK, WORK_TICKS);
     }
 
     // ---------------------------------------------------------------- the rules

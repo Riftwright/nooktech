@@ -135,6 +135,7 @@ final class ReviewR3Tests {
         testAlone("r3_a_data_bank_between_two_full_decks_is_paid_at_the_dearest_energy", 100, helper -> bankOfTwo(helper, 10.0));
         testAlone("r3_a_chunk_loader_holds_and_takes_in_what_the_dearest_chunks_ask", 20, ReviewR3Tests::dearChunks);
         test("r3_a_power_meters_signal_reads_on_as_its_chunk_loads", 80, ReviewR3Tests::meterSignal);
+        test("r3_a_power_meters_ten_seconds_reading_reads_on_as_its_chunk_loads", 80, ReviewR3Tests::meterTen);
         test("r3_a_stock_sensor_holds_its_signal_while_a_store_is_not_loaded", 100, ReviewR3Tests::sensorPartAway);
         test("r3_a_large_quarry_digs_plain_without_its_enchantment", ReviewR3Tests::quarryToolPlain);
         test("r3_an_endless_store_counts_as_much_as_there_can_be", ReviewR3Tests::endlessCount);
@@ -487,6 +488,56 @@ final class ReviewR3Tests {
                 .thenExecuteAfter(12, () -> check(helper, sensor.signal() == 15 && sensor.state() == StockSensorBlockEntity.State.BELOW,
                         "all of it seen, and empty: 15, " + sensor.signal()))
                 .thenSucceed();
+    }
+
+    /**
+     * A flow begun a little over a second ago through a Power Meter, the meter saved and loaded: its last ten seconds'
+     * reading is what it was, well under its last second's - not the last second's (the review of 2026-12-26: all ten
+     * seconds were given the last second's flow, so its screen read ten seconds of it at once). And read from saves
+     * made by hand, each pair of readings a meter can come to reads as it was saved - those a rounding parts too (5 FE/t
+     * for 19 ticks reads 5 and 0: its ten seconds' came back 1, and the meter saved again differed from its save).
+     */
+    private static void meterTen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, TecBlocks.POWER_METER.get().defaultBlockState().setValue(PowerMeterBlock.FACING, Direction.EAST));
+        helper.setBlock(pos.east(), TecBlocks.POWER_METER.get().defaultBlockState().setValue(PowerMeterBlock.FACING, Direction.EAST));
+        PowerMeterBlockEntity meter = helper.getBlockEntity(pos, PowerMeterBlockEntity.class);
+        meter.setRedstoneMode(RedstoneMode.ALWAYS);
+        PowerMeterBlockEntity next = helper.getBlockEntity(pos.east(), PowerMeterBlockEntity.class);
+        next.setRedstoneMode(RedstoneMode.ALWAYS);
+        helper.onEachTick(() -> {
+            EnergyHandler in = level.getCapability(Capabilities.Energy.BLOCK, helper.absolutePos(pos), Direction.WEST);
+            if (in != null) {
+                try (Transaction tx = Transaction.openRoot()) {
+                    in.insert(600, tx);
+                    tx.commit();
+                }
+            }
+            next.energy().set(0);
+        });
+        helper.runAfterDelay(30, () -> {
+            int second = meter.lastSecond();
+            int ten = meter.lastTen();
+            check(helper, second == 600 && ten > 0 && ten < 200, "(the premise) 600 FE/t for a second and a half: its last second reads 600, its last ten far less: "
+                    + second + ", " + ten);
+            PowerMeterBlockEntity loaded = SaveTests.reload(helper, pos, PowerMeterBlockEntity.class);
+            check(helper, loaded.lastSecond() == second && loaded.lastTen() == ten,
+                    "loaded again, both read what they read: " + loaded.lastSecond() + " and " + loaded.lastTen() + " for " + second + " and " + ten);
+            var registries = level.registryAccess();
+            net.minecraft.nbt.CompoundTag saved = loaded.saveWithoutMetadata(registries);
+            int most = PowerMeterBlockEntity.RATE;
+            for (int[] pair : new int[][] {{5, 0}, {105, 10}, {15, 1}, {600, 90}, {0, 0}, {7, 7}, {0, 30}, {1, 0}, {most, most}, {0, most * 9 / 10}}) {
+                saved.putInt("flow_second", pair[0]);
+                saved.putInt("flow_ten", pair[1]);
+                PowerMeterBlockEntity read = new PowerMeterBlockEntity(loaded.getBlockPos(), loaded.getBlockState());
+                read.setLevel(level);
+                read.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, saved));
+                check(helper, read.lastSecond() == pair[0] && read.lastTen() == pair[1],
+                        "saved reading " + pair[0] + " and " + pair[1] + ", it reads " + read.lastSecond() + " and " + read.lastTen());
+            }
+            helper.succeed();
+        });
     }
 
     /** A steady flow through a Power Meter, the meter saved and loaded: its comparator reads what it read, not from nothing up again. */

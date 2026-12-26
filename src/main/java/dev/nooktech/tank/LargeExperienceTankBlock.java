@@ -1,7 +1,5 @@
 package dev.nooktech.tank;
 
-import java.util.List;
-
 import org.jspecify.annotations.Nullable;
 
 import dev.nookworks.block.Clicks;
@@ -147,21 +145,28 @@ public class LargeExperienceTankBlock extends BaseEntityBlock {
     }
 
     /**
-     * Gone: comparators reading it through a block hear so, as with vanilla's containers, and those reading the tanks it
-     * stood between - their columns have changed - and pipes at those tanks ask again.
+     * Gone: comparators reading it through a block hear so, as with vanilla's containers, and those at every tank of the
+     * run it stood in - their columns have changed - and pipes at the tanks over and under it ask again.
      */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
         Containers.updateNeighboursAfterDestroy(state, level, pos);
-        for (BlockPos at : List.of(pos.above(), pos.below())) {
-            if (level.getBlockEntity(at) instanceof LargeExperienceTankBlockEntity left) {
-                for (LargeExperienceTankBlockEntity tank : LargeExperienceTankColumn.tanks(left)) {
-                    level.updateNeighbourForOutputSignal(tank.getBlockPos(), tank.getBlockState().getBlock());
-                }
-            }
-        }
+        LargeExperienceTankColumn.comparatorsAlong(level, pos);
         LargeExperienceTankColumn.neighboursAskAgain(level, pos);
+    }
+
+    /**
+     * Set down on or under other tanks: the comparators at the column it joins read again
+     * ({@link LargeExperienceTankColumn#comparatorsAlong}). One at a full column read 15 still with an empty tank more on it,
+     * until liquid next moved - and where it held off what fills the column, none did (the self-review of 2026-12-27).
+     */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide() && !oldState.is(this)) {
+            LargeExperienceTankColumn.comparatorsAlong(level, pos);
+        }
     }
 
     @Override

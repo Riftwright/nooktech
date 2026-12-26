@@ -1,0 +1,9 @@
+{
+  "parent": "nookworks:block/mercury_pipe_side",
+  "textures": {
+    "particle": "nooktech:block/lava_pipe",
+    "barrel": "nooktech:block/lava_pipe",
+    "collar": "nooktech:block/lava_pipe_collar",
+    "bore": "nooktech:block/lava_pipe_end"
+  }
+}

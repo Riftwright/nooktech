@@ -204,7 +204,7 @@ def outlet(g, name, body, run, molten):
            "particle": "minecraft:block/nether_bricks"}
     g.block_model(name, {"parent": "minecraft:block/block", "textures": tex, "elements": body})
     lit = {"hole": f"{ns}:block/{name}_hole_lit", "molten": molten, "particle": molten}
-    elements = [{**e, "light_emission": 15, "shade": False} for e in run]
+    elements = [{**e, "light_emission": 15, "shade_direction_override": "up"} for e in run]
     g.block_model(f"{name}_run", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": lit, "elements": elements})
     parts = []
     for facing, turn in g.TURN_SOUTH.items():

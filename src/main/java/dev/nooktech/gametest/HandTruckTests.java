@@ -69,6 +69,7 @@ final class HandTruckTests {
     private HandTruckTests() {}
 
     static void register() {
+        test("hand_truck_item_sets_one_down_and_is_kept_where_the_truck_is_kept_out", HandTruckTests::setDown);
         test("hand_truck_chooses_a_block_only_with_a_truck_beside", HandTruckTests::chooses);
         test("hand_truck_rolls_heard_by_its_pace", HandTruckTests::rollHeard);
         test("hand_truck_refuses_a_block_that_may_not_go_and_says_why", HandTruckTests::refuses);
@@ -115,6 +116,45 @@ final class HandTruckTests {
 
     private static int lyingAround(GameTestHelper helper) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(7, 7, 7)).size();
+    }
+
+    /**
+     * The Hand Truck's item used on a block's top, in survival: a truck stands on it and one item is used up. Where the
+     * truck is kept out of the level - another mod's say on what joins it - nothing is set down and the item is kept (the
+     * review of 2026-12-26: it was used up all the same, and its sound played).
+     */
+    static void setDown(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = serverPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos floor = new BlockPos(3, 1, 3);
+        helper.setBlock(floor, Blocks.STONE);
+        BlockPos on = helper.absolutePos(floor);
+        ItemStack held = new ItemStack(TecItems.HAND_TRUCK.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        net.minecraft.world.item.context.UseOnContext use = new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(on).add(0, 0.5, 0), Direction.UP, on, false));
+        AABB round = new AABB(on).inflate(2);
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> keptOut = event -> {
+            if (event.getEntity() instanceof HandTruck && round.contains(event.getEntity().position())) {
+                event.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, keptOut);
+        InteractionResult refused;
+        try {
+            refused = held.getItem().useOn(use);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(keptOut);
+        }
+        check(helper, !refused.consumesAction() && held.getCount() == 2 && level.getEntitiesOfClass(HandTruck.class, round).isEmpty(),
+                "kept out of the level, nothing is set down and the item is kept: " + refused + ", " + held.getCount());
+        InteractionResult set = held.getItem().useOn(use);
+        List<HandTruck> trucks = level.getEntitiesOfClass(HandTruck.class, round);
+        check(helper, set.consumesAction() && held.getCount() == 1 && trucks.size() == 1,
+                "let in, one stands and one item is used up: " + set + ", " + held.getCount() + ", " + trucks.size());
+        trucks.forEach(Entity::discard);
+        helper.succeed();
     }
 
     /**

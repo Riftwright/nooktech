@@ -1,4 +1,4 @@
-"""The add-on's own gauge icons for its machine screens: textures/gui/tec_icons.png, 24x16 - three 8x8 icons on the top
+"""The add-on's own gauge icons for its machine screens: textures/gui/tec_icons.png, 32x16 - four 8x8 icons on the top
 row, the second row the same dimmed for a tank with nothing in it (as bright as Nookworks' dimmed icons: dimmed()), as
 Nookworks' gauge icons are laid out (and drawn: an outline in its icons' near-black, a body, a lit side and a shaded
 one, top-left light).
@@ -8,7 +8,10 @@ one, top-left light).
 - creosote oil: a plain drop in the liquid's dark olive-brown, a lit edge and one gleam - thin oil, as Nookworks' oils
   are drops;
 - benzene: a clear drop in its pale greyed straw, lit at its top left and again low at its right, where the light that
-  came through it gathers, as through a glass bead - a liquid seen through, beside the creosote's opaque one.
+  came through it gathers, as through a glass bead - a liquid seen through, beside the creosote's opaque one;
+- lava (the Arc Furnace's, melted out of stone; the Generator's, with the add-on): a drop of the game's own lava, orange
+  with a yellow-hot heart low in it and a dark crust cooling at its foot - lit from inside, where the oils are lit from
+  the top left.
 
 The Dye Works' methanol had a fourth, a cold blue-white drop, while Nookworks had no methanol liquid; since it has one
 (its next version, NEEDS_FROM_NOOKWORKS.md 19) the gauge is drawn with Nookworks' own methanol icon and colour, as its
@@ -81,6 +84,23 @@ BENZENE_LIT = (230, 227, 198)
 BENZENE_SHADE = (124, 120, 90)
 BENZENE_GLOSS = (252, 251, 236)
 
+# 'l' its hot yellow heart, 's' the white-hot fleck in it, 'd' the crust at its edge
+LAVA = [
+    "...#....",
+    "..#o#...",
+    ".#ooo#..",
+    "#oolod#.",
+    "#olsld#.",
+    "#oolod#.",
+    ".#ddd#..",
+    "..###...",
+]
+# the game's lava: its orange body, its bright yellow veins, the dark red where it cools
+LAVA_BODY = (212, 97, 12)
+LAVA_LIT = (249, 176, 48)
+LAVA_SHADE = (150, 46, 8)
+LAVA_GLOSS = (255, 236, 150)
+
 
 
 def luma(colour):
@@ -125,11 +145,12 @@ def icon(img, ox, oy, mask, body, lit, shade, gloss, dim, dimming=dimmed):
 
 
 def icons():
-    img = Image.new("RGBA", (24, 16), (0, 0, 0, 0))
+    img = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
     for row, dim in ((0, False), (8, True)):
         icon(img, 0, row, TAR, TAR_BODY, TAR_LIT, TAR_SHADE, TAR_GLOSS, dim)
         icon(img, 8, row, CREOSOTE, CREOSOTE_BODY, CREOSOTE_LIT, CREOSOTE_SHADE, CREOSOTE_GLOSS, dim)
         icon(img, 16, row, BENZENE, BENZENE_BODY, BENZENE_LIT, BENZENE_SHADE, BENZENE_GLOSS, dim, dimmed_as_nookworks)
+        icon(img, 24, row, LAVA, LAVA_BODY, LAVA_LIT, LAVA_SHADE, LAVA_GLOSS, dim, dimmed_as_nookworks)
     return img
 
 

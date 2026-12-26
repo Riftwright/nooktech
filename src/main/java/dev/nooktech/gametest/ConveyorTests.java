@@ -1947,8 +1947,12 @@ final class ConveyorTests {
                 .thenExecute(() -> {
                     spent[0] = motor.energyStored();
                 })
-                .thenExecuteAfter(20, () -> {
-                    check(helper, idleOnly(spent[0], motor.energyStored(), 20), "its Motor spends no work on the backed-up run, only its idling: " + spent[0] + " then "
+                // at ten times the time a tick of one machine's turn costs what idling does, 2 FE: the Motor's status, read
+                // on each of the twenty ticks, tells them apart
+                .thenExecuteFor(20, () -> check(helper, motor.guiStatus() != dev.nookworks.machine.MachineStatus.RUNNING,
+                        "its Motor turns nothing while the run is backed up: " + motor.guiStatus()))
+                .thenExecute(() -> {
+                    check(helper, idleOnly(spent[0], motor.energyStored(), 20), "nor spends more on it than its idling: " + spent[0] + " then "
                             + motor.energyStored());
                     chest.setItem(0, ItemStack.EMPTY);
                 })
@@ -2077,11 +2081,6 @@ final class ConveyorTests {
 
     private ConveyorTests() {}
 
-    /**
-     * Whether a Motor spent no more than idling over {@code ticks}: since Nookworks 1.2.2 a powered Motor runs on with no
-     * work (IDLE_FE_PER_TICK, scaled as its power is), so a belt with nothing to carry costs it its idling, never a
-     * machine's 20 FE/t.
-     */
     /**
      * Nookworks' Electric Furnace standing on a running belt, with no Loading Arm on it: what the belt carries passes under
      * it raw into the chest at its end. The belt stands it on posts while it is there (STAND), and not once it is gone.
@@ -2508,8 +2507,14 @@ final class ConveyorTests {
         return out;
     }
 
+    /**
+     * Whether a Motor that held {@code before} and holds {@code after} paid no more over {@code ticks} than its idling:
+     * since Nookworks 1.2.2 a powered Motor runs on with no work, so a belt with nothing to carry costs it that, never a
+     * machine's 20 FE/t. It is Nookworks' price for a tick with no job, by its energyUse alone whatever the workTime (its
+     * idleEnergyExact).
+     */
     private static boolean idleOnly(long before, long after, int ticks) {
-        return before - after <= (long) ticks * Math.max(1, dev.nookworks.machine.MachineTuning.workEnergy(MotorBlockEntity.IDLE_FE_PER_TICK));
+        return before - after <= (long) Math.ceil(ticks * dev.nookworks.machine.MachineTuning.idleEnergyExact(MotorBlockEntity.IDLE_FE_PER_TICK)) + 1;
     }
 
 }

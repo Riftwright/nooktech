@@ -3,6 +3,8 @@ package dev.nooktech.steel;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.jspecify.annotations.Nullable;
+
 import dev.nooktech.machine.OutputBuffer;
 import dev.nooktech.machine.TecMachineBlockEntity;
 import dev.nooktech.machine.TecStatus;
@@ -66,6 +68,14 @@ public abstract class SteelMachineBlockEntity extends TecMachineBlockEntity {
         return TecStatus.IDLE;
     }
 
+    /**
+     * Why a job that could be done is not worked on, besides its results' room below: the status to show, or null for
+     * nothing in its way. The Arc Furnace's lava with no room in its tank.
+     */
+    protected @Nullable TecStatus stopped() {
+        return null;
+    }
+
     /** Takes a finished job's inputs. */
     protected abstract void consume(ServerLevel level);
 
@@ -99,7 +109,7 @@ public abstract class SteelMachineBlockEntity extends TecMachineBlockEntity {
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(this.fePerTick()) * this.factor().energy();
+        return MachineTuning.workEnergyExact(this.fePerTick(), this.ticks()) * this.factor().energy();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SteelMachineBlockEntity machine) {
@@ -121,6 +131,11 @@ public abstract class SteelMachineBlockEntity extends TecMachineBlockEntity {
             this.setStatus(this.tecOutputWaits());
             return;
         }
+        TecStatus stopped = this.stopped();
+        if (stopped != null) {
+            this.setStatus(stopped);
+            return;
+        }
         if (!this.redstoneAllows()) {
             this.setStatus(TecStatus.REDSTONE);
             return;
@@ -137,7 +152,7 @@ public abstract class SteelMachineBlockEntity extends TecMachineBlockEntity {
         boolean done = false;
         while (this.progress >= job) {
             List<ItemStack> now = this.results();
-            if (now == null || !this.output.fits(now)) {
+            if (now == null || !this.output.fits(now) || this.stopped() != null) {
                 break;
             }
             this.progress -= job;

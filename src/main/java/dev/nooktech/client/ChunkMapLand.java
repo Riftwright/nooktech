@@ -143,19 +143,26 @@ final class ChunkMapLand {
         return mapColour.calculateARGBColor(light);
     }
 
-    /** Draws it framed, its top-left corner at ({@code left}, {@code top}): a run of one colour a fill. */
+    /**
+     * Draws it framed, its top-left corner at ({@code left}, {@code top}): a run of one colour a fill, all of them one
+     * thing to the game ({@link Fills}) - land not loaded is hatched a pixel in four, half its pixels a fill of their own,
+     * and the Large Quarry's map, 65 chunks across, is mostly that: its 3,800 fills had the screen at 30 frames a second
+     * where no screen ran at 450 (2026-12-24).
+     */
     void draw(GuiGraphicsExtractor g, int left, int top) {
         int size = this.size;
-        g.fill(left - 1, top - 1, left + size + 1, top + size + 1, FRAME);
+        Fills map = new Fills();
+        map.fill(left - 1, top - 1, left + size + 1, top + size + 1, FRAME);
         for (int pz = 0; pz < size; pz++) {
             int start = 0;
             for (int px = 1; px <= size; px++) {
                 if (px == size || this.land[pz * size + px] != this.land[pz * size + start]) {
                     int colour = this.land[pz * size + start];
-                    g.fill(left + start, top + pz, left + px, top + pz + 1, colour == 0 ? UNLOADED : colour);
+                    map.fill(left + start, top + pz, left + px, top + pz + 1, colour == 0 ? UNLOADED : colour);
                     start = px;
                 }
             }
         }
+        map.draw(g);
     }
 }

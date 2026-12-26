@@ -7,6 +7,13 @@
     {
       "type": "nookworks:feature",
       "feature": "motor"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:item_sorter",
+        "nookworks:motor"
+      ]
     }
   ],
   "criteria": {

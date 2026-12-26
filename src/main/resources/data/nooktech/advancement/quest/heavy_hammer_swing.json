@@ -5,8 +5,21 @@
       "part": "heavy_hammer"
     },
     {
+      "type": "nooktech:part",
+      "part": "steelworks"
+    },
+    {
       "type": "nookworks:feature",
       "feature": "velarium"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:machine_chassis",
+        "nookworks:reinforced_rod",
+        "nookworks:salt",
+        "nookworks:tempered_velarium_ingot"
+      ]
     }
   ],
   "criteria": {

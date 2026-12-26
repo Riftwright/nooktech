@@ -158,7 +158,7 @@ public class PoweredSmithingTableBlockEntity extends TecMachineBlockEntity imple
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, TICKS_PER_PIECE) * this.gear().energy();
     }
 
     /** What it would make of what it holds, as it is set; empty for nothing (no recipe, or one that changes nothing). */

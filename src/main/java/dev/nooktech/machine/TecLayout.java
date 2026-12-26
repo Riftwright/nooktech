@@ -146,8 +146,8 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
     // loading. No gear: nothing in it to speed up.
     public static final TecLayout BALER = new TecLayout("baler", Gauge.NONE, 0, 0, -1, -1, List.of(in(INPUT_X, 36)), List.of(), false, false);
     // The Chunk Loader: its chunk map, 11 x 11 cells of seven pixels, fills a deeper bay beside its power, its figures at
-    // the right (ChunkLoaderScreen); the speed gear that sets how far it reaches in the Add-on tab.
-    public static final TecLayout CHUNK_LOADER = new TecLayout("chunk_loader", Gauge.NONE, 0, 0, -1, -1, List.of(part()), List.of(),
+    // the right (ChunkLoaderScreen). It takes no part (a speed gear set its reach until 2026-12-26).
+    public static final TecLayout CHUNK_LOADER = new TecLayout("chunk_loader", Gauge.NONE, 0, 0, -1, -1, List.of(), List.of(),
             false, false, 24);
     // The Quarry: its chunk map as the Chunk Loader's (QuarryScreen), and at the right how its drops are worked out over its
     // discard filter's six ghosts (QuarryMenu, the menu's own slots); the unit that sets its drops and its speed gear in
@@ -205,7 +205,7 @@ public record TecLayout(String name, Gauge gauge, int gaugeX, int gaugeY, int be
     // The Arc Furnace: the scrap over its electrode's fitting, the arrow, the steel over the slag (into the container
     // below). A heat machine.
     public static final TecLayout ARC_FURNACE = new TecLayout("arc_furnace", Gauge.ARROW, 54, 36, 90, 65,
-            List.of(in(30, 27), fitting(30, 49), out(86, 27), out(86, 45)), List.of(), false, true);
+            List.of(in(30, 27), fitting(30, 49), out(86, 27), out(86, 45)), List.of(tank(TANK_X, Flow.OUT)), false, true);
     // The Desulfurizer: the Generator under it shown in a window where an input would stand (TecMachineScreen), the arrow,
     // the sulfur dust it scrubs out of the generator's smoke - laid out as the Wire Drawer's ingot, arrow and wire. No
     // progress of its own (a dust comes as a coal is lit), so its arrow stands empty. Its dust is puffed out of its flue,

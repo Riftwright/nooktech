@@ -15,6 +15,14 @@
     {
       "type": "nookworks:feature",
       "feature": "electrolytic_cell"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:mob_bottle",
+        "nookworks:caustic_soda",
+        "nookworks:retort"
+      ]
     }
   ],
   "type": "minecraft:crafting_shaped",

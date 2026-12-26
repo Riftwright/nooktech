@@ -12,12 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.nooktech.client.TillButton;
 import dev.nooktech.client.UpgradeScreenParts;
+import dev.nooktech.machine.GeneratorLava;
 import dev.nooktech.machine.Renewables;
 import dev.nooktech.machine.SoulStirring;
 import dev.nooktech.upgrade.UpgradeMenu;
 import dev.nooktech.upgrade.UpgradeSlot;
 import dev.nooktech.upgrade.Upgrades;
 import dev.nookworks.client.gui.DrawnSlot;
+import dev.nookworks.client.gui.MachineHints;
 import dev.nookworks.client.gui.MachineScreen;
 import dev.nookworks.client.gui.MachineStyle;
 import dev.nookworks.client.gui.StepSlider;
@@ -125,28 +127,31 @@ abstract class MachineScreenMixin extends AbstractContainerScreen<MachineMenu> {
 
     /**
      * The Stirring Tank's Liquid tab names the add-on's two tanks after its own (machine.SoulStirring.Liquids): their
-     * icons and names for its selector; everything else is Nookworks' as it was.
+     * icons and names for its selector; everything else is Nookworks' as it was. The Generator's names its lava tank the
+     * same (machine.GeneratorLava.Liquids).
      */
     @ModifyArg(method = "init()V", at = @At(value = "INVOKE",
             target = "Ldev/nookworks/client/gui/tab/ScreenTabs;liquidChoices(Ldev/nookworks/client/gui/tab/ScreenTabs$LiquidChoices;)V"))
     private ScreenTabs.LiquidChoices nooktech$soulChoices(ScreenTabs.LiquidChoices own) {
-        if (!((SoulStirring.Shown) this.menu).nooktech$soulTanks()) {
+        boolean lava = ((GeneratorLava.Shown) this.menu).nooktech$lavaShown();
+        if (!lava && !((SoulStirring.Shown) this.menu).nooktech$soulTanks()) {
             return own;
         }
         int first = this.menu.layout().tanks().size();
+        java.util.function.IntFunction<dev.nooktech.machine.TankKind> ours = lava ? tank -> dev.nooktech.machine.TankKind.LAVA : SoulStirring::kind;
         return new ScreenTabs.LiquidChoices() {
             @Override
             public void icon(GuiGraphicsExtractor g, int tank, int x, int y) {
                 if (tank < first) {
                     own.icon(g, tank, x, y);
                 } else {
-                    dev.nooktech.client.TecIcons.tank(g, SoulStirring.kind(tank - first), x, y, false);
+                    dev.nooktech.client.TecIcons.tank(g, ours.apply(tank - first), x, y, false);
                 }
             }
 
             @Override
             public Component name(int tank) {
-                return tank < first ? own.name(tank) : Component.translatable(SoulStirring.kind(tank - first).translationKey());
+                return tank < first ? own.name(tank) : Component.translatable(ours.apply(tank - first).translationKey());
             }
 
             @Override
@@ -156,7 +161,8 @@ abstract class MachineScreenMixin extends AbstractContainerScreen<MachineMenu> {
 
             @Override
             public ItemStack pourHint() {
-                return own.pourHint();
+                // the Generator's bottom slot takes a Lava Bucket too: it turns among its own fuels' bottles and buckets
+                return lava ? MachineHints.filledContainer(GeneratorLava.poured()) : own.pourHint();
             }
         };
     }

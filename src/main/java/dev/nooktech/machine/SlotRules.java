@@ -78,9 +78,6 @@ public final class SlotRules {
             // with no pattern known, only its gear: its own screen's stand-in knows the pattern (AutoCrafterMenu#client)
             return AutoCrafterBlockEntity.takes(slot, stack, NO_PATTERN);
         }
-        if (layout == TecLayout.CHUNK_LOADER) {
-            return dev.nooktech.chunk.ChunkLoaderBlockEntity.takes(slot, stack);
-        }
         if (layout == TecLayout.QUARRY) {
             return QuarryBlockEntity.takes(slot, stack);
         }

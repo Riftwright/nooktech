@@ -12,7 +12,6 @@ import dev.nooktech.NookTech;
 import dev.nooktech.TecParts;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecDispensing;
-import dev.nookworks.block.BlockSounds;
 import dev.nookworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
@@ -21,8 +20,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -121,12 +118,14 @@ public final class BrineSalting {
         saved.setDirty();
     }
 
-    /** The cauldron at {@code pos} turned to brine of {@code water} levels, as a hand turns it; what was kept for it let go. */
+    /**
+     * The cauldron at {@code pos} turned to brine of {@code water} levels, as a hand turns it; what was kept for it let
+     * go. Without a sound (the user, 2026-12-26: 「いらない」).
+     */
     static void brine(Level level, BlockPos pos, int water) {
         BlockState brine = TecBlocks.BRINE_CAULDRON.get().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, water);
         level.setBlockAndUpdate(pos, brine);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(brine));
-        level.playSound(null, pos, BlockSounds.event(SoundEvents.SAND.placeSound()), SoundSource.BLOCKS, 0.6F, 1.4F);
         if (level instanceof ServerLevel server) {
             Dissolved saved = Dissolved.of(server);
             if (saved.salt.remove(pos.asLong()) != null) {

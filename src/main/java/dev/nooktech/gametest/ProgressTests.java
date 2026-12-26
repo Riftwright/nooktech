@@ -106,6 +106,7 @@ final class ProgressTests {
         test("every_advancement_awarded_by_doing_is_loaded", ProgressTests::doneLoaded);
         test("the_tabs_frames_rewards_and_hidden_one_are_the_series", ProgressTests::newOnes);
         test("the_quest_books_advancements_have_no_display", ProgressTests::questOnes);
+        test("the_quest_books_advancements_go_with_what_they_are_earned_at", ProgressTests::questJudges);
         test("magnetic_tape_is_bound_with_slime_without_pitch", ProgressTests::tapeBinder);
         testAlone("every_part_switched_off_shows_only_what_can_still_be_made", 20, ProgressTests::partsSwept);
     }
@@ -354,7 +355,7 @@ final class ProgressTests {
     }
 
     /** Whether {@code file}'s conditions hold now, as NeoForge reads them: the add-on's parts as set, Nookworks' as the world has them. */
-    private static boolean holdsNow(JsonObject file) {
+    static boolean holdsNow(JsonObject file) {
         return !file.has("neoforge:conditions")
                 || file.getAsJsonArray("neoforge:conditions").asList().stream().allMatch(term -> termHolds(term.getAsJsonObject()));
     }
@@ -476,9 +477,10 @@ final class ProgressTests {
                     taken.add(id);
                 }
             }
-            // one making a thing of vanilla's (rails of steel) only uses up what a world holds, and stays, as Nookworks' own do
+            // one making a thing of vanilla's (rails of steel) only uses up what a world holds, and stays, as Nookworks' own do;
+            // a thing of Nookworks' made the add-on's by its mark - the Reinforced Mob Bottle - goes as the add-on's own
             Set<String> under = new TreeSet<>();
-            if (BuiltInRegistries.ITEM.getKey(result).getNamespace().equals(NookTech.MODID)) {
+            if (BuiltInRegistries.ITEM.getKey(result).getNamespace().equals(NookTech.MODID) || marked(recipe.getAsJsonObject("result"))) {
                 ingredientIds(ingredients).forEach(id -> under.addAll(madeOf(id)));
             }
             Set<String> carried = featuresOf(recipe);
@@ -679,6 +681,11 @@ final class ProgressTests {
             case "neoforge:or" -> term.getAsJsonArray("values").asList().stream().anyMatch(value -> holdsWithout(value.getAsJsonObject(), part, had));
             default -> true;
         };
+    }
+
+    /** Whether a recipe's {@code result} carries a component of the add-on's: another mod's item made a thing of ours. */
+    private static boolean marked(JsonObject result) {
+        return result.has("components") && result.getAsJsonObject("components").keySet().stream().anyMatch(key -> key.startsWith(NookTech.MODID + ":"));
     }
 
     /** The item ids and #tags named anywhere in {@code json}. */
@@ -1248,6 +1255,132 @@ final class ProgressTests {
         check(helper, quests.size() >= 50, "the quest book's are loaded: " + quests.size());
         check(helper, shown.isEmpty(), "a quest book's with a display or a parent: " + shown);
         helper.succeed();
+    }
+
+    /**
+     * What each of the quest book's judges cannot be earned without, read off the code that tells of it: the things of
+     * ours - the machine that tells, what it works on - then {@code +} a part of ours and {@code ~} a part of Nookworks'
+     * it needs besides, and by its whole id a thing of Nookworks' own it is earned with: the Motor that turns a belt or
+     * a line, the Planter a hoe is fitted to, the Camera every photo is taken with, the Stirring Tank and the Ducts a
+     * kiln's gas comes along, the Velarium Nugget the Centrifuge's dust is for. (A part's switch says only that it is on,
+     * not that its thing can be had: Nookworks' Motor is lost with its machine_chassis part left out, its motor part
+     * still on - the second look of 2026-12-25.) Either Splitter Tunnel deals three ways (the precision one takes all the
+     * plain one does), either unit starts a Quarry (neither named); a photo on a screen is Nookworks' poster or its
+     * Camera's, of its printing (the If's own part is not asked: an If made before it was switched off is still there); a
+     * stock page counts only joined to a storage network; the Centrifuge's day's work is what goes to Velarium Dust.
+     */
+    private static final Map<String, String> EARNED_WITH = Map.ofEntries(
+            Map.entry("long_hopper_outlet", "long_hopper"), Map.entry("long_hopper_far", "long_hopper"),
+            Map.entry("belt_delivered", "conveyor_belt nookworks:motor"), Map.entry("loading_arm_fed", "conveyor_belt loading_arm nookworks:motor"),
+            Map.entry("belt_line_three", "conveyor_belt loading_arm nookworks:motor"),
+            Map.entry("splitter_three_ways", "conveyor_belt splitter_tunnel nookworks:motor"),
+            Map.entry("line_turned", "shaft nookworks:motor"), Map.entry("line_turned_long", "shaft nookworks:motor"),
+            Map.entry("line_rounded", "shaft clutch nookworks:motor"), Map.entry("reversed", "reversing_gear nookworks:motor"),
+            Map.entry("zipline_long", "+zipline"),
+            Map.entry("sinter_smelted", "blast_furnace sinter"), Map.entry("xp_tank_stacked", "large_experience_tank"),
+            Map.entry("pole_line_far", "utility_pole wire_coil"), Map.entry("pole_hub", "utility_pole wire_coil"),
+            Map.entry("pole_feeding", "utility_pole wire_coil"), Map.entry("pole_network_big", "utility_pole wire_coil"),
+            Map.entry("pole_from_battery", "utility_pole wire_coil battery"), Map.entry("battery_full_carried", "battery"),
+            Map.entry("pattern_set", "auto_crafter"), Map.entry("woodcutter_set", "woodcutter"), Map.entry("design_set", "powered_loom"),
+            Map.entry("track_played", "tape_deck"), Map.entry("potion_brewed", "auto_brewer"), Map.entry("brewed_three_steps", "auto_brewer"),
+            Map.entry("fishing_treasure", "fishing_machine"), Map.entry("planter_tilled", "+machine_upgrades nookworks:planter"),
+            Map.entry("chunk_chosen", "chunk_loader"), Map.entry("quarry_enchanted", "quarry"), Map.entry("heavy_hammer_swing", "heavy_hammer"),
+            Map.entry("terminal_ten", "storage_terminal"), Map.entry("terminal_crafted", "storage_terminal"),
+            Map.entry("sensor_restocked", "stock_sensor"),
+            Map.entry("monitor_text", "monitor_controller monitor_screen"), Map.entry("monitor_sound", "monitor_controller monitor_screen"),
+            Map.entry("monitor_big", "monitor_controller monitor_screen"),
+            Map.entry("monitor_photo", "monitor_controller monitor_screen ~printing nookworks:camera"),
+            Map.entry("monitor_stock", "monitor_controller monitor_screen +storage"),
+            Map.entry("control_room", "monitor_controller monitor_screen storage_terminal stock_sensor"),
+            Map.entry("if_slideshow", "monitor_controller monitor_screen ~printing nookworks:camera"),
+            Map.entry("barrels_moved", "packing_wrap"),
+            Map.entry("soul_stirred", "creosote_oil_bucket nookworks:stirring_tank ~liquid_experience"),
+            Map.entry("calcite_stirred", "lime_kiln nookworks:stirring_tank nookworks:duct"),
+            Map.entry("reinforced_catch", "fine_glass ~mob_bottle"),
+            Map.entry("spawner_switched", "mob_data_bank ~spawner_control"), Map.entry("bank_redstone_switched", "mob_data_bank ~spawner_control"),
+            Map.entry("smithing_from_bank", "mob_data_bank powered_smithing_table"), Map.entry("loom_from_bank", "mob_data_bank powered_loom"),
+            Map.entry("tape_from_bank", "mob_data_bank tape_deck"), Map.entry("bank_enchanted", "mob_data_bank enchanter"),
+            Map.entry("ropeway_cargo", "ropeway_station gondola"), Map.entry("bale_delivered", "ropeway_station gondola bale"),
+            Map.entry("works_running", "mob_data_bank centrifuge quarry velarium_dust nookworks:velarium_nugget"));
+
+    /**
+     * A quest book's judge is loaded exactly while it can be earned - every thing it is earned with can be had
+     * ({@link #EARNED_WITH}, as the creative tab and JEI have it: TecParts.enabled) and the parts it needs besides are on
+     * - each part of the add-on switched off in turn, then each part of Nookworks' left out. One nobody can earn must not
+     * load: the quest book leaves a quest out, and goes on past it, only where its advancement is not loaded. They stood
+     * behind any of their parts where they needed each (the bank's collections with the workstations off), without the
+     * storage network a stock page reads, and without what their machines are made of (the Data Bank's Monitor Screen,
+     * the bale's iron wire, the steelworks under half of them).
+     */
+    static void questJudges(GameTestHelper helper) {
+        Map<Identifier, JsonObject> judges = new TreeMap<>();
+        files(helper.getLevel().getServer(), "advancement").forEach((id, file) -> {
+            if (id.getPath().startsWith("quest/")) {
+                judges.put(id, file);
+            }
+        });
+        Set<String> names = new TreeSet<>();
+        judges.keySet().forEach(id -> names.add(id.getPath().substring("quest/".length())));
+        check(helper, names.equals(new TreeSet<>(EARNED_WITH.keySet())), "every judge is told what it is earned with, and no other: "
+                + names + " against " + new TreeSet<>(EARNED_WITH.keySet()));
+        for (String with : EARNED_WITH.values()) {
+            for (String word : with.split(" ")) {
+                check(helper, word.startsWith("+") ? TecParts.names().contains(word.substring(1))
+                        : word.startsWith("~") ? Features.PARTS.containsKey(word.substring(1))
+                        : item(word.contains(":") ? word : NookTech.MODID + ":" + word) != net.minecraft.world.item.Items.AIR,
+                        "no such thing or part: " + word);
+            }
+        }
+        List<String> wrong = new ArrayList<>();
+        judges.forEach((id, file) -> {
+            if (!holdsNow(file) || !earned(EARNED_WITH.get(id.getPath().substring("quest/".length())), TecParts::enabled, Features::enabled,
+                    Features::available)) {
+                wrong.add(id.getPath() + " is not loaded, or cannot be earned, with every part on");
+            }
+        });
+        for (String part : TecParts.names()) {
+            TecStartupConfig.followServer(Map.of(part, false));
+            try {
+                judges.forEach((id, file) -> {
+                    boolean loaded = holdsNow(file);
+                    if (loaded != earned(EARNED_WITH.get(id.getPath().substring("quest/".length())), TecParts::enabled, Features::enabled,
+                            Features::available)) {
+                        wrong.add(id.getPath() + " is " + (loaded ? "loaded though it cannot be earned" : "not loaded though it can be earned") + " with "
+                                + part + " off");
+                    }
+                });
+            } finally {
+                TecStartupConfig.followServer(null);
+            }
+        }
+        for (String part : Features.PARTS.keySet()) {
+            Predicate<String> had = hadWithout(part);
+            Predicate<String> on = each -> !each.equals(part);
+            judges.forEach((id, file) -> {
+                boolean loaded = loadedWithout(file, part, had);
+                if (loaded != earned(EARNED_WITH.get(id.getPath().substring("quest/".length())), thing -> TecParts.enabled(thing, on, had),
+                        needed -> Features.enabled(needed, on), had)) {
+                    wrong.add(id.getPath() + " is " + (loaded ? "loaded though it cannot be earned" : "not loaded though it can be earned")
+                            + " with Nookworks' " + part + " left out");
+                }
+            });
+        }
+        check(helper, wrong.isEmpty(), "the quest book's judges out of step with what they are earned with: " + wrong);
+        helper.succeed();
+    }
+
+    /**
+     * Whether what {@code with} names ({@link #EARNED_WITH}) can all be had: its things by {@code had}, Nookworks' parts by
+     * {@code on}, Nookworks' own things (by id) by {@code theirs}.
+     */
+    private static boolean earned(String with, Predicate<Item> had, Predicate<String> on, Predicate<String> theirs) {
+        for (String word : with.split(" ")) {
+            if (word.startsWith("+") ? !TecParts.enabled(word.substring(1)) : word.startsWith("~") ? !on.test(word.substring(1))
+                    : word.contains(":") ? !theirs.test(word) : !had.test(item(NookTech.MODID + ":" + word))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static String key(Component text) {

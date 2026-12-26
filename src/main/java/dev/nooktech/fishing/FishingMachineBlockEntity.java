@@ -240,9 +240,14 @@ public class FishingMachineBlockEntity extends TecMachineBlockEntity {
 
     /** Ticks a catch takes now, with the rod in it: a player's mean wait for a bite, Lure counted ({@link #meanWait}). */
     public int ticksPerCatch() {
+        return MachineTuning.time(this.waitAsMade());
+    }
+
+    /** {@link #ticksPerCatch} before the server's machine time. */
+    private int waitAsMade() {
         int lure = this.level instanceof ServerLevel server && !this.items.get(ROD).isEmpty()
                 ? (int) (EnchantmentHelper.getFishingTimeReduction(server, this.items.get(ROD), fisher(server)) * 20.0F) : 0;
-        return MachineTuning.time(meanWait(lure));
+        return meanWait(lure);
     }
 
     /**
@@ -258,7 +263,7 @@ public class FishingMachineBlockEntity extends TecMachineBlockEntity {
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK);
+        return MachineTuning.workEnergyExact(FE_PER_TICK, this.waitAsMade());
     }
 
     private static FakePlayer fisher(ServerLevel level) {

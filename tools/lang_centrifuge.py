@@ -14,7 +14,7 @@ T = {
     "nooktech.configuration.centrifuge.tooltip": (
         "Spins Velarium Dust out of Slag and crushed gravel, Iron Dust and copper out of Scrap, Salt out of Crude Salt, and vegetable oil out of Oil Cake.",
         "スラグと砕いた砂利からヴェラリウムの粉、スクラップから鉄の粉と銅、粗塩から精製塩、油かすから植物油を取り出します。",
-        "从炉渣和碎砂砾中分离出维拉里姆粉，从废金属中分离出铁粉和铜，从粗盐中得到精盐，从油饼中得到植物油。",
+        "从炉渣和碎沙砾中分离出维拉里姆粉，从废金属中分离出铁粉和铜，从粗盐中得到精盐，从油饼中得到植物油。",
         "從爐渣和碎礫石中分離出維拉里姆粉，從廢金屬中分離出鐵粉和銅，從粗鹽中得到精鹽，從油餅中得到植物油。",
         "슬래그와 부순 자갈에서 벨라리움 가루를, 고철에서 철 가루와 구리를, 굵은 소금에서 소금을, 깻묵에서 식물성 기름을 뽑아냅니다.",
         "Saca Polvo de velario de la Escoria y la grava triturada, Polvo de hierro y cobre de la Chatarra, Sal de la Sal gruesa y aceite vegetal de la Torta oleaginosa.",
@@ -24,7 +24,7 @@ T = {
     "tooltip.nooktech.hint.centrifuge": (
         "Spins Velarium Dust out of Slag and crushed gravel",
         "スラグや砕いた砂利からヴェラリウムの粉を取り出します",
-        "从炉渣和碎砂砾中分离出维拉里姆粉",
+        "从炉渣和碎沙砾中分离出维拉里姆粉",
         "從爐渣和碎礫石中分離出維拉里姆粉",
         "슬래그와 부순 자갈에서 벨라리움 가루를 뽑습니다",
         "Saca Polvo de velario de la Escoria y la grava triturada",
@@ -84,7 +84,7 @@ T = {
     "jei.nooktech.info.centrifuge": (
         "Spins one item at a time at 80 FE/t. Slag and Nookworks' crushed gravels - Deepslate Gravel, Nether Grit and End Gravel - build up Velarium Dust inside it, ten seconds a run (16,000 FE): a Slag a sixth of one, a gravel a third, and each whole one comes out; nine Velarium Dust make a Velarium Nugget. A speed gear speeds these runs fully, at more power. Scrap, Crude Salt and Oil Cake take four seconds each, and a speed gear speeds them fully, at more power: two Scrap give an Iron Dust and two copper nuggets, Crude Salt two Salt (and a Limestone Powder every four), an Oil Cake 50 mB of vegetable oil into its tank. What it makes goes into the container below; the oil out of its sides, or into a bucket or bottle in its screen's Liquids tab.",
         "1個ずつ回して分離します。80 FE/t。スラグと Nookworks の砕いた砂利（深層岩の砂利・ネザーの砂礫・エンドの砂利）を回すと、中にヴェラリウムの粉がたまっていきます。1回10秒（16,000 FE）で、スラグ1個で6分の1個、砂利1個で3分の1個。1個分たまるごとに出てきて、ヴェラリウムの粉9個でヴェラリウム塊になります。この分離も加速ギアの効果をそのまま受けます（電力も多く使います）。スクラップ・粗塩・油かすは1個4秒で、加速ギアの効果をそのまま受けます（電力も多く使います）。スクラップ2個からは鉄の粉1個と銅塊2個、粗塩からは精製塩2個（4個ごとに石灰石の粉1個も）、油かすからは植物油 50 mB がタンクにとれます。できたものは下の容器へ、植物油は側面から出るほか、画面の液体タブでバケツや瓶にくめます。",
-        "一次旋转一个物品，耗电 80 FE/t。旋转炉渣和 Nookworks 的碎砂砾（深板岩沙砾、下界沙砾、末地沙砾）时，维拉里姆粉会在机器内逐渐积累：每次10秒（16,000 FE），一个炉渣积累六分之一个，一个沙砾三分之一个，每攒够一个就出来一个；9个维拉里姆粉合成一个维拉里姆粒。这种分离同样完全享受加速齿轮的效果（耗电也更多）。废金属、粗盐和油饼每个4秒，加速齿轮的效果完全生效（耗电也更多）：两个废金属得到一个铁粉和两个铜粒，粗盐得到两个精盐（每四个还有一个石灰石粉），油饼得到 50 mB 植物油进入储罐。产物进入下方的容器；植物油从侧面流出，或在界面的液体标签页中用桶、瓶取出。",
+        "一次旋转一个物品，耗电 80 FE/t。旋转炉渣和 Nookworks 的碎沙砾（深板岩沙砾、下界沙砾、末地沙砾）时，维拉里姆粉会在机器内逐渐积累：每次10秒（16,000 FE），一个炉渣积累六分之一个，一个沙砾三分之一个，每攒够一个就出来一个；9个维拉里姆粉合成一个维拉里姆粒。这种分离同样完全享受加速齿轮的效果（耗电也更多）。废金属、粗盐和油饼每个4秒，加速齿轮的效果完全生效（耗电也更多）：两个废金属得到一个铁粉和两个铜粒，粗盐得到两个精盐（每四个还有一个石灰石粉），油饼得到 50 mB 植物油进入储罐。产物进入下方的容器；植物油从侧面流出，或在界面的液体标签页中用桶、瓶取出。",
         "一次旋轉一個物品，耗電 80 FE/t。旋轉爐渣和 Nookworks 的碎礫石（深板岩礫石、地獄礫石、終界礫石）時，維拉里姆粉會在機器內逐漸累積：每次10秒（16,000 FE），一個爐渣累積六分之一個，一個礫石三分之一個，每攢夠一個就出來一個；9個維拉里姆粉合成一個維拉里姆粒。這種分離同樣完全享有加速齒輪的效果（耗電也更多）。廢金屬、粗鹽和油餅每個4秒，加速齒輪的效果完全生效（耗電也更多）：兩個廢金屬得到一個鐵粉和兩個銅粒，粗鹽得到兩個精鹽（每四個還有一個石灰石粉），油餅得到 50 mB 植物油進入儲罐。產物進入下方的容器；植物油從側面流出，或在介面的液體分頁中用桶、瓶取出。",
         "한 번에 하나씩 돌려 분리합니다. 80 FE/t. 슬래그와 Nookworks의 부순 자갈(심층암 자갈, 네더 모래자갈, 엔드 자갈)을 돌리면 안에 벨라리움 가루가 쌓입니다. 한 번에 10초(16,000 FE)이고, 슬래그 1개에 6분의 1개, 자갈 1개에 3분의 1개입니다. 1개만큼 모일 때마다 나오며, 벨라리움 가루 9개로 벨라리움 조각이 됩니다. 이 분리도 가속 기어의 효과를 그대로 받습니다(전력도 더 씁니다). 고철, 굵은 소금, 깻묵은 하나에 4초이고 가속 기어의 효과를 그대로 받습니다(전력도 더 씁니다). 고철 2개에서는 철 가루 1개와 구리 조각 2개, 굵은 소금에서는 소금 2개(4개마다 석회석 가루 1개도), 깻묵에서는 식물성 기름 50 mB가 탱크로 나옵니다. 만든 것은 아래 컨테이너로, 식물성 기름은 옆면으로 나가며 화면의 액체 탭에서 양동이나 병으로 퍼낼 수도 있습니다.",
         "Centrifuga un objeto cada vez a 80 FE/t. La Escoria y las gravas trituradas de Nookworks (Grava de pizarra profunda, Gravilla del Nether y Grava del End) acumulan Polvo de velario dentro, diez segundos cada pasada (16.000 FE): una Escoria, un sexto; una grava, un tercio; y cada uno entero sale; nueve Polvos de velario hacen una Pepita de velario. Un engranaje acelerador acelera del todo estas pasadas, con más energía. La Chatarra, la Sal gruesa y la Torta oleaginosa tardan cuatro segundos cada una, y un engranaje acelerador las acelera del todo, con más energía: dos Chatarras dan un Polvo de hierro y dos pepitas de cobre; la Sal gruesa, dos de Sal (y un Polvo de caliza cada cuatro); la Torta oleaginosa, 50 mB de aceite vegetal a su tanque. Lo que hace va al contenedor de abajo; el aceite sale por sus lados, o se saca con un cubo o un frasco en la pestaña Líquidos de su pantalla.",

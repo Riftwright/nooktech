@@ -3,6 +3,13 @@
     {
       "type": "nooktech:part",
       "part": "steelworks"
+    },
+    {
+      "type": "nookworks:available",
+      "items": [
+        "nookworks:crusher",
+        "nookworks:machine_chassis"
+      ]
     }
   ],
   "criteria": {

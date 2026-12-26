@@ -466,6 +466,7 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         super.saveAdditional(output);
         output.putInt("comparator_scale", this.scale);
         output.putInt("flow_second", this.lastSecond());
+        output.putInt("flow_ten", this.lastTen());
     }
 
     @Override
@@ -477,9 +478,30 @@ public class PowerMeterBlockEntity extends TecMachineBlockEntity {
         // its reading goes on from where it was saved: begun at nothing, its comparator fell to 1 and climbed back over a
         // second each time its chunk was loaded, and tripped what was set to a low flow (the review of 2026-12-14)
         input.getInt("flow_second").map(flow -> Math.clamp(flow, 0, RATE)).ifPresent(flow -> {
-            java.util.Arrays.fill(this.history, flow);
-            this.sumSecond = (long) flow * SECOND;
-            this.sumTen = (long) flow * HISTORY;
+            // its ten seconds' reading goes on too: the nine seconds before the last are given what makes it, with the
+            // last second's. All ten given the last second's, a line that had run one second of the ten read ten times
+            // its ten seconds' flow on its screen until ten more had passed (the review of 2026-12-26). A save from
+            // before that was kept: the last second's all through, as it was read then.
+            int ten = Math.clamp(input.getIntOr("flow_ten", flow), 0, RATE);
+            int before = Math.clamp(Math.round(((long) ten * HISTORY - (long) flow * SECOND) / (double) (HISTORY - SECOND)), 0, RATE);
+            java.util.Arrays.fill(this.history, 0, HISTORY - SECOND, before);
+            java.util.Arrays.fill(this.history, HISTORY - SECOND, HISTORY, flow);
+            // each reading is a rounded one: where the last second's, rounded up, alone comes to a FE more than the ten
+            // seconds', rounded down, has room for (5 FE/t for 19 ticks reads 5 and 0), its oldest tick is given that
+            // much less - both read as they were saved, and the meter saves again what it was loaded from
+            long over = (long) flow * SECOND - ((long) ten * HISTORY + HISTORY / 2 - 1);
+            if (before == 0 && over > 0 && over <= SECOND / 2) {
+                this.history[HISTORY - SECOND] -= (int) Math.min(over, this.history[HISTORY - SECOND]);
+            }
+            this.at = 0;
+            this.sumSecond = 0;
+            this.sumTen = 0;
+            for (int tick = 0; tick < HISTORY; tick++) {
+                this.sumTen += this.history[tick];
+                if (tick >= HISTORY - SECOND) {
+                    this.sumSecond += this.history[tick];
+                }
+            }
             this.lastSignal = signalFor(flow, this.fullScale());
         });
     }

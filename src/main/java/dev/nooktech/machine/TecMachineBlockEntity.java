@@ -50,6 +50,13 @@ public abstract class TecMachineBlockEntity extends MachineBlockEntity implement
      * 2026-11-28), as would any machine at a Nookworks energyUse or workTime setting that left a fraction. Never more than
      * it holds: an Arc Furnace at x16 on a server with energyUse at 8 wanted more for a tick than its store could ever
      * have, and stood "without power" with it full (the review of 2026-12-14).
+     * <p>
+     * A machine's {@code exact} is Nookworks' figure for a job of its length as made (MachineTuning#workEnergyExact(int,
+     * int)), times its gear's: its job's power shared among the whole ticks the workTime setting makes of the job, so that
+     * the job costs the same however they round. Divided by the setting alone, a Pumpkin Carver's forty ticks at 0.13 of
+     * the time - five ticks, not 5.2 - carved a pumpkin for 308 FE, not 320 (Codex's review of 2026-12-26, NW-11). A
+     * machine whose job its power setting shortens to whole ticks (the Auto Brewer, Dye Works, Tar Still) rounds those
+     * before the workTime setting comes to them, so that the setting's is the one rounding its power is shared over.
      */
     protected int tickCost(double exact) {
         return (int) Math.min(this.energy().getCapacityAsLong(), MachineTuning.due(this.owed, exact));

@@ -58,6 +58,8 @@ public final class ChunkLoaders {
     private static final Set<ChunkLoaderBlockEntity> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
     /** By level, the tickets the save held as it opened, by the position that owns them: for its first tick to look at. */
     private static final Map<ResourceKey<Level>, Map<BlockPos, LongSet>> TO_CHECK = new HashMap<>();
+    /** By level, the sleepers woken by a ticket on a chunk not read yet: looked at once it is ({@link #wokenAt}). */
+    private static final Map<ResourceKey<Level>, Set<BlockPos>> WOKEN = new HashMap<>();
 
     @SubscribeEvent
     static void onRegisterTickets(RegisterTicketControllersEvent event) {
@@ -80,16 +82,55 @@ public final class ChunkLoaders {
         }
     }
 
-    /** A level's first tick: its saved tickets handed to their loaders, or let go of where none stands. */
+    /**
+     * A level's first tick: its saved tickets handed to their loaders, or let go of where none stands. And any tick: the
+     * sleepers woken there whose chunk is read by now, looked at.
+     */
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Pre event) {
-        if (TO_CHECK.isEmpty() || !(event.getLevel() instanceof ServerLevel level)) {
+        if (TO_CHECK.isEmpty() && WOKEN.isEmpty() || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         Map<BlockPos, LongSet> saved = TO_CHECK.remove(level.dimension());
         if (saved != null) {
             saved.forEach((pos, chunks) -> check(level, pos, chunks));
         }
+        Set<BlockPos> woken = WOKEN.get(level.dimension());
+        if (woken != null) {
+            woken.removeIf(pos -> here(level, pos) && wokenAt(level, pos));
+            if (woken.isEmpty()) {
+                WOKEN.remove(level.dimension());
+            }
+        }
+    }
+
+    /**
+     * Whether the chunk of {@code pos} is here to be read now. Not {@code isLoaded}, which says yes from the tick a
+     * ticket asks for the chunk: a block entity asked for then is waited for on the server's thread, a chunk never
+     * made before with all it takes to make it - at every sleeper a player's coming back wakes.
+     */
+    private static boolean here(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+    }
+
+    /**
+     * A sleeper's chunk, read by the ticket that woke it: the loader there is told it was woken, and takes it from here
+     * on its next tick. One read anew is on its first tick anyway; one whose chunk had only dropped out of reach - a few
+     * chunks outside what another loader keeps, where the game holds a chunk's blocks in memory - comes back as it was,
+     * and over its allowance still it slept on with the ticket, its chunk kept beyond the allowance until its owner next
+     * came back (the self-review of 2026-12-27). With none there - its world made anew while it slept, as Nookworks' If
+     * world is when an operator resets it and it is rolled again, or the block taken out by a world editor - the ticket
+     * is let go: it kept that chunk of the new world until the server next started (2026-12-26; the user: 「直して」).
+     * Looked at once: always true. (Public for its test.)
+     */
+    public static boolean wokenAt(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof ChunkLoaderBlockEntity loader) {
+            loader.woken();
+        } else {
+            TICKETS.forceChunk(level, pos, pos.getX() >> 4, pos.getZ() >> 4, false, false);
+            NookTech.LOGGER.info("Let go of the chunk read for a sleeping Chunk Loader no longer at {} in {}", pos, level.dimension().identifier());
+        }
+        return true;
     }
 
     /** What a level's save held at {@code pos}: the loader's there to keep or let go of, or let go of with none there. */
@@ -159,10 +200,13 @@ public final class ChunkLoaders {
     /**
      * {@code owner} has come back: each loader of theirs put to sleep while they were away is loaded again by a ticket on
      * its own chunk, and on its first tick takes up what it keeps (or lets the ticket go, if it now keeps nothing). One
-     * whose chunk ticks already (a player stood by it) needs none: it ticks, and sees its owner back. One loaded but not
-     * ticking - a chunk a player only sees, past the simulation distance, or the edge of another loader's square - needs
-     * it all the same: it was let off the sleepers with no ticket and never woke (r21 review, X07-1); it is told it was
-     * woken, so its next tick lets that ticket go even if it ticked before. How many were woken.
+     * whose chunk is read already is given the ticket all the same, ticking or not. Loaded but not ticking - a chunk a
+     * player only sees, past the simulation distance - it was let off the sleepers with no ticket and never woke (r21
+     * review, X07-1). And one that ticks may tick only by chunks another loader of its owner lets go in this very tick,
+     * which the game counts as kept until its next: off the list with no ticket, it stopped ticking and never took the
+     * allowance just freed (the self-review of 2026-12-27). It is told it was woken, so its next tick lets that ticket go
+     * even if it ticked before. Where the chunk is read and no loader stands there, nothing is woken; where it is not
+     * read yet, the ticket reads it and {@link #wokenAt} looks. How many were woken.
      */
     public static int wake(MinecraftServer server, UUID owner) {
         Sleepers sleepers = Sleepers.of(server);
@@ -179,12 +223,16 @@ public final class ChunkLoaders {
             if (level == null) {
                 continue;
             }
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ChunkLoaderBlockEntity loader) {
-                loader.woken();
-            }
-            if (!level.shouldTickBlocksAt(pos)) {
+            if (!here(level, pos)) {
                 TICKETS.forceChunk(level, pos, pos.getX() >> 4, pos.getZ() >> 4, true, false);
+                WOKEN.computeIfAbsent(level.dimension(), key -> new HashSet<>()).add(pos);
+                continue;
             }
+            if (!(level.getBlockEntity(pos) instanceof ChunkLoaderBlockEntity loader)) {
+                continue; // no loader stands there any more
+            }
+            loader.woken();
+            TICKETS.forceChunk(level, pos, pos.getX() >> 4, pos.getZ() >> 4, true, false);
         }
         if (!woken.isEmpty()) {
             sleepers.setDirty();
@@ -237,6 +285,7 @@ public final class ChunkLoaders {
     static void onServerStopped(ServerStoppedEvent event) {
         LOADED.clear();
         TO_CHECK.clear();
+        WOKEN.clear();
     }
 
     /** A loader asleep while its owner is away: whose, and where. */

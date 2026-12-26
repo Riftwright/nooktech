@@ -74,6 +74,7 @@ final class LargeQuarryTests {
         TecGameTests.test("large_quarry_comes_round_to_the_one_kind_with_room", 20, LargeQuarryTests::flushRound);
         TecGameTests.test("large_quarry_tries_a_full_output_less_often_and_hands_on_once_there_is_room", 300, LargeQuarryTests::flushBackOff);
         TecGameTests.test("large_quarry_leaves_a_station_whole_when_a_claim_holds_part_of_it", 40, LargeQuarryTests::stationClaimed);
+        TecGameTests.test("large_quarry_digs_a_station_whole_and_pays_for_the_block_it_met", 40, LargeQuarryTests::stationWhole);
         TecGameTests.test("large_quarry_chooses_a_rectangle_never_its_own_chunk", 20, LargeQuarryTests::rectangle);
         TecGameTests.test("large_quarry_saved_halfway_through_a_chunk_goes_on_there", 40, LargeQuarryTests::reopened);
         TecGameTests.test("large_quarry_keeps_only_the_chunks_it_digs_next_loaded", 20, LargeQuarryTests::tickets);
@@ -477,6 +478,31 @@ final class LargeQuarryTests {
         tick(helper, quarry, 3);
         check(helper, emptied(helper, 0) && quarry.heldCount() == LargeQuarryBlockEntity.MAX_DATA_KINDS - 1 + 12,
                 "it digs on, its cobblestone held as one plain kind: " + standing(helper, 0) + " standing, " + quarry.heldCount());
+        helper.succeed();
+    }
+
+    /**
+     * A Ropeway Station standing in the cell it digs, met at its top: its foot is dug with it and its frame goes with the
+     * foot, so the station and what it held are taken in - and the block it met is paid for, as any block dug. (Its
+     * frame gone by the time its own change was asked, air into air, was read as a change refused: the station taken in
+     * for nothing. Seen 2026-12-26, when the Quarry took this one for its model.)
+     */
+    static void stationWhole(GameTestHelper helper) {
+        LargeQuarryBlockEntity quarry = quarry(helper, true);
+        BlockPos foot = new BlockPos(0, 1, 2);
+        RopewayTests.station(helper, foot);
+        helper.getBlockEntity(foot, dev.nooktech.ropeway.RopewayStationBlockEntity.class).setItem(0, new ItemStack(Items.COBBLESTONE, 7));
+        long power = quarry.energyStored();
+        check(helper, quarry.choose(WEST, true) && quarry.start(), "started on the west cell");
+        tick(helper, quarry, 3);
+        long spent = power - quarry.energyStored();
+        long one = quarry.cost(TecBlocks.ROPEWAY_STATION.get().defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(foot)));
+        long stations = countIn(chest(helper), TecItems.ROPEWAY_STATION.get()) + quarry.held().object2LongEntrySet().stream()
+                .filter(entry -> entry.getKey().getItem() == TecItems.ROPEWAY_STATION.get()).mapToLong(entry -> entry.getLongValue()).sum();
+        long held = countIn(chest(helper), Items.COBBLESTONE) + quarry.held().getLong(ItemResource.of(Items.COBBLESTONE));
+        check(helper, emptied(helper, 0), "the whole station is dug: " + standing(helper, 0) + " standing");
+        check(helper, stations == 1 && held == 7, "the station and what it held taken in: " + stations + " and " + held);
+        check(helper, one > 0 && spent == one, "paid for as the one block it met: " + spent + " FE for " + one);
         helper.succeed();
     }
 

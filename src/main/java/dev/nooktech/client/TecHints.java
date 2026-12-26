@@ -122,9 +122,6 @@ final class TecHints {
             return slot == dev.nooktech.quarry.QuarryBlockEntity.UNIT ? turn(units)
                     : slot == dev.nooktech.quarry.QuarryBlockEntity.GEAR ? gear() : ItemStack.EMPTY;
         }
-        if (layout == TecLayout.CHUNK_LOADER) {
-            return slot == dev.nooktech.chunk.ChunkLoaderBlockEntity.GEAR ? gear() : ItemStack.EMPTY;
-        }
         if (layout == TecLayout.POWERED_SMITHING_TABLE) {
             // its template, piece and material are shown by its own screen (PoweredSmithingScreen#hint)
             return slot == dev.nooktech.smithing.PoweredSmithingTableBlockEntity.GEAR ? gear() : ItemStack.EMPTY;

@@ -171,7 +171,7 @@ public class EnchanterBlockEntity extends TecMachineBlockEntity {
     }
 
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK);
+        return MachineTuning.workEnergyExact(FE_PER_TICK, WORK_TICKS);
     }
 
     /** Whether {@code stack} takes an enchantment at the table: enchantable, not enchanted yet. */

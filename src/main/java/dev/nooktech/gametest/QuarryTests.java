@@ -122,6 +122,7 @@ final class QuarryTests {
         TecGameTests.test("quarry_takes_in_a_door_whose_lower_half_breaks_for_want_of_its_upper", 60, QuarryTests::door);
         TecGameTests.test("quarry_skips_a_cell_its_owner_may_not_break", 60, QuarryTests::claims);
         TecGameTests.test("quarry_leaves_a_station_whole_when_a_claim_holds_part_of_it", 60, QuarryTests::stationClaimed);
+        TecGameTests.test("quarry_digs_a_station_whole_and_pays_for_the_block_it_met", 60, QuarryTests::stationWhole);
         TecGameTests.test("quarry_digs_only_once_started_with_power_and_holds_its_map_while_it_digs", 60, QuarryTests::startStop);
         TecGameTests.test("quarry_saved_halfway_through_a_layer_finishes_it_before_going_deeper", 60, QuarryTests::reopened);
         TecGameTests.test("quarry_stopped_and_reopened_digs_a_chunk_chosen_since_from_its_top", 60, QuarryTests::reopenedAndChosen);
@@ -134,6 +135,7 @@ final class QuarryTests {
                 helper -> letGoMidLayer(helper, true, true));
         TecGameTests.test("quarry_reopened_after_a_cleared_cell_was_let_go_goes_on_where_it_stopped", 60, QuarryTests::clearedLetGoThenSaved);
         TecGameTests.test("quarry_leaves_a_protected_block_inside_an_allowed_chunk", 60, QuarryTests::protectedBlock);
+        TecGameTests.test("quarry_takes_in_and_pays_nothing_for_a_block_whose_change_the_level_refuses", 60, QuarryTests::refusedChange);
         TecGameTests.test("quarry_comparator_reads_its_buffer", 60, QuarryTests::comparator);
         TecGameTests.test("quarry_opens_its_screen_to_a_unit_clicked_on_it", QuarryTests::unitClicked);
         TecGameTests.test("quarry_is_named_on_the_speed_gears_page_in_every_language", QuarryTests::gearPageNamesIt);
@@ -441,6 +443,39 @@ final class QuarryTests {
         check(helper, lit == 0, "the gate goes out with its frame: " + lit + " of its six cells still lit");
         int obsidian = countIn(chest(helper), Items.OBSIDIAN);
         check(helper, obsidian == 10, "its frame taken in: " + obsidian + " obsidian of 10");
+        helper.succeed();
+    }
+
+    /**
+     * A block gone between its question and its dig - taken away by another hand on the break event itself - so the level
+     * refuses its change (air into air): nothing is taken in for it, it costs nothing, and the rest of the cell is dug as
+     * ever; as the Large Quarry leaves a block whose change is refused. (The review of 2026-12-26: the drops of the block
+     * it had read were taken in all the same and its power paid - a block that stood through a refused change gave them
+     * too.)
+     */
+    static void refusedChange(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        fill(helper, 0, Blocks.STONE.defaultBlockState());
+        BlockPos gone = helper.absolutePos(new BlockPos(0, 2, 3));
+        Consumer<BreakBlockEvent> takes = event -> {
+            if (event.getPos().equals(gone)) {
+                helper.getLevel().setBlock(gone, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        };
+        quarry.choose(WEST, true);
+        long power = quarry.energyStored();
+        NeoForge.EVENT_BUS.addListener(BreakBlockEvent.class, takes);
+        try {
+            run(helper, quarry, 40);
+        } finally {
+            NeoForge.EVENT_BUS.unregister(takes);
+        }
+        int taken = countIn(chest(helper), Items.COBBLESTONE);
+        long spent = power - quarry.energyStored();
+        long stone = quarry.cost(Blocks.STONE.defaultBlockState().getDestroySpeed(helper.getLevel(), gone));
+        check(helper, emptied(helper, 0), "the cell is cleared");
+        check(helper, taken == 11, "nothing taken in for the block that was gone: " + taken + " cobblestone for eleven blocks dug");
+        check(helper, spent == 11 * stone, "and nothing paid for it: " + spent + " FE for eleven blocks at " + stone);
         helper.succeed();
     }
 
@@ -1318,6 +1353,30 @@ final class QuarryTests {
             QuarryBlockEntity.serverTick(level, reopened.getBlockPos(), reopened.getBlockState(), reopened);
         }
         check(helper, emptied(helper, 4) && emptied(helper, 0), "both cleared, the east cell from its top: " + dugAt(helper, 4, 3) + " dug at its top");
+        helper.succeed();
+    }
+
+    /**
+     * A Ropeway Station standing in a cell it digs, met at its top: its foot is dug with it and its frame goes with the
+     * foot, so the station and what it held are taken in - and the block it met is paid for, as any block dug. (Its
+     * frame gone by the time its own change was asked, air into air, is no change refused: read as one - in the mend of
+     * 2026-12-26 before it was kept - the station was taken in for nothing.)
+     */
+    static void stationWhole(GameTestHelper helper) {
+        QuarryBlockEntity quarry = quarry(helper, true);
+        BlockPos foot = new BlockPos(0, 1, 2);
+        RopewayTests.station(helper, foot);
+        helper.getBlockEntity(foot, dev.nooktech.ropeway.RopewayStationBlockEntity.class).setItem(0, new ItemStack(Items.COBBLESTONE, 7));
+        quarry.choose(WEST, true);
+        long power = quarry.energyStored();
+        run(helper, quarry, 40);
+        long spent = power - quarry.energyStored();
+        long one = quarry.cost(TecBlocks.ROPEWAY_STATION.get().defaultBlockState().getDestroySpeed(helper.getLevel(), helper.absolutePos(foot)));
+        int stations = countIn(chest(helper), TecItems.ROPEWAY_STATION.get());
+        int held = countIn(chest(helper), Items.COBBLESTONE);
+        check(helper, emptied(helper, 0), "the whole station is dug");
+        check(helper, stations == 1 && held == 7, "the station and what it held taken in: " + stations + " and " + held);
+        check(helper, one > 0 && spent == one, "paid for as the one block it met: " + spent + " FE for " + one);
         helper.succeed();
     }
 

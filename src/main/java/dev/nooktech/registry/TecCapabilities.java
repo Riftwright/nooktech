@@ -42,6 +42,10 @@ public final class TecCapabilities {
     static void register(RegisterCapabilitiesEvent event) {
         // a Large Experience Tank is its column to every pipe on every side: filled from the bottom up, drawn from the top down
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.LARGE_EXPERIENCE_TANK.get(), (be, side) -> be.columnHandler());
+        // the lava line: a pipe's side as Nookworks' pipes give theirs (none where it is switched off, taking only where it
+        // pulls), a Lava Tank its column on every side
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.LAVA_PIPE.get(), (be, side) -> be.handlerFor(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.LAVA_TANK.get(), (be, side) -> be.columnHandler());
         // a liquid cauldron is a cauldron of its liquid to pipes and dispensers, drawn a bucket at a time as NeoForge's water one
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.LIQUID_CAULDRON.get(), (be, side) -> be.handler());
         // the Short-Range Magnet Chest is a chest to hoppers, every slot both ways at every side, as Nookworks' Magnet Chest
@@ -181,6 +185,8 @@ public final class TecCapabilities {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.CONVERTER.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.ARC_FURNACE.get(), TecCapabilities::sided);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, TecBlockEntities.ARC_FURNACE.get(), (be, side) -> be.energy());
+        // the lava it melts out of stone: drawn from only, by a Lava Pipe set to pull
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TecBlockEntities.ARC_FURNACE.get(), (be, side) -> be.fluids());
         event.registerBlockEntity(Capabilities.Item.BLOCK, TecBlockEntities.DESULFURIZER.get(), TecCapabilities::sided);
         // the Tar Still: its tar piped in and its creosote drawn on any side, its pitch out below; each side its own
         // handler, so the tar that comes in at one marks it, never to be pushed creosote (TarStillBlockEntity#tarInlets)

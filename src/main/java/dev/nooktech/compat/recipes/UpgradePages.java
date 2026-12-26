@@ -86,7 +86,6 @@ public final class UpgradePages {
         List<ItemStack> generators = nookworks ? stacks(ModItems.GENERATOR, ModItems.DIESEL_GENERATOR) : List.of();
         List<ItemStack> motor = nookworks ? stacks(ModOil.MOTOR_ITEM) : List.of();
         List<ItemStack> hopper = TecParts.enabled(TecParts.LONG_HOPPER) ? List.of(new ItemStack(TecItems.LONG_HOPPER.get())) : List.of();
-        List<ItemStack> loader = TecParts.enabled(TecParts.CHUNK_LOADER) ? List.of(new ItemStack(TecItems.CHUNK_LOADER.get())) : List.of();
         for (Supplier<? extends ItemLike> item : List.of(ModItems.GOLD_SORTER_GEAR, ModItems.DIAMOND_SORTER_GEAR, ModItems.NETHERITE_SORTER_GEAR,
                 ModItems.VELARIUM_SORTER_GEAR)) {
             ItemStack stack = new ItemStack(item.get());
@@ -102,8 +101,6 @@ public final class UpgradePages {
                     UpgradeScreenParts.times(Upgrades.generatorFuel(gear.speed()))));
             add(recipes, stack, motor, UpgradeTooltips.motorLine(gear));
             add(recipes, stack, hopper, Component.translatable("tooltip.nooktech.speed_gear.hopper", UpgradeTooltips.hopperPace(gear)));
-            add(recipes, stack, loader, Component.translatable("tooltip.nooktech.speed_gear.chunk_loader",
-                    dev.nooktech.chunk.ChunkLoaderBlockEntity.reachOf(gear) * 2 + 1));
         }
         List<ItemStack> heated = nookworks ? stacks(ModItems.ELECTRIC_FURNACE, ModItems.RETORT, ModItems.DISTILLER) : new ArrayList<>();
         Upgrades.addOnPowerMachines().forEach(machine -> heated.add(new ItemStack(machine)));

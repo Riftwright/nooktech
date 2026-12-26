@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import dev.nookworks.feature.DrawRights;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -87,6 +88,22 @@ public final class LargeExperienceTankColumn implements ResourceHandler<FluidRes
         for (BlockPos at : List.of(pos.above(), pos.below())) {
             if (level.isLoaded(at) && level.getBlockEntity(at) instanceof LargeExperienceTankBlockEntity) {
                 level.invalidateCapabilities(at);
+            }
+        }
+    }
+
+    /**
+     * Tells the comparators at every tank stacked over and under {@code pos} to read again: a tank set down or broken
+     * there changes what their columns hold in all (one at any tank reads its column's whole), and the game itself tells
+     * only those around {@code pos}. The whole run is followed, as one tank more or less moves where a run taller than
+     * {@link #MOST} is cut. As Nookworks' Copper Tank does it. Not when a chunk is read: nothing changed then.
+     */
+    public static void comparatorsAlong(Level level, BlockPos pos) {
+        for (Direction way : List.of(Direction.UP, Direction.DOWN)) {
+            BlockPos at = pos.relative(way);
+            for (int i = 0; i < MOST * MOST && level.isLoaded(at) && level.getBlockEntity(at) instanceof LargeExperienceTankBlockEntity tank
+                    && !tank.isRemoved(); i++, at = at.relative(way)) {
+                level.updateNeighbourForOutputSignal(at, tank.getBlockState().getBlock());
             }
         }
     }

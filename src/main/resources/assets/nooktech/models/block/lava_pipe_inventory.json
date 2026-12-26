@@ -1,0 +1,259 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "nooktech:block/lava_pipe",
+    "barrel": "nooktech:block/lava_pipe",
+    "collar": "nooktech:block/lava_pipe_collar",
+    "bore": "nooktech:block/lava_pipe_end"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "name": "barrel",
+      "faces": {
+        "east": {
+          "texture": "#barrel",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#barrel",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#barrel",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#barrel",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        0
+      ],
+      "to": [
+        13,
+        13,
+        2
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#bore",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#bore",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        3,
+        14
+      ],
+      "to": [
+        13,
+        13,
+        16
+      ],
+      "name": "collar",
+      "faces": {
+        "north": {
+          "texture": "#bore",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#bore",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ],
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#collar",
+          "uv": [
+            3,
+            6,
+            13,
+            8
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        10,
+        10,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        10,
+        10,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

@@ -4,6 +4,50 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.7.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.17.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later, 26.4.1 included. JEI, REI and Jade are optional; on 26.4 REI needs NeoForge 26.4.0.28-beta
+or later. Server and players need the same version: 1.6 and 1.7 do not connect.
+
+### Added
+
+- The Lava Pipe and the Lava Tank, for lava and nothing else. A Lava Tank holds 16,000 mB; up to sixteen stacked are one tank, read whole by a comparator, and a tank keeps what it holds when broken.
+- The Arc Furnace melts cobblestone, stone and Slag into lava, 40 mB each. Melting costs more power than a Generator gets back from the lava. A data pack or another mod can add to what it melts (the item data map nooktech:arc_melting).
+- With the add-on installed, Nookworks' Generator has a tank for lava, filled by a Lava Pipe or with a Lava Bucket in its Liquids tab. It burns the lava when its fuel slot is empty and no liquid fuel is left.
+- The add-on's item tags have names in the eight languages: JEI shows "Steel Ingots" where it showed "#c:ingots/steel", and the Precision Sorter lists a tag by its name.
+
+### Changed
+
+- The Chunk Loader takes no speed gear: every chunk of its 11 x 11 map can be chosen from the start. A gear in one of yours is given back.
+- The Woodcutter also cuts the chairs, stools, benches, desks and supports another add-on to Nookworks makes of its own woods.
+- Coal Dust, Coke Breeze and Slag Powder are dusts to other mods (c:dusts/coal, c:dusts/coal_coke, c:dusts/slag). A Steel Nugget is a metal nugget - paper and one make a name tag - and Steel Stairs are among the game's stairs.
+- Most of the add-on's sounds are new: the machines at work, the furnaces' taps and finished heats, the Baler, the Loading Arm, the ziplines and ropeways, wires and cables, the Wrench. They were made with an AI sound model and picked by ear.
+- The Block Placer, the Solar Trough and the Storage Terminal make no sound of their own any more: a block the Block Placer sets is heard as one set by hand. Salt going into a cauldron of water, to make brine, is silent.
+
+### Fixed
+
+- With Mouse Tweaks, turning the mouse wheel over a sample slot - a Sorting Tunnel's entry, an Auto Crafter's pattern, a Quarry's filter, a Coordinate Transporter's row, the Stock Sensor's item - cleared it, and over a camera photo on a Monitor took the photo off.
+- A Coordinate Transporter's row was cleared by a number key, the swap key or the drop key pressed over it.
+- A Coordinate Transporter in dropper mode fed only one of its exits when a Long Hopper, a furnace's port or another mod's pipe filled it. It shares between them now.
+- On a creative server, a player who is not an operator could make a Hand Truck or a Packed Storage Barrel holding any block out of made-up item data.
+- The game ran slowly while a Large Quarry's screen was open, and less so with a Chunk Loader's or the settings screen.
+- What glows - the Plasma Bulkhead, the Coordinate Transporter's exits, the Bulkhead Node's lights, iron and slag running from a tap, a hot workpiece on the Powered Smithing Table - and the Woodcutter's blade were darker from some sides than from others.
+- Beside a mod whose logs make another wood's planks, the Woodcutter cut every such log into the same wood, and counted every log's planks as the first such recipe's. Each log is cut into its own wood now, by its own recipe, and takes another tree's wood only where it makes as many planks as that tree's logs.
+- The Quarry took in the drops of a block it could not remove, and paid for it.
+- The Storage Terminal's + with Shift filled a single set where one of a slot's options, past the sixteenth, was the one there was most of.
+- A Hand Truck that could not be set down was used up all the same.
+- The Power Meter's ten seconds' reading jumped when its chunk was loaded.
+- With Nookworks' workTime setting changed, a machine's job cost more or less power as its ticks rounded, and the Tape Deck's power while it plays went up and down with that setting.
+- A sleeping Chunk Loader whose block was gone kept a chunk loaded until the server next started.
+- A sleeping Chunk Loader woken as its owner came back could keep its chunk loaded while it was over the allowance, and one beside another loader's chunks could stay stopped.
+- A comparator at a stack of Large Experience Tanks kept its old signal when a tank was added to the stack, or taken from it, at another level.
+- The Motor's screen showed the wrong power figures where a server had changed Nookworks' workTime or energyUse settings.
+- JEI and REI showed a pressing whose Sorter Gear cannot be had. With a part switched off, the quest book showed quests that could no longer be done.
+- The Reinforced Machine Chassis' page names every machine built on Nookworks' chassis.
+- A Machine Bell on the Coordinate Transporter sits on its panel.
+- Names in the Spanish, Russian, Portuguese, Chinese and Korean texts are as the game itself writes them.
+
 ## 1.6.0
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.16.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

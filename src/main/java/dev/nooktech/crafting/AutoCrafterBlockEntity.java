@@ -152,7 +152,7 @@ public class AutoCrafterBlockEntity extends TecMachineBlockEntity {
 
     /** Power a working tick draws now. */
     public double energyPerTick() {
-        return MachineTuning.workEnergyExact(FE_PER_TICK) * this.gear().energy();
+        return MachineTuning.workEnergyExact(FE_PER_TICK, TICKS_PER_CRAFT) * this.gear().energy();
     }
 
     /** Sets the whole pattern at once ({@code cells} read left to right, top to bottom; missing ones empty), as JEI's + does. */

@@ -187,13 +187,15 @@ final class SelfCheckTests {
     }
 
     /**
-     * Nookworks' Wrench, in its Recover mode, takes up the Desulfurizer, the Large Experience Tank and the Reinforced
-     * Machine Chassis, as their kin (the Converter, Nookworks' tanks and Machine Chassis): they are in its tag.
+     * Nookworks' Wrench, in its Recover mode, takes up the Desulfurizer, the Large Experience Tank, the Reinforced
+     * Machine Chassis, the Lava Pipe and the Lava Tank, as their kin (the Converter, Nookworks' tanks, pipes and Machine
+     * Chassis): they are in its tag.
      */
     static void wrenchRecovers(GameTestHelper helper) {
         List<String> left = new ArrayList<>();
         for (var block : List.of(dev.nooktech.registry.TecBlocks.DESULFURIZER, dev.nooktech.registry.TecBlocks.LARGE_EXPERIENCE_TANK,
-                dev.nooktech.registry.TecBlocks.REINFORCED_MACHINE_CHASSIS)) {
+                dev.nooktech.registry.TecBlocks.REINFORCED_MACHINE_CHASSIS, dev.nooktech.registry.TecBlocks.LAVA_PIPE,
+                dev.nooktech.registry.TecBlocks.LAVA_TANK)) {
             if (!block.get().defaultBlockState().is(dev.nookworks.feature.WrenchRecovery.PICKUP)) {
                 left.add(block.getId().toString());
             }

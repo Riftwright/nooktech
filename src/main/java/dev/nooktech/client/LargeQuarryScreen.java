@@ -211,19 +211,21 @@ public class LargeQuarryScreen extends TecMachineScreen<LargeQuarryMenu> {
         int top = y + MAP_Y;
         this.land.draw(g, left, top);
         int working = this.menu.workingCell();
-        // a row's run of one colour a fill: 4,225 chunks
+        // a row's run of one colour a fill, all of them one thing to the game: 4,225 chunks
+        Fills tints = new Fills();
         for (int row = 0; row < SIDE; row++) {
             int start = 0;
             int runColour = this.colourOf(row * SIDE, working);
             for (int column = 1; column <= SIDE; column++) {
                 int colour = column < SIDE ? this.colourOf(row * SIDE + column, working) : 0;
                 if (column == SIDE || colour != runColour) {
-                    g.fill(left + edge(start), top + edge(row), left + edge(column), top + edge(row + 1), runColour);
+                    tints.fill(left + edge(start), top + edge(row), left + edge(column), top + edge(row + 1), runColour);
                     start = column;
                     runColour = colour;
                 }
             }
         }
+        tints.draw(g);
         int ox = LargeQuarryBlockEntity.CENTRE % SIDE;
         int oy = LargeQuarryBlockEntity.CENTRE / SIDE;
         g.fill(left + edge(ox) - 1, top + edge(oy) - 1, left + edge(ox + 1) + 1, top + edge(oy + 1) + 1, ChunkMapLand.FRAME);

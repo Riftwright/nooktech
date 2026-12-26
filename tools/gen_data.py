@@ -31,7 +31,7 @@ NS = "nooktech"
 # the Nookworks release the add-on is built against (build.gradle): its features.json says which of its things each of
 # its parts holds, and what a part or a thing needs on besides (its "_needs")
 # 0.4.0 needs Nookworks 1.5 (liquid methanol, NEEDS 19, and the rest): its published jar (build.gradle)
-NOOKWORKS_JAR = MOD / "libs/nookworks-1.16.0.jar"  # the published jar the add-on is built against (build.gradle)
+NOOKWORKS_JAR = MOD / "libs/nookworks-1.17.0.jar"  # the published jar the add-on is built against (build.gradle)
 
 # blocks that drop themselves, keeping what Nookworks' machines keep (their power, their liquids)
 KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "wire_drawer", "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "chunk_loader", "quarry", "large_quarry",
@@ -39,9 +39,9 @@ KEEPS_ENERGY = ("solar_trough", "electric_sifter", "fishing_machine", "auto_brew
                 "tar_still", "dye_works", "monitor_controller", "storage_terminal", "coordinate_transporter", "bulkhead_node")
 # what keeps a liquid: the Coke Oven its tar (it drops itself, keeping it, though it holds no power); the Centrifuge its
 # vegetable oil; the Large Experience Tank its experience (so, as Nookworks' own tanks, it is no Recycler's: recycled
-# full, what it held was lost); the Dye Works its benzene
+# full, what it held was lost); the Dye Works its benzene; the Arc Furnace the lava it melted out of stone (2026-12-26)
 KEEPS_FLUIDS = ("enchanter", "enchantment_extractor", "tar_still", "dye_works", "coke_oven", "centrifuge", "large_experience_tank",
-                "coordinate_transporter")
+                "coordinate_transporter", "arc_furnace", "lava_tank")
 # what keeps its water in its item as those keep theirs, one to a stack while it holds some, but is no keeper and stays a
 # Recycler's: the Auto Brewer, whose water is to be had anywhere (the self-check of 2026-11-28: broken, it poured it away)
 KEEPS_WATER = ("auto_brewer",)
@@ -125,6 +125,8 @@ PARTS = {
                    "steel_balls", "bearing_races", "precision_bearing", "forged_rotor", "armature", "magnetic_tape",
                    # a steel vessel for liquid experience
                    "large_experience_tank",
+                   # the lava line: what carries and keeps the lava the Arc Furnace melts (dev.nooktech.lava)
+                   "lava_pipe", "lava_tank",
                    # a hand truck of steel, for a block with all it holds (dev.nooktech.cart)
                    "hand_truck"),
     "monitor": ("monitor_screen", "monitor_controller", "audio_cable"),
@@ -236,7 +238,9 @@ PLAIN = ("short_range_magnet_chest", "feeder", "conveyor_belt", "loading_arm", "
          "precision_splitter_tunnel", "shaft", "bevel_gearbox", "clutch", "reversing_gear", "hobson_joint", "utility_pole", "steel_block", "h_beam", "primed_h_beam", "catwalk", "steel_stairs", "steel_ladder",
          "tempered_velarium_block", "fine_glass", "fine_glass_pane", "blast_furnace", "coke_pusher", "iron_tap", "slag_notch", "desulfurizer", "monitor_screen", "audio_cable", "storage_cable", "stock_sensor", "signal_display", "mob_data_bank",
          # set down as a block since 2026-11-08, as Nookworks' Machine Chassis is
-         "reinforced_machine_chassis")
+         "reinforced_machine_chassis",
+         # the Lava Pipe: broken, what it held is lost, as a Copper Pipe's
+         "lava_pipe")
 
 
 def nookworks_features():
@@ -660,11 +664,15 @@ def tempered_ingots():
 def reinforced_bottle():
     """The Reinforced Mob Bottle's recipe, written here: its result is Nookworks' Mob Bottle with the add-on's mark, look and
     name, which recipe() would take for an item of the add-on's. Gated as Fine Glass is, on the steelworks too (its
-    Limestone Powder's part: part_under.json); its bottle only an empty, unmarked one - an item ingredient takes any Mob Bottle
-    whatever it carries, and a filled one went into the grid with its mob and came out empty (r21 review, T05-1)."""
+    Limestone Powder's part: part_under.json), and - a thing of the add-on's in all but its id, hidden with Fine Glass in
+    the tab and JEI - kept as the add-on's own recipes are, while what it cannot be made without can be had (written once
+    UNDER is known: with Nookworks' Sealed Retort left out it stayed loaded, asking for a glass none could make). Its
+    bottle only an empty, unmarked one - an item ingredient takes any Mob Bottle whatever it carries, and a filled one
+    went into the grid with its mob and came out empty (r21 review, T05-1)."""
     name = "reinforced_mob_bottle"
     glass, bottle = f"{NS}:fine_glass", "nookworks:mob_bottle"
     terms = conditions("fine_glass") + [part_on("steelworks")] + features(f"{NS}:fine_glass", bottle)
+    terms.append(available(nookworks_under(glass, bottle)))
     empty = {"neoforge:ingredient_type": "neoforge:components", "items": bottle,
              "components": {"!nookworks:captured_entity": {}, "!nookworks:captured_data": {}, f"!{NS}:reinforced": {}}}
     write(DATA / NS / "recipe" / f"{name}.json", {"neoforge:conditions": terms, "type": "minecraft:crafting_shaped", "category": "misc",
@@ -757,14 +765,26 @@ def advancement(name, parent, icon, criteria, part=None, frame=None, root=False,
     write(DATA / NS / "advancement" / f"{name}.json", body)
 
 
-def quest(name, part=(), nw=(), items=(), criteria=None, all_of=False):
+def quest(name, part=(), nw=(), items=(), criteria=None, all_of=False, nookworks=()):
     """A quest book's advancement, {@code nooktech:quest/<name>}: no display - no tab, toast or chat line - what only the
-    add-on's code can tell (TecTriggers' quest/ names), for the pack's quests to point at. Behind its {@code part}s'
-    conditions (each of them), the Nookworks parts {@code nw} and what {@code items} need of Nookworks, so a quest of a
-    part switched off finds no advancement, as the pack's quests of that part are left out too."""
+    add-on's code can tell (TecTriggers' quest/ names), for the pack's quests to point at. Behind each of its
+    {@code part}s (every one of them, not any: it stood as "the bank or the workstations", unearnable with either off),
+    the Nookworks parts {@code nw}, and what {@code items} - the things of ours it cannot be earned without: the machine
+    that tells of it, what that works on - need: Nookworks' parts (NEEDS), the add-on's parts under them (PART_UNDER) and
+    the things of Nookworks' under them (UNDER), as their recipes carry. And behind Nookworks' own things {@code nookworks}
+    that it is earned with besides - the Motor that turns a belt, the Camera a photo is taken with: their parts, and that
+    they can be had. A part's switch says only that it is on (Nookworks' Features.enabled), not that its thing is
+    reached: with Nookworks' machine_chassis part left out its Motor is lost, and its motor part is on all the same (the
+    second look of 2026-12-25: nine judges stood loaded so, nobody able to earn them). So a judge nobody can earn is not
+    loaded, and the quest book leaves its quest out and goes on past it (Nook Quests' ServerBook: a task whose
+    advancement is not loaded)."""
     criteria = criteria or DONE
-    wanted = set(nw) | {need for item in items for need in nookworks_needs(item)}
-    terms = conditions(*part) + [feature(p) for p in NW_ORDER if p in wanted]
+    wanted = set(nw) | {need for item in tuple(items) + tuple(nookworks) for need in nookworks_needs(item)}
+    terms = [part_on(each) for each in part] + part_terms(items, {frozenset([each]) for each in part})
+    terms += [feature(p) for p in NW_ORDER if p in wanted]
+    under_them = nookworks_under(*items) + list(nookworks)
+    if under_them:
+        terms.append(available(under_them))
     requirements = [[key] for key in criteria] if all_of else [list(criteria)]
     body = {"neoforge:conditions": terms} if terms else {}
     body |= {"criteria": criteria, "requirements": requirements, "sends_telemetry_event": False}
@@ -888,67 +908,91 @@ def quests():
     tells, by TecTriggers' quest/ names - the judges of the advancements of before that the book uses, some narrowed, and
     the new ones of its chapters. Each behind the parts it is of."""
     hopper, belt, shafts, wiring = ("long_hopper",), ("conveyor",), ("shafts",), ("wiring",)
-    motor = ("motor",)
+    # only a Motor turns a belt or a line of shafts (kinetic.Kinetics#driving: a Drive Wheel's belt is turned by one too)
+    motor = ("nookworks:motor",)
+
+    def of(*names):
+        return tuple(f"{NS}:{name}" for name in names)
+
+    pole, screen, bank = of("utility_pole", "wire_coil"), of("monitor_controller", "monitor_screen"), of("mob_data_bank")
     # carrying
-    quest("long_hopper_outlet", hopper)
-    quest("long_hopper_far", hopper)
-    quest("belt_delivered", belt, nw=motor)
-    quest("loading_arm_fed", belt, nw=motor)
-    quest("belt_line_three", belt, nw=motor)
-    quest("splitter_three_ways", belt, nw=motor)
-    quest("line_turned", shafts, nw=motor)
-    quest("line_turned_long", shafts, nw=motor)
-    quest("line_rounded", shafts, nw=motor)
-    quest("reversed", shafts, nw=motor)
+    quest("long_hopper_outlet", hopper, items=of("long_hopper"))
+    quest("long_hopper_far", hopper, items=of("long_hopper"))
+    quest("belt_delivered", belt, items=of("conveyor_belt"), nookworks=motor)
+    quest("loading_arm_fed", belt, items=of("conveyor_belt", "loading_arm"), nookworks=motor)
+    quest("belt_line_three", belt, items=of("conveyor_belt", "loading_arm"), nookworks=motor)
+    # either Splitter Tunnel: the precision one takes all the plain one does
+    quest("splitter_three_ways", belt, items=of("conveyor_belt", "splitter_tunnel"), nookworks=motor)
+    quest("line_turned", shafts, items=of("shaft"), nookworks=motor)
+    quest("line_turned_long", shafts, items=of("shaft"), nookworks=motor)
+    # a corner (a Bevel Gearbox or a Hobson's Joint) and a Clutch on the line
+    quest("line_rounded", shafts, items=of("shaft", "clutch"), nookworks=motor)
+    quest("reversed", shafts, items=of("reversing_gear"), nookworks=motor)
     quest("zipline_long", ("zipline",))
     # the steelworks
-    quest("sinter_smelted", ("steelworks",))
-    quest("xp_tank_stacked", ("steelworks",), items=(f"{NS}:large_experience_tank",))
+    quest("sinter_smelted", ("steelworks",), items=of("blast_furnace", "sinter"))
+    quest("xp_tank_stacked", ("steelworks",), items=of("large_experience_tank"))
     # power
-    quest("pole_line_far", wiring)
-    quest("pole_hub", wiring)
-    quest("pole_feeding", wiring)
-    quest("pole_network_big", wiring)
-    quest("pole_from_battery", wiring + ("batteries",), items=(f"{NS}:battery",))
-    quest("battery_full_carried", ("batteries",), items=(f"{NS}:battery",))
+    quest("pole_line_far", wiring, items=pole)
+    quest("pole_hub", wiring, items=pole)
+    quest("pole_feeding", wiring, items=pole)
+    quest("pole_network_big", wiring, items=pole)
+    quest("pole_from_battery", wiring + ("batteries",), items=pole + of("battery"))
+    quest("battery_full_carried", ("batteries",), items=of("battery"))
     # the machines
-    quest("pattern_set", ("auto_crafter",))
-    quest("woodcutter_set", ("woodcutter",))
-    quest("design_set", ("workstations",))
-    quest("track_played", ("workstations", "steelworks"))
-    quest("potion_brewed", ("auto_brewer",))
-    quest("brewed_three_steps", ("auto_brewer",))
-    quest("fishing_treasure", ("fishing_machine",))
-    quest("planter_tilled", ("machine_upgrades",), nw=("planter",))
-    quest("chunk_chosen", ("chunk_loader",))
-    quest("quarry_enchanted", ("quarry",), items=(f"{NS}:quarry",))
-    quest("heavy_hammer_swing", ("heavy_hammer",), items=(f"{NS}:heavy_hammer",))
+    quest("pattern_set", ("auto_crafter",), items=of("auto_crafter"))
+    quest("woodcutter_set", ("woodcutter",), items=of("woodcutter"))
+    quest("design_set", ("workstations",), items=of("powered_loom"))
+    # (the Tape Deck's magnetic tape is the steelworks': under the deck, so it comes by itself)
+    quest("track_played", ("workstations",), items=of("tape_deck"))
+    quest("potion_brewed", ("auto_brewer",), items=of("auto_brewer"))
+    quest("brewed_three_steps", ("auto_brewer",), items=of("auto_brewer"))
+    quest("fishing_treasure", ("fishing_machine",), items=of("fishing_machine"))
+    # a hoe fitted to Nookworks' Planter (upgrade.PlanterTilling)
+    quest("planter_tilled", ("machine_upgrades",), nookworks=("nookworks:planter",))
+    quest("chunk_chosen", ("chunk_loader",), items=of("chunk_loader"))
+    # (either unit starts it: neither is named)
+    quest("quarry_enchanted", ("quarry",), items=of("quarry"))
+    quest("heavy_hammer_swing", ("heavy_hammer",), items=of("heavy_hammer"))
     # the storehouse and the screens
-    quest("terminal_ten", ("storage",))
-    quest("terminal_crafted", ("storage",))
-    quest("sensor_restocked", ("storage",))
-    for page in ("photo", "text", "stock", "sound", "big"):
-        quest(f"monitor_{page}", ("monitor",))
-    quest("control_room", ("storage", "monitor"))
-    # a photo taken in Nookworks' If shown on a Monitor at home: the pack's challenge (Nookworks' photos, its If)
-    quest("if_slideshow", ("monitor",))
+    quest("terminal_ten", ("storage",), items=of("storage_terminal"))
+    quest("terminal_crafted", ("storage",), items=of("storage_terminal"))
+    quest("sensor_restocked", ("storage",), items=of("stock_sensor"))
+    for page in ("text", "sound", "big"):
+        quest(f"monitor_{page}", ("monitor",), items=screen)
+    # a photo on a screen is Nookworks' poster of one, or a copy from its Camera: either is of its printing part, and
+    # either way its Camera took the photo (Nookworks' Photos#take: nothing else makes one)
+    camera = ("nookworks:camera",)
+    quest("monitor_photo", ("monitor",), nw=("printing",), items=screen, nookworks=camera)
+    # a stock page counts only joined to a storage network: a Storage Cable or Terminal beside its controller
+    quest("monitor_stock", ("monitor", "storage"), items=screen)
+    quest("control_room", ("storage", "monitor"), items=screen + of("storage_terminal", "stock_sensor"))
+    # a photo taken in Nookworks' If shown on a Monitor at home: the pack's challenge (Nookworks' photos, its If - not
+    # behind its if_world part: an If made before the part was switched off is still there, and still entered)
+    quest("if_slideshow", ("monitor",), nw=("printing",), items=screen, nookworks=camera)
     # three barrels unpacked away from where they were packed: a criterion each, met in turn (TecTriggers#didNext)
-    quest("barrels_moved", ("packing",), items=(f"{NS}:packing_wrap",), criteria={str(n): DONE["done"] for n in (1, 2, 3)}, all_of=True)
-    # the tar and the glass
-    quest("soul_stirred", ("coal_tar",), nw=("stirring_tank", "liquid_experience"))
-    # the calcite line: the Stirring Tank's calcite, of a Lime Kiln's gas
-    quest("calcite_stirred", ("steelworks",), items=(f"{NS}:lime_kiln",))
-    quest("reinforced_catch", ("fine_glass", "steelworks"), nw=("mob_bottle",), items=(f"{NS}:fine_glass",))
+    quest("barrels_moved", ("packing",), items=of("packing_wrap"), criteria={str(n): DONE["done"] for n in (1, 2, 3)}, all_of=True)
+    # the tar and the glass: soul sand and soul soil take creosote oil, the Tar Still's of the Coke Oven's tar
+    tank = ("nookworks:stirring_tank",)
+    quest("soul_stirred", ("coal_tar",), nw=("liquid_experience",), items=of("creosote_oil_bucket"), nookworks=tank)
+    # the calcite line: the Stirring Tank's calcite, of a Lime Kiln's gas - which reaches a tank only along Nookworks'
+    # Ducts (steel.KilnGas)
+    quest("calcite_stirred", ("steelworks",), items=of("lime_kiln"), nookworks=tank + ("nookworks:duct",))
+    quest("reinforced_catch", ("fine_glass",), nw=("mob_bottle",), items=of("fine_glass"))
     # the leading edge: the Data Bank's work, the ropeway's cargo, and the works that never stop
-    quest("spawner_switched", ("mob_data_bank",), nw=("spawner_control",))
-    quest("bank_redstone_switched", ("mob_data_bank",), nw=("spawner_control",))
-    quest("smithing_from_bank", ("mob_data_bank", "workstations"))
-    quest("loom_from_bank", ("mob_data_bank", "workstations"))
-    quest("tape_from_bank", ("mob_data_bank", "workstations", "steelworks"))
-    quest("bank_enchanted", ("mob_data_bank", "enchanter"), items=(f"{NS}:enchanter",))
-    quest("ropeway_cargo", ("ropeway",))
-    quest("bale_delivered", ("ropeway", "packing"), items=(f"{NS}:bale",))
-    quest("works_running", ("centrifuge", "mob_data_bank", "quarry"), items=(f"{NS}:centrifuge", f"{NS}:quarry"))
+    quest("spawner_switched", ("mob_data_bank",), nw=("spawner_control",), items=bank)
+    quest("bank_redstone_switched", ("mob_data_bank",), nw=("spawner_control",), items=bank)
+    quest("smithing_from_bank", ("mob_data_bank", "workstations"), items=bank + of("powered_smithing_table"))
+    quest("loom_from_bank", ("mob_data_bank", "workstations"), items=bank + of("powered_loom"))
+    quest("tape_from_bank", ("mob_data_bank", "workstations"), items=bank + of("tape_deck"))
+    quest("bank_enchanted", ("mob_data_bank", "enchanter"), items=bank + of("enchanter"))
+    quest("ropeway_cargo", ("ropeway",), items=of("ropeway_station", "gondola"))
+    # a bale is tied with the Wire Drawer's iron wire: under it, so it comes by itself
+    quest("bale_delivered", ("ropeway", "packing"), items=of("ropeway_station", "gondola", "bale"))
+    # the Centrifuge's day's work is what goes to Velarium Dust (TecWorks), no other spinning
+    # (Spin#velariumHad: no run counts as one of velarium while Nookworks' Velarium Nugget, which the dust is for, is lost)
+    quest("works_running", ("centrifuge", "mob_data_bank", "quarry"), items=bank + of("centrifuge", "quarry", "velarium_dust"),
+          nookworks=("nookworks:velarium_nugget",))
 
 
 def recipes():
@@ -1372,8 +1416,8 @@ def steelworks(iron, copper, brass, redstone, plain_chassis, pipe):
                                                   "O": f"{NS}:ore_dressing_unit", "Q": f"{NS}:quarry", "L": f"{NS}:chunk_loader"},
            unlock=[f"{NS}:quarry"])
     # the Reinforced Mob Bottle: Nookworks' Mob Bottle cased in four Fine Glass, as a bottle is blown of glass - still a
-    # Mob Bottle, marked so (dev.nooktech.glass.ReinforcedMobBottle), so not a recipe of the add-on's own items
-    reinforced_bottle()
+    # Mob Bottle, marked so (dev.nooktech.glass.ReinforcedMobBottle), so not a recipe of the add-on's own items: written
+    # by reinforced_bottle(), after the recipes here (main)
     # its pane, sixteen of six, as vanilla's
     shaped("fine_glass_pane", ["GGG", "GGG"], {"G": f"{NS}:fine_glass"}, count=16, unlock=[f"{NS}:fine_glass"])
     shaped("catwalk", ["N N", "SSS"], {"N": nugget, "S": steel}, count=6, unlock=[steel])
@@ -1385,6 +1429,12 @@ def steelworks(iron, copper, brass, redstone, plain_chassis, pipe):
     # tank in one block (the user, 2026-11-03)
     shaped("large_experience_tank", ["SGS", "STS", "SGS"], {"S": steel, "G": "#c:glass_blocks", "T": "nookworks:experience_tank"},
            unlock=[steel, "nookworks:experience_tank"])
+    # the lava line (the user, 2026-12-26): a pipe of steel lined with firebrick - a Nether Brick between two ingots, six
+    # of it, as Nookworks' Copper Pipe is six of three ingots - and a tank, a steel vessel lined with Nether Bricks round
+    # the glass of its windows
+    shaped("lava_pipe", ["SNS"], {"S": steel, "N": "minecraft:nether_brick"}, count=6, unlock=[steel, f"{NS}:arc_furnace"])
+    shaped("lava_tank", ["SNS", "NGN", "SNS"], {"S": steel, "N": "minecraft:nether_bricks", "G": "#c:glass_blocks"},
+           unlock=[steel, f"{NS}:lava_pipe"])
     # the Solar Trough: panes for its mirrors, copper for its receiver tube, steel for its pedestal and frame, Nookworks'
     # Motor for its dynamo (the user, 2026-12-02)
     shaped("solar_trough", ["GGG", "SCS", "SMS"], {"G": "#c:glass_panes", "S": steel, "C": copper, "M": "nookworks:motor"},
@@ -1580,6 +1630,13 @@ ELECTRODES = {"iron": (2, 2.4), "graphite": (4, 5.6), "diamond": (8, 12.8), "vel
 ELECTROLYSIS = {f"{NS}:unplated_diamond_wire": {"result": f"{NS}:diamond_wire", "water": 250}}
 
 
+# what the Arc Furnace melts into lava (its own map, nooktech:arc_melting, which a datapack or another mod can add to
+# or change - the user, 2026-12-26): any cobblestone and any stone of the common tags, another mod's too, and the add-on's
+# Slag, 40 mB each - 25 a bucket. An entry may give "ticks" of its own; without, the time is the lava's at
+# dev.nooktech.steel.ArcMelting.FE_PER_MB, which is more than Nookworks' Generator gets back out of it
+ARC_MELTING = {"#c:cobblestones": {"lava": 40}, "#c:stones": {"lava": 40}, f"{NS}:slag": {"lava": 40}}
+
+
 def own_maps():
     # what sifting soul soil turns up once in a long while (dev.nooktech.sifter.SoulSoilFinds: the game's own things to
     # collect, the lot together under 0.05 % a block - the user, 2026-11-23): on Nookworks' two tables for soul soil
@@ -1590,6 +1647,7 @@ def own_maps():
             {"type": "neoforge:loot_table_id", "loot_table_id": "nookworks:sifting_fine/minecraft/soul_soil"}]},
         "chance": 0.00045})
     write(DATA / NS / "data_maps/item/wire_drawing.json", {"values": WIRE_DRAWING})
+    write(DATA / NS / "data_maps/item/arc_melting.json", {"values": ARC_MELTING})
     write(DATA / NS / "data_maps/item/speed_gears.json", {"values": {
         f"nookworks:{metal}_sorter_gear": dict(zip(("speed", "energy", "interval", "batch", "pipe_ticks"), values))
         for metal, values in SPEED_GEARS.items()}})
@@ -1740,7 +1798,7 @@ WRENCH_PICKUP = (
     "electric_sifter", "fishing_machine", "auto_brewer", "enchanter", "enchantment_extractor", "feeder", "wire_drawer",
     "pumpkin_carver", "woodcutter", "powered_smithing_table", "powered_loom", "tape_deck", "centrifuge", "auto_crafter", "mob_data_bank", "chunk_loader", "quarry", "large_quarry", "block_breaker", "block_placer",
     "coordinate_transporter", "bulkhead_node", "power_meter", "battery", "large_battery", "coke_pusher", "sinter_machine", "lime_kiln", "converter", "arc_furnace", "tar_still", "dye_works",
-    "desulfurizer", "large_experience_tank", "solar_trough", "reinforced_machine_chassis",
+    "desulfurizer", "large_experience_tank", "lava_pipe", "lava_tank", "solar_trough", "reinforced_machine_chassis",
     "monitor_screen", "monitor_controller", "audio_cable", "storage_terminal", "stock_sensor", "signal_display", "storage_cable", "loading_arm",
     "long_hopper_intake", "long_hopper_pipe", "long_hopper_outlet", "conveyor_belt", "sorting_tunnel", "precision_sorting_tunnel", "splitter_tunnel",
     "precision_splitter_tunnel",
@@ -1782,7 +1840,7 @@ def tags():
     soul_soil_finds()
     wooden = ("feeder", "utility_pole", "packed_storage_barrel")
     every = ("packed_storage_barrel", "steel_brace") + PLAIN + LONG_HOPPER_BLOCKS + KEEPS_ENERGY + ("large_battery", "zipline_anchor", "ropeway_station", "ropeway_pier", "ropeway_tower", "coke_oven",
-                                                          "furnace_works", "brine_cauldron", "liquid_cauldron", "large_experience_tank") + OWN_CAULDRONS
+                                                          "furnace_works", "brine_cauldron", "liquid_cauldron", "large_experience_tank", "lava_tank") + OWN_CAULDRONS
     blocks = [f"{NS}:{name}" for name in every if name not in wooden and name not in UNMINED]
     write(DATA / "minecraft/tags/block/mineable/pickaxe.json", {"values": sorted(blocks)})
     write(DATA / "minecraft/tags/block/mineable/axe.json", {"values": sorted(f"{NS}:{name}" for name in wooden)})
@@ -1860,16 +1918,28 @@ def tags():
                                                                        {"id": "nookworks:item_sorter", "required": False},
                                                                        {"id": "nookworks:precision_sorter", "required": False}]})
     write(DATA / NS / "tags/block/belt_machines.json", {"values": [{"id": block, "required": False} for block in BELT_MACHINES]})
-    # the common tags other industrial mods use, so their steel, coke, slag and dusts are ours and ours theirs
+    # the common tags other industrial mods use, so their steel, coke, slag and dusts are ours and ours theirs. The
+    # powders a dust each, by the name the big mods use (the user, 2026-12-25, through Nookworks' session: every mod's
+    # tags in order, at one with other mods and easy to sort by): Coal Dust, a coal's worth as theirs is; Coke Breeze
+    # Immersive Engineering's coke dust, a coke's worth as there; Slag Powder. Not the Velarium Dust: a dust of a metal
+    # is an ingot's worth to every mod that has one (one smelts into an ingot; Nookworks' Crusher gives one for an
+    # ingot), and ours is a ninth of a nugget - under c:dusts/velarium a pack's furnace would make 81 times the metal
     common = {"ingots/steel": ["steel_ingot"], "nuggets/steel": ["steel_nugget"], "dusts/iron": ["iron_dust"], "coal_coke": ["coke"],
               "slag": ["slag"], "dusts/limestone": ["limestone_powder"], "ingots/pig_iron": ["pig_iron"], "wires/copper": ["copper_wire"],
-              "wires/iron": ["iron_wire"], "wires/steel": ["steel_wire"]}
+              "wires/iron": ["iron_wire"], "wires/steel": ["steel_wire"], "dusts/coal": ["coal_dust"], "dusts/coal_coke": ["coke_breeze"],
+              "dusts/slag": ["slag_powder"]}
     for tag, items in common.items():
         write(DATA / "c/tags/item" / f"{tag}.json", {"replace": False, "values": [f"{NS}:{item}" for item in items]})
     write(DATA / "c/tags/item/ingots.json", {"replace": False, "values": ["#c:ingots/steel", "#c:ingots/pig_iron"]})
     write(DATA / "c/tags/item/nuggets.json", {"replace": False, "values": ["#c:nuggets/steel"]})
     write(DATA / "c/tags/item/wires.json", {"replace": False, "values": ["#c:wires/copper", "#c:wires/iron", "#c:wires/steel"]})
-    write(DATA / "c/tags/item/dusts.json", {"replace": False, "values": ["#c:dusts/iron", "#c:dusts/limestone"]})
+    write(DATA / "c/tags/item/dusts.json", {"replace": False, "values": ["#c:dusts/iron", "#c:dusts/limestone", "#c:dusts/coal",
+                                                                         "#c:dusts/coal_coke", "#c:dusts/slag"]})
+    # and the game's own tags of their kind: a steel nugget is a metal nugget (a name tag is crafted of paper and one,
+    # the tag's one use in the game), the Steel Stairs are stairs, the item and the block
+    write(DATA / "minecraft/tags/item/metal_nuggets.json", {"replace": False, "values": [f"{NS}:steel_nugget"]})
+    write(DATA / "minecraft/tags/item/stairs.json", {"replace": False, "values": [f"{NS}:steel_stairs"]})
+    write(DATA / "minecraft/tags/block/stairs.json", {"replace": False, "values": [f"{NS}:steel_stairs"]})
     # the metal blocks, as vanilla's and Nookworks': the Block of Tempered Velarium as Nookworks' Block of Velarium beside
     # it is - a storage block, a beacon's base, mined with a diamond pickaxe (it had none of these: r21 review, D07-3)
     for metal, block in (("steel", "steel_block"), ("tempered_velarium", "tempered_velarium_block")):
@@ -2024,6 +2094,7 @@ def main():
     loot("coke_oven", ["nookworks:held_fluids", "minecraft:max_stack_size"])
     # the Large Experience Tank keeps what it holds as Nookworks' Copper Tank keeps its own, one to a stack while it does
     loot("large_experience_tank", ["nookworks:fluid_contents", "minecraft:max_stack_size"])
+    loot("lava_tank", ["nookworks:fluid_contents", "minecraft:max_stack_size"])  # and the Lava Tank its lava
     loot("zipline_anchor", state={"part": "0"})
     # the station three blocks high, given back by its foot alone, keeping its power as the add-on's machines do; a tower
     # section by itself
@@ -2052,6 +2123,7 @@ def main():
     PART_UNDER.update(part_under())
     write_part_under()
     write_recipes()
+    reinforced_bottle()
     heating()
     velarium_nugget()
     pitch_torches()

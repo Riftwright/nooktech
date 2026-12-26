@@ -992,10 +992,15 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             }
             return Step.PASSED;
         }
+        // its power paid, its drops taken and the block counted only once it is gone: a change the level refuses leaves
+        // the block and costs nothing, as the Large Quarry's (the review of 2026-12-26: it paid, took in the drops of a
+        // block that stood - or was gone already, by another hand on the break event - and counted it dug)
+        if (!this.dig(level, pos, state, into, !state.isAir() && !liquid)) {
+            return Step.PASSED;
+        }
         this.budget--;
         this.addEnergy(-cost);
         this.spent += cost;
-        this.dig(level, pos, state, into, !state.isAir() && !liquid);
         this.dug++;
         if (!state.isAir() && !liquid) { // a block dug, its owner's (a liquid taken out is none)
             dev.nooktech.advancement.TecStats.credit(level, this.owner(), dev.nooktech.advancement.TecStats.BLOCKS_QUARRIED, 1);
@@ -1009,17 +1014,24 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
 
     /**
      * Breaks {@code state} at {@code pos} as a player with its pickaxe would, its drops (and what spills out of it or
-     * breaks beside it as it goes) taken in; {@code into} set in its place.
+     * breaks beside it as it goes) taken in; {@code into} set in its place. False where the level refuses the change:
+     * the block is left as it is, and nothing is taken in for it.
      */
-    private void dig(ServerLevel level, BlockPos pos, BlockState state, BlockState into, boolean drops) {
+    private boolean dig(ServerLevel level, BlockPos pos, BlockState state, BlockState into, boolean drops) {
         if (drops && state.getBlock() instanceof dev.nooktech.ropeway.RopewayStationBlock
                 && state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART) > 0) {
             // a Ropeway Station's frame dug, its foot - which keeps its slots, power and cable, and drops the station - comes
             // with it now: left to break itself a tick later, all that fell into the hole (r21 review, X02-2)
             BlockPos foot = pos.below(state.getValue(dev.nooktech.ropeway.RopewayStationBlock.PART));
             BlockState footState = level.getBlockState(foot);
-            if (footState.is(state.getBlock())) {
-                this.dig(level, foot, footState, level.getFluidState(foot).createLegacyBlock(), true);
+            if (footState.is(state.getBlock())
+                    && this.dig(level, foot, footState, level.getFluidState(foot).createLegacyBlock(), true)
+                    && !level.getBlockState(pos).is(state.getBlock())) {
+                // its frame went with its foot, in the foot's own change: this block of it is dug. Asked to change
+                // again - air into air - the level says no, which is no refusal
+                this.lastDug = pos.immutable();
+                this.lastState = state;
+                return true;
             }
         }
         BlockEntity entity = level.getBlockEntity(pos);
@@ -1032,7 +1044,9 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
         // or a ladder on it (the 2026-10-29 review). Whatever comes loose round it while it is set: new since just before.
         AABB round = new AABB(pos).inflate(1.5);
         java.util.Set<ItemEntity> before = new java.util.HashSet<>(level.getEntitiesOfClass(ItemEntity.class, round));
-        level.setBlock(pos, into, Block.UPDATE_ALL);
+        if (!level.setBlock(pos, into, Block.UPDATE_ALL)) {
+            return false;
+        }
         for (ItemEntity spilled : level.getEntitiesOfClass(ItemEntity.class, round, e -> e.isAlive() && !before.contains(e))) {
             got.add(spilled.getItem().copy());
             spilled.discard();
@@ -1046,6 +1060,7 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             this.lastState = state;
         }
         this.setChanged();
+        return true;
     }
 
     /**
@@ -1115,14 +1130,13 @@ public class QuarryBlockEntity extends TecMachineBlockEntity implements dev.nook
             if (taken && this.owner != null && !Permission.mayBreak(level, next, Permission.actor(level, this.owner))) {
                 continue;
             }
+            // paid only once its seal is set, as the Large Quarry's: a change refused leaves the place and costs nothing
+            if (!(taken ? this.dig(level, next, state, into, true) : level.setBlock(next, into, Block.UPDATE_ALL))) {
+                continue;
+            }
             this.budget--;
             this.addEnergy(-LIQUID_FE);
             this.spent += LIQUID_FE;
-            if (taken) {
-                this.dig(level, next, state, into, true);
-            } else {
-                level.setBlock(next, into, Block.UPDATE_ALL);
-            }
             this.setChanged();
         }
         return Step.PASSED;

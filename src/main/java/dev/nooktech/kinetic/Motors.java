@@ -10,6 +10,7 @@ import dev.nooktech.upgrade.MachineContext;
 import dev.nooktech.upgrade.MachineUpgrades;
 import dev.nooktech.upgrade.SpeedGear;
 import dev.nooktech.upgrade.Upgrades;
+import dev.nookworks.NookworksConfig;
 import dev.nookworks.block.MotorBlock;
 import dev.nookworks.machine.MachineTuning;
 import dev.nookworks.machine.MotorBlockEntity;
@@ -175,14 +176,37 @@ public final class Motors {
         return canPay(motor) && ((MachineBlockEntityAccess) motor).nooktech$redstoneAllows();
     }
 
-    /** Whether {@code motor} has power for a working tick of one machine, as its own gear has it priced. */
+    /**
+     * Whether {@code motor} has power for a working tick of one machine, as its own gear has it priced: a tick of its turn,
+     * as Nookworks' Motor pays it (the turn's power shared among its whole ticks: at a third of the time 67 FE, where the
+     * 61 asked here before counted a Motor that could not pay as turning).
+     */
     public static boolean canPay(MotorBlockEntity motor) {
         BlockEntity before = MachineContext.push(motor);
         try {
-            return motor.energyStored() > 0 && motor.energyStored() >= Math.ceil(MachineTuning.workEnergyExact(MotorBlockEntity.FE_PER_TICK));
+            return motor.energyStored() > 0 && motor.energyStored()
+                    >= Math.ceil(MachineTuning.workEnergyExact(MotorBlockEntity.FE_PER_TICK, MotorBlockEntity.TICKS_PER_TURN));
         } finally {
             MachineContext.pop(before);
         }
+    }
+
+    /**
+     * What a Motor's screen says it draws for each machine it turns that has work, through a gear whose energy column is
+     * {@code gearEnergy}: a tick of its turn as it pays it ({@link #canPay}) - by the server's energyUse and workTime, the
+     * turn's power shared among its whole ticks. Worked out from the settings themselves, so it is the same whether or
+     * not a machine is being worked out. The screen showed Nookworks' figure as made, 20, where a Motor paid 40 at twice
+     * the energyUse and 67 at a third of the time (the self-review of 2026-12-27).
+     */
+    public static double workDraw(double gearEnergy) {
+        double time = MachineTuning.factor(NookworksConfig.MACHINE_TIME);
+        return MachineTuning.workEnergyExact(MotorBlockEntity.FE_PER_TICK, MachineTuning.factor(NookworksConfig.MACHINE_ENERGY), time)
+                * MachineTuning.evened(MotorBlockEntity.TICKS_PER_TURN, time) * gearEnergy;
+    }
+
+    /** What its screen says it draws turning nothing: by energyUse alone, as Nookworks' Motor pays it (it has no length for workTime to change). */
+    public static double idleDraw(double gearEnergy) {
+        return MotorBlockEntity.IDLE_FE_PER_TICK * MachineTuning.factor(NookworksConfig.MACHINE_ENERGY) * gearEnergy;
     }
 
     /** Records what it turns now, telling the client where it changed: its sense (+1 forward) and its speed. */

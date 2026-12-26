@@ -10,6 +10,7 @@ import dev.nooktech.tank.LargeExperienceTankBlockEntity;
 import dev.nooktech.transport.CoordinateTransporterBlockEntity;
 import dev.nooktech.transport.TransporterExitBlockEntity;
 import dev.nookworks.experience.ExperienceFluids;
+import dev.nookworks.machine.GeneratorBlockEntity;
 import dev.nookworks.mercury.StirringTankBlockEntity;
 import dev.nookworks.oil.OilFluids;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -48,6 +49,20 @@ public final class TankReadout {
         // a Large Experience Tank says "Empty (holds 256,000 mB)" in a line of its own: no bar beside that
         if (entity instanceof LargeExperienceTankBlockEntity tank) {
             return empty(tank.columnHandler()) ? List.of() : null;
+        }
+        // and a Lava Tank the same
+        if (entity instanceof dev.nooktech.lava.LavaTankBlockEntity tank) {
+            return empty(tank.columnHandler()) ? List.of() : null;
+        }
+        if (entity instanceof GeneratorBlockEntity generator && entity instanceof GeneratorLava.Held held && GeneratorLava.offered()) {
+            // the Generator's own tank takes oil or biodiesel - told of while it holds either - then the add-on's lava tank
+            // (mixin.GeneratorMixin): one handler holds both, so Jade is told of both here or of neither
+            List<Tank> shown = new ArrayList<>();
+            if (generator.fuelStored() > 0) {
+                shown.add(new Tank(held(generator.gaugeTank(0), OilFluids.SOURCE.get()), generator.fuelStored(), GeneratorBlockEntity.FUEL_TANK));
+            }
+            shown.add(new Tank(Fluids.LAVA, held.nooktech$lavaStored(), GeneratorLava.TANK));
+            return shown;
         }
         if (entity instanceof StirringTankBlockEntity stirring && entity instanceof SoulStirring.Held held) {
             // Nookworks' four in its screen's order, then the add-on's two (mixin.StirringTankMixin): one handler holds

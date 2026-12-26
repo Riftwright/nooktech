@@ -43,7 +43,7 @@ T = {
                                                      "Всё на виду", "Tudo em seu lugar"),
     "advancements.nooktech.storage_terminal.description": (
         "Open a Storage Terminal joined to a container", "コンテナとつながった倉庫端末を開く", "打开连着容器的仓库终端", "打開連著容器的倉庫終端",
-        "컨테이너와 이어진 창고 단말기를 여세요", "Abre una Terminal de almacén unida a un contenedor",
+        "컨테이너와 이어진 창고 단말기를 여세요", "Abre un Terminal de almacén unido a un contenedor",
         "Откройте терминал склада, к которому подключено хранилище", "Abra um Terminal de Armazém ligado a um recipiente"),
 
     # ---- power
@@ -129,8 +129,8 @@ T = {
                                                 "Fundo do poço"),
     "advancements.nooktech.rock_bottom.description": (
         "Clear a whole chunk down to bedrock with a Quarry", "クァーリーでチャンクを岩盤まで掘りきる", "用采石机把一整个区块挖到基岩",
-        "用採石機把一整個區塊挖到基岩", "채석기로 청크 하나를 기반암까지 다 파세요", "Vacía con una Cantera un chunk entero hasta la roca madre",
-        "Выройте карьером целый чанк до коренной породы", "Esvazie com uma Pedreira um chunk inteiro até a rocha-matriz"),
+        "用採石機把一整個區塊挖到基岩", "채석기로 청크 하나를 기반암까지 다 파세요", "Vacía con una Cantera un chunk entero hasta la piedra base",
+        "Выройте карьером целый чанк до бедрока", "Esvazie com uma Pedreira um chunk inteiro até a rocha matriz"),
     "advancements.nooktech.velarium_dust.title": ("Separated at Last", "やっと分かれた", "终于分离", "終於分離", "드디어 분리", "Por fin separado",
                                                   "Наконец-то отделилось", "Enfim separado"),
     "advancements.nooktech.velarium_dust.description": (
