@@ -183,7 +183,8 @@ public final class TecNetwork {
         // "13": the Lava Pipe and the Lava Tank (blocks, items, block entities) and the data map of what the Arc Furnace
         // melts - registries a 1.6 client would not have -, the Chunk Loader's screen without its gear's slot and the
         // lava the add-on's tank in Nookworks' Generator tells its screen of (1.7.0)
-        var registrar = event.registrar("13");
+        // "14": the Brine Cauldron keeps what it quenched (a new block-state property, so block-state ids differ; 1.8.0)
+        var registrar = event.registrar("14");
         registrar.playToClient(Parts.TYPE, Parts.STREAM_CODEC, (payload, context) -> heard(payload, context.connection().isMemoryConnection(),
                 message -> context.player().sendSystemMessage(message)));
         // only into the player's own open Auto Crafter screen, still in reach; an item the world has switched off (an

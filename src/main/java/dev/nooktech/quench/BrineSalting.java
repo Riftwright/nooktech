@@ -94,8 +94,8 @@ public final class BrineSalting {
     }
 
     /**
-     * Puts {@code salt} more into the cauldron of water at {@code pos}: brine of its level once it has a salt a level, with
-     * the hand's sound; short of that, kept. Server side.
+     * Puts {@code salt} more into the cauldron of water at {@code pos}: brine of its level once it has a salt a level;
+     * short of that, kept. Server side.
      */
     static void add(ServerLevel level, BlockPos pos, int salt) {
         BlockState state = level.getBlockState(pos);

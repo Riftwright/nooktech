@@ -8,12 +8,10 @@ import static dev.nooktech.gametest.TecGameTests.test;
 import dev.nooktech.hopper.LongHopperOutletBlockEntity;
 import dev.nooktech.hopper.OutletStatus;
 import dev.nooktech.machine.OutputBuffer;
-import dev.nooktech.quench.SteelQuenching;
 import dev.nooktech.registry.TecBlocks;
 import dev.nooktech.registry.TecItems;
 import dev.nooktech.steel.BrickStructure;
 import dev.nooktech.steel.CokeOvenBlockEntity;
-import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
@@ -40,7 +38,6 @@ final class VanillaFitTests {
         test("vanilla_fit_long_hopper_intake_leaves_a_crafters_grid_alone", 80, VanillaFitTests::crafterAbove);
         test("vanilla_fit_long_hopper_outlet_fills_a_chest_minecart", 200, VanillaFitTests::outletCart);
         test("vanilla_fit_machine_hands_down_into_a_chest_minecart", VanillaFitTests::handDownCart);
-        test("vanilla_fit_brine_cauldron_quenches_into_a_chest_minecart", VanillaFitTests::quenchCart);
         test("vanilla_fit_coke_oven_fills_a_chest_minecart_under_its_door", 400, VanillaFitTests::ovenCart);
         test("vanilla_fit_machine_waits_at_a_rail_with_no_cart", VanillaFitTests::handDownRail);
         test("vanilla_fit_long_hopper_outlet_waits_at_a_rail_and_fills_the_cart_that_comes", 240, VanillaFitTests::outletRail);
@@ -120,20 +117,6 @@ final class VanillaFitTests {
         }).thenWaitUntil(() -> check(helper, countIn(cart[0], Items.COBBLESTONE) == 4, "the four into the cart: " + countIn(cart[0], Items.COBBLESTONE)))
                 .thenExecute(() -> check(helper, outlet.status(helper.getLevel()) == OutletStatus.FILLS, "it fills the cart: " + outlet.status(helper.getLevel())))
                 .thenSucceed();
-    }
-
-    /** A chest minecart under the brine cauldron, no block: the Hardened Steel goes into it, not onto the rim (Nookworks' r23, D5). */
-    static void quenchCart(GameTestHelper helper) {
-        BlockPos cauldronAt = new BlockPos(1, 3, 1);
-        helper.setBlock(cauldronAt.below(2), Blocks.STONE);
-        helper.setBlock(cauldronAt.below(), Blocks.RAIL);
-        MinecartChest cart = helper.spawn(EntityTypes.CHEST_MINECART, Vec3.atBottomCenterOf(cauldronAt.below()));
-        afterTest(helper, cart::discard);
-        helper.setBlock(cauldronAt, TecBlocks.BRINE_CAULDRON.get().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        ItemStack hot = SteelQuenching.stamp(new ItemStack(TecItems.RED_HOT_STEEL_INGOT.get()), helper.getLevel().getGameTime());
-        check(helper, SteelQuenching.dip(helper.getLevel(), helper.absolutePos(cauldronAt), hot), "the hot ingot goes in");
-        check(helper, countIn(cart, TecItems.HARDENED_STEEL.get()) == 1, "the Hardened Steel into the cart: " + countIn(cart, TecItems.HARDENED_STEEL.get()));
-        helper.succeed();
     }
 
     /** A chest minecart on a rail under a Coke Oven's door, no block there: the coke of a coal goes into the cart, none dropped (D5). */

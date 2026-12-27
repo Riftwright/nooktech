@@ -805,22 +805,47 @@ def liquid_cauldron(g):
 def quench(g):
     """Steel quenched (dev.nooktech.quench): the red-hot ingot glowing while hot, a Steel Ingot's look once cool
     (nooktech:still_hot, client.RedHotSteelLook), as Nookworks' red-hot Velarium Ingot; and the Brine Cauldron, vanilla's
-    cauldron templates holding vanilla's water, tinted brine's grey-green (tint index 0)."""
+    cauldron templates holding vanilla's water, tinted brine's grey-green (tint index 0), with what it quenched lying in
+    it, its foot half in the brine, or on the bottom of a cauldron whose last brine is spent (BrineCauldronBlock.INGOT)."""
     g.write(g.ASSETS / "models/item/red_hot_steel_ingot.json", {"parent": "minecraft:item/generated",
                                                                 "textures": {"layer0": f"{NS}:item/red_hot_steel_ingot"}})
     g.write(g.ASSETS / "items/red_hot_steel_ingot.json", {"model": {
         "type": "minecraft:condition", "property": f"{NS}:still_hot",
         "on_true": {"type": "minecraft:model", "model": f"{NS}:item/red_hot_steel_ingot"},
         "on_false": {"type": "minecraft:model", "model": f"{NS}:item/steel_ingot"}}})
-    variants = {}
+    dry = "hardened_dry|plain_dry"
+    states = []
     for level, suffix in ((1, "level1"), (2, "level2"), (3, "full")):
         name = f"brine_cauldron_{suffix}"
         g.block_model(name, {"parent": f"minecraft:block/template_cauldron_{suffix}", "render_type": "minecraft:translucent",
                              "textures": {"bottom": "minecraft:block/cauldron_bottom", "content": "minecraft:block/water_still",
                                           "inside": "minecraft:block/cauldron_inner", "particle": "minecraft:block/cauldron_side",
                                           "side": "minecraft:block/cauldron_side", "top": "minecraft:block/cauldron_top"}})
-        variants[f"level={level}"] = {"model": f"{NS}:block/{name}"}
-    g.blockstate("brine_cauldron", {"variants": variants})
+        # levels 2 and 3 are never dry; should a command make them so, the brine shows and the ingot lies under it
+        states.append({"when": {"level": str(level), **({"ingot": "none|hardened|plain"} if level == 1 else {})},
+                       "apply": {"model": f"{NS}:block/{name}"}})
+    states.append({"when": {"level": "1", "ingot": dry}, "apply": {"model": "minecraft:block/cauldron"}})
+    for kind in ("hardened", "plain"):
+        for when, suffix, foot in (({"level": "1", "ingot": kind}, "level1", 8), ({"level": "2", "ingot": kind}, "level2", 11),
+                                   ({"level": "3", "ingot": kind}, "full", 14), ({"ingot": f"{kind}_dry"}, "dry", 4)):
+            name = f"quenched_steel_{kind}_{suffix}"
+            g.block_model(name, quenched_ingot(f"{NS}:block/quenched_steel_{kind}", foot))
+            states.append({"when": when, "apply": {"model": f"{NS}:block/{name}"}})
+    g.blockstate("brine_cauldron", {"multipart": states})
+
+
+def quenched_ingot(texture, y):
+    """An ingot lying askew at y: a slab on a foot, their faces on one sheet (gen_tec_steel.QUENCHED_SHEET)."""
+    def box(x0, y0, z0, x1, y1, z1, top, side, end, down):
+        def face(uv):
+            return {"uv": uv, "texture": "#ingot"}
+        faces = {"up": face(top), "north": face(side), "south": face(side), "east": face(end), "west": face(end)}
+        if down:
+            faces["down"] = face(top)
+        return {"from": [x0, y0, z0], "to": [x1, y1, z1], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 22.5}, "faces": faces}
+    return {"textures": {"ingot": texture, "particle": texture}, "elements": [
+        box(4, y, 6, 12, y + 2, 10, [0, 3, 8, 7], [0, 8, 8, 10], [9, 8, 13, 10], True),
+        box(4.5, y + 2, 6.5, 11.5, y + 3, 9.5, [0, 0, 7, 3], [0, 7, 7, 8], [8, 7, 11, 8], False)]}
 
 
 def main(g):
