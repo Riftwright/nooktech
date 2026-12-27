@@ -1,8 +1,6 @@
 package dev.nooktech.quench;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -15,9 +13,9 @@ import dev.nooktech.registry.TecItems;
 import dev.nookworks.quench.Quenching;
 import dev.nookworks.registry.ModDataComponents;
 import dev.nookworks.registry.ModItems;
+import dev.nookworks.rope.HeldClick;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.dispenser.BlockSource;
@@ -25,14 +23,17 @@ import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -42,8 +43,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterCauldronInteractionEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -51,6 +54,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Quenching steel (DECISIONS, "0.3.0's content": 鋼の焼き入れ), as Nookworks quenches its Velarium in oil
@@ -60,9 +64,11 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * {@link RedHotSteelItem Red-Hot Steel Ingot}, one at a time: it burns a hand that takes it and is dropped, and is not picked
  * up while it glows. Fed into a {@link BrineCauldronBlock Brine Cauldron} within {@link #HOT_TICKS} - by a hopper, a
  * dropper, a dispenser, or falling in - it is quenched into Hardened Steel, a level of the brine spent. Cooled first, it is
- * a plain Steel Ingot again: heat it again. What comes out of the brine goes into a container under the cauldron, or onto
- * its rim. Brine is a water cauldron given Nookworks' Salt, a salt for each level of water in it - by hand, or by a
- * hopper, a pipe or a dispenser ({@link BrineSalting}).
+ * a plain Steel Ingot again: heat it again. Either way it lies in the cauldron, which takes no other, until a hopper draws
+ * it out or a hand takes it (the user, 2026-12-27: 「大釜は機械じゃないじゃん。ホッパーとかロングホッパーで吸い出すカタチにするのが
+ * 自然だよね？」; until then it went into a container under the cauldron, or onto its rim). Brine is a water cauldron given
+ * Nookworks' Salt, a salt for each level of water in it - by hand, or by a hopper, a pipe or a dispenser
+ * ({@link BrineSalting}).
  */
 @EventBusSubscriber(modid = NookTech.MODID)
 public final class SteelQuenching {
@@ -98,7 +104,40 @@ public final class SteelQuenching {
         return new ItemStack(TecItems.STEEL_INGOT.get(), stack.getCount());
     }
 
-    /** A cauldron of brine's item handler: takes red-hot steel ingots one at a time and nothing else. */
+    /** What lies in the cauldron {@code state}: empty for none, and for a block that is no cauldron of brine. */
+    public static ItemStack lyingIn(BlockState state) {
+        if (!state.is(TecBlocks.BRINE_CAULDRON.get())) {
+            return ItemStack.EMPTY;
+        }
+        return switch (state.getValue(BrineCauldronBlock.INGOT)) {
+            case NONE -> ItemStack.EMPTY;
+            case HARDENED, HARDENED_DRY -> new ItemStack(TecItems.HARDENED_STEEL.get());
+            case PLAIN, PLAIN_DRY -> new ItemStack(TecItems.STEEL_INGOT.get());
+        };
+    }
+
+    /** {@code state} a level of brine lower: the last gone, a plain cauldron, or one with nothing but its ingot in it. */
+    private static BlockState lowered(BlockState state) {
+        int left = BrineCauldronBlock.brine(state) - 1;
+        if (left > 0) {
+            return state.setValue(LayeredCauldronBlock.LEVEL, left);
+        }
+        BrineCauldronBlock.Ingot ingot = state.getValue(BrineCauldronBlock.INGOT);
+        return ingot == BrineCauldronBlock.Ingot.NONE ? Blocks.CAULDRON.defaultBlockState()
+                : state.setValue(LayeredCauldronBlock.LEVEL, 1).setValue(BrineCauldronBlock.INGOT, ingot.dry());
+    }
+
+    /** Something burning put out in the brine at {@code pos}: a level of it spent, what lies in it left where it is. */
+    static void spendLevel(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(TecBlocks.BRINE_CAULDRON.get()) && BrineCauldronBlock.brine(state) > 0) {
+            BlockState now = lowered(state);
+            level.setBlockAndUpdate(pos, now);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(now));
+        }
+    }
+
+    /** A cauldron of brine's item handler: takes a red-hot steel ingot, one at a time, and gives what came of it. */
     public static ResourceHandler<ItemResource> handler(Level level, BlockPos pos) {
         return BATHS.computeIfAbsent(level, l -> new HashMap<>()).computeIfAbsent(pos.immutable(), p -> new Bath(level, p));
     }
@@ -124,15 +163,20 @@ public final class SteelQuenching {
     }
 
     /**
-     * One slot, always empty, that takes a red-hot steel ingot: the brine it spends and where the hardened steel goes
-     * worked out in the transaction (the container below takes it in the same one, or a full one refuses the ingot), done
-     * on commit - Nookworks' oil bath's way, read from the block each time.
+     * One slot: a red-hot steel ingot goes in while nothing lies there, and what came of it is drawn out, from any side.
+     * Both are worked out in the transaction as the state the cauldron would be in, and done on commit - Nookworks' oil
+     * bath's way, the cauldron read from the block each time. A simulated one (a pipe trying first) changes nothing.
      */
     private static final class Bath implements ResourceHandler<ItemResource> {
         private final Level level;
         private final BlockPos pos;
-        private record Pending(int brineUsed, int quenched, List<ItemStack> onRim) {}
-        private Pending pending = new Pending(0, 0, List.of());
+
+        /** What this transaction has made of the cauldron so far; {@code state} null while it is as it stands. */
+        private record Pending(@Nullable BlockState state, boolean quenched) {
+            static final Pending NOTHING = new Pending(null, false);
+        }
+
+        private Pending pending = Pending.NOTHING;
         private final SnapshotJournal<Pending> journal = new SnapshotJournal<>() {
             @Override
             protected Pending createSnapshot() {
@@ -146,7 +190,7 @@ public final class SteelQuenching {
 
             @Override
             protected void onRootCommit(Pending original) {
-                Bath.this.commit(original);
+                Bath.this.commit();
             }
         };
 
@@ -155,10 +199,9 @@ public final class SteelQuenching {
             this.pos = pos;
         }
 
-        /** The brine in the cauldron now, less what this transaction has spent so far. */
-        private int brine() {
-            BlockState state = this.level.getBlockState(this.pos);
-            return (state.is(TecBlocks.BRINE_CAULDRON.get()) ? state.getValue(LayeredCauldronBlock.LEVEL) : 0) - this.pending.brineUsed();
+        /** The cauldron as this transaction has left it so far. */
+        private BlockState state() {
+            return this.pending.state() != null ? this.pending.state() : this.level.getBlockState(this.pos);
         }
 
         @Override
@@ -168,85 +211,136 @@ public final class SteelQuenching {
 
         @Override
         public ItemResource getResource(int index) {
-            return ItemResource.EMPTY;
+            return ItemResource.of(lyingIn(this.state()));
         }
 
         @Override
         public long getAmountAsLong(int index) {
-            return 0;
+            return lyingIn(this.state()).getCount();
         }
 
+        /** Room for one, asked of nothing in particular (a hopper asks so before it tries) as of a red-hot ingot. */
         @Override
         public long getCapacityAsLong(int index, ItemResource resource) {
-            return this.brine() > 0 && (resource.isEmpty() || this.isValid(index, resource)) ? 1 : 0;
+            return this.state().is(TecBlocks.BRINE_CAULDRON.get()) && (resource.isEmpty() || this.isValid(index, resource)) ? 1 : 0;
         }
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return resource.is(TecItems.RED_HOT_STEEL_INGOT.get()) && this.brine() > 0;
+            return resource.is(TecItems.RED_HOT_STEEL_INGOT.get()) && this.state().is(TecBlocks.BRINE_CAULDRON.get());
         }
 
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            if (amount <= 0 || !this.isValid(index, resource)) {
+            BlockState state = this.state();
+            if (amount <= 0 || !this.isValid(index, resource) || state.getValue(BrineCauldronBlock.INGOT) != BrineCauldronBlock.Ingot.NONE) {
                 return 0;
             }
-            ItemStack ingot = resource.toStack(1);
-            boolean hot = isHot(ingot, this.level.getGameTime());
-            ItemStack out = hot ? new ItemStack(TecItems.HARDENED_STEEL.get()) : cooled(ingot);
-            ResourceHandler<ItemResource> below = this.level.getCapability(Capabilities.Item.BLOCK, this.pos.below(), Direction.UP);
-            if (below == null && this.level instanceof ServerLevel server) {
-                if (!dev.nooktech.machine.CartContainers.entitiesIn(server, this.pos.below())) {
-                    // its chunk's entities not in yet: a cart under it unseen, what is set on its rim maybe lost - the
-                    // ingot waits where it is (the r25 check of 2026-11-28)
-                    return 0;
-                }
-                // a chest minecart or boat under it, as Nookworks' oil quench fills one (its r23 self-review, D5)
-                below = dev.nooktech.machine.CartContainers.at(server, this.pos.below(), Direction.UP);
-            }
-            List<ItemStack> onRim = this.pending.onRim();
-            if (below != null) {
-                if (below.insert(ItemResource.of(out), 1, transaction) < 1) {
-                    return 0; // the container below is full: the ingot waits where it is
-                }
-            } else {
-                onRim = new ArrayList<>(onRim);
-                onRim.add(out);
-            }
+            boolean hot = isHot(resource.toStack(1), this.level.getGameTime());
             this.journal.updateSnapshots(transaction);
-            this.pending = new Pending(this.pending.brineUsed() + (hot ? 1 : 0), this.pending.quenched() + (hot ? 1 : 0), onRim);
+            this.pending = new Pending(hot ? lowered(state.setValue(BrineCauldronBlock.INGOT, BrineCauldronBlock.Ingot.HARDENED))
+                    : state.setValue(BrineCauldronBlock.INGOT, BrineCauldronBlock.Ingot.PLAIN), this.pending.quenched() || hot);
             return 1;
         }
 
         @Override
         public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            return 0;
+            BlockState state = this.state();
+            ItemStack lying = lyingIn(state);
+            if (amount <= 0 || lying.isEmpty() || !resource.matches(lying)) {
+                return 0;
+            }
+            this.journal.updateSnapshots(transaction);
+            this.pending = new Pending(BrineCauldronBlock.brine(state) == 0 ? Blocks.CAULDRON.defaultBlockState()
+                    : state.setValue(BrineCauldronBlock.INGOT, BrineCauldronBlock.Ingot.NONE), this.pending.quenched());
+            return 1;
         }
 
-        private void commit(Pending before) {
+        private void commit() {
             Pending now = this.pending;
-            if (this.level instanceof ServerLevel server) {
-                int spent = now.brineUsed() - before.brineUsed();
-                BlockState current = server.getBlockState(this.pos);
-                if (spent > 0 && current.is(TecBlocks.BRINE_CAULDRON.get())) {
-                    int left = current.getValue(LayeredCauldronBlock.LEVEL) - spent;
-                    BlockState state = left <= 0 ? Blocks.CAULDRON.defaultBlockState() : current.setValue(LayeredCauldronBlock.LEVEL, left);
-                    server.setBlockAndUpdate(this.pos, state);
-                    server.gameEvent(GameEvent.BLOCK_CHANGE, this.pos, GameEvent.Context.of(state));
+            this.pending = Pending.NOTHING;
+            if (now.state() == null || !(this.level instanceof ServerLevel server)) {
+                return;
+            }
+            BlockState before = server.getBlockState(this.pos);
+            if (!before.is(TecBlocks.BRINE_CAULDRON.get())) {
+                // something else stands there by now: that stays, and what went in lies on it
+                if (!lyingIn(now.state()).isEmpty()) {
+                    putOut(server, this.pos, lyingIn(now.state()));
                 }
-                if (now.quenched() > before.quenched()) {
-                    // water flashing to steam: a sharper hiss and white steam, where Nookworks' oil smokes
-                    server.playSound(null, this.pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.9F, 1.7F);
-                    server.sendParticles(ParticleTypes.CLOUD, this.pos.getX() + 0.5, this.pos.getY() + 1.0, this.pos.getZ() + 0.5,
-                            6, 0.2, 0.1, 0.2, 0.02);
-                }
-                for (ItemStack out : now.onRim()) {
-                    ItemEntity entity = new ItemEntity(server, this.pos.getX() + 0.5, this.pos.getY() + 1.05, this.pos.getZ() + 0.5, out, 0, 0.15, 0);
-                    entity.setDefaultPickUpDelay();
-                    server.addFreshEntity(entity);
+                return;
+            }
+            if (!now.state().is(before.getBlock()) && !lyingIn(before).isEmpty()) {
+                // drawn out with no brine left: the ingot is gone already, not left behind by the block that goes
+                server.setBlock(this.pos, before.setValue(BrineCauldronBlock.INGOT, BrineCauldronBlock.Ingot.NONE), Block.UPDATE_SKIP_ON_PLACE);
+            }
+            server.setBlockAndUpdate(this.pos, now.state());
+            server.gameEvent(GameEvent.BLOCK_CHANGE, this.pos, GameEvent.Context.of(now.state()));
+            if (now.quenched()) {
+                // water flashing to steam: a sharper hiss and white steam, where Nookworks' oil smokes
+                server.playSound(null, this.pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.9F, 1.7F);
+                server.sendParticles(ParticleTypes.CLOUD, this.pos.getX() + 0.5, this.pos.getY() + 1.0, this.pos.getZ() + 0.5,
+                        6, 0.2, 0.1, 0.2, 0.02);
+            }
+        }
+    }
+
+    /** Sets {@code stack} on the rim of the cauldron at {@code pos}, or where it stood. */
+    static void putOut(ServerLevel level, BlockPos pos, ItemStack stack) {
+        ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, stack, 0, 0.15, 0);
+        entity.setDefaultPickUpDelay();
+        level.addFreshEntity(entity);
+    }
+
+    /** Takes what lies in the cauldron at {@code pos} out of it, as a hopper would; empty where nothing does. */
+    public static ItemStack take(Level level, BlockPos pos) {
+        ItemStack lying = lyingIn(level.getBlockState(pos));
+        if (!lying.isEmpty()) {
+            try (Transaction transaction = Transaction.openRoot()) {
+                if (handler(level, pos).extract(0, ItemResource.of(lying), 1, transaction) == 1) {
+                    transaction.commit();
+                    return lying;
                 }
             }
-            this.pending = new Pending(0, 0, List.of());
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** A click on a cauldron with an ingot in it: into the player's inventory, an empty hand staying free for the next. */
+    static void takeByHand(Level level, BlockPos pos, Player player) {
+        ItemStack taken = take(level, pos);
+        if (taken.isEmpty()) {
+            return;
+        }
+        if (!(player instanceof FakePlayer)) { // a machine that clicks has no button to hold
+            HeldClick.mark(player);
+        }
+        boolean empty = player.getMainHandItem().isEmpty();
+        boolean room = !player.hasInfiniteMaterials() || player.getInventory().getFreeSlot() >= 0; // without any, creative has it vanish
+        if (!room || !player.getInventory().add(taken)) {
+            player.drop(taken, false, Prediction.PREDICTED);
+        } else if (empty) {
+            dev.nookworks.cooking.TrayBlock.keepHandEmpty(player.getInventory());
+        }
+        // the sound of a thing picked up, as when it lay on the rim
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.4F + level.getRandom().nextFloat() * 0.8F);
+    }
+
+    /**
+     * The press that took the ingot, held on: over the brine, or the bare cauldron its last level left, it does no more. A
+     * water bucket in hand was poured over the brine, and a block set down against the cauldron. The bare one is asked about
+     * here too: Nookworks 1.17.0 does not, and after it the answer is the same whichever of the two is asked.
+     */
+    @SubscribeEvent
+    static void heldOn(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) {
+            return;
+        }
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if ((state.is(Blocks.CAULDRON) || state.is(TecBlocks.BRINE_CAULDRON.get()) && lyingIn(state).isEmpty()) && HeldClick.repeats(player)) {
+            event.setCancellationResult(dev.nookworks.block.Clicks.REFUSED);
+            event.setCanceled(true);
+            player.containerMenu.sendAllDataToRemote(); // the client, which cannot know, has used it up already
         }
     }
 

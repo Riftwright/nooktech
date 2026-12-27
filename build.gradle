@@ -87,7 +87,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // its published 26.4 jar, nookworks-1.16.0.jar (its fbb093b2: built again on 2026-12-23, before it went out, for its recipe
 // pages' lines), run with libs/nookworks-dev-1.16.0.jar - the same commit's dev jar, made by Nookworks' session
 // (mine_mod_work/round_1223/final2).
-// 1.7.0 needs Nookworks 1.17.0, which goes out with it on 26.3 and 26.4 (the user, 2026-12-26, in Nookworks' session):
+// 1.7.0 and 1.8.0 need Nookworks 1.17.0, which went out with 1.7.0 (the user, 2026-12-26, in Nookworks' session):
 // MachineLayout.addTanks takes the Generator - the room in its row for the add-on's lava tank -, and
 // MachineTuning#workEnergyExact(int, int), MachineBlockEntity#jobCost and #payJob, a job's power shared among its whole
 // ticks, which the add-on's machines pay by. Built against its 26.4 jar as it stood that night (its port-26.4 at

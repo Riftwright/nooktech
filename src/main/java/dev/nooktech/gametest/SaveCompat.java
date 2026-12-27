@@ -129,7 +129,8 @@ final class SaveCompat {
     /** The fixtures kept, oldest first: each one release's. 1.0's is the first, kept as 1.0 is released (2026-12-06). */
     static final List<String> FIXTURES = List.of("1_0_0", "1_0_1", "1_1_0_mc26_3", "1_1_0", "1_2_0_mc26_3", "1_2_0", "1_3_0_mc26_3", "1_3_0",
             "1_3_1_mc26_3", "1_3_1", "1_3_2_mc26_3", "1_3_2", "1_3_2_1", "1_4_0_mc26_3", "1_4_0",
-            "1_5_0_mc26_3", "1_5_0", "1_6_0_mc26_3", "1_6_0", "1_7_0_mc26_3", "1_7_0");
+            "1_5_0_mc26_3", "1_5_0", "1_6_0_mc26_3", "1_6_0", "1_7_0_mc26_3", "1_7_0",
+            "1_8_0_mc26_3", "1_8_0");
     /** Where a fixture is set down: far from the tests' own plots and from Nookworks' fixtures (48000, 140, 48000). */
     private static final BlockPos AT = new BlockPos(52000, 150, -52000);
     private static final int PER_ROW = 16;
@@ -270,6 +271,13 @@ final class SaveCompat {
             // nothing, it changes nothing else
             JsonObject now = was.deepCopy();
             now.addProperty("entity", NookTech.MODID + ":upper_part");
+            return now;
+        }
+        if (state.startsWith(NookTech.MODID + ":brine_cauldron[level=")) {
+            // after 1.7.0 (the user, 2026-12-27): what it quenched lies in the cauldron until it is drawn out (quench/
+            // BrineCauldronBlock, ingot); one from before put it out at once, and loads with none
+            JsonObject now = was.deepCopy();
+            now.addProperty("state", state.replace("[level=", "[ingot=none,level="));
             return now;
         }
         return was;

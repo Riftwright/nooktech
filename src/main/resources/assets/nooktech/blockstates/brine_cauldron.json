@@ -1,13 +1,108 @@
 {
-  "variants": {
-    "level=1": {
-      "model": "nooktech:block/brine_cauldron_level1"
+  "multipart": [
+    {
+      "when": {
+        "level": "1",
+        "ingot": "none|hardened|plain"
+      },
+      "apply": {
+        "model": "nooktech:block/brine_cauldron_level1"
+      }
     },
-    "level=2": {
-      "model": "nooktech:block/brine_cauldron_level2"
+    {
+      "when": {
+        "level": "2"
+      },
+      "apply": {
+        "model": "nooktech:block/brine_cauldron_level2"
+      }
     },
-    "level=3": {
-      "model": "nooktech:block/brine_cauldron_full"
+    {
+      "when": {
+        "level": "3"
+      },
+      "apply": {
+        "model": "nooktech:block/brine_cauldron_full"
+      }
+    },
+    {
+      "when": {
+        "level": "1",
+        "ingot": "hardened_dry|plain_dry"
+      },
+      "apply": {
+        "model": "minecraft:block/cauldron"
+      }
+    },
+    {
+      "when": {
+        "level": "1",
+        "ingot": "hardened"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_hardened_level1"
+      }
+    },
+    {
+      "when": {
+        "level": "2",
+        "ingot": "hardened"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_hardened_level2"
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "ingot": "hardened"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_hardened_full"
+      }
+    },
+    {
+      "when": {
+        "ingot": "hardened_dry"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_hardened_dry"
+      }
+    },
+    {
+      "when": {
+        "level": "1",
+        "ingot": "plain"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_plain_level1"
+      }
+    },
+    {
+      "when": {
+        "level": "2",
+        "ingot": "plain"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_plain_level2"
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "ingot": "plain"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_plain_full"
+      }
+    },
+    {
+      "when": {
+        "ingot": "plain_dry"
+      },
+      "apply": {
+        "model": "nooktech:block/quenched_steel_plain_dry"
+      }
     }
-  }
+  ]
 }

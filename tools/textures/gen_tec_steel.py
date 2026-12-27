@@ -114,7 +114,7 @@ def rock(seed, colours, corners=7, rx=6.0, ry=5.2, cx=7.5, cy=8.0, pores=0, pore
 
 
 def placed(rows, shades, flecks=()):
-    """Nookworks' ingot or nugget, placed by hand, in {@code shades}; {@code flecks} as (x, y, colour) laid on it."""
+    """Nookworks' ingot or nugget, placed by hand, in shades; flecks as (x, y, colour) laid on it."""
     img = Image.new("RGBA", (16, 16), CLEAR)
     for y, row in enumerate(rows):
         for x, ch in enumerate(row.replace("t", "3").replace("u", "5").replace("v", "6")):
@@ -129,7 +129,7 @@ def placed(rows, shades, flecks=()):
 
 def heap(ramp, flecks):
     """A dust on Nookworks' own heap (its Sulfur Dust's and Salt's, as vanilla's gunpowder and sugar are peaked) in
-    {@code ramp}, with its three grains rolled off the foot unringed, as Nookworks lays them, and {@code flecks} on it."""
+    {@code ramp}, with its three grains rolled off the foot unringed, as Nookworks lays them, and flecks on it."""
     img = itemkit.sprite(gen_materials.SULFUR_HEAP, ramp)
     for x, y, c in ((13, 13, "4"), (14, 12, "3"), (1, 14, "3")):
         put(img, x, y, ramp[c])
@@ -173,6 +173,42 @@ def mill_streaks(shades):
             + [(x, y, shades["6"]) for x, y in STEEL_TOP])
 
 
+# An ingot as a small block, a slab 7x3 and one high on a foot 8x4 and two high (as Nookworks' in its oil cauldron): the
+# faces of both on one sheet, a pixel of it one of the block's, in gen_materials.BAR's shades
+QUENCHED_SHEET = [
+    "7777776.........",  # the slab's top, 7x3, its ridge along the back
+    "6666665.........",
+    "6555554.........",
+    "54444443........",  # the foot's top, 8x4: only its edge shows, half a pixel wide
+    "44444433........",
+    "44444433........",
+    "33333332........",
+    "6555545.444.....",  # the slab's long side, and its end
+    "44443443.3433...",  # the foot's long side, and its end
+    "33322332.2322...",
+]
+QUENCHED_TEMPER = ((0, 7, (150, 130, 92)), (1, 7, (150, 130, 92)), (1, 8, (132, 108, 90)), (2, 8, (112, 98, 116)),
+                   (3, 8, (84, 102, 148)), (4, 8, (84, 102, 148)))
+
+
+def quenched_bar(shades, flecks=()):
+    """QUENCHED_SHEET in shades: the mill's two streaks along the slab's top, then flecks over it."""
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    for y, row in enumerate(QUENCHED_SHEET):
+        for x, c in enumerate(row):
+            if c != ".":
+                put(img, x, y, shades[c])
+    dark = tuple((a + b) // 2 for a, b in zip(shades["5"], shades["6"]))
+    light = tuple((a + b) // 2 for a, b in zip(shades["6"], shades["7"]))
+    for x in range(1, 6):
+        put(img, x, 1, dark)
+    for x in range(2, 6):
+        put(img, x, 2, light if x < 5 else dark)
+    for x, y, c in flecks:
+        put(img, x, y, c)
+    return img
+
+
 def materials(g):
     item = g.ITEM
     steel = gen_materials.bar_shades(STEEL)
@@ -193,6 +229,10 @@ def materials(g):
     g.save_exact(placed(gen_materials.BAR, hot, flecks=mill_streaks(hot)), item, "red_hot_steel_ingot")
     hard = gen_materials.bar_shades(HARDENED)
     g.save_exact(placed(gen_materials.BAR, hard, flecks=mill_streaks(hard) + list(HARDENED_TEMPER)), item, "hardened_steel")
+    # and both as they lie in the Brine Cauldron (tools/gen_models_steel.py's quench): the hardened one its run of temper
+    # colour along the lower edge of its slab and foot, the one that came too late the mill's streaks alone
+    g.save_exact(quenched_bar(hard, QUENCHED_TEMPER), g.BLOCK, "quenched_steel_hardened")
+    g.save_exact(quenched_bar(steel), g.BLOCK, "quenched_steel_plain")
 
 
 # ---------------------------------------------------------------- the liquids

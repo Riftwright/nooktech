@@ -41,7 +41,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -92,9 +91,6 @@ final class MaterialTests {
         test("a_hopper_salts_a_cauldron_of_water_into_brine_a_salt_a_level_and_takes_nothing_else", 200, MaterialTests::hopperSalts);
         test("a_dispenser_salts_a_cauldron_of_water_a_salt_a_shot", 100, MaterialTests::dispenserSalts);
         test("a_cached_connection_finds_the_salting_as_a_cauldron_fills_and_loses_it_as_it_empties", MaterialTests::cachedSalting);
-        test("a_hopper_quenches_red_hot_steel_in_brine_into_hardened_steel", 200, MaterialTests::hopperQuench);
-        test("red_hot_steel_falling_into_brine_is_quenched_and_cooled_steel_is_not", 200, MaterialTests::fallenIn);
-        test("brine_spends_exactly_one_level_a_quench", 200, MaterialTests::oneLevelAQuench);
         test("red_hot_steel_burns_a_bare_hand_and_is_dropped", MaterialTests::burns);
         if (TecGameTests.jei()) {
             test("jei_shows_the_new_pressings_breeze_batch_and_pellet_charge", MaterialTests::jei);
@@ -102,8 +98,6 @@ final class MaterialTests {
         testAlone("brine_takes_no_salt_with_the_steelworks_off", 20, MaterialTests::brineOff);
         test("salt_kept_for_a_cauldron_goes_when_its_water_changes_or_it_is_broken", MaterialTests::staleSalt);
         test("a_client_agrees_to_salt_on_a_cauldron_part_salted_by_machine", MaterialTests::clientSalt);
-        test("a_dispenser_dips_red_hot_steel_into_brine_and_waits_while_it_cannot", 100, MaterialTests::dispenserQuench);
-        test("brine_refuses_red_hot_steel_while_the_container_under_it_is_full", MaterialTests::fullBelow);
         test("the_compressible_tag_holds_every_pressing", MaterialTests::compressible);
         test("slag_powder_has_a_jei_page_for_its_use", MaterialTests::slagPage);
     }
@@ -431,98 +425,17 @@ final class MaterialTests {
                 .thenSucceed();
     }
 
-    private static ItemStack hot(GameTestHelper helper) {
-        return SteelQuenching.stamp(new ItemStack(TecItems.RED_HOT_STEEL_INGOT.get()), helper.getLevel().getGameTime());
-    }
-
-    private static BlockPos brineOverChest(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos.below(), Blocks.CHEST);
-        helper.setBlock(pos, TecBlocks.BRINE_CAULDRON.get().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        return pos;
-    }
-
-    /** Two red-hot ingots by hopper: two Hardened Steel in the chest under the cauldron, two levels spent. */
-    static void hopperQuench(GameTestHelper helper) {
-        BlockPos pos = brineOverChest(helper, new BlockPos(1, 2, 1));
-        helper.setBlock(pos.above(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-        HopperBlockEntity hopper = helper.getBlockEntity(pos.above(), HopperBlockEntity.class);
-        hopper.setItem(0, hot(helper));
-        hopper.setItem(1, hot(helper));
-        helper.succeedWhen(() -> {
-            ChestBlockEntity chest = helper.getBlockEntity(pos.below(), ChestBlockEntity.class);
-            check(helper, countIn(chest, TecItems.HARDENED_STEEL.get()) == 2, "two hardened steel: " + countIn(chest, TecItems.HARDENED_STEEL.get()));
-            check(helper, helper.getBlockState(pos).getValue(LayeredCauldronBlock.LEVEL) == 1, "two levels of brine spent");
-        });
-    }
-
-    /** One dropped in hot comes out hardened; one dropped in cooled comes out a plain ingot and spends no brine. */
-    static void fallenIn(GameTestHelper helper) {
-        BlockPos pos = brineOverChest(helper, new BlockPos(1, 2, 1));
-        BlockPos at = helper.absolutePos(pos);
-        ItemStack cold = new ItemStack(TecItems.RED_HOT_STEEL_INGOT.get());
-        cold.set(ModDataComponents.HEATED_AT.get(), helper.getLevel().getGameTime() - SteelQuenching.HOT_TICKS - 1);
-        check(helper, SteelQuenching.dip(helper.getLevel(), at, cold), "a cooled one goes in");
-        ItemEntity item = new ItemEntity(helper.getLevel(), at.getX() + 0.5, at.getY() + 0.9, at.getZ() + 0.5, hot(helper), 0, 0, 0);
-        helper.getLevel().addFreshEntity(item);
-        helper.succeedWhen(() -> {
-            ChestBlockEntity chest = helper.getBlockEntity(pos.below(), ChestBlockEntity.class);
-            check(helper, countIn(chest, TecItems.HARDENED_STEEL.get()) == 1, "the hot one hardened");
-            check(helper, countIn(chest, TecItems.STEEL_INGOT.get()) == 1, "the cooled one a plain ingot");
-            check(helper, helper.getBlockState(pos).getValue(LayeredCauldronBlock.LEVEL) == 2, "one level spent, for the hot one");
-            check(helper, !item.isAlive(), "the dropped ingot gone into the brine");
-        });
-    }
-
-    /**
-     * A quench spends one level of brine, never more (0.3.0's check found a full cauldron empty after a few): dipped one at
-     * a time a full cauldron goes 3, 2, 1 and empty, and takes no fourth; with nothing under it the hardened steel thrown
-     * onto its rim falls back in and spends nothing; a stack of four hot ingots dropped in at once quenches three - a level
-     * each, so the cauldron is empty - and the fourth lies in the empty cauldron unquenched.
-     */
-    static void oneLevelAQuench(GameTestHelper helper) {
-        BlockPos pos = brineOverChest(helper, new BlockPos(1, 2, 1));
-        BlockPos at = helper.absolutePos(pos);
-        for (int level = 2; level >= 0; level--) {
-            check(helper, SteelQuenching.dip(helper.getLevel(), at, hot(helper)), "a hot ingot goes in at level " + (level + 1));
-            BlockState state = helper.getBlockState(pos);
-            check(helper, level == 0 ? state.is(Blocks.CAULDRON) : state.is(TecBlocks.BRINE_CAULDRON.get()) && state.getValue(LayeredCauldronBlock.LEVEL) == level,
-                    "one level spent: " + state);
-        }
-        check(helper, !SteelQuenching.dip(helper.getLevel(), at, hot(helper)), "an empty cauldron takes no fourth");
-        // on the rim: no container under it
-        BlockPos rim = new BlockPos(3, 2, 1);
-        helper.setBlock(rim.below(), Blocks.STONE);
-        helper.setBlock(rim, TecBlocks.BRINE_CAULDRON.get().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-        check(helper, SteelQuenching.dip(helper.getLevel(), helper.absolutePos(rim), hot(helper)), "quenched with nothing under it");
-        // a stack of four dropped in at once
-        BlockPos heap = brineOverChest(helper, new BlockPos(5, 2, 1));
-        BlockPos heapAt = helper.absolutePos(heap);
-        ItemStack four = hot(helper);
-        four.setCount(4);
-        ItemEntity item = new ItemEntity(helper.getLevel(), heapAt.getX() + 0.5, heapAt.getY() + 0.9, heapAt.getZ() + 0.5, four, 0, 0, 0);
-        helper.getLevel().addFreshEntity(item);
-        helper.runAfterDelay(40, () -> {
-            check(helper, helper.getBlockState(rim).is(TecBlocks.BRINE_CAULDRON.get()) && helper.getBlockState(rim).getValue(LayeredCauldronBlock.LEVEL) == 2,
-                    "the rim's cauldron spent one level, its hardened steel fallen back in spends none: " + helper.getBlockState(rim));
-            ChestBlockEntity chest = helper.getBlockEntity(heap.below(), ChestBlockEntity.class);
-            check(helper, countIn(chest, TecItems.HARDENED_STEEL.get()) == 3, "three of the four quenched: " + countIn(chest, TecItems.HARDENED_STEEL.get()));
-            check(helper, helper.getBlockState(heap).is(Blocks.CAULDRON), "a level each: the cauldron empty");
-            check(helper, item.isAlive() && item.getItem().getCount() == 1, "the fourth lies in it unquenched: " + item.getItem());
-            helper.succeed();
-        });
-    }
-
     /** In a survival player's inventory a hot ingot hurts them and is dropped; on the ground it is not picked up. */
     static void burns(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.getInventory().setItem(0, hot(helper));
+        player.getInventory().setItem(0, QuenchTests.hot(helper));
         ItemStack stack = player.getInventory().getItem(0);
         float health = player.getHealth();
         stack.getItem().inventoryTick(stack, helper.getLevel(), player, null);
         check(helper, stack.isEmpty() && player.getInventory().countItem(TecItems.RED_HOT_STEEL_INGOT.get()) == 0, "dropped");
         check(helper, player.getHealth() < health, "burnt: " + player.getHealth());
-        check(helper, SteelQuenching.isHot(hot(helper), helper.getLevel().getGameTime()), "a fresh one is hot");
-        check(helper, SteelQuenching.cooled(hot(helper)).is(TecItems.STEEL_INGOT.get()), "cooled, a steel ingot");
+        check(helper, SteelQuenching.isHot(QuenchTests.hot(helper), helper.getLevel().getGameTime()), "a fresh one is hot");
+        check(helper, SteelQuenching.cooled(QuenchTests.hot(helper)).is(TecItems.STEEL_INGOT.get()), "cooled, a steel ingot");
         helper.succeed();
     }
 
@@ -638,58 +551,6 @@ final class MaterialTests {
     }
 
     /** A chest filled to the brim with cobblestone. */
-    private static void fill(ChestBlockEntity chest) {
-        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-            chest.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
-        }
-    }
-
-    /**
-     * A dispenser facing brine over a full chest keeps its red-hot ingot (waits, throws nothing, spends no brine); one
-     * facing brine over an empty chest dips it: Hardened Steel in the chest, a level spent, the dispenser empty.
-     */
-    static void dispenserQuench(GameTestHelper helper) {
-        BlockPos waitAt = new BlockPos(1, 2, 1);
-        BlockPos waitBrine = brineOverChest(helper, new BlockPos(2, 2, 1));
-        fill(helper.getBlockEntity(waitBrine.below(), ChestBlockEntity.class));
-        BlockPos dipAt = new BlockPos(1, 2, 4);
-        BlockPos dipBrine = brineOverChest(helper, new BlockPos(2, 2, 4));
-        for (BlockPos at : List.of(waitAt, dipAt)) {
-            helper.setBlock(at, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
-            helper.getBlockEntity(at, DispenserBlockEntity.class).setItem(0, hot(helper));
-        }
-        DispenserBlockEntity waiting = helper.getBlockEntity(waitAt, DispenserBlockEntity.class);
-        DispenserBlockEntity dipping = helper.getBlockEntity(dipAt, DispenserBlockEntity.class);
-        helper.startSequence()
-                .thenExecute(() -> {
-                    helper.setBlock(waitAt.below(), Blocks.REDSTONE_BLOCK);
-                    helper.setBlock(dipAt.below(), Blocks.REDSTONE_BLOCK);
-                })
-                .thenWaitUntil(() -> check(helper, dipping.isEmpty(), "the dipping one fired: " + dipping.getItem(0)))
-                .thenIdle(5)
-                .thenExecute(() -> {
-                    ChestBlockEntity chest = helper.getBlockEntity(dipBrine.below(), ChestBlockEntity.class);
-                    check(helper, countIn(chest, TecItems.HARDENED_STEEL.get()) == 1, "dipped: hardened steel in the chest");
-                    check(helper, helper.getBlockState(dipBrine).getValue(LayeredCauldronBlock.LEVEL) == 2, "a level spent");
-                    check(helper, waiting.getItem(0).is(TecItems.RED_HOT_STEEL_INGOT.get()), "the other waits with its ingot: " + waiting.getItem(0));
-                    check(helper, helper.getBlockState(waitBrine).getValue(LayeredCauldronBlock.LEVEL) == 3, "its brine untouched");
-                    check(helper, helper.getEntities(EntityTypes.ITEM).isEmpty(), "nothing thrown");
-                })
-                .thenSucceed();
-    }
-
-    /** Brine over a full chest takes no red-hot ingot (it would have nowhere to put the steel): none spent, none taken. */
-    static void fullBelow(GameTestHelper helper) {
-        BlockPos pos = brineOverChest(helper, new BlockPos(1, 2, 1));
-        fill(helper.getBlockEntity(pos.below(), ChestBlockEntity.class));
-        ItemStack ingot = hot(helper);
-        check(helper, !SteelQuenching.dip(helper.getLevel(), helper.absolutePos(pos), ingot) && ingot.getCount() == 1, "refused, the ingot kept");
-        check(helper, helper.getBlockState(pos).getValue(LayeredCauldronBlock.LEVEL) == 3, "no brine spent");
-        helper.getBlockEntity(pos.below(), ChestBlockEntity.class).setItem(0, ItemStack.EMPTY);
-        check(helper, SteelQuenching.dip(helper.getLevel(), helper.absolutePos(pos), ingot) && ingot.isEmpty(), "with room again, taken");
-        helper.succeed();
-    }
-
     /**
      * Nookworks' tag of what its Compressor takes lists every pressing of the add-on's (machine.Renewables), Hardened Steel
      * for the Forged Rotor among them, as its own test of the tags against the machines asks.

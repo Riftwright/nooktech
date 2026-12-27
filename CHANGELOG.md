@@ -4,6 +4,19 @@ What changed in each release of Nook Technology for Minecraft 26.3, and from 1.1
 branch mc26.4). The betas before 1.0.0 (0.1.0 to 0.10.0) are listed with their files on
 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nook-technology/files).
 
+## 1.8.0
+
+For Minecraft 26.3 and 26.4. Needs Nookworks 1.17.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge
+26.4.0.16-beta or later, 26.4.1 included. JEI, REI and Jade are optional; on 26.4 REI needs NeoForge 26.4.0.28-beta
+or later. Server and players need the same version: 1.7 and 1.8 do not connect.
+
+### Changed
+
+- Quenched steel stays in the Brine Cauldron until it is taken out. A hopper or a Long Hopper under the cauldron draws it out, or a right-click takes it. It no longer drops into a container below or onto the rim by itself, and no other ingot goes in until it is out.
+- If a chest stands right under your Brine Cauldron, put a hopper between the two, or the line stops at the first ingot (nothing is lost).
+- A red-hot ingot that cools before it reaches the brine stays in the cauldron as a plain Steel Ingot, comes out the same way and uses no brine.
+- The ingot can be seen in the cauldron, and Hardened Steel and plain steel look different there.
+
 ## 1.7.0
 
 For Minecraft 26.3 and 26.4. Needs Nookworks 1.17.0 or later: on NeoForge 26.3.0.76 or later, or on NeoForge

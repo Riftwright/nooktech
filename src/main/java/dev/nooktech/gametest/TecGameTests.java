@@ -94,6 +94,7 @@ public final class TecGameTests {
         PowerTests.register();
         RenewableTests.register();
         MaterialTests.register();
+        QuenchTests.register();
         SteelTests.register();
         LimeKilnTests.register();
         BenzeneTests.register();
